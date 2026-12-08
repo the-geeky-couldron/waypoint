@@ -30,11 +30,11 @@
 
 ---
 
-## What's new in 2.8.1
+## What's new in 2.8.2
 
-- **English and French in Settings:** switch languages with Android's per-app language support across Settings, 3D cursor options, maps, worlds, saved places, quests, Your journey, offline maps, nearby places, transit, route previews and Android Auto strings. Your choice stays saved across restarts and compatible in-place updates; some sensor, error, notification and provider-supplied strings can still appear in English.
-- **Navigation voice volume slider:** adjust Waypoint's processed synthesized guidance and recorded clips from 0% to 100% in Settings without changing music or device volume. Plain Android text-to-speech fallback does not yet support this slider.
-- **Clearer speed-limit notes:** car guidance on the phone shows your current speed alongside the posted limit wherever OpenStreetMap provides a `maxspeed` tag.
+- **Festive Christmas and New Year 2027 theme:** a seasonal adaptive launcher icon (with a Santa hat, champagne-gold accents, holly berries and starbursts) and a two-phase seasonal app shell shift smoothly from Christmas into New Year 2027 on 27 December 2026, while keeping all 38 map styles, active navigation and Android Auto completely unobstructed.
+- **Auto-disappears on 2 January 2027 at 00:00 GMT:** the festive launcher icon, visuals and temporary **Holiday theme** Settings toggle automatically disappear at `2027-01-02T00:00:00Z` using the device’s UTC clock—with no app update or network check required.
+- **Faster GitHub Actions CI:** parallelized build, release-preflight and emulator checks immediately after repository integrity checks, enabled Gradle caching and 4-worker parallelism on non-signing jobs, and kept signing strictly gated and cache-free.
 
 [Full release notes →](docs/releases/current.html)
 
@@ -66,6 +66,7 @@ Waypoint began with 27 game-inspired map worlds and has grown to 38, alongside n
 | [2.7.5](https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.7.5) | Three 3D vehicle cursors and clearer phone-map controls |
 | [2.8.0](https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.8.0) | Trevor navigation voice in Los Santos, steadier camera and cursor fixes |
 | [2.8.1](https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.8.1) | English and French localization and in-app navigation voice volume |
+| [2.8.2](https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.8.2) | Auto-expiring Christmas & New Year 2027 theme and faster CI |
 
 **[Follow every release and see APK download growth →](docs/milestones.html)** Counts on the journey page are GitHub download events, not unique people or active installs.
 
@@ -200,7 +201,7 @@ Android Auto keeps Google Maps available in the launcher. Open Waypoint there to
 
 Installed versions check for a newer stable GitHub release on foreground entry, at most once every 30 minutes; you can check manually in Settings at any time. If an update is available, an in-app prompt appears when the idle map is visible. Review the release notes, choose **Download update**, and confirm installation in Android.
 
-The APK is checked against its checksum, package, version and installed signing identity. Waypoint shows What’s New once after a compatible update and keeps saved places and settings. This source tree is **Waypoint 2.8.1**; see the [release notes](docs/releases/current.html) and [changelog](CHANGELOG.md).
+The APK is checked against its checksum, package, version and installed signing identity. Waypoint shows What’s New once after a compatible update and keeps saved places and settings. This source tree is **Waypoint 2.8.2**; see the [release notes](docs/releases/current.html) and [changelog](CHANGELOG.md).
 
 ## Build from source
 

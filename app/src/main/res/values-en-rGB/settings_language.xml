@@ -43,4 +43,8 @@
     <string name="cursor_preview">%1$s 3D preview</string>
     <string name="cursor_selected">Selected</string>
     <string name="cursor_use">Use this model</string>
+    <string name="settings_holiday_theme">Holiday theme</string>
+    <string name="settings_holiday_theme_summary">Festive Christmas and New Year colours, snow and icon. Automatically disappears on 2 January 2027 at 00:00 GMT.</string>
+    <string name="holiday_greeting_christmas">SEASON’S GREETINGS</string>
+    <string name="holiday_greeting_new_year">HAPPY NEW YEAR 2027</string>
 </resources>

@@ -31,16 +31,16 @@ internal fun LanguageSettings() {
             Surface(
                 modifier=Modifier.fillMaxWidth().heightIn(min=56.dp).clickable(role=Role.Button) { expanded=true },
                 shape=RoundedCornerShape(12.dp),
-                color=Panel,
+                color=MaterialTheme.colorScheme.surfaceVariant,
             ) {
                 Row(Modifier.padding(horizontal=16.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Icon(Icons.Default.Language,null,tint=WaypointColors.accent)
+                    Icon(Icons.Default.Language,null,tint=MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(12.dp))
                     Text(languages.first { it.first==selected }.second,Modifier.weight(1f),style=MaterialTheme.typography.bodyLarge)
                     Icon(Icons.Default.ExpandMore,null,tint=Muted)
                 }
             }
-            DropdownMenu(expanded=expanded,onDismissRequest={expanded=false},containerColor=Panel) {
+            DropdownMenu(expanded=expanded,onDismissRequest={expanded=false},containerColor=MaterialTheme.colorScheme.surfaceVariant) {
                 languages.forEach { (tag,label) ->
                     DropdownMenuItem(
                         text={Text(label)},
@@ -49,7 +49,7 @@ internal fun LanguageSettings() {
                             if(AppCompatDelegate.getApplicationLocales()[0]?.language!=tag)
                                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
                         },
-                        trailingIcon={if(tag==selected)Icon(Icons.Default.Check,null,tint=WaypointColors.accent)},
+                        trailingIcon={if(tag==selected)Icon(Icons.Default.Check,null,tint=MaterialTheme.colorScheme.primary)},
                     )
                 }
             }

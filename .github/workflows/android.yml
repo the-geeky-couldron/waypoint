@@ -169,7 +169,7 @@ jobs:
 
   android:
     name: 03A / Entry ramp · Debug APK
-    needs: [repository, release_page, styles, assets, motion]
+    needs: [repository]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -187,7 +187,10 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       - name: Install Android platform
-        run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+        run: |
+          if [ ! -d "$ANDROID_HOME/platforms/android-37.0" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+            sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+          fi
       - name: Build debug APK
         run: ./gradlew --no-daemon :app:assembleDebug
       - name: Verify packaged component boundaries
@@ -202,7 +205,7 @@ jobs:
 
   android_unit:
     name: 03B / Street grid · JVM tests
-    needs: [repository, route_model]
+    needs: [repository]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -220,7 +223,10 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       - name: Install Android platform
-        run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+        run: |
+          if [ ! -d "$ANDROID_HOME/platforms/android-37.0" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+            sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+          fi
       - name: Run JVM regression tests
         run: ./gradlew --no-daemon :app:testDebugUnitTest
       - name: Save JVM test reports
@@ -234,7 +240,7 @@ jobs:
 
   android_lint:
     name: 03C / Clearances · Android lint
-    needs: [repository, workflow_safety, styles]
+    needs: [repository]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -252,7 +258,10 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       - name: Install Android platform
-        run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+        run: |
+          if [ ! -d "$ANDROID_HOME/platforms/android-37.0" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+            sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+          fi
       - name: Run Android lint
         run: ./gradlew --no-daemon :app:lintDebug
       - name: Save lint report
@@ -266,7 +275,7 @@ jobs:
 
   release_candidate:
     name: 04A / Release loop · Release preflight
-    needs: [workflow_safety, release_page, assets, motion, android, android_unit, android_lint]
+    needs: [repository]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -284,7 +293,10 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       - name: Install Android platform
-        run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+        run: |
+          if [ ! -d "$ANDROID_HOME/platforms/android-37.0" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+            sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+          fi
       - name: Build release variant and run release tests and lint
         run: ./gradlew --no-daemon :app:assembleRelease :app:testReleaseUnitTest :app:lintRelease
       - name: Verify release package and legacy updater size
@@ -306,7 +318,7 @@ jobs:
 
   device_smoke:
     name: 04B / Field station · Navigation emulator
-    needs: [android, android_unit, styles, assets]
+    needs: [repository]
     # Ubuntu 26 runners intermittently lose the emulator's package service.
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -325,7 +337,10 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       - name: Install Android platform
-        run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+        run: |
+          if [ ! -d "$ANDROID_HOME/platforms/android-37.0" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+            sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+          fi
       - name: Enable emulator acceleration
         run: sudo chmod 666 /dev/kvm
       - name: Exercise cursor, orientation, offline places, car and security contracts
@@ -335,6 +350,7 @@ jobs:
         with:
           api-level: 35
           arch: x86_64
+          disable-animations: true
           # Mesa's lavapipe software renderer avoids SwiftShader GLES failures without a host GPU.
           emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: >-
@@ -373,7 +389,10 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       - name: Install Android platform
-        run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+        run: |
+          if [ ! -d "$ANDROID_HOME/platforms/android-37.0" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+            sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+          fi
       - name: Check version and release notes
         run: python3 scripts/check_version.py
       - name: Restore signing key
@@ -389,7 +408,7 @@ jobs:
           WAYPOINT_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
           WAYPOINT_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           WAYPOINT_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew --no-daemon :app:assembleRelease
+        run: ./gradlew --no-daemon --no-build-cache :app:assembleRelease
       - name: Verify and package APK
         run: |
           python3 scripts/check_packaged_manifest.py release

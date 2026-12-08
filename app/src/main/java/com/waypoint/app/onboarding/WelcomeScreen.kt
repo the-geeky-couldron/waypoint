@@ -123,9 +123,10 @@ fun WelcomeScreen(
         if (step == 5 && hasLocationPermission) complete()
     }
 
+    val holidayPalette = LocalHolidayTheme.current.palette
     Column(
         Modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(WaypointColors.surface, WaypointColors.surfaceDeep, WaypointColors.page, Ink)),
+            Brush.verticalGradient(listOf(holidayPalette.surface, holidayPalette.surfaceDeep, holidayPalette.page, Ink)),
         ).statusBarsPadding().navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -133,24 +134,24 @@ fun WelcomeScreen(
             Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Default.Explore, null, Modifier.size(24.dp), tint = WaypointColors.accent)
+            Icon(Icons.Default.Explore, null, Modifier.size(24.dp), tint = holidayPalette.accent)
             Text(
                 "WAYPOINT",
                 Modifier.weight(1f).padding(start = 9.dp),
                 fontFamily = DisplayFont,
                 fontSize = 23.sp,
-                color = Cream,
+                color = holidayPalette.paper,
                 letterSpacing = 1.4.sp,
             )
             TextButton(
                 onClick = { complete() },
                 modifier = Modifier.heightIn(min = 48.dp),
-            ) { Text(stringResource(R.string.onboarding_skip), color = Muted) }
+            ) { Text(stringResource(R.string.onboarding_skip), color = holidayPalette.muted) }
         }
         LinearProgressIndicator(
             progress = { (step + 1) / 6f },
             modifier = Modifier.fillMaxWidth().height(2.dp).padding(horizontal = 20.dp),
-            color = WaypointColors.accent,
+            color = holidayPalette.accent,
             trackColor = Color.White.copy(alpha=.15f),
         )
         AnimatedContent(

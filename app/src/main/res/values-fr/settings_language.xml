@@ -43,4 +43,8 @@
     <string name="cursor_preview">Aperçu 3D : %1$s</string>
     <string name="cursor_selected">Sélectionné</string>
     <string name="cursor_use">Utiliser ce modèle</string>
+    <string name="settings_holiday_theme">Thème des fêtes</string>
+    <string name="settings_holiday_theme_summary">Couleurs, neige et icône de Noël et du Nouvel An. Disparaît automatiquement le 2 janvier 2027 à 00h00 GMT.</string>
+    <string name="holiday_greeting_christmas">JOYEUSES FÊTES</string>
+    <string name="holiday_greeting_new_year">BONNE ANNÉE 2027</string>
 </resources>

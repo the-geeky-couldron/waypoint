@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e1913" />
+    <meta name="description" content="Waypoint 2.8.2 adds an auto-expiring Christmas and New Year 2027 launcher icon and app theme through 2 January 2027 00:00 GMT, plus faster GitHub Actions CI." />
+    <link rel="icon" href="../images/waypoint-icon.png" type="image/png" />
+    <title>Waypoint 2.8.2 — Festive holiday theme and faster CI</title>
+    <link rel="stylesheet" href="../site.css?v=20261205-r1" />
+    <link rel="stylesheet" href="release.css?v=20261205-r1" />
+  </head>
+  <body class="release-page release-v282">
+    <a class="skip-link" href="#main-content">Skip to release notes</a>
+    <header class="release-nav">
+      <a class="release-brand" href="../index.html" aria-label="Waypoint home">
+        <img src="../images/waypoint-icon.png" width="38" height="38" alt="" />
+        <span>WAYPOINT</span>
+      </a>
+      <nav aria-label="Release navigation">
+        <a href="#holiday-theme">Holiday theme</a>
+        <a href="#auto-revert">Auto-disappears</a>
+        <a href="#ci-speed">Faster CI</a>
+        <a class="release-nav-cta" href="https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.8.2">Get 2.8.2 <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="main-content" class="release-main">
+      <section class="release-hero" aria-labelledby="release-title">
+        <div class="hero-map" aria-hidden="true">
+          <svg viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice">
+            <path class="map-road" d="M-50 500 C180 500 160 350 310 350 S500 455 620 335 760 110 930 145 1070 390 1270 310" />
+            <path class="map-road" d="M-80 140 C160 160 175 300 360 300 S610 115 760 210 900 460 1080 440 1210 280 1300 250" />
+            <path class="map-route-halo" d="M-50 500 C180 500 160 350 310 350 S500 455 620 335 760 110 930 145 1070 390 1270 310" />
+            <path class="map-route" pathLength="1" d="M-50 500 C180 500 160 350 310 350 S500 455 620 335 760 110 930 145 1070 390 1270 310" />
+            <circle class="map-node" cx="310" cy="350" r="8" /><circle class="map-node" cx="620" cy="335" r="8" /><circle class="map-node" cx="930" cy="145" r="8" />
+          </svg>
+        </div>
+        <div class="hero-copy">
+          <p class="release-kicker">Waypoint · Release 2.8.2</p>
+          <h1 id="release-title">Holiday roads.<br /><span>Clear after Jan 2.</span></h1>
+          <p class="release-lede">Waypoint dresses up for Christmas and New Year 2027 with a festive adaptive icon, evergreen and champagne-gold shell accents, and soft snow—then automatically returns to normal on 2 January 2027 at 00:00 GMT.</p>
+          <div class="hero-actions">
+            <a class="release-button" href="https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.8.2">Download Waypoint 2.8.2 <span aria-hidden="true">↗</span></a>
+            <a class="release-text-link" href="current.md">Read the Markdown notes <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="hero-stamp" aria-hidden="true"><span>SEASONAL</span><strong>28.2</strong><span>RELEASE</span></div>
+      </section>
+
+      <section class="release-section" id="holiday-theme" aria-labelledby="holiday-title">
+        <div class="section-heading section-heading-split">
+          <div>
+            <p class="section-index">01 / SEASONAL</p>
+            <h2 id="holiday-title">Festive Christmas and New Year 2027 theme.</h2>
+          </div>
+          <p>The adaptive launcher icon gains a Santa hat, champagne-gold route and brackets, holly berries, snowfall and New Year starbursts, alongside a matching Material You monochrome silhouette.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <p class="feature-mark">CHRISTMAS → NEW YEAR</p>
+            <h3>Two seasonal moods.</h3>
+            <p>Non-world app surfaces—including the opening screen, onboarding, Settings, Worlds and Saved—start in evergreen, holly crimson and gentle snow, then shift to midnight evergreen with rising champagne-gold sparkles on 27 December 2026 at 00:00 GMT.</p>
+          </article>
+          <article class="feature-card feature-card-accent">
+            <p class="feature-mark">ROAD FIRST</p>
+            <h3>Unobstructed driving.</h3>
+            <p>All 38 game worlds keep their own map styles and HUDs intact. Ambient snow never draws during active turn-by-turn navigation or on Android Auto, honors reduced-motion settings, and scales down on low-RAM devices.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="release-section" id="auto-revert" aria-labelledby="revert-title">
+        <div class="section-heading section-heading-split">
+          <div>
+            <p class="section-index">02 / AUTOMATIC REVERT</p>
+            <h2 id="revert-title">Auto-disappears on 2 January 2027.</h2>
+          </div>
+          <p>At 2027-01-02 00:00 GMT, the festive visuals, temporary Settings switch and launcher icon revert automatically using the device’s UTC clock—with no app update or network request needed.</p>
+        </div>
+        <div class="route-note"><span class="route-note-line" aria-hidden="true"></span><p>Prefer the standard look sooner? Toggle <strong>Holiday theme</strong> off in Settings any time before the cutoff; the switch itself disappears automatically once 2 January 2027 00:00 GMT arrives.</p></div>
+      </section>
+
+      <section class="release-section" id="ci-speed" aria-labelledby="ci-title">
+        <div class="section-heading section-heading-split">
+          <div>
+            <p class="section-index">03 / ENGINEERING</p>
+            <h2 id="ci-title">Faster GitHub Actions CI.</h2>
+          </div>
+          <p>Independent verification, Android build, release-preflight and emulator jobs now launch in parallel right after repository integrity checks, paired with Gradle build caching, 4-worker parallelism and faster emulator test execution.</p>
+        </div>
+        <div class="route-note"><span class="route-note-line" aria-hidden="true"></span><p>Signing and provenance attestation remain strictly gated behind every verification check with Gradle caching disabled for clean, reproducible release builds.</p></div>
+      </section>
+
+      <section class="release-footer-cta" aria-labelledby="download-title">
+        <div>
+          <p class="section-index">WAYPOINT 2.8.2</p>
+          <h2 id="download-title">Season’s greetings on the road.</h2>
+          <p>All 38 map worlds stay included, with no ads or subscriptions.</p>
+        </div>
+        <a class="release-button" href="https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.8.2">Get the APK <span aria-hidden="true">↗</span></a>
+      </section>
+    </main>
+
+    <footer class="release-footer"><a href="../index.html">Waypoint</a><span>Made for the road ahead.</span><a href="https://github.com/the-geeky-couldron/waypoint">Source on GitHub <span aria-hidden="true">↗</span></a></footer>
+    <script src="release-motion.js" defer></script>
+  </body>
+</html>

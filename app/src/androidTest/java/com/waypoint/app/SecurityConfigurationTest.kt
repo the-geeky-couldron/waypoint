@@ -56,4 +56,24 @@ class SecurityConfigurationTest {
             assertNull("Debug preview must be absent from release builds", preview)
         }
     }
+
+    @Suppress("DEPRECATION")
+    @Test fun holidayLauncherAliasesAndReceiverStayScoped() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val pm = context.packageManager
+        val flags = PackageManager.MATCH_DISABLED_COMPONENTS
+        val main = pm.getActivityInfo(ComponentName(context.packageName, "com.waypoint.app.MainActivity"), flags)
+        assertTrue("MainActivity must remain enabled for deep links and notifications", main.enabled)
+        assertTrue("MainActivity must remain exported for navigation intents", main.exported)
+
+        val defaultAlias = pm.getActivityInfo(ComponentName(context.packageName, DEFAULT_LAUNCHER_ALIAS), flags)
+        val holidayAlias = pm.getActivityInfo(ComponentName(context.packageName, HOLIDAY_LAUNCHER_ALIAS), flags)
+        assertEquals("com.waypoint.app.MainActivity", defaultAlias.targetActivity)
+        assertEquals("com.waypoint.app.MainActivity", holidayAlias.targetActivity)
+        assertTrue(defaultAlias.exported)
+        assertTrue(holidayAlias.exported)
+
+        val receiver = pm.getReceiverInfo(ComponentName(context.packageName, "com.waypoint.app.HolidayThemeReceiver"), flags)
+        assertFalse("Holiday theme receiver must stay app-private", receiver.exported)
+    }
 }

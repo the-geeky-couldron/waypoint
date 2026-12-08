@@ -81,3 +81,11 @@
 .release-v281 .credit-list code{white-space:nowrap}
 @media(prefers-reduced-motion:no-preference){.release-v281 .map-route{animation:waypoint-release-route 1.1s cubic-bezier(.16,1,.3,1) 120ms both}}
 @media(prefers-reduced-motion:reduce){.release-v281 .map-route{animation:none;stroke-dashoffset:0}}
+
+/* Waypoint 2.8.2: seasonal Christmas & New Year 2027 accents and CI polish. */
+.release-v282{--route:#f2cd6b}
+.release-v282 .release-nav nav a{display:inline-flex;min-height:2.75rem;align-items:center}
+.release-v282 .release-footer a{display:inline-flex;min-height:2.75rem;align-items:center}
+.release-v282 p{text-wrap:pretty}
+@media(prefers-reduced-motion:no-preference){.release-v282 .map-route{animation:waypoint-release-route 1.1s cubic-bezier(.16,1,.3,1) 120ms both}}
+@media(prefers-reduced-motion:reduce){.release-v282 .map-route{animation:none;stroke-dashoffset:0}}

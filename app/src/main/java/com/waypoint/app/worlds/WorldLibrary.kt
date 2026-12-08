@@ -82,7 +82,7 @@ import androidx.compose.ui.unit.dp
         "New" -> world in newWorlds
         else -> true
     } }
-    Scaffold( containerColor = Ink, topBar = {
+    Scaffold( containerColor = MaterialTheme.colorScheme.background, topBar = {
         TopAppBar(title = { Text(stringResource(R.string.nav_worlds)) }, navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.quest_return_map)) } })
     }) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {

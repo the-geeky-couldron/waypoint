@@ -137,6 +137,7 @@ class MainActivity : AppCompatActivity() {
     }
     private val controller get()=(application as WaypointApplication).navigation
     private var openingAnimationVisible by mutableStateOf(false)
+    private var holidayThemeEnabled by mutableStateOf(true)
     private var destinationLaunch by mutableIntStateOf(0)
     private var foregroundEntry by mutableIntStateOf(0)
     private var questLaunch by mutableIntStateOf(0)
@@ -161,6 +162,7 @@ class MainActivity : AppCompatActivity() {
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState); enableEdgeToEdge()
+        holidayThemeEnabled = isHolidayThemeUserEnabled(this)
         val openedFromLauncher = savedInstanceState == null &&
             intent?.action == Intent.ACTION_MAIN &&
             intent?.categories?.contains(Intent.CATEGORY_LAUNCHER) == true
@@ -174,12 +176,20 @@ class MainActivity : AppCompatActivity() {
         if((savedInstanceState==null || restorePending && !controller.hasPendingNavigationImport()) && controller.handleNavigationIntent(intent)) destinationLaunch++
         setContent {
             MapThemeClock {
-                val state by controller.state.collectAsStateWithLifecycle()
-                LaunchedEffect(state.navigating) { if(state.navigating) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
-                Box(Modifier.fillMaxSize()) {
-                    WaypointApp(controller,state,destinationLaunch,foregroundEntry,questId,questLaunch,updateLaunch)
-                    if (openingAnimationVisible) {
-                        WaypointOpeningScreen(onFinished = { openingAnimationVisible = false })
+                HolidayThemeClock(userEnabled = holidayThemeEnabled) {
+                    val state by controller.state.collectAsStateWithLifecycle()
+                    LaunchedEffect(state.navigating) { if(state.navigating) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+                    Box(Modifier.fillMaxSize()) {
+                        WaypointApp(
+                            controller, state, destinationLaunch, foregroundEntry, questId, questLaunch, updateLaunch,
+                            onToggleHolidayTheme = { enabled ->
+                                holidayThemeEnabled = enabled
+                                setHolidayThemeUserEnabled(this@MainActivity, enabled)
+                            },
+                        )
+                        if (openingAnimationVisible) {
+                            WaypointOpeningScreen(onFinished = { openingAnimationVisible = false })
+                        }
                     }
                 }
             }
@@ -200,12 +210,12 @@ class MainActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
     }
     override fun onStart() { super.onStart();if(configurationRestartPending)configurationRestartPending=false else foregroundEntryCounter++;foregroundEntry=foregroundEntryCounter;getSystemService(DisplayManager::class.java).registerDisplayListener(displayListener,null); updateDisplayRotation(); controller.setVisible(true);(application as WaypointApplication).updater.checkOnLaunch();(application as WaypointApplication).quests.refresh() }
-    override fun onStop() { configurationRestartPending=isChangingConfigurations;getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener);controller.setVisible(false); super.onStop() }
+    override fun onStop() { configurationRestartPending=isChangingConfigurations;getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener);controller.setVisible(false); val navState=controller.state.value; HolidayIconManager.syncAndSchedule(applicationContext,navigating=navState.navigating,carConnected=navState.carConnected); super.onStop() }
 }
 
 @OptIn(ExperimentalMaterial3Api::class,ExperimentalSharedTransitionApi::class)
 @Composable
-fun WaypointApp(controller: NavigationController,state: NavState,destinationLaunch:Int=0,foregroundEntry:Int=0,openQuestId:String?=null,questLaunch:Int=0,updateLaunch:Int=0) {
+fun WaypointApp(controller: NavigationController,state: NavState,destinationLaunch:Int=0,foregroundEntry:Int=0,openQuestId:String?=null,questLaunch:Int=0,updateLaunch:Int=0,onToggleHolidayTheme:(Boolean)->Unit={}) {
     val context=LocalContext.current
     val carSettingsUnavailable=stringResource(R.string.car_settings_unavailable)
     val application=context.applicationContext as WaypointApplication
@@ -369,9 +379,14 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
         tab==0 && !search && !nearbyOpen && !settings && !steps
     val showUpdatePrompt=pendingRelease!=null && !updatePromptDismissed && !whatsNewVisible && !welcomeVisible && !state.navigating && state.selected==null && state.pendingSharedDestination==null &&
         tab==0 && !search && !nearbyOpen && !settings && !steps
-    MaterialTheme(colorScheme=darkColorScheme(primary=WaypointColors.accent,onPrimary=Ink,primaryContainer=WaypointColors.accent.copy(alpha=0.18f),onPrimaryContainer=WaypointColors.accent,
-        background=Ink,surface=Ink,surfaceVariant=Panel,onSurface=Cream,onSurfaceVariant=Muted,outline=Color(0xFF51594B),secondary=WaypointColors.accent,
-        secondaryContainer=WaypointColors.accent.copy(alpha=.18f),onSecondaryContainer=Cream),typography=AppTypography) {
+    val holiday=LocalHolidayTheme.current
+    val holidayPalette=holiday.palette
+    val shellBg=if(holiday.isActive)holidayPalette.page else Ink
+    val shellPanel=if(holiday.isActive)holidayPalette.surface else Panel
+    val shellAccent=holidayPalette.accent
+    MaterialTheme(colorScheme=darkColorScheme(primary=shellAccent,onPrimary=shellBg,primaryContainer=shellAccent.copy(alpha=0.18f),onPrimaryContainer=shellAccent,
+        background=shellBg,surface=shellBg,surfaceVariant=shellPanel,onSurface=holidayPalette.paper,onSurfaceVariant=holidayPalette.muted,outline=holidayPalette.outline,secondary=shellAccent,
+        secondaryContainer=shellAccent.copy(alpha=.18f),onSecondaryContainer=holidayPalette.paper),typography=AppTypography) {
         UpdateAlertPermissions(application.updateAlerts,ready=!welcomeVisible && !showWhatsNew && !showUpdatePrompt && !settings && !search && tab==0 && !state.navigating && !state.carConnected && state.pendingSharedDestination==null)
         BackHandler(offlineAreaPicking || search || nearbyOpen || settings || steps || tab!=0 || (!welcomeVisible && state.selected!=null)) {
             when {
@@ -387,7 +402,7 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
         }
         LaunchedEffect(state.message) { state.message?.let{snackbar.showSnackbar(it);controller.dismissMessage()} }
         CompositionLocalProvider(LocalPageSystemBarSurface provides { pageSystemBarSurface=it }) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(Ink)) {
+        BoxWithConstraints(Modifier.fillMaxSize().background(shellBg)) {
             val wide=maxWidth>=600.dp
             val landscape=maxWidth>maxHeight
             val compactHeight=maxHeight<500.dp
@@ -433,8 +448,8 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                 (!adaptivePreview || sidePreview) &&
                 (state.selected==null || scaleInsets!=null || state.navigating && landscape)
             Row(Modifier.fillMaxSize()) {
-                if(wide && !state.navigating && !welcomeVisible) NavigationRail(containerColor=Ink,modifier=Modifier.statusBarsPadding()) {
-                    if(!compactHeight) { Spacer(Modifier.height(16.dp));Icon(Icons.Default.Navigation,"Waypoint",tint=WaypointColors.accent);Spacer(Modifier.height(32.dp)) }
+                if(wide && !state.navigating && !welcomeVisible) NavigationRail(containerColor=shellBg,modifier=Modifier.statusBarsPadding()) {
+                    if(!compactHeight) { Spacer(Modifier.height(16.dp));Icon(Icons.Default.Navigation,"Waypoint",tint=shellAccent);Spacer(Modifier.height(32.dp)) }
                     listOf(stringResource(R.string.nav_map) to Icons.Default.Map,stringResource(R.string.nav_worlds) to Icons.Default.Layers,stringResource(R.string.nav_saved) to Icons.Default.BookmarkBorder,stringResource(R.string.nav_quests) to Icons.Default.Assignment).forEachIndexed { i,(name,icon)->
                         val artworkIcon=when(i) { 1 -> R.drawable.waypoint_worlds; 2 -> R.drawable.waypoint_bookmark; else -> null }
                         NavigationRailItem(selected=tab==i,onClick={selectTab(i)},icon={
@@ -632,6 +647,12 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                     }
                 }
             }
+            if (holiday.isActive && !state.navigating && !state.carConnected) {
+                HolidayAmbientOverlay(
+                    phase = holiday.effectivePhase,
+                    intensity = if (tab == 0 && !welcomeVisible && !search && !settings) 0.72f else 1f,
+                )
+            }
             pageSystemBarSurface?.let { surface ->
                 Box(Modifier.align(Alignment.TopStart).fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(surface))
             }
@@ -642,7 +663,7 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                 allowed=!welcomeVisible && !state.navigating && !state.carConnected && state.selected==null && !search && !settings && !showWhatsNew && state.pendingSharedDestination==null,
                 onOpen={tab=3})
         }
-        if(settings) ModalBottomSheet(onDismissRequest={feedbackOpen=false;settings=false;offlineMapsPage=false},containerColor=Ink) {
+        if(settings) ModalBottomSheet(onDismissRequest={feedbackOpen=false;settings=false;offlineMapsPage=false},containerColor=shellBg) {
             if(feedbackOpen) {
                 FeedbackSheet(state.world,onBack={feedbackOpen=false},onLeaveApp={feedbackOpen=false;settings=false})
             } else if(offlineMapsPage) {
@@ -662,15 +683,23 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
             } else {
             Column(Modifier.padding(horizontal=24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(16.dp)) {
                 Text(stringResource(R.string.settings_title),style=MaterialTheme.typography.headlineLarge)
+                HolidayGarlandDivider(holiday.effectivePhase)
                 LanguageSettings()
+                if (holiday.isWindowOpen) {
+                    SettingRow(
+                        stringResource(R.string.settings_holiday_theme),
+                        stringResource(R.string.settings_holiday_theme_summary),
+                        holiday.userEnabled,
+                    ) { onToggleHolidayTheme(!holiday.userEnabled) }
+                }
                 UpdatePanel((context.applicationContext as WaypointApplication).updater, state.navigating)
                 ListItem(
                     headlineContent={Text(stringResource(R.string.settings_offline_maps))},
                     supportingContent={Text(stringResource(R.string.settings_offline_maps_summary,offlineMapState.regions.size))},
-                    leadingContent={Icon(Icons.Default.Download,null,tint=WaypointColors.accent)},
+                    leadingContent={Icon(Icons.Default.Download,null,tint=shellAccent)},
                     trailingContent={Icon(Icons.AutoMirrored.Filled.ArrowForward,null,tint=Muted)},
                     modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { offlineMapsPage=true },
-                    colors=ListItemDefaults.colors(containerColor=Panel,headlineColor=Cream,supportingColor=Muted),
+                    colors=ListItemDefaults.colors(containerColor=shellPanel,headlineColor=holidayPalette.paper,supportingColor=holidayPalette.muted),
                 )
                 HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
                 SettingRow(stringResource(R.string.settings_voice),stringResource(R.string.settings_voice_summary),state.voice,controller::toggleVoice)
@@ -712,7 +741,7 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                 Text(stringResource(R.string.settings_location_sensors),style=MaterialTheme.typography.titleMedium)
                 Text(state.locationProvider,style=MaterialTheme.typography.bodyMedium)
                 Text(state.sensorDescription,style=MaterialTheme.typography.bodySmall,color=Muted)
-                Text(state.headingStatus,style=MaterialTheme.typography.bodySmall,color=if(state.headingReliable)WaypointColors.accent else Color(0xFFFFCF89))
+                Text(state.headingStatus,style=MaterialTheme.typography.bodySmall,color=if(state.headingReliable)shellAccent else Color(0xFFFFCF89))
                 if(state.fix!=null)Text(stringResource(R.string.settings_accuracy,state.accuracy.roundToInt()),style=MaterialTheme.typography.bodySmall,color=Muted)
                 state.satellitesVisible?.let{Text(stringResource(R.string.settings_satellites,state.satellitesUsed ?: 0,it),style=MaterialTheme.typography.bodySmall,color=Muted)}
                 Text(state.gpsStatus,style=MaterialTheme.typography.bodyMedium,color=Muted)
@@ -723,7 +752,7 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                 FeedbackSettingsRow(onClick={feedbackOpen=true})
                 CommunitySettingsRow()
                 KoFiSettingsRow()
-                Text("WAYPOINT",style=MaterialTheme.typography.headlineMedium,color=WaypointColors.accent)
+                Text("WAYPOINT",style=MaterialTheme.typography.headlineMedium,color=shellAccent)
                 Text(stringResource(R.string.about_made_in),style=MaterialTheme.typography.bodySmall,color=Muted)
                 Text(stringResource(R.string.about_open_source),style=MaterialTheme.typography.bodyMedium)
                 Text(stringResource(R.string.about_services),style=MaterialTheme.typography.bodySmall,color=Muted)
@@ -874,17 +903,18 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
     var previewVolume by remember(volumePercent) { mutableIntStateOf(volumePercent) }
     val title=stringResource(R.string.settings_voice_volume)
     val valueDescription=stringResource(R.string.settings_voice_volume_value,previewVolume)
+    val accent=MaterialTheme.colorScheme.primary
     Surface(
         modifier=Modifier.fillMaxWidth(),
-        color=Panel,
+        color=MaterialTheme.colorScheme.surfaceVariant,
         shape=RoundedCornerShape(16.dp),
     ) {
         Column(Modifier.padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically) {
-                Icon(Icons.AutoMirrored.Filled.VolumeUp,null,tint=WaypointColors.accent)
+                Icon(Icons.AutoMirrored.Filled.VolumeUp,null,tint=accent)
                 Spacer(Modifier.width(12.dp))
                 Text(title,modifier=Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
-                Text(valueDescription,style=MaterialTheme.typography.titleSmall,color=WaypointColors.accent)
+                Text(valueDescription,style=MaterialTheme.typography.titleSmall,color=accent)
             }
             Slider(
                 value=previewVolume.toFloat(),
@@ -897,8 +927,8 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                     stateDescription=valueDescription
                 },
                 colors=SliderDefaults.colors(
-                    thumbColor=WaypointColors.accent,
-                    activeTrackColor=WaypointColors.accent,
+                    thumbColor=accent,
+                    activeTrackColor=accent,
                     inactiveTrackColor=Muted.copy(alpha=.35f),
                 ),
             )

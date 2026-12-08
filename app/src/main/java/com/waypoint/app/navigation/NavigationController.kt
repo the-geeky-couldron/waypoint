@@ -111,6 +111,7 @@ class WaypointApplication : Application() {
         if (appPrefs.all.isEmpty()) appPrefs.edit().putInt("whatsNewShownVersion", BuildConfig.VERSION_CODE).apply()
         MapGlyphs.install(this)
         updateAlerts.schedule()
+        HolidayIconManager.syncAndSchedule(this)
     }
     // Older builds did not record which notes were read; show their full published history once.
     private fun lastNotesVersion(): Int = appPrefs.getInt("whatsNewShownVersion", 0)

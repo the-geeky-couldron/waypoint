@@ -1,21 +1,17 @@
-# Waypoint 2.8.1
+# Waypoint 2.8.2
 
-This update adds English and French language selection, an in-app navigation voice volume slider, and clearer speed-limit notes.
+This seasonal update adds an auto-expiring Christmas and New Year 2027 theme for Waypoint’s launcher icon and app shell, and speeds up the GitHub Actions build pipeline.
 
-## Choose English or French in Settings
+## Festive Christmas and New Year 2027 theme
 
-- Switch between **English** and **Français** in Settings using Android’s native per-app language support.
-- Your language stays saved across restarts and compatible in-place updates without an account or network service; uninstalling or clearing app data resets it.
-- French resources cover Settings, 3D cursor options, map controls, search, the world catalogue, saved places, quests, **Your journey**, onboarding, offline maps, nearby places, transit planning, route previews, feedback links, update dialogs and Android Auto strings. Some sensor, error and notification messages, release notes and provider-supplied names or route text can still appear in English.
+- **Festive adaptive icon:** Waypoint’s launcher icon adds a Santa hat, champagne-gold route and brackets, holly berries, winter snowfall, and New Year starbursts, with a matching monochrome layer for Material You.
+- **Two-phase seasonal visuals:** Non-world app surfaces (the opening screen, onboarding, Settings, Worlds and Saved) shift from evergreen, holly crimson and soft snow for Christmas to midnight evergreen and rising champagne-gold sparkles for New Year 2027 starting `2026-12-27 00:00 GMT`.
+- **Safe on the road:** All 38 game worlds’ maps stay unaltered, ambient snowfall is never shown during active navigation or on Android Auto, reduced-motion settings are honored, and particle counts scale down on low-RAM devices.
+- **Auto-disappears on 2 January 2027 at 00:00 GMT:** Both the festive icon and in-app visuals automatically revert to standard Waypoint at `2027-01-02T00:00:00Z` using your device’s UTC clock, with no network check or app update required.
+- **Temporary Settings toggle:** Switch **Holiday theme** off at any time in Settings; the toggle itself disappears automatically after `2027-01-02 00:00 GMT`.
 
-## Adjust navigation voice volume separately
+## Faster GitHub Actions CI
 
-- A saved **Voice volume** slider in Settings adjusts processed synthesized speech and recorded guidance clips from 0% to 100% in 10% steps without changing music or device volume.
-- Plain Android text-to-speech, used for standard instructions and fallback speech, does not yet support this slider.
-- Car guidance on the phone continues to show your current speed and the posted limit wherever OpenStreetMap provides a usable `maxspeed` tag.
-
-## Credits for the features
-
-Thank you to **Suussonic**, who opened [PR #99](https://github.com/the-geeky-couldron/waypoint/pull/99) for English/French localization and [PR #108](https://github.com/the-geeky-couldron/waypoint/pull/108) for the in-app navigation voice volume control.
+- Parallelized independent verification, build, release-preflight and emulator jobs immediately after repository checks, enabled Gradle build caching and 4-worker parallelism on non-signing jobs, disabled emulator animations during instrumentation smoke tests, and tightened release pickup polling. Signing remains strictly gated after all checks pass with caching disabled.
 
 Compatible updates preserve saved places, quests and settings.

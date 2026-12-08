@@ -34,9 +34,31 @@ assert has_intent("android.intent.action.NAVIGATE", "android.intent.category.DEF
 assert has_intent("android.intent.action.MAIN", "android.intent.category.APP_MAPS"), "Maps selector entry missing"
 assert has_intent("android.intent.action.SEND", "android.intent.category.DEFAULT"), "Shared text entry missing"
 assert has_intent("android.intent.action.PROCESS_TEXT", "android.intent.category.DEFAULT"), "Selected text entry missing"
+aliases = app.findall("activity-alias")
+alias_names = {a.get(android + "name") for a in aliases}
+assert alias_names == {
+    "com.waypoint.app.MainActivityDefault",
+    "com.waypoint.app.MainActivityHoliday",
+}, "Launcher aliases must stay limited to default and seasonal entries"
+for alias in aliases:
+    assert alias.get(android + "targetActivity") == "com.waypoint.app.MainActivity", "Launcher alias must target MainActivity"
+    assert alias.get(android + "exported") == "true", "Launcher alias must remain launchable"
+    filters = alias.findall("intent-filter")
+    assert len(filters) == 1, "Launcher alias must expose only the launcher filter"
+    actions = {a.get(android + "name") for a in filters[0].findall("action")}
+    categories = {c.get(android + "name") for c in filters[0].findall("category")}
+    assert actions == {"android.intent.action.MAIN"} and categories == {"android.intent.category.LAUNCHER"}, "Launcher alias filter drifted"
 receivers = app.findall("receiver")
 quest_receiver = next(r for r in receivers if r.get(android + "name") == "com.waypoint.app.QuestAlarmReceiver")
 assert quest_receiver.get(android + "exported") == "false", "Quest actions must stay app-private"
+holiday_receiver = next(r for r in receivers if r.get(android + "name") == "com.waypoint.app.HolidayThemeReceiver")
+assert holiday_receiver.get(android + "exported") == "false", "Holiday theme receiver must stay app-private"
+app_receivers = [r for r in receivers if r.get(android + "name", "").startswith("com.waypoint.app.")]
+assert all(r.get(android + "exported") == "false" for r in app_receivers), "Unexpected app receiver became exported"
+assert all(
+    r.get(android + "exported") == "false" or r.get(android + "name") == "androidx.profileinstaller.ProfileInstallReceiver"
+    for r in receivers
+), "Unexpected external receiver became exported"
 rules = ET.parse("app/src/main/res/xml/data_extraction_rules.xml").getroot()
 for policy in ("cloud-backup", "device-transfer"):
     exclusions = {(item.get("domain"), item.get("path")) for item in rules.find(policy).findall("exclude")}

@@ -4,6 +4,12 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 
 ## Unreleased
 
+## 2.8.2
+
+- Added an auto-expiring Christmas and New Year 2027 launcher icon (`@mipmap/ic_launcher_holiday`) featuring Waypoint's navigation arrow with a Santa hat, champagne-gold route and brackets, holly berries, winter snow, and New Year starbursts, plus a matching Material You monochrome layer.
+- Added a two-phase seasonal app-shell theme (Christmas evergreen/crimson/snow shifting to New Year 2027 midnight evergreen/champagne-gold sparkles on `2026-12-27 00:00 GMT`) with a temporary **Holiday theme** opt-out switch in Settings. Both the icon, visuals, and Settings toggle disappear automatically at `2027-01-02T00:00:00Z` (2 January 2027, 00:00 GMT) using the device's UTC clock, while active navigation and Android Auto stay unobstructed.
+- Sped up GitHub Actions CI startup and wall-clock time by launching independent verification, build, release-preflight, and emulator jobs in parallel after repository integrity checks, enabling Gradle build caching and 4-worker parallelism on non-signing jobs, disabling emulator animations during instrumentation checks, and tightening release polling.
+
 ## 2.8.1
 
 - Added English and French language selection in Settings using Android's per-app language support (`values/`, `values-en-rGB/`, `values-fr/` and `locales_config.xml`). The choice persists across restarts and compatible in-place updates without an account or network service, covering Settings, 3D cursor options, map controls, search, the world catalogue, saved places, quests, Your journey, onboarding, offline maps, nearby places, transit planning, route previews, feedback links, update dialogs and Android Auto strings.

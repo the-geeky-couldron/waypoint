@@ -25,7 +25,7 @@ internal fun savedPlaceName(value: String): String? = value.trim().takeIf {
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
     var label by rememberSaveable { mutableStateOf("") }
     var error by rememberSaveable { mutableStateOf(false) }
-    LazyColumn(Modifier.fillMaxSize().background(Ink).statusBarsPadding(), contentPadding = PaddingValues(vertical = 24.dp)) {
+    LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding(), contentPadding = PaddingValues(vertical = 24.dp)) {
         item {
             Text(stringResource(R.string.search_your_places), style = MaterialTheme.typography.displayMedium, modifier = Modifier.padding(horizontal = 24.dp))
             Text(stringResource(R.string.saved_intro),
@@ -34,7 +34,7 @@ internal fun savedPlaceName(value: String): String? = value.trim().takeIf {
         if (state.saved.isEmpty()) item { Column(Modifier.fillMaxWidth().padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Spacer(Modifier.height(36.dp))
-            Icon(painterResource(R.drawable.waypoint_bookmark), null, tint = WaypointColors.accent, modifier = Modifier.size(48.dp))
+            Icon(painterResource(R.drawable.waypoint_bookmark), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
             Text(stringResource(R.string.saved_empty_title), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(R.string.saved_empty), color = Muted, style = MaterialTheme.typography.bodyMedium)
             Button(onClick = onSearch) { Text(stringResource(R.string.saved_find)) }

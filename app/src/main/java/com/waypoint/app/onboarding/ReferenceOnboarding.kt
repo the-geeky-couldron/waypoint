@@ -255,10 +255,14 @@ fun ReferenceOnboarding(
     }
 }
 
-private fun introBackground(): Brush = Brush.verticalGradient(
-    0f to WaypointColors.surface, .26f to WaypointColors.surfaceDeep,
-    .58f to WaypointColors.page, 1f to WaypointColors.page,
-)
+@Composable
+private fun introBackground(): Brush {
+    val palette = LocalHolidayTheme.current.palette
+    return Brush.verticalGradient(
+        0f to palette.surface, .26f to palette.surfaceDeep,
+        .58f to palette.page, 1f to palette.page,
+    )
+}
 
 @Composable
 private fun IntroStoryPage(
@@ -266,6 +270,7 @@ private fun IntroStoryPage(
     onContinue: () -> Unit,
     onChooseWorld: () -> Unit,
 ) {
+    val holidayPage = LocalHolidayTheme.current.palette.page
     BoxWithConstraints(Modifier.fillMaxSize().background(introBackground())) {
         val heroHeight = maxHeight * .75f
         val titleScale = when {
@@ -279,8 +284,8 @@ private fun IntroStoryPage(
         }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
             0f to Color.Transparent, .50f to Color.Transparent,
-            .70f to introBlack.copy(alpha = .55f), .76f to introBlack,
-            1f to WaypointColors.page,
+            .70f to holidayPage.copy(alpha = .55f), .76f to holidayPage,
+            1f to holidayPage,
         )))
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth()

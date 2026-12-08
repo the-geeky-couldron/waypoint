@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
@@ -67,18 +68,31 @@ internal fun WaypointOpeningScreen(onFinished: () -> Unit) {
         onFinished()
     }
 
+    val holiday = LocalHolidayTheme.current
+    val palette = holiday.palette
     val logoReveal = (progress.value / 0.24f).coerceIn(0f, 1f)
     val progressLabel = when {
         progress.value < 0.55f -> "Preparing your map"
         progress.value < 0.92f -> "Finding your next route"
         else -> "Ready to explore"
     }
+    val tagline = when (holiday.effectivePhase) {
+        HolidayPhase.CHRISTMAS -> stringResource(R.string.holiday_greeting_christmas)
+        HolidayPhase.NEW_YEAR -> stringResource(R.string.holiday_greeting_new_year)
+        HolidayPhase.NONE -> "MAP YOUR NEXT QUEST"
+    }
+    val radialHighlight = when (holiday.effectivePhase) {
+        HolidayPhase.CHRISTMAS -> Color(0xFF1E3728)
+        HolidayPhase.NEW_YEAR -> Color(0xFF1B2B3D)
+        HolidayPhase.NONE -> Color(0xFF213020)
+    }
+    val emblemRes = if (holiday.isActive) R.drawable.ic_launcher_holiday_foreground else R.drawable.ic_launcher_foreground
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .graphicsLayer { alpha = overlayAlpha.value }
-            .background(WaypointColors.page)
+            .background(palette.page)
             .pointerInput(Unit) { detectTapGestures(onTap = {}) },
     ) {
         Canvas(Modifier.fillMaxSize()) {
@@ -86,14 +100,14 @@ internal fun WaypointOpeningScreen(onFinished: () -> Unit) {
             val h = size.height
             drawRect(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFF213020), WaypointColors.page.copy(alpha = 0f)),
+                    colors = listOf(radialHighlight, palette.page.copy(alpha = 0f)),
                     center = Offset(w * 0.5f, h * 0.44f),
                     radius = size.maxDimension * 0.72f,
                 ),
             )
 
             val street = Color(0xFF9AAD8D).copy(alpha = 0.10f)
-            val route = WaypointColors.accent.copy(alpha = 0.20f)
+            val route = palette.accent.copy(alpha = 0.22f)
             val line = Stroke(width = 1.25.dp.toPx(), cap = StrokeCap.Round)
             val routes = listOf(
                 Path().apply {
@@ -132,11 +146,14 @@ internal fun WaypointOpeningScreen(onFinished: () -> Unit) {
                     style = Stroke(width = 1.1.dp.toPx()),
                 )
                 drawCircle(
-                    color = WaypointColors.accent.copy(alpha = 0.48f),
+                    color = palette.accent.copy(alpha = 0.48f),
                     radius = 2.4.dp.toPx(),
                     center = center,
                 )
             }
+        }
+        if (holiday.isActive) {
+            HolidayAmbientOverlay(phase = holiday.effectivePhase, intensity = 0.95f)
         }
 
         Column(
@@ -156,18 +173,18 @@ internal fun WaypointOpeningScreen(onFinished: () -> Unit) {
                 modifier = Modifier
                     .size(124.dp)
                     .clip(CircleShape)
-                    .background(WaypointColors.surfaceDeep.copy(alpha = 0.92f))
-                    .border(1.dp, WaypointColors.accent.copy(alpha = 0.34f), CircleShape),
+                    .background(palette.surfaceDeep.copy(alpha = 0.92f))
+                    .border(1.dp, palette.accent.copy(alpha = 0.42f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
                     modifier = Modifier
                         .size(104.dp)
-                        .border(1.dp, WaypointColors.quiet.copy(alpha = 0.13f), CircleShape),
+                        .border(1.dp, palette.quiet.copy(alpha = 0.16f), CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(
-                        painter = painterResource(R.drawable.ic_launcher_foreground),
+                        painter = painterResource(emblemRes),
                         contentDescription = null,
                         modifier = Modifier.size(88.dp),
                     )
@@ -176,7 +193,7 @@ internal fun WaypointOpeningScreen(onFinished: () -> Unit) {
             Spacer(Modifier.height(22.dp))
             Text(
                 text = "WAYPOINT",
-                color = WaypointColors.paper,
+                color = palette.paper,
                 fontFamily = DisplayFont,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
@@ -185,8 +202,8 @@ internal fun WaypointOpeningScreen(onFinished: () -> Unit) {
             )
             Spacer(Modifier.height(5.dp))
             Text(
-                text = "MAP YOUR NEXT QUEST",
-                color = WaypointColors.muted.copy(alpha = 0.82f),
+                text = tagline,
+                color = if (holiday.isActive) palette.accent.copy(alpha = 0.92f) else palette.muted.copy(alpha = 0.82f),
                 fontSize = TypeScale.Caption,
                 fontWeight = FontWeight.Medium,
                 letterSpacing = 2.0.sp,
@@ -205,7 +222,7 @@ internal fun WaypointOpeningScreen(onFinished: () -> Unit) {
         ) {
             Text(
                 text = progressLabel,
-                color = WaypointColors.quiet,
+                color = palette.quiet,
                 fontSize = 12.sp,
                 letterSpacing = 0.2.sp,
                 textAlign = TextAlign.Center,
@@ -216,7 +233,7 @@ internal fun WaypointOpeningScreen(onFinished: () -> Unit) {
                     .fillMaxWidth()
                     .height(7.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(WaypointColors.paper.copy(alpha = 0.12f))
+                    .background(palette.paper.copy(alpha = 0.12f))
                     .semantics {
                         progressBarRangeInfo = ProgressBarRangeInfo(progress.value, 0f..1f)
                     },
@@ -228,7 +245,7 @@ internal fun WaypointOpeningScreen(onFinished: () -> Unit) {
                         .clip(RoundedCornerShape(50))
                         .background(
                             Brush.horizontalGradient(
-                                listOf(WaypointColors.accent, WaypointColors.accentHover),
+                                listOf(palette.accent, palette.accentHover),
                             ),
                         ),
                 )
