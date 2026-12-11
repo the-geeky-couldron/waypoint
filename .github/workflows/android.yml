@@ -188,8 +188,8 @@ jobs:
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       - name: Install Android platform
         run: |
-          if [ ! -d "$ANDROID_HOME/platforms/android-37.0" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
-            sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+          if [ ! -d "$ANDROID_HOME/platforms/android-37.2" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+            sdkmanager 'platforms;android-37.2' 'build-tools;36.0.0'
           fi
       - name: Build debug APK
         run: ./gradlew --no-daemon :app:assembleDebug
@@ -224,8 +224,8 @@ jobs:
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       - name: Install Android platform
         run: |
-          if [ ! -d "$ANDROID_HOME/platforms/android-37.0" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
-            sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+          if [ ! -d "$ANDROID_HOME/platforms/android-37.2" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+            sdkmanager 'platforms;android-37.2' 'build-tools;36.0.0'
           fi
       - name: Run JVM regression tests
         run: ./gradlew --no-daemon :app:testDebugUnitTest
@@ -259,8 +259,8 @@ jobs:
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       - name: Install Android platform
         run: |
-          if [ ! -d "$ANDROID_HOME/platforms/android-37.0" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
-            sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+          if [ ! -d "$ANDROID_HOME/platforms/android-37.2" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+            sdkmanager 'platforms;android-37.2' 'build-tools;36.0.0'
           fi
       - name: Run Android lint
         run: ./gradlew --no-daemon :app:lintDebug
@@ -294,8 +294,8 @@ jobs:
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       - name: Install Android platform
         run: |
-          if [ ! -d "$ANDROID_HOME/platforms/android-37.0" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
-            sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+          if [ ! -d "$ANDROID_HOME/platforms/android-37.2" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+            sdkmanager 'platforms;android-37.2' 'build-tools;36.0.0'
           fi
       - name: Build release variant and run release tests and lint
         run: ./gradlew --no-daemon :app:assembleRelease :app:testReleaseUnitTest :app:lintRelease
@@ -338,8 +338,8 @@ jobs:
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       - name: Install Android platform
         run: |
-          if [ ! -d "$ANDROID_HOME/platforms/android-37.0" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
-            sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+          if [ ! -d "$ANDROID_HOME/platforms/android-37.2" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+            sdkmanager 'platforms;android-37.2' 'build-tools;36.0.0'
           fi
       - name: Enable emulator acceleration
         run: sudo chmod 666 /dev/kvm
@@ -390,8 +390,8 @@ jobs:
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       - name: Install Android platform
         run: |
-          if [ ! -d "$ANDROID_HOME/platforms/android-37.0" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
-            sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+          if [ ! -d "$ANDROID_HOME/platforms/android-37.2" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+            sdkmanager 'platforms;android-37.2' 'build-tools;36.0.0'
           fi
       - name: Check version and release notes
         run: python3 scripts/check_version.py

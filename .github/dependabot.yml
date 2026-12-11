@@ -1,9 +1,10 @@
-# GitHub reads this file from the default branch. Security PRs target main.
+# GitHub reads this file from the default branch. Version PRs target dev; security PRs target main.
 version: 2
 
 updates:
   - package-ecosystem: gradle
     directory: /
+    target-branch: "dev"
     schedule:
       interval: weekly
     cooldown:
@@ -18,6 +19,7 @@ updates:
     directories:
       - /tools/style-validation
       - /tools/waypoint-motion
+    target-branch: "dev"
     schedule:
       interval: weekly
     cooldown:
@@ -35,6 +37,7 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
+    target-branch: "dev"
     schedule:
       interval: weekly
     cooldown:
