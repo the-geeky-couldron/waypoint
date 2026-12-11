@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e1913" />
+    <meta name="description" content="Waypoint 2.8.3 adds adaptive map name sizing for phone and Android Auto screens, wider zoom-dependent Android Auto routes across all 38 worlds, an in-app KingInstaller sideloading guide, and toolchain updates." />
+    <link rel="icon" href="../images/waypoint-icon.png" type="image/png" />
+    <title>Waypoint 2.8.3 — Adaptive map labels, wider Android Auto routes and setup guide</title>
+    <link rel="stylesheet" href="../site.css?v=20261211-r1" />
+    <link rel="stylesheet" href="release.css?v=20261211-r1" />
+  </head>
+  <body class="release-page release-v283">
+    <a class="skip-link" href="#main-content">Skip to release notes</a>
+    <header class="release-nav">
+      <a class="release-brand" href="../index.html" aria-label="Waypoint home">
+        <img src="../images/waypoint-icon.png" width="38" height="38" alt="" />
+        <span>WAYPOINT</span>
+      </a>
+      <nav aria-label="Release navigation">
+        <a href="#adaptive-labels">Adaptive labels</a>
+        <a href="#android-auto">Android Auto</a>
+        <a href="#toolchain">Dependencies</a>
+        <a href="#credits">Credits</a>
+        <a class="release-nav-cta" href="https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.8.3">Get 2.8.3 <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="main-content" class="release-main">
+      <section class="release-hero" aria-labelledby="release-title">
+        <div class="hero-map" aria-hidden="true">
+          <svg viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice">
+            <path class="map-road" d="M-50 500 C180 500 160 350 310 350 S500 455 620 335 760 110 930 145 1070 390 1270 310" />
+            <path class="map-road" d="M-80 140 C160 160 175 300 360 300 S610 115 760 210 900 460 1080 440 1210 280 1300 250" />
+            <path class="map-route-halo" d="M-50 500 C180 500 160 350 310 350 S500 455 620 335 760 110 930 145 1070 390 1270 310" />
+            <path class="map-route" pathLength="1" d="M-50 500 C180 500 160 350 310 350 S500 455 620 335 760 110 930 145 1070 390 1270 310" />
+            <circle class="map-node" cx="310" cy="350" r="8" /><circle class="map-node" cx="620" cy="335" r="8" /><circle class="map-node" cx="930" cy="145" r="8" />
+          </svg>
+        </div>
+        <div class="hero-copy">
+          <p class="release-kicker">Waypoint · Release 2.8.3</p>
+          <h1 id="release-title">Readable streets.<br /><span>Clearer car routes.</span></h1>
+          <p class="release-lede">Waypoint 2.8.3 adds screen-aware map label sizing on phones and Android Auto, widens projected Android Auto routes across every world, adds an in-app KingInstaller + Shizuku sideloading guide, and brings the Android build toolchain up to date.</p>
+          <div class="hero-actions">
+            <a class="release-button" href="https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.8.3">Download Waypoint 2.8.3 <span aria-hidden="true">↗</span></a>
+            <a class="release-text-link" href="current.md">Read the Markdown notes <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="hero-stamp" aria-hidden="true"><span>WAYPOINT</span><strong>2.8.3</strong><span>RELEASE</span></div>
+      </section>
+
+      <section class="release-section" id="adaptive-labels" aria-labelledby="adaptive-title">
+        <div class="section-heading section-heading-split">
+          <div>
+            <p class="section-index">01 / MAP READABILITY</p>
+            <h2 id="adaptive-title">Adaptive map name size.</h2>
+          </div>
+          <p>Turn on <strong>Adaptive name size</strong> in Settings (English and French) and tune the saved <strong>Size adjustment</strong> slider from 0% to 100% (default 30%) to scale road, place and POI labels to each display’s dimensions.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <p class="feature-mark">PHONE &amp; CAR</p>
+            <h3>Updates live without style reloads.</h3>
+            <p>Each world’s original zoom-stop expressions are retained off the UI thread so adjusting strength or switching the option off restores original label sizes and collision rules cleanly, with zero compounding drift.</p>
+          </article>
+          <article class="feature-card feature-card-accent">
+            <p class="feature-mark">BALANCED OVERLAP</p>
+            <h3>More street names, intact place labels.</h3>
+            <p>Once enlargement reaches 1.15×, road labels allow overlap while ignoring placement blocking so dense intersections keep street names visible without suppressing city or region labels.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="release-section" id="android-auto" aria-labelledby="aa-title">
+        <div class="section-heading section-heading-split">
+          <div>
+            <p class="section-index">02 / ANDROID AUTO</p>
+            <h2 id="aa-title">Wider Android Auto routes and setup guide.</h2>
+          </div>
+          <p>Selected navigation routes on Android Auto now use zoom-dependent stroke widths and contrasting day/night casings across all 38 worlds, matching the phone map regardless of the adaptive label toggle.</p>
+        </div>
+        <div class="route-note"><span class="route-note-line" aria-hidden="true"></span><p>When not connected to a car, <strong>Settings → Android Auto</strong> now includes a collapsible <strong>Sideloading setup (KingInstaller)</strong> disclosure (in English and French) explaining the unofficial KingInstaller + Shizuku workflow for stock Android phones and linking to the full device-specific guide.</p></div>
+      </section>
+
+      <section class="release-section" id="toolchain" aria-labelledby="toolchain-title">
+        <div class="section-heading section-heading-split">
+          <div>
+            <p class="section-index">03 / MAINTENANCE</p>
+            <h2 id="toolchain-title">Toolchain and dependency updates.</h2>
+          </div>
+          <p>Upgraded Gradle 9.9.3, AGP 9.5.3, Kotlin Compose 2.5.0, KSP 2.3.15, Android SDK Platform 37.2, Compose BOM 2026.12.00, MapLibre 13.8.0, Filament 1.81.0, Ferrostar 0.60.0, UIAutomator 2.4.1, style validation, motion and Discord bot tooling, and pinned GitHub Actions.</p>
+        </div>
+        <div class="route-note"><span class="route-note-line" aria-hidden="true"></span><p>Dependabot version-update PRs now target <code>dev</code> directly to match Waypoint’s branch-promotion workflow.</p></div>
+      </section>
+
+      <section class="release-section credits-section" id="credits" aria-labelledby="credits-title">
+        <div class="section-heading">
+          <p class="section-index">04 / COMMUNITY</p>
+          <h2 id="credits-title">Credits for this release.</h2>
+        </div>
+        <div class="credits-grid">
+          <div class="credit-group">
+            <h3>Pull requests</h3>
+            <ul class="credit-list">
+              <li><a href="https://github.com/the-geeky-couldron/waypoint/pull/115">PR #115</a><span><strong>Suussonic</strong> — contributed adaptive map label sizing and Android Auto route improvements.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="release-footer-cta" aria-labelledby="download-title">
+        <div>
+          <p class="section-index">WAYPOINT 2.8.3</p>
+          <h2 id="download-title">Clearer streets on every screen.</h2>
+          <p>All 38 map worlds stay included, with no ads or subscriptions.</p>
+        </div>
+        <a class="release-button" href="https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.8.3">Get the APK <span aria-hidden="true">↗</span></a>
+      </section>
+    </main>
+
+    <footer class="release-footer"><a href="../index.html">Waypoint</a><span>Made for the road ahead.</span><a href="https://github.com/the-geeky-couldron/waypoint">Source on GitHub <span aria-hidden="true">↗</span></a></footer>
+    <script src="release-motion.js" defer></script>
+  </body>
+</html>

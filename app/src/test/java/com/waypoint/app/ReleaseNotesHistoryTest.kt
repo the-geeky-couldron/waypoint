@@ -30,6 +30,10 @@ class ReleaseNotesHistoryTest {
             releaseNotesAfter(2_008_000, 2_008_002).map { it.asset })
         assertEquals(listOf("release-notes-2.8.2.md"),
             releaseNotesAfter(2_008_001, 2_008_002).map { it.asset })
+        assertEquals(listOf("release-notes-2.8.2.md", "release-notes-2.8.3.md"),
+            releaseNotesAfter(2_008_001, 2_008_003).map { it.asset })
+        assertEquals(listOf("release-notes-2.8.3.md"),
+            releaseNotesAfter(2_008_002, 2_008_003).map { it.asset })
         assertEquals(emptyList<String>(), releaseNotesAfter(2_005_000, 2_005_000).map { it.asset })
     }
 }

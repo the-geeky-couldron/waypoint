@@ -4,8 +4,13 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 
 ## Unreleased
 
-- Added an optional adaptive map name size for phone and Android Auto screens, with a saved strength slider and English and French settings. Enlarged road names can overlap to reduce labels disappearing due to collisions.
-- Widened the selected navigation route on Android Auto with zoom-dependent width and contrasting casing across all worlds.
+## 2.8.3
+
+- Added an optional **Adaptive name size** switch and saved **Size adjustment** slider (0%–100%, default 30%) in Settings in English and French, scaling road, place and POI map labels to phone and Android Auto display dimensions without reloading styles. Enlarged road names can overlap at ≥1.15× while preserving city/region placement.
+- Widened the selected navigation route on Android Auto with zoom-dependent width and contrasting day/night casing across all 38 worlds.
+- Added a collapsible in-app **Sideloading setup (KingInstaller)** guide in Settings → **Android Auto** (English and French) plus full device-specific instructions in README, docs and wiki for stock Android (including Shizuku mode on Pixel / Android 14–17 and OEM notes).
+- Updated Gradle (`9.9.3`), AGP (`9.5.3`), Kotlin Compose (`2.5.0`), KSP (`2.3.15`), Android SDK Platform `37.2`, Compose BOM (`2026.12.00`), AppCompat (`1.8.0`), MapLibre (`13.8.0`), Filament (`1.81.0`), Ferrostar (`0.60.0`), UIAutomator (`2.4.1`), `@maplibre/maplibre-gl-style-spec` (`27.1.0`), `tools/waypoint-motion` (`remotion` `4.0.547`, `eslint` `10.15.0`), `tools/waypoint-discord-bot` (`ws` `8.23.1`), pinned GitHub Actions, and configured Dependabot version PRs to target `dev`.
+- Credited **Suussonic**, who contributed adaptive map label sizing and Android Auto route improvements in [PR #115](https://github.com/the-geeky-couldron/waypoint/pull/115).
 
 ## 2.8.2
 

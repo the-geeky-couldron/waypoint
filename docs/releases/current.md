@@ -1,17 +1,24 @@
-# Waypoint 2.8.2
+# Waypoint 2.8.3
 
-This seasonal update adds an auto-expiring Christmas and New Year 2027 theme for Waypoint’s launcher icon and app shell, and speeds up the GitHub Actions build pipeline.
+This update adds adaptive map label sizing for phone and Android Auto displays, widens projected Android Auto navigation routes across every world, adds an in-app Android Auto sideloading guide for KingInstaller and Shizuku, and brings the build toolchain and dependencies up to date.
 
-## Festive Christmas and New Year 2027 theme
+## Adaptive map name size
 
-- **Festive adaptive icon:** Waypoint’s launcher icon adds a Santa hat, champagne-gold route and brackets, holly berries, winter snowfall, and New Year starbursts, with a matching monochrome layer for Material You.
-- **Two-phase seasonal visuals:** Non-world app surfaces (the opening screen, onboarding, Settings, Worlds and Saved) shift from evergreen, holly crimson and soft snow for Christmas to midnight evergreen and rising champagne-gold sparkles for New Year 2027 starting `2026-12-27 00:00 GMT`.
-- **Safe on the road:** All 38 game worlds’ maps stay unaltered, ambient snowfall is never shown during active navigation or on Android Auto, reduced-motion settings are honored, and particle counts scale down on low-RAM devices.
-- **Auto-disappears on 2 January 2027 at 00:00 GMT:** Both the festive icon and in-app visuals automatically revert to standard Waypoint at `2027-01-02T00:00:00Z` using your device’s UTC clock, with no network check or app update required.
-- **Temporary Settings toggle:** Switch **Holiday theme** off at any time in Settings; the toggle itself disappears automatically after `2027-01-02 00:00 GMT`.
+- **Optional screen-aware scaling:** Turn on **Adaptive name size** in Settings to scale road, place and POI names to the phone or Android Auto surface’s longest dimension in density-independent pixels, with a saved **Size adjustment** slider from 0% to 100% (default 30%) in English and French.
+- **Clearer street labels without hiding places:** Enlarged road names can overlap once scaling reaches 1.15× so fewer street names disappear in dense areas while allowing city and region labels to remain visible. Turning the setting off restores each world’s original label sizes and collision rules without reloading the style.
 
-## Faster GitHub Actions CI
+## Android Auto routes and setup guidance
 
-- Parallelized independent verification, build, release-preflight and emulator jobs immediately after repository checks, enabled Gradle build caching and 4-worker parallelism on non-signing jobs, disabled emulator animations during instrumentation smoke tests, and tightened release pickup polling. Signing remains strictly gated after all checks pass with caching disabled.
+- **Wider zoom-dependent routes across all 38 worlds:** The selected navigation route on Android Auto now scales smoothly with zoom and uses each world’s contrasting day/night route casing, matching the phone map regardless of the adaptive label setting.
+- **In-app sideloading guide:** When Android Auto is not connected, Settings → **Android Auto** now includes a collapsible **Sideloading setup (KingInstaller)** guide (in English and French) explaining the unofficial KingInstaller + Shizuku setup for stock Android phones and reminding users to reinstall updates through KingInstaller to preserve launcher visibility.
+
+## Toolchain and dependency updates
+
+- Updated Gradle (`9.9.3`), Android Gradle Plugin (`9.5.3`), Kotlin Compose (`2.5.0`), KSP (`2.3.15`), Android SDK Platform `37.2`, Compose BOM (`2026.12.00`), AppCompat (`1.8.0`), MapLibre (`13.8.0`), Filament (`1.81.0`, updated `clearColor` for `DoubleArray`), Ferrostar (`0.60.0`), UIAutomator (`2.4.1`), `@maplibre/maplibre-gl-style-spec` (`27.1.0`), motion/Discord tooling (`ws` `8.23.1`, Remotion `4.0.547`, ESLint `10.15.0`) and pinned GitHub Actions.
+- Updated `.github/dependabot.yml` so version-update PRs target `dev` directly.
+
+## Credits
+
+- **Suussonic** — contributed adaptive map label sizing and Android Auto route improvements in [PR #115](https://github.com/the-geeky-couldron/waypoint/pull/115).
 
 Compatible updates preserve saved places, quests and settings.

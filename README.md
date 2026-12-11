@@ -30,11 +30,11 @@
 
 ---
 
-## What's new in 2.8.2
+## What's new in 2.8.3
 
-- **Festive Christmas and New Year 2027 theme:** a seasonal adaptive launcher icon (with a Santa hat, champagne-gold accents, holly berries and starbursts) and a two-phase seasonal app shell shift smoothly from Christmas into New Year 2027 on 27 December 2026, while keeping all 38 map styles, active navigation and Android Auto completely unobstructed.
-- **Auto-disappears on 2 January 2027 at 00:00 GMT:** the festive launcher icon, visuals and temporary **Holiday theme** Settings toggle automatically disappear at `2027-01-02T00:00:00Z` using the device’s UTC clock—with no app update or network check required.
-- **Faster GitHub Actions CI:** parallelized build, release-preflight and emulator checks immediately after repository integrity checks, enabled Gradle caching and 4-worker parallelism on non-signing jobs, and kept signing strictly gated and cache-free.
+- **Adaptive map name size:** enable **Adaptive name size** in Settings (English and French) with a saved **Size adjustment** slider (0%–100%, default 30%) to scale road, place and POI labels to phone and Android Auto displays without reloading styles.
+- **Wider Android Auto routes and in-app sideload guide:** selected Android Auto routes now scale with zoom and use each world’s contrasting day/night casing across all 38 worlds, and Settings → **Android Auto** adds a collapsible **KingInstaller + Shizuku** sideloading guide when not connected.
+- **Updated toolchain and dependencies:** upgraded Gradle 9.9.3, AGP 9.5.3, Kotlin Compose 2.5.0, Android SDK Platform 37.2, Compose BOM 2026.12.00, MapLibre 13.8.0, Filament 1.81.0, Ferrostar 0.60.0, style/motion tooling and pinned GitHub Actions.
 
 [Full release notes →](docs/releases/current.html)
 
@@ -67,6 +67,7 @@ Waypoint began with 27 game-inspired map worlds and has grown to 38, alongside n
 | [2.8.0](https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.8.0) | Trevor navigation voice in Los Santos, steadier camera and cursor fixes |
 | [2.8.1](https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.8.1) | English and French localization and in-app navigation voice volume |
 | [2.8.2](https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.8.2) | Auto-expiring Christmas & New Year 2027 theme and faster CI |
+| [2.8.3](https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.8.3) | Adaptive map label sizing, wider Android Auto routes and KingInstaller setup guide |
 
 **[Follow every release and see APK download growth →](docs/milestones.html)** Counts on the journey page are GitHub download events, not unique people or active installs.
 
@@ -158,7 +159,27 @@ After the first run, Waypoint opens your last selected world.
 
 With a supported installation, connect your phone and open Waypoint from the car launcher. The projected map follows the world selected on your phone, with a full route line, turn cues and a camera that follows travel. Search or pick a saved destination on the car screen; shared destinations ask before Waypoint previews a route.
 
-**Launcher availability:** a GitHub-sideloaded APK may not appear in a real car’s launcher. Android requires a trusted distribution channel for Car App Library apps; its “Unknown sources” option does not cover Waypoint. [Android Auto setup and testing →](docs/guide.md#android-auto)
+**Launcher availability:** a plain GitHub-sideloaded APK will not appear in a real car’s launcher even with Android Auto’s **Unknown sources** enabled, because Android requires Play Store install attribution for Car App Library navigation apps. [Full Android Auto setup and device guide →](docs/guide.md#android-auto)
+
+<details>
+<summary><strong>Unofficial Android Auto sideload setup (KingInstaller — any Android device)</strong></summary>
+
+On stock Android phones without a Google Play testing channel, you can install `Waypoint.apk` with [KingInstaller](https://github.com/fcaronte/KingInstaller) so Android records `Installed by: com.android.vending` and `Requested by: com.google.android.packageinstaller` (no root required on most devices):
+
+1. **Uninstall any plain-sideloaded copy of Waypoint** first so Android creates a fresh install record. *(Note: uninstalling clears local saved places and quests.)*
+2. **Try Classic mode first (Android 10–13 / select OEMs):** open KingInstaller, pick `Waypoint.apk` and tap **Install**. Check KingInstaller’s result—if it reports **AA Compatible**, skip to step 5.
+3. **Use Shizuku mode (required on Pixel & Android 14–17, Samsung, Honor, Realme, Xiaomi/POCO/Redmi):**
+   - Install and start **Shizuku** (or **Shizuku-Next**) via **Developer options → Wireless debugging**.
+   - **Xiaomi / POCO / Redmi (MIUI/HyperOS):** also enable **Install via USB** and **USB debugging (Security settings)** in Developer options.
+   - **OnePlus / OPPO / Realme:** enable **Disable permission monitoring** in Developer options.
+   - In KingInstaller, switch to **Shizuku** mode (**Shizuku Trick**), grant Shizuku permission, and install `Waypoint.apk`.
+4. **Root fallback (if vendor restrictions block Shizuku):** enable **Root Trick** in KingInstaller (or use a root Play-UID installer).
+5. **Enable Waypoint in Android Auto:** force-stop **Android Auto**, open **Android Auto settings → Customize launcher**, and enable **Waypoint**.
+6. **Future updates:** install every Waypoint update through **KingInstaller** too. Using Waypoint’s built-in GitHub updater resets the install record and hides Waypoint from Android Auto again.
+
+*This is an unofficial third-party workaround—compatibility depends on your phone, ROM and future Android Auto updates. Plain `adb install -i com.android.vending` leaves `initiatingPackageName=com.android.shell`, which modern Android Auto rejects.*
+
+</details>
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/images/promo/android-auto-mobile.jpg" />
@@ -202,11 +223,11 @@ Android Auto keeps Google Maps available in the launcher. Open Waypoint there to
 
 Installed versions check for a newer stable GitHub release on foreground entry, at most once every 30 minutes; you can check manually in Settings at any time. If an update is available, an in-app prompt appears when the idle map is visible. Review the release notes, choose **Download update**, and confirm installation in Android.
 
-The APK is checked against its checksum, package, version and installed signing identity. Waypoint shows What’s New once after a compatible update and keeps saved places and settings. This source tree is **Waypoint 2.8.2**; see the [release notes](docs/releases/current.html) and [changelog](CHANGELOG.md).
+The APK is checked against its checksum, package, version and installed signing identity. Waypoint shows What’s New once after a compatible update and keeps saved places and settings. If you installed Waypoint via **KingInstaller** for Android Auto launcher visibility, install updates through KingInstaller too so Android preserves the install record. This source tree is **Waypoint 2.8.3**; see the [release notes](docs/releases/current.html) and [changelog](CHANGELOG.md).
 
 ## Build from source
 
-You need **JDK 17**, Android **SDK Platform 37.0** and **Build Tools 36.0.0**. Set `ANDROID_HOME` or put your SDK path in the ignored `local.properties` file.
+You need **JDK 17**, Android **SDK Platform 37.2** and **Build Tools 36.0.0**. Set `ANDROID_HOME` or put your SDK path in the ignored `local.properties` file.
 
 ```sh
 git clone https://github.com/the-geeky-couldron/waypoint.git
