@@ -547,6 +547,10 @@ Settings places the `LanguageSettings` control immediately below the heading. It
 
 The optional Adaptive name size switch in Settings (`SettingRow`) scales map labels according to the map surface's longest dimension in density-independent pixels. A slider appears beneath it to set the strength from 0% (original sizes) to 100%; the default is 30%. Both settings are saved. The scale is bounded and updates when the surface size changes; disabling it restores the original world label sizes and collision rules. Enlarged road names can overlap other labels to reduce collision-based omissions, so dense areas can be crowded; some names can still be omitted if the street geometry is too short. Phone POI names follow the same scale. The projected map uses its own surface dimensions and density. The selected Android Auto route uses a zoom-dependent stroke width and contrasting casing across all worlds regardless of this setting.
 
+### Android Auto setup disclosure
+
+When Android Auto is not connected, `AndroidAutoSettingsPanel` renders a collapsed-by-default inline `Surface` (`surfaceVariant`, `16dp` corners) directly below the launcher-eligibility note. Its minimum-48dp header row toggles an `AnimatedVisibility` step list for unofficial **KingInstaller + Shizuku** sideloading, with a rotating `ExpandMore` chevron, localized English/French copy, an in-app updater caveat, and a minimum-48dp `TextButton` opening `docs/guide.md#android-auto` (disabled during active navigation). It stays hidden while connected to keep Settings quiet during car sessions.
+
 ### Voice settings
 
 Settings places the optional Game-style voice switch immediately after Voice guidance. The labelled native switch uses the existing `SettingRow`: a weighted text column with Material `titleMedium` and `bodySmall`, followed by the switch whose semantic description repeats its title. The subtitle is “World-themed phrases and tone. Turn details stay clear.” The settings sheet remains vertically scrollable and retains native text scaling.

@@ -12,7 +12,21 @@ Waypoint projects the phone's selected world and navigation session to the Andro
 
 ## If Waypoint is missing
 
-A GitHub-sideloaded APK may be installable on a phone but absent from the car launcher and **Customize launcher**. Android's **Unknown sources** setting does not make an ineligible Car App Library app appear. The maintainer has not configured a Google Play Internal App Sharing or internal testing track for this project. Do not treat an APK reinstall or relaxed host certificate check as a fix.
+A plain GitHub-sideloaded APK works on a phone yet stays absent from the car launcher and **Customize launcher**. Android's **Unknown sources** setting does not make an ineligible Car App Library app appear. The maintainer has not configured a Google Play Internal App Sharing or internal testing track for this project. Do not treat a plain APK reinstall or relaxed host certificate check as a fix.
+
+### Unofficial sideload setup (KingInstaller + Shizuku)
+
+On stock Android phones without Google Play distribution, [KingInstaller](https://github.com/fcaronte/KingInstaller) can install `Waypoint.apk` with Play Store install attribution (`Installed by: com.android.vending` and `Requested by: com.google.android.packageinstaller`):
+
+1. Uninstall any plain-sideloaded Waypoint first so Android writes a fresh install record.
+2. Try KingInstaller's **Classic** mode on Android 10–13; on **Pixel / Android 14–17** and most modern OEMs (Samsung, Honor, Realme, Xiaomi/POCO/Redmi, OnePlus/OPPO), install and start **Shizuku** (or **Shizuku-Next**) via **Wireless debugging** and switch KingInstaller to **Shizuku** mode (**Shizuku Trick**).
+   - **Xiaomi / POCO / Redmi:** also enable **Install via USB** and **USB debugging (Security settings)** in Developer options.
+   - **OnePlus / OPPO / Realme:** enable **Disable permission monitoring** in Developer options.
+   - **Rooted devices (fallback):** enable **Root Trick** if vendor restrictions block Shizuku.
+3. Force-stop **Android Auto**, open **Android Auto → Customize launcher**, and enable **Waypoint**.
+4. Install future updates through **KingInstaller** as well—using Waypoint's built-in GitHub updater resets the install record and hides Waypoint from Android Auto again.
+
+This is a third-party user-side workaround and is not guaranteed across future Android Auto updates.
 
 The Desktop Head Unit (DHU) is the local development test path. A successful DHU session does not prove real-car distribution eligibility. Follow the [Android Auto setup and testing guide](https://github.com/the-geeky-couldron/waypoint/blob/dev/docs/guide.md#android-auto) and [maintainer checklist](https://github.com/the-geeky-couldron/waypoint/blob/dev/docs/releasing.md#android-auto-distribution-and-testing).
 

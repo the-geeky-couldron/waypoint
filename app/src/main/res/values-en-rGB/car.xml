@@ -33,6 +33,16 @@
     <string name="car_location_needed">Precise location needed</string>
     <string name="car_location_needed_detail">Allow location while parked before starting navigation.</string>
     <string name="car_distribution_explanation">Missing from the launcher? Real-car testing requires a trusted installation, such as a Google Play testing channel. Developer mode and Unknown sources alone do not enable Waypoint.</string>
+    <string name="car_sideload_guide_title">Sideloading setup (KingInstaller)</string>
+    <string name="car_sideload_guide_expanded">Expanded</string>
+    <string name="car_sideload_guide_collapsed">Collapsed</string>
+    <string name="car_sideload_guide_intro">On stock Android without Google Play distribution, KingInstaller with Shizuku can record the Play Store install attribution Android Auto expects (no root required on most devices):</string>
+    <string name="car_sideload_step_1">Uninstall any plain-sideloaded copy of Waypoint first so Android writes a fresh install record.</string>
+    <string name="car_sideload_step_2">Install and start Shizuku via Developer options → Wireless debugging (Classic mode may work without Shizuku on Android 10–13).</string>
+    <string name="car_sideload_step_3">In KingInstaller, switch to Shizuku mode (required on Pixel and Android 14–17), grant Shizuku permission, and install Waypoint.apk.</string>
+    <string name="car_sideload_step_4">Force-stop Android Auto, open Android Auto settings → Customise launcher, and enable Waypoint.</string>
+    <string name="car_sideload_guide_note">Unofficial third-party workaround: reinstall future updates through KingInstaller too, as using Waypoint’s in-app updater resets the install record. Compatibility depends on your phone and Android Auto updates.</string>
+    <string name="car_sideload_guide_link">Open full device guide</string>
     <string name="car_open_settings">Android Auto settings</string>
     <string name="car_location_settings">Manage location permission</string>
     <string name="car_settings_unavailable">Android Auto settings are unavailable. Check that Android Auto is installed and enabled on this phone.</string>

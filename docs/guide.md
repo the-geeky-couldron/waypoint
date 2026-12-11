@@ -45,19 +45,50 @@ do not make an ineligible installation appear in that list.
 
 ### If Waypoint is missing from the launcher
 
-Waypoint uses the Android for Cars App Library. A GitHub-sideloaded APK can work on the
-phone yet be absent from both the car launcher and **Customize launcher**. Android's
+Waypoint uses the Android for Cars App Library. A plain GitHub-sideloaded APK works on the
+phone yet stays absent from both the car launcher and **Customize launcher**. Android's
 **Unknown sources** developer option does not apply to Car App Library apps, so enabling
-it, reinstalling the same APK, or granting GPS permission does not establish eligibility.
+it, reinstalling the same APK normally, or granting GPS permission does not establish eligibility.
 
-For real-vehicle testing, Google documents installation through a trusted source, including
-Google Play Internal App Sharing or an Internal Test Track. Waypoint currently distributes
-its public APK through GitHub; a Play testing channel must be set up by the maintainer before
-that path is available. See [Android's real-vehicle testing requirements](https://developer.android.com/training/cars/testing#real-vehicles)
+For official real-vehicle distribution, Google documents installation through a trusted source,
+including Google Play Internal App Sharing or an Internal Test Track. See
+[Android's real-vehicle testing requirements](https://developer.android.com/training/cars/testing#real-vehicles)
 and the [maintainer testing checklist](releasing.md#android-auto-distribution-and-testing).
-The Desktop Head Unit remains the local development test path. A successful DHU test does
-not prove that a sideloaded release will be eligible in a real car. Host signature validation
+The Desktop Head Unit remains the local development test path. Host signature validation
 must remain enabled; changing it cannot make the launcher accept a distribution source.
+
+### Unofficial sideload setup for Android Auto (KingInstaller)
+
+Because Waypoint is currently distributed via GitHub Releases rather than Google Play, users
+on stock Android can optionally use [KingInstaller](https://github.com/fcaronte/KingInstaller)
+so Android records `installerPackageName=com.android.vending` and
+`initiatingPackageName=com.google.android.packageinstaller` (the two fields Android Auto's
+validator checks on Android 11–17). This is a user-side, third-party workaround and is not
+guaranteed across future Android Auto updates or non-Google ROMs such as GrapheneOS.
+
+1. **Uninstall any plain-sideloaded copy of Waypoint** first so Android writes a fresh install
+   record. *(Uninstalling clears local saved places and quests.)*
+2. **Step 1 — Classic mode (Android 10–13 / select OEMs):** open KingInstaller, select
+   `Waypoint.apk` and tap **Install** without enabling switches. If KingInstaller reports
+   **AA Compatible**, skip to step 5.
+3. **Step 2 — Shizuku mode (required on Pixel & Android 14–17, Samsung, Honor, Realme, Xiaomi/POCO/Redmi):**
+   - Install and start **Shizuku** (or **Shizuku-Next**) via **Developer options → Wireless debugging**.
+   - **Xiaomi / POCO / Redmi (MIUI/HyperOS):** also enable **Install via USB** and
+     **USB debugging (Security settings)** in Developer options.
+   - **OnePlus / OPPO / Realme:** enable **Disable permission monitoring** in Developer options.
+   - In KingInstaller, switch to **Shizuku** mode (**Shizuku Trick**), grant Shizuku permission,
+     and install `Waypoint.apk`.
+4. **Step 3 — Root fallback:** if heavy vendor restrictions block Shizuku on a rooted phone,
+   enable **Root Trick** in KingInstaller (or use a root installer that commits the session
+   as `com.android.vending`'s UID).
+5. **Verify and enable:** confirm KingInstaller shows `Installed by: com.android.vending` and
+   `Requested by: com.google.android.packageinstaller` (or check via
+   `adb shell dumpsys package com.waypoint.app | grep -E "installerPackageName|initiatingPackageName"`).
+   Force-stop **Android Auto**, open **Android Auto → Customize launcher**, and tick **Waypoint**.
+6. **Updating later:** install future releases through **KingInstaller** using the same mode.
+   Updating via Waypoint's built-in GitHub updater or a file manager overwrites the install
+   record and hides Waypoint from Android Auto again. Plain `adb install -i com.android.vending`
+   leaves `initiatingPackageName=com.android.shell`, which current Android Auto builds reject.
 
 ### Once Waypoint is visible
 
@@ -118,7 +149,7 @@ French coverage includes Settings, 3D cursor options, main map controls, search,
 
 ## Build
 
-Requires JDK 17, Android SDK Platform 37.0 and Build Tools 36.0.0. Open the project
+Requires JDK 17, Android SDK Platform 37.2 and Build Tools 36.0.0. Open the project
 in Android Studio or point `local.properties` to your SDK:
 
 ```properties
