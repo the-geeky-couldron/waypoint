@@ -4,6 +4,9 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 
 ## Unreleased
 
+- Added an optional adaptive map name size for phone and Android Auto screens, with a saved strength slider and English and French settings. Enlarged road names can overlap to reduce labels disappearing due to collisions.
+- Widened the selected navigation route on Android Auto with zoom-dependent width and contrasting casing across all worlds.
+
 ## 2.8.2
 
 - Added an auto-expiring Christmas and New Year 2027 launcher icon (`@mipmap/ic_launcher_holiday`) featuring Waypoint's navigation arrow with a Santa hat, champagne-gold route and brackets, holly berries, winter snow, and New Year starbursts, plus a matching Material You monochrome layer.

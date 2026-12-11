@@ -175,6 +175,7 @@ Android Auto keeps Google Maps available in the launcher. Open Waypoint there to
 
 - **Drive, cycle, ride or walk.** Choose a car, motorcycle, bicycle or walking route, then follow spoken turns, remaining distance and ETA.
 - **Take the route into the car.** Android Auto shows Waypoint's selected world, moving map, route and next turn. Search, saved destinations, route choices and map controls stay within the car's template UI.
+- **Make map names easier to read.** Turn on Adaptive name size in Settings and adjust its strength to scale map labels for the phone or Android Auto display. Enlarged road names can overlap in dense areas.
 - **Keep your bearings.** Locate recentres on your actual position; the map follows movement and can recalculate after a confirmed wrong turn. A 2D/3D control changes camera tilt without speed-based zoom shifting the chosen pitch.
 - **Find useful places.** Search destinations, drop a pin, and see world-specific blips for food, pubs, shops, schools, hospitals and other mapped places. Icons appear progressively as you zoom so dense streets stay legible.
 - **Pick up where you left off.** Save places, revisit recent destinations and switch worlds during a trip. Shared `geo:` and `google.navigation:` links ask for confirmation before Waypoint looks up or previews the imported destination.

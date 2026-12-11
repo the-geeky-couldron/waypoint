@@ -156,7 +156,7 @@ internal class WaypointCarScreen(context: CarContext): Screen(context), SurfaceC
         virtualDisplay=display
         try {
             val window=Presentation(carContext,display.display)
-            val view=WaypointCarLiveMap(window.context,overlay)
+            val view=WaypointCarLiveMap(window.context,overlay,surfaceDensity.toFloat())
             liveMap=view
             presentation=window.apply {
                 setContentView(view)

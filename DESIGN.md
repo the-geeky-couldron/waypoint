@@ -543,6 +543,10 @@ The Worlds picker and destination search use native outlined text fields. Destin
 
 Settings places the `LanguageSettings` control immediately below the heading. It renders a full-width 56dp-minimum rounded surface (`12dp`) using the panel background, the selected world’s accent for the globe icon, and a native Material dropdown listing **English** and **Français** with a checkmark on the active selection. Selecting a language calls `AppCompatDelegate.setApplicationLocales()` using Android’s per-app language configuration (`locales_config.xml`), persisting through Android on API 33+ and AndroidX `autoStoreLocales` on earlier versions. Resource directories (`values/`, `values-en-rGB/`, `values-fr/`) localize display labels without translating persisted identifiers, artwork keys, user-entered text or provider data.
 
+### Map name sizing
+
+The optional Adaptive name size switch in Settings (`SettingRow`) scales map labels according to the map surface's longest dimension in density-independent pixels. A slider appears beneath it to set the strength from 0% (original sizes) to 100%; the default is 30%. Both settings are saved. The scale is bounded and updates when the surface size changes; disabling it restores the original world label sizes and collision rules. Enlarged road names can overlap other labels to reduce collision-based omissions, so dense areas can be crowded; some names can still be omitted if the street geometry is too short. Phone POI names follow the same scale. The projected map uses its own surface dimensions and density. The selected Android Auto route uses a zoom-dependent stroke width and contrasting casing across all worlds regardless of this setting.
+
 ### Voice settings
 
 Settings places the optional Game-style voice switch immediately after Voice guidance. The labelled native switch uses the existing `SettingRow`: a weighted text column with Material `titleMedium` and `bodySmall`, followed by the switch whose semantic description repeats its title. The subtitle is “World-themed phrases and tone. Turn details stay clear.” The settings sheet remains vertically scrollable and retains native text scaling.

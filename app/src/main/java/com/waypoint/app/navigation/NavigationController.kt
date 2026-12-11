@@ -74,6 +74,8 @@ data class NavState(
     val gameVoice: Boolean = true,
     val imperial: Boolean = false,
     val hudSize: HudSize = HudSize.STANDARD,
+    val adaptiveNameSize: Boolean = false,
+    val adaptiveNameStrength: Int = DEFAULT_ADAPTIVE_NAME_STRENGTH,
     /** Null preserves the current world-specific placement. */
     val hudSide: HudSide? = null,
     val saved: List<Place> = emptyList(),
@@ -154,6 +156,8 @@ class NavigationController(private val app: Application, private val repository:
         voiceVolumePercent = prefs.getInt("voiceVolumePercent",VOICE_VOLUME_DEFAULT_PERCENT)
             .coerceIn(VOICE_VOLUME_MIN_PERCENT,VOICE_VOLUME_MAX_PERCENT),
         hudSize = hudSizeFromPreference(prefs.getString("hudSize",null)),
+        adaptiveNameSize = prefs.getBoolean("adaptiveNameSize",false),
+        adaptiveNameStrength = prefs.getInt("adaptiveNameStrength",DEFAULT_ADAPTIVE_NAME_STRENGTH).coerceIn(0,100),
         hudSide = hudSideFromPreference(prefs.getString("hudSide",null)),
         saved = readPlaces("saved"), recent = readPlaces("recent"),
         tilted = prefs.getBoolean("tilted",initialWorld.mapArt().tilt>0.0),
@@ -888,6 +892,15 @@ class NavigationController(private val app: Application, private val repository:
     fun setHudSize(size: HudSize) {
         _state.update { it.copy(hudSize = size) }
         prefs.edit().putString("hudSize", size.name).apply()
+    }
+    fun setAdaptiveNameSize(enabled: Boolean) {
+        prefs.edit().putBoolean("adaptiveNameSize",enabled).apply()
+        _state.update { it.copy(adaptiveNameSize=enabled) }
+    }
+    fun setAdaptiveNameStrength(strength: Int) {
+        require(strength in 0..100) { "Adaptive name strength must be between 0 and 100." }
+        prefs.edit().putInt("adaptiveNameStrength",strength).apply()
+        _state.update { it.copy(adaptiveNameStrength=strength) }
     }
     fun setHudSide(side: HudSide?) {
         _state.update { it.copy(hudSide = side) }
