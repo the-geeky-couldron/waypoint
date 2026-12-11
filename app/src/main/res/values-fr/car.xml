@@ -33,6 +33,16 @@
     <string name="car_location_needed">Localisation précise nécessaire</string>
     <string name="car_location_needed_detail">Autorisez la localisation à l’arrêt avant de démarrer la navigation.</string>
     <string name="car_distribution_explanation">L’application manque dans le lanceur ? Les essais en voiture nécessitent une installation reconnue, comme un canal de test Google Play. Le mode développeur et les sources inconnues ne suffisent pas à activer Waypoint.</string>
+    <string name="car_sideload_guide_title">Installation hors Play Store (KingInstaller)</string>
+    <string name="car_sideload_guide_expanded">Déplié</string>
+    <string name="car_sideload_guide_collapsed">Replié</string>
+    <string name="car_sideload_guide_intro">Sur Android sans distribution Google Play, KingInstaller avec Shizuku peut enregistrer la source d’installation attendue par Android Auto (sans root sur la plupart des téléphones) :</string>
+    <string name="car_sideload_step_1">Désinstallez d’abord toute version de Waypoint installée directement afin qu’Android crée un nouvel enregistrement d’installation.</string>
+    <string name="car_sideload_step_2">Installez et démarrez Shizuku via Options pour les développeurs → Débogage sans fil (le mode Classique peut suffire sur Android 10–13).</string>
+    <string name="car_sideload_step_3">Dans KingInstaller, passez en mode Shizuku (requis sur Pixel et Android 14–17), accordez l’autorisation Shizuku, puis installez Waypoint.apk.</string>
+    <string name="car_sideload_step_4">Forcer l’arrêt d’Android Auto, ouvrez Paramètres Android Auto → Personnaliser le lanceur, puis activez Waypoint.</string>
+    <string name="car_sideload_guide_note">Solution tierce non officielle : installez aussi les futures mises à jour via KingInstaller, car le programme de mise à jour intégré réinitialise la source d’installation. La compatibilité dépend de votre téléphone et des mises à jour d’Android Auto.</string>
+    <string name="car_sideload_guide_link">Ouvrir le guide complet par appareil</string>
     <string name="car_open_settings">Paramètres Android Auto</string>
     <string name="car_location_settings">Gérer l’autorisation de localisation</string>
     <string name="car_settings_unavailable">Les paramètres Android Auto sont indisponibles. Vérifiez qu’Android Auto est installé et activé sur ce téléphone.</string>

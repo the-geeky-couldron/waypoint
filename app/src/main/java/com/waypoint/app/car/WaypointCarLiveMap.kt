@@ -41,7 +41,11 @@ import org.maplibre.geojson.Point
 import kotlin.math.abs
 
 /** One GPU-backed MapLibre view owns the car map for the life of the projected Surface. */
-internal class WaypointCarLiveMap(context: Context, private val overlay: WaypointCarOverlay): FrameLayout(context) {
+internal class WaypointCarLiveMap(
+    context: Context,
+    private val overlay: WaypointCarOverlay,
+    private val surfaceDensity: Float=context.resources.displayMetrics.density,
+): FrameLayout(context) {
     private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
     private val motionFrameIntervalMillis=mapMotionFrameIntervalMillis(context)
     private val availableStyles by lazy(LazyThreadSafetyMode.NONE) { mapThemeStyleFiles(getContext()) }
@@ -56,9 +60,12 @@ internal class WaypointCarLiveMap(context: Context, private val overlay: Waypoin
     private var map: MapLibreMap?=null
     private var loadedStyleFile: String?=null
     private var requestedStyleFile: String?=null
+    private var styleNight=false
     private var nightWatcher: Job?=null
     private var styleEpoch=0
     private var styleReady=false
+    private var adaptiveLabels: AdaptiveMapLabels?=null
+    private var lastLabelScale: Float?=null
     private var state=NavState()
     private var camera=CameraPosition.Builder().target(LatLng(PreviewCenter.lat,PreviewCenter.lon)).zoom(15.2).build()
     private var visibleArea=Rect()
@@ -153,6 +160,7 @@ internal class WaypointCarLiveMap(context: Context, private val overlay: Waypoin
             return
         }
         if(!styleReady)return
+        syncLabelSize()
         syncRoute()
         syncAlternates()
         syncDestination()
@@ -168,7 +176,7 @@ internal class WaypointCarLiveMap(context: Context, private val overlay: Waypoin
         val epoch=++styleEpoch
         frames.removeFrameCallback(frameCallback);framePosted=false
         scope.launch {
-            val (json,images)=withContext(Dispatchers.Default) {
+            val (json,images,parsedLabels)=withContext(Dispatchers.Default) {
                 val source=context.assets.open("styles/$styleFile.json").bufferedReader().use { it.readText() }
                 val bitmaps=hashMapOf(
                     "nav-arrow" to mapPlayer(context,world),
@@ -189,7 +197,7 @@ internal class WaypointCarLiveMap(context: Context, private val overlay: Waypoin
                 listOf("nav-arrow","position-uncertain","destination-marker").forEach {
                     bitmaps.getValue(it).density=DisplayMetrics.DENSITY_DEFAULT
                 }
-                source to bitmaps
+                Triple(source,bitmaps,AdaptiveMapLabels(source))
             }
             if(epoch!=styleEpoch)return@launch
             val styleUri=withContext(Dispatchers.IO) { OfflineMapStyleFile.write(context,json) }
@@ -197,6 +205,8 @@ internal class WaypointCarLiveMap(context: Context, private val overlay: Waypoin
                 if(epoch!=styleEpoch)return@setStyle
                 style.addImages(images)
                 style.raiseBuildingExtrusionsAboveRoads()
+                adaptiveLabels=parsedLabels
+                lastLabelScale=null
                 val art=world.mapArt()
                 // Other ways to the same place sit quietly under the chosen line, as on the phone.
                 style.addSource(GeoJsonSource("car-route-alt",FeatureCollection.fromFeatures(emptyArray<Feature>())))
@@ -207,9 +217,9 @@ internal class WaypointCarLiveMap(context: Context, private val overlay: Waypoin
                 style.addSource(GeoJsonSource("car-route-alt-labels",FeatureCollection.fromFeatures(emptyArray<Feature>())))
                 style.addSource(GeoJsonSource("car-route",Feature.fromGeometry(LineString.fromLngLats(emptyList()))))
                 style.addRouteLayerBelowBuildings(LineLayer("car-route-casing","car-route").withProperties(
-                    lineColor("#161716"),lineWidth(art.routeWidth+3f),lineDasharray(world.routeLineDash(state.mode,state.navigating)),lineJoin(Property.LINE_JOIN_ROUND),lineCap(Property.LINE_CAP_ROUND)))
+                    lineColor(world.routeCasingColor(effectiveNight)),lineWidth(routeWidthAtZoom(art.routeWidth,4f)),lineDasharray(world.routeLineDash(state.mode,state.navigating)),lineJoin(Property.LINE_JOIN_ROUND),lineCap(Property.LINE_CAP_ROUND)))
                 style.addRouteLayerBelowBuildings(LineLayer("car-route-line","car-route").withProperties(
-                    lineColor(world.routeColor),lineWidth(art.routeWidth),lineDasharray(world.routeLineDash(state.mode,state.navigating)),lineJoin(Property.LINE_JOIN_ROUND),lineCap(Property.LINE_CAP_ROUND)))
+                    lineColor(world.routeColor),lineWidth(routeWidthAtZoom(art.routeWidth,0f)),lineDasharray(world.routeLineDash(state.mode,state.navigating)),lineJoin(Property.LINE_JOIN_ROUND),lineCap(Property.LINE_CAP_ROUND)))
                 style.addLayer(SymbolLayer("car-route-alt-label","car-route-alt-labels").withProperties(
                     textField(get("label")),textFont(arrayOf(world.mapFontName())),textSize(14f),
                     textColor(if(art.lightLabels)"#EEEEDF" else "#282E26"),textHaloColor(if(art.lightLabels)"#18201C" else "#E3DABF"),
@@ -223,14 +233,30 @@ internal class WaypointCarLiveMap(context: Context, private val overlay: Waypoin
                     iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP),
                     iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_VIEWPORT)))
                 loadedStyleFile=styleFile
+                styleNight=effectiveNight
                 styleReady=true
                 lastRoute=null;lastRouteProgress=-1.0;lastRouteStyleKey=null;lastAlternates=null
                 lastDestination=null;lastCameraKey=null
                 // A new style owns fresh sources even when the driver has not moved.
                 renderedPosition=null
-                syncRoute();syncAlternates();syncDestination();syncMotion()
+                syncLabelSize();syncRoute();syncAlternates();syncDestination();syncMotion()
             }
         }
+    }
+
+    private fun syncLabelSize() {
+        if(width<=0 || height<=0)return
+        val style=map?.style ?: return
+        val density=surfaceDensity.takeIf { it.isFinite() && it>0f } ?: 1f
+        val scale=adaptiveMapLabelScale(state.adaptiveNameSize,width/density,height/density,state.adaptiveNameStrength)
+        if(scale==lastLabelScale)return
+        if(lastLabelScale!=null || scale!=1f)adaptiveLabels?.apply(style,scale)
+        lastLabelScale=scale
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w,h,oldw,oldh)
+        if(styleReady)syncLabelSize()
     }
 
     private fun syncRoute() {
@@ -251,6 +277,7 @@ internal class WaypointCarLiveMap(context: Context, private val overlay: Waypoin
             lineOpacity(if(state.offRoute || state.routing && state.navigating).45f else 1f),
             lineDasharray(routeDash))
         style.getLayerAs<LineLayer>("car-route-casing")?.setProperties(
+            lineColor(state.world.routeCasingColor(styleNight)),
             lineDasharray(routeDash),lineOpacity(if(dotted)0f else 1f))
     }
 

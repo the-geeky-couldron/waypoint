@@ -20,6 +20,10 @@
     <string name="settings_perspective_summary">Tilt the map in every world</string>
     <string name="settings_north_up">North-up map</string>
     <string name="settings_north_up_summary">When off, follow your phone heading while still and travel direction while moving.</string>
+    <string name="settings_adaptive_name_size">Adaptive name size</string>
+    <string name="settings_adaptive_name_size_summary">Adjust map label size to the screen, including Android Auto.</string>
+    <string name="settings_adaptive_name_strength">Size adjustment</string>
+    <string name="settings_adaptive_name_strength_value">%1$d%%</string>
     <string name="settings_map_controls">Map controls</string>
     <string name="settings_map_controls_summary">These presets affect controls floating over the phone map.</string>
     <string name="settings_size">Size</string>

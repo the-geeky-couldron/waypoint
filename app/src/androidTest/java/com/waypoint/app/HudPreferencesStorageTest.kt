@@ -30,19 +30,29 @@ class HudPreferencesStorageTest {
                 val first = newController()
                 assertEquals(HudSize.STANDARD, first.state.value.hudSize)
                 assertNull(first.state.value.hudSide)
+                assertEquals(false, first.state.value.adaptiveNameSize)
+                assertEquals(DEFAULT_ADAPTIVE_NAME_STRENGTH, first.state.value.adaptiveNameStrength)
                 first.setHudSize(HudSize.LARGE)
                 first.setHudSide(HudSide.LEFT)
+                first.setAdaptiveNameSize(true)
+                first.setAdaptiveNameStrength(70)
             }
             assertEquals("LARGE", prefs.getString("hudSize", null))
             assertEquals("LEFT", prefs.getString("hudSide", null))
+            assertEquals(true, prefs.getBoolean("adaptiveNameSize", false))
+            assertEquals(70, prefs.getInt("adaptiveNameStrength", -1))
 
             instrumentation.runOnMainSync {
                 val restored = newController()
                 assertEquals(HudSize.LARGE, restored.state.value.hudSize)
                 assertEquals(HudSide.LEFT, restored.state.value.hudSide)
+                assertEquals(true, restored.state.value.adaptiveNameSize)
+                assertEquals(70, restored.state.value.adaptiveNameStrength)
+                restored.setAdaptiveNameSize(false)
                 restored.setHudSide(null)
             }
             assertNull(prefs.getString("hudSide", null))
+            assertEquals(false, prefs.getBoolean("adaptiveNameSize", true))
         } finally {
             instrumentation.runOnMainSync {
                 controllers.forEach { controller ->

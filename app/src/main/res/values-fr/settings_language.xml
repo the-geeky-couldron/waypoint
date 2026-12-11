@@ -20,6 +20,10 @@
     <string name="settings_perspective_summary">Incliner la carte dans tous les mondes</string>
     <string name="settings_north_up">Nord en haut</string>
     <string name="settings_north_up_summary">Si cette option est désactivée, la carte suit l’orientation du téléphone à l’arrêt et la direction du déplacement en mouvement.</string>
+    <string name="settings_adaptive_name_size">Taille adaptative des noms</string>
+    <string name="settings_adaptive_name_size_summary">Adapter la taille des noms sur la carte à l’écran, y compris sur Android Auto.</string>
+    <string name="settings_adaptive_name_strength">Intensité de l’ajustement</string>
+    <string name="settings_adaptive_name_strength_value">%1$d%%</string>
     <string name="settings_map_controls">Commandes de la carte</string>
     <string name="settings_map_controls_summary">Ces réglages modifient les commandes affichées sur la carte du téléphone.</string>
     <string name="settings_size">Taille</string>

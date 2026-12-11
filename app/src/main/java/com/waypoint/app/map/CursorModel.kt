@@ -206,7 +206,7 @@ internal fun CursorModelView(model: String, modifier: Modifier, autoRotate: Bool
                     // Post-processing (FXAA) aborts on some GL drivers and loses alpha on others.
                     renderer.view.isPostProcessingEnabled=false
                     renderer.renderer.clearOptions=Renderer.ClearOptions().apply {
-                        clear=true;clearColor=floatArrayOf(0f,0f,0f,0f)
+                        clear=true;clearColor=doubleArrayOf(0.0,0.0,0.0,0.0)
                     }
                     normalization[0]=null
                     viewer=renderer;texture=this;alive[0]=true
