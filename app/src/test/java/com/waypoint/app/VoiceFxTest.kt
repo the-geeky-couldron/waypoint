@@ -47,8 +47,9 @@ class VoiceFxTest {
         assertTrue(normal.all { abs(it.toInt()) <= 32767 })
         assertTrue(muted.all { it.toInt() == 0 })
         assertEquals(0f, voiceVolumeGain(0))
-        assertEquals(1f, voiceVolumeGain(100))
-        assertEquals(1f, voiceVolumeGain(200))
+        assertEquals(0.675f, voiceVolumeGain(50), 0.0001f)
+        assertEquals(1.35f, voiceVolumeGain(100), 0.0001f)
+        assertEquals(1.35f, voiceVolumeGain(200), 0.0001f)
         assertEquals(0f, voiceVolumeGain(-10))
     }
 
