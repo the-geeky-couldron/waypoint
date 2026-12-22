@@ -1,0 +1,11 @@
+<resources>
+    <string name="world_division_description">Fari di percorso arancioni, un atlante cittadino inclinato e un pannello di controllo tattico compatto.</string>
+    <string name="world_sea_chart_description">Una carta nautica con strade a inchiostro, una rosa dei venti e un percorso rosso.</string>
+    <string name="world_dos_atlas_description">Caratteri ambra, cornici da terminale e una mappa stradale chiara. Nessun comando da imparare.</string>
+    <string name="world_aincrad_description">Pannelli missione chiari, colori caldi da atlante e un’interfaccia calma per il tuo prossimo capitolo.</string>
+    <string name="world_counter_strike_description">Una vista radar ravvicinata e piatta, con contorni marcati degli edifici e indicatori di direzione chiari.</string>
+    <string name="world_defcon_description">Una mappa vettoriale silenziosa con contorni blu e una navigazione precisa e leggibile.</string>
+    <string name="world_field_ops_description">Una mappa da briefing sul campo con terreno tenue, una striscia bussola e controlli pratici.</string>
+    <string name="world_retro_quest_description">Un colorato atlante d’avventura a 16 bit con caratteri pixel e strade reali.</string>
+    <string name="world_home_console_description">Pannelli luminosi, pulsanti arrotondati e un’accogliente mappa in stile console.</string>
+</resources>

@@ -1,0 +1,20 @@
+<resources>
+    <string name="community_discord">Entra nel Discord di Waypoint</string>
+    <string name="community_discord_summary">Un canale per ogni mondo, note di rilascio e segnalazioni di bug</string>
+    <string name="community_support">Sostieni Waypoint su Ko-fi</string>
+    <string name="community_support_summary">Mancia facoltativa · apre Ko-fi nel browser</string>
+    <string name="feedback_title">Invia feedback</string>
+    <string name="feedback_summary">Apri una segnalazione su GitHub con parole tue</string>
+    <string name="feedback_back">Torna alle impostazioni</string>
+    <string name="feedback_intro">Raccontaci cosa è successo o cosa vorresti vedere. La segnalazione si apre su GitHub, dove potrai rivederla e inviarla.</string>
+    <string name="feedback_bug">Segnala un bug</string>
+    <string name="feedback_feature">Proponi una funzione</string>
+    <string name="feedback_other">Altro</string>
+    <string name="feedback_issue_title">Titolo della segnalazione</string>
+    <string name="feedback_details">La tua esperienza o idea</string>
+    <string name="feedback_privacy">Vengono aggiunti solo il tuo testo, il mondo selezionato e la versione dell’app. Posizione e percorsi non vengono allegati.</string>
+    <string name="feedback_too_long">Il testo è troppo lungo per un link a GitHub. Accorcialo e riprova.</string>
+    <string name="feedback_browser_error">Nessuna app può aprire GitHub. Installa un browser e riprova.</string>
+    <string name="feedback_review">Rivedi la segnalazione su GitHub</string>
+    <string name="feedback_browse">Sfoglia le segnalazioni esistenti</string>
+</resources>

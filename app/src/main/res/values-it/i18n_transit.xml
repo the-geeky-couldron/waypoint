@@ -1,0 +1,31 @@
+<resources>
+    <string name="transit_title">Autobus e mezzi pubblici</string>
+    <string name="transit_to">Verso %1$s</string>
+    <string name="transit_waiting">In attesa della tua posizione. Attiva il GPS per pianificare un viaggio in autobus o in treno.</string>
+    <string name="transit_unavailable">I mezzi pubblici non sono disponibili al momento. Riprova.</string>
+    <string name="transit_loading">Ricerca dei prossimi autobus, tram e treni…</string>
+    <string name="transit_retry">Riprova</string>
+    <string name="transit_empty">Nessun mezzo pubblico trovato per questo viaggio. Gli orari provengono da dati aperti e la copertura varia da città a città: in alcune zone non è ancora disponibile.</string>
+    <string name="transit_walk_only">È abbastanza vicino da andarci a piedi. Circa %1$d min.</string>
+    <string name="transit_attribution">Orari: Transitous, basato su dati aperti del trasporto pubblico. Gli orari in tempo reale compaiono dove l’operatore li fornisce. La pianificazione di un viaggio invia la tua posizione e questa destinazione a api.transitous.org.</string>
+    <string name="transit_trip_description">Partenza %1$s, arrivo %2$s, %3$d minuti</string>
+    <string name="transit_minutes">%1$d min</string>
+    <string name="transit_walk_to">Cammina per %1$d min fino a %2$s</string>
+    <string name="transit_walk_distance">Cammina per %1$d min (%2$d m) fino a %3$s</string>
+    <string name="transit_take">Prendi %1$s</string>
+    <string name="transit_take_toward">Prendi %1$s in direzione %2$s</string>
+    <string name="transit_from">Da %1$s alle %2$s</string>
+    <string name="transit_from_live">Da %1$s alle %2$s (in tempo reale)</string>
+    <string name="transit_get_off">Scendi a %1$s alle %2$s</string>
+    <plurals name="transit_stops">
+        <item quantity="one">%1$d fermata</item>
+        <item quantity="other">%1$d fermate</item>
+    </plurals>
+    <string name="transit_bus">Autobus</string>
+    <string name="transit_tram">Tram</string>
+    <string name="transit_metro">Metropolitana</string>
+    <string name="transit_train">Treno</string>
+    <string name="transit_ferry">Traghetto</string>
+    <string name="transit_flight">Volo</string>
+    <string name="transit_other">Mezzo pubblico</string>
+</resources>

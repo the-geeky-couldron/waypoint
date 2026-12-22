@@ -541,7 +541,7 @@ The Worlds picker and destination search use native outlined text fields. Destin
 
 ### Language settings
 
-Settings places the `LanguageSettings` control immediately below the heading. It renders a full-width 56dp-minimum rounded surface (`12dp`) using the panel background, the selected world’s accent for the globe icon, and a native Material dropdown listing **English** and **Français** with a checkmark on the active selection. Selecting a language calls `AppCompatDelegate.setApplicationLocales()` using Android’s per-app language configuration (`locales_config.xml`), persisting through Android on API 33+ and AndroidX `autoStoreLocales` on earlier versions. Resource directories (`values/`, `values-en-rGB/`, `values-fr/`) localize display labels without translating persisted identifiers, artwork keys, user-entered text or provider data.
+Settings places the `LanguageSettings` control immediately below the heading. It renders a full-width 56dp-minimum rounded surface (`12dp`) using the panel background, the selected world’s accent for the globe icon, and a native Material dropdown listing **English**, **Français** and **Italiano** with a checkmark on the active selection. Selecting a language calls `AppCompatDelegate.setApplicationLocales()` using Android’s per-app language configuration (`locales_config.xml`), persisting through Android on API 33+ and AndroidX `autoStoreLocales` on earlier versions. Resource directories (`values/`, `values-en-rGB/`, `values-fr/`) localize display labels without translating persisted identifiers, artwork keys, user-entered text or provider data.
 
 ### Map name sizing
 

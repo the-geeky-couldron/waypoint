@@ -3,6 +3,7 @@
     <string name="language_title">Langue</string>
     <string name="language_english">English</string>
     <string name="language_french">Français</string>
+    <string name="language_italian">Italiano</string>
     <string name="favorite_game">Jeu préféré</string>
     <string name="intro_find_game">Retrouvez votre jeu préféré et appliquez son style à votre carte !</string>
     <string name="intro_real_streets">Découvrez les rues réelles à travers les cartes de vos jeux préférés.</string>

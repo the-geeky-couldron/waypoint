@@ -22,8 +22,12 @@ import androidx.core.os.LocaleListCompat
 internal fun LanguageSettings() {
     var expanded by remember { mutableStateOf(false) }
     val configuration = LocalConfiguration.current
-    val selected = if (configuration.locales[0].language == "fr") "fr" else "en"
-    val languages = listOf("en" to stringResource(R.string.language_english), "fr" to stringResource(R.string.language_french))
+    val languages = listOf(
+        "en" to stringResource(R.string.language_english),
+        "fr" to stringResource(R.string.language_french),
+        "it" to stringResource(R.string.language_italian),
+    )
+    val selected = configuration.locales[0].language.takeIf { tag -> languages.any { it.first == tag } } ?: "en"
 
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.language_title),style=MaterialTheme.typography.titleMedium)
