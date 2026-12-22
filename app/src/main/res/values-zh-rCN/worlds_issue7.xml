@@ -1,0 +1,11 @@
+<resources>
+    <string name="world_division_description">橙色路线信标、倾斜的城市图册和紧凑的战术控制面板。</string>
+    <string name="world_sea_chart_description">纸质海图，配以墨色道路、罗盘玫瑰和红色路线。</string>
+    <string name="world_dos_atlas_description">琥珀色字体、终端边框和清晰的街道地图。无需学习任何命令。</string>
+    <string name="world_aincrad_description">浅色任务面板、温暖的图册色彩，以及为下一章准备的宁静界面。</string>
+    <string name="world_counter_strike_description">近距离平面雷达视图，建筑轮廓分明，方向标记清晰。</string>
+    <string name="world_defcon_description">安静的矢量地图，蓝色轮廓，导航精准易读。</string>
+    <string name="world_field_ops_description">战地简报地图，柔和的地形、指南针条和实用的控件。</string>
+    <string name="world_retro_quest_description">多彩的 16 位冒险图册，配以像素字体和真实街道。</string>
+    <string name="world_home_console_description">明亮的面板、圆润的按钮和亲切的主机风格地图。</string>
+</resources>

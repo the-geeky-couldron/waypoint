@@ -18,7 +18,7 @@ distance, speed, spoken instructions, off-route recalculation, and arrival.
 
 - **Worlds:** 38 game-inspired styles, with search, Favourites and New filters. Preview before applying. All included.
 - **Saved:** bookmark a destination; navigate to it again later.
-- **Settings:** language (English, French or Italian), voice guidance, voice volume (0%–100%),
+- **Settings:** language (eight, including English), voice guidance, voice volume (0%–100%),
   world voice style, metric/imperial, speed limit warning, 2D/3D, 3D position cursor,
   Compact/Standard/Large map controls, Left/Right control placement, updates,
   permissions, and clearing saved places/history.
@@ -142,9 +142,9 @@ also applies to Android Auto. Voice character depends on the installed speech en
 
 ## Language
 
-Choose **English**, **Français** or **Italiano** in **Settings → Language**. Waypoint uses Android's native per-app language support (`locales_config.xml` and `AppCompatDelegate.setApplicationLocales`), with XML resources in `values/`, `values-en-rGB/`, `values-fr/` and `values-it/`. Android stores the choice on Android 13 and later, and AndroidX persists it on earlier versions, so it survives restarts and compatible in-place updates; uninstalling or clearing app data resets it. No account or translation service is involved.
+Choose **English**, **Français**, **Italiano**, **Español**, **Deutsch**, **Português (Brasil)**, **हिन्दी** or **简体中文** in **Settings → Language**. Waypoint uses Android's native per-app language support (`locales_config.xml` and `AppCompatDelegate.setApplicationLocales`), with XML resources in `values/`, `values-en-rGB/`, `values-fr/`, `values-it/`, `values-es/`, `values-de/`, `values-pt/`, `values-hi/` and `values-zh-rCN/`. Android stores the choice on Android 13 and later, and AndroidX persists it on earlier versions, so it survives restarts and compatible in-place updates; uninstalling or clearing app data resets it. No account or translation service is involved.
 
-French and Italian coverage includes Settings, 3D cursor options, main map controls, search, the world catalogue, saved places, quests, **Your journey**, onboarding, offline maps, nearby places, transit planning, route previews, feedback links, update dialogs and Android Auto strings. Some sensor, error and notification messages, release notes and provider-supplied names or route instructions can still appear in English. User-entered names and provider data are shown as received.
+Coverage in every translation includes Settings, 3D cursor options, main map controls, search, the world catalogue, saved places, quests, **Your journey**, onboarding, offline maps, nearby places, transit planning, route previews, feedback links, update dialogs and Android Auto strings. Some sensor, error and notification messages, release notes and provider-supplied names or route instructions can still appear in English. User-entered names and provider data are shown as received.
 
 
 ## Build
@@ -238,7 +238,7 @@ Quests, notes, reminders, progress and resized character photos stay in private 
 
 ## Architecture
 
-- `MainActivity.kt` and `LanguageSettings.kt`: native Material 3 screens, per-app English/French/Italian language selector, permissions and preferences.
+- `MainActivity.kt` and `LanguageSettings.kt`: native Material 3 screens, per-app language selector, permissions and preferences.
 - `WorldClipVoice.kt`, `VoiceFx.kt`, `FxVoice.kt` and `WorldVoice.kt`: world voice styling, 0%–100% processed voice volume control and Los Santos pre-recorded clip playback.
 - `GameAtlasHud.kt` and `MapChrome.kt`: shared, aligned phone map controls with world-specific palettes, shapes and typography across all 38 worlds.
 - `GameHud.kt`: panel shapes, typography, library and shared route guidance.

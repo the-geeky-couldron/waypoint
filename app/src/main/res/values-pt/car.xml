@@ -1,0 +1,55 @@
+<resources>
+    <string name="car_location_explanation">Com o carro parado, permita a localização precisa no celular para ver sua posição e navegar. Se você negou antes, abra as configurações do app Waypoint → Permissões → Localização e verifique de novo.</string>
+    <string name="car_allow_location">Permitir localização</string>
+    <string name="car_check_permission">Verificar de novo</string>
+    <string name="car_destinations">Destinos</string>
+    <string name="car_destination">Destino</string>
+    <string name="car_saved">Lugares salvos</string>
+    <string name="car_recent">Destinos recentes</string>
+    <string name="car_search">Buscar lugares</string>
+    <string name="car_no_destinations">Busque um destino aqui ou salve um lugar no celular. Seus lugares ficam sincronizados.</string>
+    <string name="car_places_removed">Estes lugares não estão mais salvos. Volte para escolher outro destino.</string>
+    <string name="car_through_place">Por %1$s</string>
+    <plurals name="car_places"><item quantity="one">%d lugar</item><item quantity="other">%d lugares</item></plurals>
+    <string name="car_search_empty">Busque um lugar ou endereço</string>
+    <string name="car_search_no_results">Nenhum lugar encontrado. Tente uma cidade próxima ou um endereço mais completo.</string>
+    <string name="car_search_error">Busca indisponível. Verifique sua conexão e tente de novo.</string>
+    <string name="car_imperial">Milhas e pés</string>
+    <string name="car_map_world">Mundo do mapa</string>
+    <string name="car_current_world">Mundo atual · compartilhado com o celular</string>
+    <string name="car_world_cities">Ruas da cidade</string>
+    <string name="car_world_roads">Estradas abertas</string>
+    <string name="car_world_fantasy">Terras de fantasia</string>
+    <string name="car_world_future">Mundos futuros</string>
+    <string name="car_world_tactical">Mapas táticos</string>
+    <string name="car_world_classic">Clássicos e divertidos</string>
+    <string name="car_settings_title">Android Auto</string>
+    <string name="car_connected">Conectado ao carro</string>
+    <string name="car_ready_to_connect">Abra o Waypoint no carro</string>
+    <string name="car_sync_explanation">Seu mundo, os lugares salvos, as unidades de distância e a orientação ficam sincronizados com o celular.</string>
+    <string name="car_connect_explanation">Conecte o celular e escolha o Waypoint no menu de apps do Android Auto.</string>
+    <string name="car_location_ready">Localização precisa permitida</string>
+    <string name="car_location_ready_detail">O Waypoint pode usar sua posição para o mapa e as instruções de conversão.</string>
+    <string name="car_location_needed">A localização precisa é necessária</string>
+    <string name="car_location_needed_detail">Permita a localização com o carro parado antes de iniciar a navegação.</string>
+    <string name="car_distribution_explanation">Não aparece no menu de apps? Para uso em um carro real é necessária uma instalação confiável, como uma faixa de teste do Google Play. O modo de desenvolvedor e as fontes desconhecidas, sozinhos, não habilitam o Waypoint.</string>
+    <string name="car_sideload_guide_title">Configuração da instalação manual (KingInstaller)</string>
+    <string name="car_sideload_guide_expanded">Expandido</string>
+    <string name="car_sideload_guide_collapsed">Recolhido</string>
+    <string name="car_sideload_guide_intro">No Android padrão, sem distribuição pelo Google Play, o KingInstaller com o Shizuku pode registrar a atribuição de instalação da Play Store que o Android Auto espera (na maioria dos aparelhos, sem precisar de root):</string>
+    <string name="car_sideload_step_1">Primeiro, desinstale qualquer cópia do Waypoint instalada manualmente para que o Android crie um novo registro de instalação.</string>
+    <string name="car_sideload_step_2">Instale e inicie o Shizuku em Opções do desenvolvedor → Depuração por Wi-Fi (o modo Classic pode funcionar sem o Shizuku no Android 10–13).</string>
+    <string name="car_sideload_step_3">No KingInstaller, mude para o modo Shizuku (obrigatório no Pixel e no Android 14–17), conceda a permissão ao Shizuku e instale o Waypoint.apk.</string>
+    <string name="car_sideload_step_4">Force a parada do Android Auto, abra as configurações dele → Personalizar menu de apps e ative o Waypoint.</string>
+    <string name="car_sideload_guide_note">Solução não oficial de terceiros: instale também as próximas atualizações pelo KingInstaller, pois o atualizador do Waypoint redefine o registro de instalação. A compatibilidade depende do seu celular e das atualizações do Android Auto.</string>
+    <string name="car_sideload_guide_link">Abrir o guia completo por aparelho</string>
+    <string name="car_open_settings">Configurações do Android Auto</string>
+    <string name="car_location_settings">Gerenciar permissão de localização</string>
+    <string name="car_settings_unavailable">As configurações do Android Auto não estão disponíveis. Verifique se o Android Auto está instalado e ativado neste celular.</string>
+    <string name="car_group_current">Atual: %1$s</string>
+    <string name="car_group_examples">%1$s, %2$s e mais</string>
+    <plurals name="car_world_count"><item quantity="one">%d mundo</item><item quantity="other">%d mundos</item></plurals>
+    <string name="car_directions_size">Tamanho das instruções</string>
+    <string name="car_directions_size_summary">Aumenta o painel de conversão que o Waypoint desenha no mapa do carro. O carro define o tamanho do próprio cartão de conversão.</string>
+    <string name="car_directions_size_extra_large">Muito grande</string>
+</resources>

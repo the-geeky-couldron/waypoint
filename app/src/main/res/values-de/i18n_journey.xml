@@ -1,0 +1,31 @@
+<resources>
+    <string name="journey_title">Deine Reise</string>
+    <string name="journey_heading">Jeden Tag ein kleiner Fortschritt</string>
+    <string name="journey_intro">Deine Aufgaben und Belohnungen bleiben auf diesem Telefon. Alle Welten und Navigationsfunktionen sind von Anfang an verfügbar.</string>
+    <string name="journey_show_progress">Level und Belohnungen anzeigen</string>
+    <string name="journey_sounds">Abschlusstöne in der App</string>
+    <string name="journey_level_xp">Level %1$d · %2$d XP</string>
+    <string name="journey_badges">Deine Abzeichen</string>
+    <string name="journey_first_badge">Schließe deine erste Quest ab, um Erster Schritt zu erhalten.</string>
+    <string name="journey_frame">Avatarrahmen</string>
+    <string name="journey_frame_unlocks">Neue Rahmen gibt es auf Level 2, 5 und 10.</string>
+    <string name="journey_story">Deine Geschichte</string>
+    <string name="journey_chapter_locked">Öffnet sich nach %1$d abgeschlossenen Quests. Bisher hast du %2$d abgeschlossen.</string>
+    <string name="journey_rewards_help">Jede Quest bringt 20 XP. Wenn du ihren Fokus-Timer von mindestens 10 Minuten beendest, gibt es einmalig 10 XP dazu. Du musst keine Serie halten und verlierst keine Punkte, wenn du dir Zeit lässt.</string>
+    <string name="journey_local_title">Auf diesem Telefon</string>
+    <string name="journey_local_help">App-Updates behalten deine Quests. Beim Deinstallieren von Waypoint werden sie entfernt. Es gibt kein Konto und keine Cloud-Sicherung.</string>
+    <string name="journey_badge_first">Erster Schritt</string>
+    <string name="journey_badge_rhythm">Den Rhythmus finden</string>
+    <string name="journey_badge_adventurer">Erfahrener Abenteurer</string>
+    <string name="journey_badge_focus">Gut genutzte Zeit</string>
+    <string name="journey_frame_simple">Schlicht</string>
+    <string name="journey_frame_scout">Kundschafter</string>
+    <string name="journey_frame_explorer">Entdecker</string>
+    <string name="journey_frame_wayfinder">Wegfinder</string>
+    <string name="journey_chapter_begin_title">Ein Ort zum Anfangen</string>
+    <string name="journey_chapter_begin_text">Fünf kleine Versprechen, gehalten. Die Karte hat sich nicht verändert, aber dein Platz darauf schon. Jede Reise beginnt mit etwas Alltäglichem, für das du dich entscheidest.</string>
+    <string name="journey_chapter_way_title">Dein eigener Weg</string>
+    <string name="journey_chapter_way_text">Vertraute Wege erzählen jetzt eine andere Geschichte: von dem, was du geschafft hast, der Zeit, die du gefunden hast, und den Menschen und Orten, die du gewählt hast. Du zeichnest deine eigene Route.</string>
+    <string name="journey_chapter_road_title">Der Weg vor dir</string>
+    <string name="journey_chapter_road_text">Fünfzig Quests liegen hinter dir, und kein letztes Ziel drängt. Nimm dir einen Moment, um zurückzublicken. Das nächste Kapitel darf so klein sein wie ein ruhiger Nachmittag oder so weit wie ein neuer Horizont.</string>
+</resources>

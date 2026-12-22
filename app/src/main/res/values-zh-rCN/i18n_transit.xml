@@ -1,0 +1,31 @@
+<resources>
+    <string name="transit_title">公交与公共交通</string>
+    <string name="transit_to">前往%1$s</string>
+    <string name="transit_waiting">正在等待您的位置。启用 GPS 以规划公交或火车行程。</string>
+    <string name="transit_unavailable">公共交通目前不可用。请重试。</string>
+    <string name="transit_loading">正在查找接下来的公交、电车和火车…</string>
+    <string name="transit_retry">重试</string>
+    <string name="transit_empty">未找到此行程的公共交通。时刻表来自开放数据，各城市覆盖情况不同，部分地区尚无数据。</string>
+    <string name="transit_walk_only">距离很近，可以步行前往。步行约 %1$d 分钟。</string>
+    <string name="transit_attribution">时刻表：Transitous，基于开放公交数据。运营方提供时会显示实时时间。规划行程时会将您的位置和此目的地发送到 api.transitous.org。</string>
+    <string name="transit_trip_description">%1$s 出发，%2$s 到达，%3$d 分钟</string>
+    <string name="transit_minutes">%1$d 分钟</string>
+    <string name="transit_walk_to">步行 %1$d 分钟到%2$s</string>
+    <string name="transit_walk_distance">步行 %1$d 分钟（%2$d 米）到%3$s</string>
+    <string name="transit_take">乘坐%1$s</string>
+    <string name="transit_take_toward">乘坐%1$s，往%2$s方向</string>
+    <string name="transit_from">从%1$s出发，%2$s</string>
+    <string name="transit_from_live">从%1$s出发，%2$s（实时）</string>
+    <string name="transit_get_off">在%1$s下车，%2$s</string>
+    <plurals name="transit_stops">
+        <item quantity="one">%1$d 站</item>
+        <item quantity="other">%1$d 站</item>
+    </plurals>
+    <string name="transit_bus">公交</string>
+    <string name="transit_tram">电车</string>
+    <string name="transit_metro">地铁</string>
+    <string name="transit_train">火车</string>
+    <string name="transit_ferry">轮渡</string>
+    <string name="transit_flight">航班</string>
+    <string name="transit_other">公共交通</string>
+</resources>

@@ -31,6 +31,16 @@ class TranslationsTest {
         }
     }
 
+    @Test fun everyTranslationIsOfferedToAndroidAndThePicker() {
+        val offered = Regex("android:name=\"([^\"]+)\"").findAll(File(resources, "xml/locales_config.xml").readText())
+            .map { it.groupValues[1] }.toSet()
+        val translated = resources.list()!!.filter { it == "values" || File(resources, "$it/strings.xml").exists() }
+            .map { texts(it).getValue("language_tag") }.toSet()
+        assertEquals(offered, translated)
+        val picker = File(resources, "../java/com/waypoint/app/core/LanguageSettings.kt").readText()
+        for (tag in offered) assertTrue(tag, picker.contains("\"$tag\" to stringResource("))
+    }
+
     @Test fun everyLanguageHasEveryTextWithTheSamePlaceholders() {
         val english = texts("values")
         assertTrue(english.size > 700)

@@ -1,0 +1,40 @@
+<resources>
+    <string name="world_preview_title">Prévia do mundo</string>
+    <string name="world_back">Voltar aos mundos</string>
+    <string name="world_use">Usar este mundo</string>
+    <string name="world_preview_place">Prévia: %1$s</string>
+    <string name="world_keep_progress">Seus lugares, missões e progresso continuam com você.</string>
+    <string name="world_find_title">Encontre seu próximo mundo</string>
+    <plurals name="world_count_description">
+        <item quantity="one">%1$d mundo. Incluído para todos. Veja a prévia e torne-o seu.</item>
+        <item quantity="other">%1$d mundos. Todos incluídos. Veja a prévia de um e torne-o seu.</item>
+    </plurals>
+    <string name="world_find_hint">Busque um mundo ou jogo</string>
+    <string name="world_filter_all">Todos</string>
+    <string name="world_filter_favourites">Favoritos</string>
+    <string name="world_filter_new">Novos</string>
+    <string name="world_favourites_empty_title">Mantenha seus favoritos por perto</string>
+    <string name="world_empty_title">Nenhum mundo encontrado</string>
+    <string name="world_favourites_empty">Toque no coração de um mundo para encontrá-lo aqui.</string>
+    <string name="world_empty">Tente outro nome ou explore todos os mundos.</string>
+    <string name="world_browse_all">Ver todos os mundos</string>
+    <string name="world_preview_accessibility">Prévia do tema %1$s</string>
+    <string name="world_current">Mundo atual</string>
+    <string name="world_preview_action">Ver prévia</string>
+    <string name="world_remove_favourite">Remover %1$s dos favoritos</string>
+    <string name="world_add_favourite">Adicionar %1$s aos favoritos</string>
+    <string name="saved_intro">Seus destinos favoritos, com os nomes que você escolher.</string>
+    <string name="saved_empty_title">Nenhum lugar salvo ainda</string>
+    <string name="saved_empty">Busque um destino e toque no marcador para guardá-lo aqui.</string>
+    <string name="saved_find">Encontrar um lugar</string>
+    <string name="saved_options">Opções de %1$s</string>
+    <string name="saved_rename">Renomear</string>
+    <string name="saved_remove">Remover dos salvos</string>
+    <string name="saved_name_title">Dê um nome a este lugar</string>
+    <string name="saved_name">Nome do lugar</string>
+    <string name="saved_name_example">Por exemplo, Trabalho</string>
+    <string name="saved_name_error">Digite um nome para este lugar.</string>
+    <string name="saved_name_help">Só o nome muda. A localização continua a mesma.</string>
+    <string name="saved_save_name">Salvar nome</string>
+    <string name="action_cancel">Cancelar</string>
+</resources>

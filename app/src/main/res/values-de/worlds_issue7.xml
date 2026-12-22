@@ -1,0 +1,11 @@
+<resources>
+    <string name="world_division_description">Orangefarbene Routenfeuer, ein geneigter Stadtatlas und ein kompaktes taktisches Bedienfeld.</string>
+    <string name="world_sea_chart_description">Eine Seekarte auf Papier mit Tintenstraßen, einer Kompassrose und roter Route.</string>
+    <string name="world_dos_atlas_description">Bernsteinfarbene Schrift, Terminalrahmen und eine klare Straßenkarte. Keine Befehle nötig.</string>
+    <string name="world_aincrad_description">Helle Questfelder, warme Atlasfarben und eine ruhige Oberfläche für dein nächstes Kapitel.</string>
+    <string name="world_counter_strike_description">Eine nahe, flache Radaransicht mit klaren Gebäudeumrissen und deutlichen Richtungsmarken.</string>
+    <string name="world_defcon_description">Eine ruhige Vektorkarte mit blauen Umrissen und präziser, gut lesbarer Navigation.</string>
+    <string name="world_field_ops_description">Eine Einsatzkarte mit gedämpftem Gelände, einem Kompassstreifen und praktischen Bedienelementen.</string>
+    <string name="world_retro_quest_description">Ein bunter 16-Bit-Abenteueratlas mit Pixelschrift und echten Straßen.</string>
+    <string name="world_home_console_description">Helle Felder, runde Knöpfe und eine freundliche Karte im Konsolenstil.</string>
+</resources>
