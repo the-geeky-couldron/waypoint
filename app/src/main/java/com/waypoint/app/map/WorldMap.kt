@@ -56,7 +56,7 @@ import org.maplibre.android.style.expressions.Expression.*
 data class MapViewportInsets(val left:Int,val top:Int,val right:Int,val bottom:Int)
 
 @Composable
-internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String?)->Unit, modifier: Modifier=Modifier,active:Boolean=true,routeInsets:MapViewportInsets?=null,onBearing:(Float)->Unit={},cameraZoomOverride:Double?=null,cameraTiltOverride:Double?=null,styleFileOverride:String?=null,cameraCenterOverride:Coordinate?=null,onAwayFromUser:(Boolean)->Unit={},onSelectRoute:(Int)->Unit={},showScaleBar:Boolean=false,scaleBarInsets:MapViewportInsets?=null,nearbyPlaces:List<NearbyPlace> = emptyList(),onVisibleMapArea:(OfflineMapArea?)->Unit={},onBrowseMapCamera:(Coordinate,Double)->Unit={_,_->},onNearbyPlaceClick:(NearbyPlace)->Unit={place->onPin(place.asWaypointPlace())}) {
+internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String?)->Unit, modifier: Modifier=Modifier,active:Boolean=true,routeInsets:MapViewportInsets?=null,onBearing:(Float)->Unit={},cameraZoomOverride:Double?=null,cameraTiltOverride:Double?=null,styleFileOverride:String?=null,cameraCenterOverride:Coordinate?=null,onAwayFromUser:(Boolean)->Unit={},onSelectRoute:(Int)->Unit={},showScaleBar:Boolean=false,scaleBarInsets:MapViewportInsets?=null,nearbyPlaces:List<NearbyPlace> = emptyList(),questPins:List<QuestMapPin> = emptyList(),onQuestPins:(List<String>)->Unit={},onVisibleMapArea:(OfflineMapArea?)->Unit={},onBrowseMapCamera:(Coordinate,Double)->Unit={_,_->},onNearbyPlaceClick:(NearbyPlace)->Unit={place->onPin(place.asWaypointPlace())}) {
     val context=LocalContext.current
     val density=LocalDensity.current
     val motionFrameIntervalMillis=remember(context) { mapMotionFrameIntervalMillis(context) }
@@ -89,6 +89,7 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
     }
     val displayPosition=filteredDisplayPosition ?: rawDisplayPosition
     val selectRoute by rememberUpdatedState(onSelectRoute)
+    val openQuestPins by rememberUpdatedState(onQuestPins)
     val owner=LocalLifecycleOwner.current
     val lifecycleState by owner.lifecycle.currentStateAsState()
     val nightTheme=LocalNightMapTheme.current
@@ -267,6 +268,12 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
                     if(alternate!=null) { selectRoute(alternate);return@addOnMapClickListener true }
                 }
                 val screen = m.projection.toScreenLocation(point)
+                if(!currentState.navigating) {
+                    val reach=12f*density.density
+                    val quests=m.queryRenderedFeatures(android.graphics.RectF(screen.x-reach,screen.y-reach,screen.x+reach,screen.y+reach),"quest-pin")
+                        .mapNotNull { f -> runCatching { f.getStringProperty("quest_id") }.getOrNull() }.distinct()
+                    if(quests.isNotEmpty()) { openQuestPins(quests);return@addOnMapClickListener true }
+                }
                 val hitRadius = 44f
                 val nearby = m.queryRenderedFeatures(
                     android.graphics.RectF(screen.x-hitRadius,screen.y-hitRadius,screen.x+hitRadius,screen.y+hitRadius),
@@ -366,6 +373,7 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
                 put("vehicle-bicycle",mapVehicle(requestedWorld,TravelMode.BICYCLE))
                 put("position-uncertain",mapUnknownPosition(requestedWorld))
                 put("destination-marker",mapDestination(context,requestedWorld,requestedNight))
+                put("quest-marker",mapQuestMarker(requestedWorld))
                 poiCategories.forEach { category ->
                     put("poi-${category.id}",mapPoi(context,category.id,requestedWorld,requestedNight))
                 }
@@ -454,6 +462,13 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
             style.addSource(GeoJsonSource("route-alt-labels",FeatureCollection.fromFeatures(emptyArray<Feature>())))
             style.addLayer(SymbolLayer("route-alt-label","route-alt-labels").withProperties(textField(get("label")),textFont(arrayOf(world.mapFontName())),textSize(13f),
                 textColor(if(art.lightLabels)"#EEEEDF" else "#282E26"),textHaloColor(if(art.lightLabels)"#18201C" else "#E3DABF"),textHaloWidth(2f),textAllowOverlap(true),textIgnorePlacement(true)))
+            style.addSource(GeoJsonSource("quests",FeatureCollection.fromFeatures(emptyArray<Feature>())))
+            style.addLayer(SymbolLayer("quest-pin","quests").withProperties(
+                iconImage("quest-marker"),iconSize(.6f),iconAnchor(Property.ICON_ANCHOR_BOTTOM),iconAllowOverlap(true),iconIgnorePlacement(true),
+                textField(get("title")),textFont(arrayOf(world.mapFontName())),textSize(mapLabelSize(NEARBY_LABEL_SIZE_STOPS,initialLabelScale)),textOptional(true),
+                textAnchor(Property.TEXT_ANCHOR_TOP),textOffset(arrayOf(0f,.25f)),textColor(if(art.lightLabels)"#EEEEDF" else "#282E26"),
+                textHaloColor(if(art.lightLabels)"#18201C" else "#E3DABF"),textHaloWidth(1.5f),
+            ))
             style.addSource(GeoJsonSource("destination",FeatureCollection.fromFeatures(emptyArray<Feature>())))
             style.addLayer(SymbolLayer("destination-dot","destination").withProperties(iconImage("destination-marker"),iconSize(.65f),iconAllowOverlap(true),iconIgnorePlacement(true)))
             style.addSource(GeoJsonSource("nearby-results",FeatureCollection.fromFeatures(emptyArray<Feature>())))
@@ -483,8 +498,9 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
             "waypoint-community-places","waypoint-support-places","waypoint-social-places","waypoint-essential-places").forEach {
             style.getLayerAs<SymbolLayer>(it)?.setProperties(textSize(poi))
         }
-        style.getLayerAs<SymbolLayer>("nearby-place-marker")?.setProperties(
-            textSize(mapLabelSize(NEARBY_LABEL_SIZE_STOPS,labelScale)))
+        listOf("nearby-place-marker","quest-pin").forEach {
+            style.getLayerAs<SymbolLayer>(it)?.setProperties(textSize(mapLabelSize(NEARBY_LABEL_SIZE_STOPS,labelScale)))
+        }
         lastLabelScale=labelScale
     }
     LaunchedEffect(active,styleReady,state.mode,state.navigating,state.offRoute,state.routing,mapNight) {
@@ -528,6 +544,16 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
         val style=map?.style ?: return@LaunchedEffect
         style.getSourceAs<GeoJsonSource>("route")?.setFeature(state.route?.let{Feature.fromGeometry(LineString.fromLngLats((if(state.navigating)it.remainingPoints(state.progress).let{ahead->state.progress?.snapped?.let{at->trimAhead(ahead,at)} ?: ahead} else it.points).map{p->Point.fromLngLat(p.lon,p.lat)}))})
         style.getSourceAs<GeoJsonSource>("destination")?.setFeature(state.selected?.let{Feature.fromGeometry(Point.fromLngLat(it.point.lon,it.point.lat))})
+    }
+    // Quests are unavailable while guiding, so their pins leave the driving map clear.
+    LaunchedEffect(active,styleReady,questPins,state.navigating) {
+        if(!active || styleReady==0)return@LaunchedEffect
+        val source=map?.style?.getSourceAs<GeoJsonSource>("quests") ?: return@LaunchedEffect
+        source.setGeoJson(FeatureCollection.fromFeatures((if(state.navigating)emptyList() else questPins).map { quest ->
+            Feature.fromGeometry(Point.fromLngLat(quest.point.lon,quest.point.lat)).also {
+                it.addStringProperty("quest_id",quest.id);it.addStringProperty("title",quest.title)
+            }
+        }))
     }
     LaunchedEffect(active,styleReady,nearbyPlaces,state.navigating) {
         if (!active || styleReady == 0) return@LaunchedEffect

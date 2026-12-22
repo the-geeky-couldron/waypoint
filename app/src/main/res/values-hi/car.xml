@@ -1,0 +1,55 @@
+<resources>
+    <string name="car_location_explanation">गाड़ी खड़ी होने पर अपने फ़ोन में सटीक लोकेशन की अनुमति दें, ताकि आप अपनी जगह देख सकें और नेविगेट कर सकें। अगर आपने पहले मना किया था, तो Waypoint की ऐप सेटिंग → अनुमतियाँ → लोकेशन खोलें और फिर से जाँचें।</string>
+    <string name="car_allow_location">लोकेशन की अनुमति दें</string>
+    <string name="car_check_permission">फिर से जाँचें</string>
+    <string name="car_destinations">मंज़िलें</string>
+    <string name="car_destination">मंज़िल</string>
+    <string name="car_saved">सेव की गई जगहें</string>
+    <string name="car_recent">हाल की मंज़िलें</string>
+    <string name="car_search">जगहें खोजें</string>
+    <string name="car_no_destinations">यहाँ कोई मंज़िल खोजें या फ़ोन पर कोई जगह सेव करें। आपकी जगहें सिंक रहती हैं।</string>
+    <string name="car_places_removed">ये जगहें अब सेव नहीं हैं। दूसरी मंज़िल चुनने के लिए वापस जाएँ।</string>
+    <string name="car_through_place">%1$s से होकर</string>
+    <plurals name="car_places"><item quantity="one">%d जगह</item><item quantity="other">%d जगहें</item></plurals>
+    <string name="car_search_empty">कोई जगह या पता खोजें</string>
+    <string name="car_search_no_results">कोई जगह नहीं मिली। पास का कोई शहर या पूरा पता आज़माएँ।</string>
+    <string name="car_search_error">खोज उपलब्ध नहीं है। अपना कनेक्शन जाँचें और फिर कोशिश करें।</string>
+    <string name="car_imperial">मील और फ़ुट</string>
+    <string name="car_map_world">मैप की दुनिया</string>
+    <string name="car_current_world">मौजूदा दुनिया · आपके फ़ोन के साथ साझा</string>
+    <string name="car_world_cities">शहर की सड़कें</string>
+    <string name="car_world_roads">खुली सड़कें</string>
+    <string name="car_world_fantasy">काल्पनिक दुनिया</string>
+    <string name="car_world_future">भविष्य की दुनिया</string>
+    <string name="car_world_tactical">टैक्टिकल मैप</string>
+    <string name="car_world_classic">क्लासिक और मज़ेदार</string>
+    <string name="car_settings_title">Android Auto</string>
+    <string name="car_connected">आपकी कार से जुड़ा है</string>
+    <string name="car_ready_to_connect">अपनी कार में Waypoint खोलें</string>
+    <string name="car_sync_explanation">आपकी दुनिया, सेव की गई जगहें, दूरी की इकाइयाँ और गाइडेंस आपके फ़ोन के साथ सिंक रहते हैं।</string>
+    <string name="car_connect_explanation">अपना फ़ोन कनेक्ट करें, फिर Android Auto के लॉन्चर में Waypoint चुनें।</string>
+    <string name="car_location_ready">सटीक लोकेशन की अनुमति है</string>
+    <string name="car_location_ready_detail">Waypoint मैप और मोड़ के निर्देशों के लिए आपकी जगह का इस्तेमाल कर सकता है।</string>
+    <string name="car_location_needed">सटीक लोकेशन ज़रूरी है</string>
+    <string name="car_location_needed_detail">नेविगेशन शुरू करने से पहले, गाड़ी खड़ी होने पर लोकेशन की अनुमति दें।</string>
+    <string name="car_distribution_explanation">लॉन्चर में नहीं दिख रहा? असली कार में इस्तेमाल के लिए भरोसेमंद इंस्टॉल ज़रूरी है, जैसे Google Play का टेस्टिंग ट्रैक। सिर्फ़ डेवलपर मोड और अज्ञात स्रोत चालू करने से Waypoint सक्षम नहीं होता।</string>
+    <string name="car_sideload_guide_title">साइडलोड सेटअप (KingInstaller)</string>
+    <string name="car_sideload_guide_expanded">खुला हुआ</string>
+    <string name="car_sideload_guide_collapsed">बंद</string>
+    <string name="car_sideload_guide_intro">Google Play के बिना, स्टॉक Android पर Shizuku के साथ KingInstaller वह Play Store इंस्टॉल जानकारी दर्ज कर सकता है जिसकी Android Auto को ज़रूरत होती है (ज़्यादातर डिवाइस पर root ज़रूरी नहीं):</string>
+    <string name="car_sideload_step_1">पहले Waypoint की सामान्य तरीके से साइडलोड की गई हर कॉपी अनइंस्टॉल करें, ताकि Android नया इंस्टॉल रिकॉर्ड बनाए।</string>
+    <string name="car_sideload_step_2">डेवलपर विकल्प → वायरलेस डिबगिंग से Shizuku इंस्टॉल करके शुरू करें (Android 10–13 पर Classic मोड Shizuku के बिना भी चल सकता है)।</string>
+    <string name="car_sideload_step_3">KingInstaller में Shizuku मोड पर जाएँ (Pixel और Android 14–17 पर ज़रूरी), Shizuku को अनुमति दें और Waypoint.apk इंस्टॉल करें।</string>
+    <string name="car_sideload_step_4">Android Auto को फ़ोर्स स्टॉप करें, Android Auto सेटिंग → लॉन्चर को पसंद के मुताबिक बनाएँ खोलें और Waypoint चालू करें।</string>
+    <string name="car_sideload_guide_note">यह अनौपचारिक तृतीय-पक्ष तरीका है: आगे के अपडेट भी KingInstaller से ही इंस्टॉल करें, क्योंकि Waypoint का अपना अपडेटर इंस्टॉल रिकॉर्ड रीसेट कर देता है। यह चलेगा या नहीं, यह आपके फ़ोन और Android Auto के अपडेट पर निर्भर है।</string>
+    <string name="car_sideload_guide_link">डिवाइस के हिसाब से पूरी गाइड खोलें</string>
+    <string name="car_open_settings">Android Auto सेटिंग</string>
+    <string name="car_location_settings">लोकेशन की अनुमति मैनेज करें</string>
+    <string name="car_settings_unavailable">Android Auto सेटिंग उपलब्ध नहीं हैं। जाँचें कि इस फ़ोन पर Android Auto इंस्टॉल और चालू है।</string>
+    <string name="car_group_current">मौजूदा: %1$s</string>
+    <string name="car_group_examples">%1$s, %2$s और अन्य</string>
+    <plurals name="car_world_count"><item quantity="one">%d दुनिया</item><item quantity="other">%d दुनियाएँ</item></plurals>
+    <string name="car_directions_size">दिशा-निर्देशों का आकार</string>
+    <string name="car_directions_size_summary">कार के मैप पर Waypoint का मोड़ वाला पैनल बड़ा करता है। कार के अपने मोड़ कार्ड का आकार कार ही तय करती है।</string>
+    <string name="car_directions_size_extra_large">बहुत बड़ा</string>
+</resources>

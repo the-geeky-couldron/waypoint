@@ -1,0 +1,55 @@
+<resources>
+    <string name="car_location_explanation">请在停车时于手机上允许精确位置，以便查看您的位置并导航。如果之前拒绝过，请打开 Waypoint 应用设置 → 权限 → 位置信息，然后重新检查。</string>
+    <string name="car_allow_location">允许位置权限</string>
+    <string name="car_check_permission">重新检查</string>
+    <string name="car_destinations">目的地</string>
+    <string name="car_destination">目的地</string>
+    <string name="car_saved">已保存的地点</string>
+    <string name="car_recent">最近的目的地</string>
+    <string name="car_search">搜索地点</string>
+    <string name="car_no_destinations">在此搜索目的地，或在手机上保存地点。您的地点会保持同步。</string>
+    <string name="car_places_removed">这些地点已不再保存。请返回选择其他目的地。</string>
+    <string name="car_through_place">途经%1$s</string>
+    <plurals name="car_places"><item quantity="one">%d 个地点</item><item quantity="other">%d 个地点</item></plurals>
+    <string name="car_search_empty">搜索地点或地址</string>
+    <string name="car_search_no_results">未找到地点。请尝试附近的城市或更完整的地址。</string>
+    <string name="car_search_error">搜索不可用。请检查网络连接后重试。</string>
+    <string name="car_imperial">英里和英尺</string>
+    <string name="car_map_world">地图世界</string>
+    <string name="car_current_world">当前世界 · 与手机共享</string>
+    <string name="car_world_cities">城市街道</string>
+    <string name="car_world_roads">开阔道路</string>
+    <string name="car_world_fantasy">奇幻大陆</string>
+    <string name="car_world_future">未来世界</string>
+    <string name="car_world_tactical">战术地图</string>
+    <string name="car_world_classic">经典与趣味</string>
+    <string name="car_settings_title">Android Auto</string>
+    <string name="car_connected">已连接到汽车</string>
+    <string name="car_ready_to_connect">在车上打开 Waypoint</string>
+    <string name="car_sync_explanation">您的世界、已保存的地点、距离单位和导航会与手机保持同步。</string>
+    <string name="car_connect_explanation">连接手机，然后在 Android Auto 启动器中选择 Waypoint。</string>
+    <string name="car_location_ready">已允许精确位置</string>
+    <string name="car_location_ready_detail">Waypoint 可以将您的位置用于地图和转弯指引。</string>
+    <string name="car_location_needed">需要精确位置</string>
+    <string name="car_location_needed_detail">开始导航前，请在停车时允许位置权限。</string>
+    <string name="car_distribution_explanation">启动器中没有显示？在真实车辆中使用需要受信任的安装方式，例如 Google Play 测试渠道。仅开启开发者模式和未知来源并不能启用 Waypoint。</string>
+    <string name="car_sideload_guide_title">侧载设置（KingInstaller）</string>
+    <string name="car_sideload_guide_expanded">已展开</string>
+    <string name="car_sideload_guide_collapsed">已收起</string>
+    <string name="car_sideload_guide_intro">在未通过 Google Play 分发的原生 Android 上，KingInstaller 配合 Shizuku 可以写入 Android Auto 所需的 Play 商店安装来源（大多数设备无需 root）：</string>
+    <string name="car_sideload_step_1">请先卸载所有以普通方式侧载的 Waypoint，让 Android 创建新的安装记录。</string>
+    <string name="car_sideload_step_2">通过开发者选项 → 无线调试安装并启动 Shizuku（在 Android 10–13 上，Classic 模式可能无需 Shizuku）。</string>
+    <string name="car_sideload_step_3">在 KingInstaller 中切换到 Shizuku 模式（Pixel 和 Android 14–17 必需），授予 Shizuku 权限并安装 Waypoint.apk。</string>
+    <string name="car_sideload_step_4">强行停止 Android Auto，打开 Android Auto 设置 → 自定义启动器，然后启用 Waypoint。</string>
+    <string name="car_sideload_guide_note">这是非官方的第三方方法：以后的更新也请通过 KingInstaller 安装，因为 Waypoint 的应用内更新会重置安装记录。能否使用取决于您的手机和 Android Auto 的更新。</string>
+    <string name="car_sideload_guide_link">打开完整的分设备指南</string>
+    <string name="car_open_settings">Android Auto 设置</string>
+    <string name="car_location_settings">管理位置权限</string>
+    <string name="car_settings_unavailable">Android Auto 设置不可用。请确认此手机已安装并启用 Android Auto。</string>
+    <string name="car_group_current">当前：%1$s</string>
+    <string name="car_group_examples">%1$s、%2$s等</string>
+    <plurals name="car_world_count"><item quantity="one">%d 个世界</item><item quantity="other">%d 个世界</item></plurals>
+    <string name="car_directions_size">路线指引大小</string>
+    <string name="car_directions_size_summary">放大 Waypoint 在车载地图上绘制的转弯面板。汽车自带的转弯卡片大小由汽车决定。</string>
+    <string name="car_directions_size_extra_large">特大</string>
+</resources>

@@ -49,4 +49,7 @@
     <string name="car_group_current">Actuel : %1$s</string>
     <string name="car_group_examples">%1$s, %2$s et plus</string>
     <plurals name="car_world_count"><item quantity="one">%d monde</item><item quantity="other">%d mondes</item></plurals>
+    <string name="car_directions_size">Taille des indications</string>
+    <string name="car_directions_size_summary">Agrandit le panneau de direction affiché par Waypoint sur la carte. La taille de la fiche d’itinéraire d’Android Auto dépend de votre voiture.</string>
+    <string name="car_directions_size_extra_large">Très grande</string>
 </resources>

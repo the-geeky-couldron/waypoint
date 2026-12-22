@@ -1,0 +1,11 @@
+<resources>
+    <string name="world_division_description">Sinalizadores de rota laranja, um atlas urbano inclinado e um painel de controle tático compacto.</string>
+    <string name="world_sea_chart_description">Uma carta náutica em papel com estradas a tinta, uma rosa dos ventos e uma rota vermelha.</string>
+    <string name="world_dos_atlas_description">Letras âmbar, molduras de terminal e um mapa de ruas claro. Nenhum comando para aprender.</string>
+    <string name="world_aincrad_description">Painéis de missão claros, cores quentes de atlas e uma interface calma para o seu próximo capítulo.</string>
+    <string name="world_counter_strike_description">Uma visão de radar próxima e plana, com contornos de prédios marcados e direções claras.</string>
+    <string name="world_defcon_description">Um mapa vetorial sereno com contornos azuis e navegação precisa e legível.</string>
+    <string name="world_field_ops_description">Um mapa de campo com terreno suave, uma faixa de bússola e controles práticos.</string>
+    <string name="world_retro_quest_description">Um colorido atlas de aventura de 16 bits com letras pixeladas e ruas reais.</string>
+    <string name="world_home_console_description">Painéis claros, botões arredondados e um mapa acolhedor no estilo console.</string>
+</resources>

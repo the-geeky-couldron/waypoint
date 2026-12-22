@@ -1,0 +1,40 @@
+<resources>
+    <string name="world_preview_title">Anteprima del mondo</string>
+    <string name="world_back">Torna ai mondi</string>
+    <string name="world_use">Usa questo mondo</string>
+    <string name="world_preview_place">Anteprima: %1$s</string>
+    <string name="world_keep_progress">I tuoi luoghi, le missioni e i progressi restano con te.</string>
+    <string name="world_find_title">Trova il tuo prossimo mondo</string>
+    <plurals name="world_count_description">
+        <item quantity="one">%1$d mondo. Incluso per tutti. Guardalo in anteprima, poi fallo tuo.</item>
+        <item quantity="other">%1$d mondi. Tutti inclusi. Guarda un mondo in anteprima, poi fallo tuo.</item>
+    </plurals>
+    <string name="world_find_hint">Trova un mondo o un gioco</string>
+    <string name="world_filter_all">Tutti</string>
+    <string name="world_filter_favourites">Preferiti</string>
+    <string name="world_filter_new">Novità</string>
+    <string name="world_favourites_empty_title">Tieni vicini i tuoi preferiti</string>
+    <string name="world_empty_title">Nessun mondo trovato</string>
+    <string name="world_favourites_empty">Tocca il cuore di un mondo per ritrovarlo qui.</string>
+    <string name="world_empty">Prova un altro nome o sfoglia tutti i mondi.</string>
+    <string name="world_browse_all">Sfoglia tutti i mondi</string>
+    <string name="world_preview_accessibility">Anteprima del tema %1$s</string>
+    <string name="world_current">Mondo attuale</string>
+    <string name="world_preview_action">Anteprima del mondo</string>
+    <string name="world_remove_favourite">Rimuovi %1$s dai preferiti</string>
+    <string name="world_add_favourite">Aggiungi %1$s ai preferiti</string>
+    <string name="saved_intro">Le tue destinazioni preferite, con i nomi che scegli tu.</string>
+    <string name="saved_empty_title">Ancora nessun luogo salvato</string>
+    <string name="saved_empty">Cerca una destinazione e tocca il segnalibro per conservarla qui.</string>
+    <string name="saved_find">Trova un luogo</string>
+    <string name="saved_options">Opzioni per %1$s</string>
+    <string name="saved_rename">Rinomina</string>
+    <string name="saved_remove">Rimuovi dai salvati</string>
+    <string name="saved_name_title">Dai un nome a questo luogo</string>
+    <string name="saved_name">Nome del luogo</string>
+    <string name="saved_name_example">Ad esempio, Lavoro</string>
+    <string name="saved_name_error">Inserisci un nome per questo luogo.</string>
+    <string name="saved_name_help">Cambia solo il nome. La posizione resta la stessa.</string>
+    <string name="saved_save_name">Salva nome</string>
+    <string name="action_cancel">Annulla</string>
+</resources>

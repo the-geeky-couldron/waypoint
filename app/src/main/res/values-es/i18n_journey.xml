@@ -1,0 +1,31 @@
+<resources>
+    <string name="journey_title">Tu viaje</string>
+    <string name="journey_heading">Un pequeño avance cada día</string>
+    <string name="journey_intro">Tus tareas y recompensas se quedan en este teléfono. Todos los mundos y funciones de navegación están disponibles desde el principio.</string>
+    <string name="journey_show_progress">Mostrar niveles y recompensas</string>
+    <string name="journey_sounds">Sonidos al completar en la app</string>
+    <string name="journey_level_xp">Nivel %1$d · %2$d XP</string>
+    <string name="journey_badges">Tus insignias</string>
+    <string name="journey_first_badge">Completa tu primera misión para ganar Primer paso.</string>
+    <string name="journey_frame">Marco del avatar</string>
+    <string name="journey_frame_unlocks">Marcos nuevos en los niveles 2, 5 y 10.</string>
+    <string name="journey_story">Tu historia</string>
+    <string name="journey_chapter_locked">Se abre tras %1$d misiones completadas. Llevas %2$d.</string>
+    <string name="journey_rewards_help">Cada misión da 20 XP. Terminar su temporizador de concentración de al menos 10 minutos suma 10 XP una sola vez. No hay rachas que mantener ni puntos que perder por tomarte tu tiempo.</string>
+    <string name="journey_local_title">En este teléfono</string>
+    <string name="journey_local_help">Las actualizaciones conservan tus misiones. Al desinstalar Waypoint se eliminan. No hay cuenta ni copia de seguridad en la nube.</string>
+    <string name="journey_badge_first">Primer paso</string>
+    <string name="journey_badge_rhythm">Encontrando tu ritmo</string>
+    <string name="journey_badge_adventurer">Aventurero experimentado</string>
+    <string name="journey_badge_focus">Tiempo bien empleado</string>
+    <string name="journey_frame_simple">Sencillo</string>
+    <string name="journey_frame_scout">Explorador</string>
+    <string name="journey_frame_explorer">Aventurero</string>
+    <string name="journey_frame_wayfinder">Guía de caminos</string>
+    <string name="journey_chapter_begin_title">Un lugar para empezar</string>
+    <string name="journey_chapter_begin_text">Cinco pequeñas promesas, cumplidas. El mapa no ha cambiado, pero tu lugar en él sí. Todo viaje empieza con algo cotidiano que decides hacer.</string>
+    <string name="journey_chapter_way_title">Tu propio camino</string>
+    <string name="journey_chapter_way_text">Los caminos conocidos ahora cuentan otra historia: lo que terminaste, el tiempo que encontraste, las personas y los lugares que elegiste. Estás trazando tu propia ruta.</string>
+    <string name="journey_chapter_road_title">El camino por delante</string>
+    <string name="journey_chapter_road_text">Cincuenta misiones a tus espaldas y ningún destino final que perseguir. Tómate un momento para mirar atrás. El próximo capítulo puede ser tan pequeño como una tarde tranquila o tan amplio como un nuevo horizonte.</string>
+</resources>

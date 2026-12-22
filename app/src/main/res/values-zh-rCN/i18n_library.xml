@@ -1,0 +1,40 @@
+<resources>
+    <string name="world_preview_title">世界预览</string>
+    <string name="world_back">返回世界列表</string>
+    <string name="world_use">使用此世界</string>
+    <string name="world_preview_place">预览 %1$s</string>
+    <string name="world_keep_progress">您的地点、任务和进度都会保留。</string>
+    <string name="world_find_title">寻找下一个世界</string>
+    <plurals name="world_count_description">
+        <item quantity="one">%1$d 个世界，对所有人开放。先预览，再设为您的世界。</item>
+        <item quantity="other">%1$d 个世界，全部开放。先预览，再设为您的世界。</item>
+    </plurals>
+    <string name="world_find_hint">查找世界或游戏</string>
+    <string name="world_filter_all">全部</string>
+    <string name="world_filter_favourites">收藏</string>
+    <string name="world_filter_new">最新</string>
+    <string name="world_favourites_empty_title">把喜爱的放在手边</string>
+    <string name="world_empty_title">未找到世界</string>
+    <string name="world_favourites_empty">点按任意世界的爱心，即可在此找到它。</string>
+    <string name="world_empty">请尝试其他名称，或浏览所有世界。</string>
+    <string name="world_browse_all">浏览所有世界</string>
+    <string name="world_preview_accessibility">%1$s主题预览</string>
+    <string name="world_current">当前世界</string>
+    <string name="world_preview_action">预览世界</string>
+    <string name="world_remove_favourite">将%1$s移出收藏</string>
+    <string name="world_add_favourite">将%1$s加入收藏</string>
+    <string name="saved_intro">您喜爱的目的地，名称由您决定。</string>
+    <string name="saved_empty_title">还没有保存的地点</string>
+    <string name="saved_empty">搜索目的地，然后点按书签将其保存在此。</string>
+    <string name="saved_find">查找地点</string>
+    <string name="saved_options">%1$s的选项</string>
+    <string name="saved_rename">重命名</string>
+    <string name="saved_remove">从已保存中移除</string>
+    <string name="saved_name_title">为此地点命名</string>
+    <string name="saved_name">地点名称</string>
+    <string name="saved_name_example">例如：公司</string>
+    <string name="saved_name_error">请输入此地点的名称。</string>
+    <string name="saved_name_help">只更改名称，位置保持不变。</string>
+    <string name="saved_save_name">保存名称</string>
+    <string name="action_cancel">取消</string>
+</resources>

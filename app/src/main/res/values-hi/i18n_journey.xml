@@ -1,0 +1,31 @@
+<resources>
+    <string name="journey_title">आपका सफ़र</string>
+    <string name="journey_heading">हर दिन थोड़ी तरक्की</string>
+    <string name="journey_intro">आपके काम और इनाम इसी फ़ोन पर रहते हैं। हर दुनिया और नेविगेशन सुविधा शुरू से उपलब्ध है।</string>
+    <string name="journey_show_progress">लेवल और इनाम दिखाएँ</string>
+    <string name="journey_sounds">ऐप में पूरा होने की आवाज़ें</string>
+    <string name="journey_level_xp">लेवल %1$d · %2$d XP</string>
+    <string name="journey_badges">आपके बैज</string>
+    <string name="journey_first_badge">पहला कदम पाने के लिए अपनी पहली क्वेस्ट पूरी करें।</string>
+    <string name="journey_frame">अवतार फ़्रेम</string>
+    <string name="journey_frame_unlocks">नए फ़्रेम लेवल 2, 5 और 10 पर खुलते हैं।</string>
+    <string name="journey_story">आपकी कहानी</string>
+    <string name="journey_chapter_locked">%1$d क्वेस्ट पूरी होने पर खुलेगा। अब तक आपने %2$d पूरी की हैं।</string>
+    <string name="journey_rewards_help">हर क्वेस्ट से 20 XP मिलते हैं। उसका कम से कम 10 मिनट का फ़ोकस टाइमर पूरा करने पर एक बार 10 XP और मिलते हैं। न कोई स्ट्रीक बनाए रखनी है, न आराम से चलने पर पॉइंट कटते हैं।</string>
+    <string name="journey_local_title">इस फ़ोन पर</string>
+    <string name="journey_local_help">ऐप अपडेट होने पर आपकी क्वेस्ट बनी रहती हैं। Waypoint अनइंस्टॉल करने पर वे हट जाती हैं। न कोई खाता है, न क्लाउड बैकअप।</string>
+    <string name="journey_badge_first">पहला कदम</string>
+    <string name="journey_badge_rhythm">लय मिल गई</string>
+    <string name="journey_badge_adventurer">अनुभवी साहसी</string>
+    <string name="journey_badge_focus">सही लगाया समय</string>
+    <string name="journey_frame_simple">सादा</string>
+    <string name="journey_frame_scout">स्काउट</string>
+    <string name="journey_frame_explorer">खोजी</string>
+    <string name="journey_frame_wayfinder">राह खोजने वाला</string>
+    <string name="journey_chapter_begin_title">शुरुआत की जगह</string>
+    <string name="journey_chapter_begin_text">पाँच छोटे वादे, निभाए हुए। मैप नहीं बदला, पर उसमें आपकी जगह बदल गई है। हर सफ़र किसी मामूली काम को करने के फ़ैसले से शुरू होता है।</string>
+    <string name="journey_chapter_way_title">आपका अपना रास्ता</string>
+    <string name="journey_chapter_way_text">जाने-पहचाने रास्ते अब अलग कहानी कहते हैं: जो काम आपने पूरे किए, जो समय आपने निकाला, जो लोग और जगहें आपने चुनीं। आप अपना रास्ता खुद बना रहे हैं।</string>
+    <string name="journey_chapter_road_title">आगे की राह</string>
+    <string name="journey_chapter_road_text">पचास क्वेस्ट पीछे छूट गईं, और पीछा करने को कोई आखिरी मंज़िल नहीं। एक पल रुककर पीछे देखें। अगला अध्याय एक शांत दोपहर जितना छोटा या नए क्षितिज जितना बड़ा हो सकता है।</string>
+</resources>

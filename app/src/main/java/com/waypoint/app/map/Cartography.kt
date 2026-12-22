@@ -315,6 +315,18 @@ private fun mapDestinationFallback(world:World):Bitmap {
     return b
 }
 
+/** A map pin with a quest mark, in the world's route colour. Its tip is the bottom centre of the bitmap. */
+internal fun mapQuestMarker(world:World):Bitmap {
+    val b=Bitmap.createBitmap(72,92,Bitmap.Config.ARGB_8888);val c=Canvas(b);val p=Paint(Paint.ANTI_ALIAS_FLAG)
+    val outline=color("#10191D")
+    val pin=Path().apply { moveTo(36f,88f);cubicTo(28f,70f,6f,58f,6f,35f);cubicTo(6f,17f,19f,5f,36f,5f);cubicTo(53f,5f,66f,17f,66f,35f);cubicTo(66f,58f,44f,70f,36f,88f);close() }
+    p.style=Paint.Style.FILL;p.color=color(world.routeColor);c.drawPath(pin,p)
+    p.style=Paint.Style.STROKE;p.strokeWidth=5f;p.strokeJoin=Paint.Join.ROUND;p.color=outline;c.drawPath(pin,p)
+    p.style=Paint.Style.FILL;p.color=Color.WHITE;c.drawCircle(36f,35f,20f,p)
+    p.color=outline;c.drawRoundRect(32f,21f,40f,39f,3f,3f,p);c.drawCircle(36f,46f,4.5f,p)
+    return b
+}
+
 internal fun mapUnknownPosition(world:World):Bitmap {
     val b=Bitmap.createBitmap(64,64,Bitmap.Config.ARGB_8888);val c=Canvas(b)
     val pixel=world==World.PIXEL || world==World.SAN_ANDREAS

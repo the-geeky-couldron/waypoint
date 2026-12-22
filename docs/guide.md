@@ -18,7 +18,7 @@ distance, speed, spoken instructions, off-route recalculation, and arrival.
 
 - **Worlds:** 38 game-inspired styles, with search, Favourites and New filters. Preview before applying. All included.
 - **Saved:** bookmark a destination; navigate to it again later.
-- **Settings:** language (English or French), voice guidance, voice volume (0%–100%),
+- **Settings:** language (eight, including English), voice guidance, voice volume (0%–100%),
   world voice style, metric/imperial, speed limit warning, 2D/3D, 3D position cursor,
   Compact/Standard/Large map controls, Left/Right control placement, updates,
   permissions, and clearing saved places/history.
@@ -142,9 +142,9 @@ also applies to Android Auto. Voice character depends on the installed speech en
 
 ## Language
 
-Choose **English** or **Français** in **Settings → Language**. Waypoint uses Android's native per-app language support (`locales_config.xml` and `AppCompatDelegate.setApplicationLocales`), with XML resources in `values/`, `values-en-rGB/` and `values-fr/`. Android stores the choice on Android 13 and later, and AndroidX persists it on earlier versions, so it survives restarts and compatible in-place updates; uninstalling or clearing app data resets it. No account or translation service is involved.
+Choose **English**, **Français**, **Italiano**, **Español**, **Deutsch**, **Português (Brasil)**, **हिन्दी** or **简体中文** in **Settings → Language**. Waypoint uses Android's native per-app language support (`locales_config.xml` and `AppCompatDelegate.setApplicationLocales`), with XML resources in `values/`, `values-en-rGB/`, `values-fr/`, `values-it/`, `values-es/`, `values-de/`, `values-pt/`, `values-hi/` and `values-zh-rCN/`. Android stores the choice on Android 13 and later, and AndroidX persists it on earlier versions, so it survives restarts and compatible in-place updates; uninstalling or clearing app data resets it. No account or translation service is involved.
 
-French coverage includes Settings, 3D cursor options, main map controls, search, the world catalogue, saved places, quests, **Your journey**, onboarding, offline maps, nearby places, transit planning, route previews, feedback links, update dialogs and Android Auto strings. Some sensor, error and notification messages, release notes and provider-supplied names or route instructions can still appear in English. User-entered names and provider data are shown as received.
+Coverage in every translation includes Settings, 3D cursor options, main map controls, search, the world catalogue, saved places, quests, **Your journey**, onboarding, offline maps, nearby places, transit planning, route previews, feedback links, update dialogs and Android Auto strings. Some sensor, error and notification messages, release notes and provider-supplied names or route instructions can still appear in English. User-entered names and provider data are shown as received.
 
 
 ## Build
@@ -176,7 +176,7 @@ No private signing material is included in the source.
   [OpenStreetMap](https://www.openstreetmap.org/copyright).
 - Satellite imagery under the Elden Ring, Zelda and Hogwarts maps: [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) (Esri, Maxar, Earthstar Geographics, and the GIS User Community). Only those worlds request it, and the request carries the map area on screen. Check Esri's current terms and key requirements before a public release.
 - Search and reverse geocoding: [Photon public demo](https://github.com/komoot/photon). Search also uses [Android Geocoder](https://developer.android.com/reference/android/location/Geocoder) when available and Photon lacks a strong match, or when you explicitly submit a search. The device selects that backend; its data is not necessarily open source.
-- Driving routes and steps: [OSRM public demo](https://project-osrm.org/).
+- Driving routes and steps: [OSRM public demo](https://project-osrm.org/), with the Valhalla public demo for alternatives and when OSRM cannot be reached.
 - Live traffic and traffic-adjusted ETA: no provider is configured. Ferrostar uses the selected OSRM or Valhalla route for guidance progress, rerouting and remaining ETA.
 - Motorcycle and walking routes: Valhalla public demo.
 - Posted speed limits: [Overpass API](https://overpass-api.de/) reading OpenStreetMap `maxspeed` tags near the car, only while guiding by car with Speed limit warning on.
@@ -238,7 +238,7 @@ Quests, notes, reminders, progress and resized character photos stay in private 
 
 ## Architecture
 
-- `MainActivity.kt` and `LanguageSettings.kt`: native Material 3 screens, per-app English/French language selector, permissions and preferences.
+- `MainActivity.kt` and `LanguageSettings.kt`: native Material 3 screens, per-app language selector, permissions and preferences.
 - `WorldClipVoice.kt`, `VoiceFx.kt`, `FxVoice.kt` and `WorldVoice.kt`: world voice styling, 0%–100% processed voice volume control and Los Santos pre-recorded clip playback.
 - `GameAtlasHud.kt` and `MapChrome.kt`: shared, aligned phone map controls with world-specific palettes, shapes and typography across all 38 worlds.
 - `GameHud.kt`: panel shapes, typography, library and shared route guidance.

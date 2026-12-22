@@ -1,0 +1,31 @@
+<resources>
+    <string name="transit_title">Ônibus e transporte público</string>
+    <string name="transit_to">Para %1$s</string>
+    <string name="transit_waiting">Aguardando sua localização. Ative o GPS para planejar uma viagem de ônibus ou trem.</string>
+    <string name="transit_unavailable">O transporte público não está disponível agora. Tente de novo.</string>
+    <string name="transit_loading">Buscando os próximos ônibus, bondes e trens…</string>
+    <string name="transit_retry">Tentar de novo</string>
+    <string name="transit_empty">Nenhum transporte público encontrado para esta viagem. Os horários vêm de dados abertos e a cobertura varia por cidade; algumas áreas ainda não têm.</string>
+    <string name="transit_walk_only">É perto o bastante para ir a pé. Cerca de %1$d min de caminhada.</string>
+    <string name="transit_attribution">Horários: Transitous, com base em dados abertos de transporte. Horários ao vivo aparecem onde o operador os fornece. Planejar uma viagem envia sua posição e este destino para api.transitous.org.</string>
+    <string name="transit_trip_description">Partida %1$s, chegada %2$s, %3$d minutos</string>
+    <string name="transit_minutes">%1$d min</string>
+    <string name="transit_walk_to">Caminhe %1$d min até %2$s</string>
+    <string name="transit_walk_distance">Caminhe %1$d min (%2$d m) até %3$s</string>
+    <string name="transit_take">Pegue %1$s</string>
+    <string name="transit_take_toward">Pegue %1$s sentido %2$s</string>
+    <string name="transit_from">De %1$s às %2$s</string>
+    <string name="transit_from_live">De %1$s às %2$s (ao vivo)</string>
+    <string name="transit_get_off">Desça em %1$s às %2$s</string>
+    <plurals name="transit_stops">
+        <item quantity="one">%1$d parada</item>
+        <item quantity="other">%1$d paradas</item>
+    </plurals>
+    <string name="transit_bus">Ônibus</string>
+    <string name="transit_tram">Bonde</string>
+    <string name="transit_metro">Metrô</string>
+    <string name="transit_train">Trem</string>
+    <string name="transit_ferry">Balsa</string>
+    <string name="transit_flight">Voo</string>
+    <string name="transit_other">Transporte público</string>
+</resources>
