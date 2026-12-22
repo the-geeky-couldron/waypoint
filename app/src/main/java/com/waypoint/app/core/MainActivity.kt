@@ -227,6 +227,8 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
     var questSeed by remember { mutableStateOf<Place?>(null) }
     var pendingQuestId by rememberSaveable { mutableStateOf<String?>(null) }
     var questEntry by rememberSaveable { mutableIntStateOf(0) }
+    val questSnapshot by application.quests.state.collectAsStateWithLifecycle()
+    val questPins=remember(questSnapshot.quests) { questMapPins(questSnapshot.quests) }
     var externalPlace by remember { mutableStateOf<Place?>(null) }
     var transitFor by remember { mutableStateOf<Place?>(null) }
     val transitPlanner = remember { TransitousPlanner() }
@@ -477,6 +479,11 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                                     else -> 36
                                 }
                             ),
+                            questPins=questPins,
+                            onQuestPins={ ids ->
+                                if(!state.carConnected) { pendingQuestId=questToOpen(ids);questSeed=null;questEntry++ }
+                                selectTab(3)
+                            },
                             onVisibleMapArea={ visibleMapArea=it },
                             onBrowseMapCamera={ center, zoom -> browseMapCamera=center to zoom },
                             onNearbyPlaceClick={ place ->
@@ -764,6 +771,7 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                 }
                 HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
                 AndroidAutoSettingsPanel(state.carConnected,controller.hasLocationPermission(),state.navigating,
+                    state.carDirectionsSize,controller::setCarDirectionsSize,
                     onLocation={context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:${context.packageName}")))},
                     onUnavailable={navigationScope.launch { snackbar.showSnackbar(carSettingsUnavailable) }})
                 HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)

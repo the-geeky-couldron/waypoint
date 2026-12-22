@@ -42,8 +42,10 @@ private const val CAR_SIDELOAD_GUIDE_URL =
     "https://github.com/the-geeky-couldron/waypoint/blob/main/docs/guide.md#android-auto"
 
 /** Phone setup explains actual connection/permission state without promising launcher eligibility. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AndroidAutoSettingsPanel(connected: Boolean, preciseLocation: Boolean, navigating: Boolean,
+    directionsSize: CarDirectionsSize, onDirectionsSize: (CarDirectionsSize) -> Unit,
     onLocation: () -> Unit, onUnavailable: () -> Unit) {
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -57,6 +59,17 @@ internal fun AndroidAutoSettingsPanel(connected: Boolean, preciseLocation: Boole
         CarSetupStatus(Icons.Default.LocationOn,
             stringResource(if(preciseLocation)R.string.car_location_ready else R.string.car_location_needed),
             stringResource(if(preciseLocation)R.string.car_location_ready_detail else R.string.car_location_needed_detail))
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.car_directions_size), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.car_directions_size_summary),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CarDirectionsSize.entries.forEach { size ->
+                    FilterChip(selected = directionsSize == size, onClick = { onDirectionsSize(size) },
+                        label = { Text(stringResource(size.label)) }, modifier = Modifier.heightIn(min = 48.dp))
+                }
+            }
+        }
         if(!connected) {
             Text(stringResource(R.string.car_distribution_explanation),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -197,4 +210,10 @@ internal fun openAndroidAutoSettings(context: Context): Boolean {
     return try { context.startActivity(intent);true }
     catch(_: ActivityNotFoundException) { false }
     catch(_: SecurityException) { false }
+}
+
+internal val CarDirectionsSize.label: Int get() = when(this) {
+    CarDirectionsSize.STANDARD -> R.string.settings_size_standard
+    CarDirectionsSize.LARGE -> R.string.settings_size_large
+    CarDirectionsSize.EXTRA_LARGE -> R.string.car_directions_size_extra_large
 }

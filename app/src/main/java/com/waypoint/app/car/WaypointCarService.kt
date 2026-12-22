@@ -512,7 +512,8 @@ internal fun carCamera(s: NavState, width: Int, height: Int,
         mapHeightPx=mapHeight,
         density=density,
         // The turn card sits over the upper part of the projected map.
-        chromeBottomPx=mapHeight*.30,
+        chromeBottomPx=if(s.carDirectionsSize==CarDirectionsSize.STANDARD)mapHeight*.30 else maxOf(mapHeight*.30,
+            ((CAR_GUIDANCE_MARGIN+CAR_GUIDANCE_TALL_HEIGHT)*carGuidanceScale(s.carDirectionsSize,mapWidth,mapHeight)).toDouble()),
         wantedTilt=wantedTilt,
         headingOverride=travelBearing,
     ) else null

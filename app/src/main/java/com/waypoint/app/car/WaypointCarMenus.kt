@@ -226,7 +226,7 @@ internal class WaypointCarDriveAlternativesScreen(context: CarContext) : Screen(
 
 internal class WaypointCarSettingsScreen(context: CarContext) : Screen(context) {
     private val controller = (context.applicationContext as WaypointApplication).navigation
-    init { observeCarState { Triple(it.world,it.voice,it.imperial) } }
+    init { observeCarState { listOf(it.world,it.voice,it.imperial,it.carDirectionsSize) } }
 
     override fun onGetTemplate(): Template {
         val state = controller.state.value
@@ -242,6 +242,10 @@ internal class WaypointCarSettingsScreen(context: CarContext) : Screen(context) 
             .addItem(Row.Builder().setTitle(carContext.getString(R.string.car_imperial))
                 .addText(if (state.imperial) "Miles and feet" else carContext.getString(R.string.metric_units))
                 .setToggle(Toggle.Builder { checked -> if(acceptsCarInput() && checked != controller.state.value.imperial)controller.toggleUnits() }.setChecked(state.imperial).build())
+                .build())
+            .addItem(Row.Builder().setTitle(carContext.getString(R.string.car_directions_size))
+                .addText(carContext.getString(state.carDirectionsSize.label))
+                .setOnClickListener { if(acceptsCarInput())controller.setCarDirectionsSize(controller.state.value.carDirectionsSize.next()) }
                 .build())
             .addItem(Row.Builder().setTitle(carContext.getString(R.string.map_data_licenses))
                 .addText(carContext.getString(R.string.license_sources))

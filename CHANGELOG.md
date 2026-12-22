@@ -6,6 +6,8 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 
 - Fixed routing on Android 8 and 9, where every route failed with "Handshake failed". The public routing servers now require TLS 1.3, so Waypoint bundles the Conscrypt TLS library for those versions ([#83](https://github.com/the-geeky-couldron/waypoint/issues/83)).
 - Car routes now fall back to Valhalla when the OSRM connection fails, and map service connection errors explain what to try instead of showing raw system messages.
+- Added a **Directions size** setting (Standard, Large, Extra large) for the turn panel Waypoint draws on the Android Auto map, on the phone and in the car's map settings. The car's own turn card keeps the size set by the car ([#107](https://github.com/the-geeky-couldron/waypoint/issues/107)).
+- Active quests with a place now appear as pins on the phone map. Tap a pin to open the quest; overlapping pins open the quest list. Pins are hidden while navigating ([#117](https://github.com/the-geeky-couldron/waypoint/issues/117)).
 
 ## 2.8.3
 

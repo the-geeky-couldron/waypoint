@@ -74,6 +74,7 @@ data class NavState(
     val gameVoice: Boolean = true,
     val imperial: Boolean = false,
     val hudSize: HudSize = HudSize.STANDARD,
+    val carDirectionsSize: CarDirectionsSize = CarDirectionsSize.STANDARD,
     val adaptiveNameSize: Boolean = false,
     val adaptiveNameStrength: Int = DEFAULT_ADAPTIVE_NAME_STRENGTH,
     /** Null preserves the current world-specific placement. */
@@ -157,6 +158,7 @@ class NavigationController(private val app: Application, private val repository:
         voiceVolumePercent = prefs.getInt("voiceVolumePercent",VOICE_VOLUME_DEFAULT_PERCENT)
             .coerceIn(VOICE_VOLUME_MIN_PERCENT,VOICE_VOLUME_MAX_PERCENT),
         hudSize = hudSizeFromPreference(prefs.getString("hudSize",null)),
+        carDirectionsSize = carDirectionsSizeFromPreference(prefs.getString("carDirectionsSize",null)),
         adaptiveNameSize = prefs.getBoolean("adaptiveNameSize",false),
         adaptiveNameStrength = prefs.getInt("adaptiveNameStrength",DEFAULT_ADAPTIVE_NAME_STRENGTH).coerceIn(0,100),
         hudSide = hudSideFromPreference(prefs.getString("hudSide",null)),
@@ -893,6 +895,10 @@ class NavigationController(private val app: Application, private val repository:
     fun setHudSize(size: HudSize) {
         _state.update { it.copy(hudSize = size) }
         prefs.edit().putString("hudSize", size.name).apply()
+    }
+    fun setCarDirectionsSize(size: CarDirectionsSize) {
+        prefs.edit().putString("carDirectionsSize",size.name).apply()
+        _state.update { it.copy(carDirectionsSize=size) }
     }
     fun setAdaptiveNameSize(enabled: Boolean) {
         prefs.edit().putBoolean("adaptiveNameSize",enabled).apply()

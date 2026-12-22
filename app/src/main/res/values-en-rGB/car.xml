@@ -49,4 +49,7 @@
     <string name="car_group_current">Current: %1$s</string>
     <string name="car_group_examples">%1$s, %2$s and more</string>
     <plurals name="car_world_count"><item quantity="one">%d world</item><item quantity="other">%d worlds</item></plurals>
+    <string name="car_directions_size">Directions size</string>
+    <string name="car_directions_size_summary">Enlarges the turn panel Waypoint draws on the car map. Your car sets the size of its own turn card.</string>
+    <string name="car_directions_size_extra_large">Extra large</string>
 </resources>
