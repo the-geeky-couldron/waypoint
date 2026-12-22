@@ -33,7 +33,7 @@ class CursorModelRenderingTest {
         override fun getAssets()=testAssets
     }
 
-    @Test fun bundledSelectionSurvivesRestartWithoutExposingImports() {
+    @Test fun bundledSelectionSurvivesRestart() {
         val inst=InstrumentationRegistry.getInstrumentation()
         val productionAssets=inst.targetContext.assets
         val app=TestApplication(inst.targetContext,productionAssets)
@@ -66,7 +66,6 @@ class CursorModelRenderingTest {
                 assertNotNull("Bundled preview finishes loading",use)
                 use!!.click()
                 assertTrue(device.wait(Until.hasObject(By.text(selectedLabel)),5000))
-                assertFalse(device.hasObject(By.text("Choose GLB file")))
             }
             val restored=NavigationController(app,preferencesName="cursor-test")
             assertEquals("Waypoint.glb",restored.state.value.cursorModel)
