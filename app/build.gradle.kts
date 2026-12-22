@@ -85,10 +85,10 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     // The default 13.x artifact uses Vulkan; OpenGL ES keeps older devices supported.
     implementation("org.maplibre.gl:android-sdk-opengl:13.8.0")
-    implementation("com.google.android.filament:filament-android:1.81.0")
-    implementation("com.google.android.filament:gltfio-android:1.81.0")
-    implementation("com.google.android.filament:filament-utils-android:1.81.0")
-    implementation("com.stadiamaps.ferrostar:core:0.60.0")
+    implementation("com.google.android.filament:filament-android:1.82.0")
+    implementation("com.google.android.filament:gltfio-android:1.82.0")
+    implementation("com.google.android.filament:filament-utils-android:1.82.0")
+    implementation("com.stadiamaps.ferrostar:core:0.61.0")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     // TLS 1.3 for Android 8 and 9, which the public routing servers require.
     implementation("org.conscrypt:conscrypt-android:2.10.0")
