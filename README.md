@@ -53,6 +53,8 @@ Choose a bundled **Car**, **Motorcycle** or **Bicycle** for the phone map. The m
 
 <p><sub>Live previews from the app. Available in Waypoint 2.7.5.</sub></p>
 
+You can also **import your own cursor** in Settings (from the next release): a PNG, JPEG or WebP picture pointing up, or a GLB 3D model, up to 10 MB. If it faces the wrong way, tap **Turn 90°**.
+
 ## Waypoint’s release journey
 
 Waypoint began with 27 game-inspired map worlds and has grown to 38, alongside navigation, quests and community-requested improvements.

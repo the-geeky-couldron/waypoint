@@ -13,6 +13,7 @@ import android.graphics.PointF
 import android.content.res.Configuration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -176,10 +177,10 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
     val effectKeysSeen=remember{arrayOfNulls<Any>(1)}
     val styleEpoch=remember{intArrayOf(0)}
     val renderLifecycle=remember(mapView){MapRenderLifecycle(mapView)}
-    var modelBitmap by remember(state.cursorModel) { mutableStateOf<Bitmap?>(null) }
-    var modelFailed by remember(state.cursorModel) { mutableStateOf(false) }
+    var modelBitmap by remember(state.cursorModel,state.cursorTurn) { mutableStateOf<Bitmap?>(null) }
+    var modelFailed by remember(state.cursorModel,state.cursorTurn) { mutableStateOf(false) }
     var modelTilt by remember { mutableFloatStateOf(45f) }
-    var modelSnapshotTilt by remember(state.cursorModel) { mutableStateOf<Float?>(null) }
+    var modelSnapshotTilt by remember(state.cursorModel,state.cursorTurn) { mutableStateOf<Float?>(null) }
     val showModel=active && cameraZoomOverride==null && state.cursorModelEnabled &&
         state.cursorModel!=null && state.fix!=null && state.headingReliable && !modelFailed
     val useModel=showModel && modelBitmap!=null
@@ -329,11 +330,18 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
             onLineBounds={scaleLineBounds=it})
     }
     // The offscreen renderer only lives until the snapshot for the current tilt exists.
-    if(showModel && modelSnapshotTilt!=modelTilt)key(state.cursorModel) {
+    val pictureCursor=state.cursorModel?.takeIf(::isPictureCursor)
+    if(showModel && pictureCursor!=null && modelBitmap==null)LaunchedEffect(pictureCursor,state.cursorTurn) {
+        val side=(48*context.resources.displayMetrics.density).roundToInt()
+        val picture=CustomCursors.loadPicture(context,pictureCursor,state.cursorTurn,side)
+        if(picture==null)modelFailed=true
+        else { picture.density=context.resources.displayMetrics.densityDpi;modelBitmap=picture }
+    }
+    if(showModel && pictureCursor==null && modelSnapshotTilt!=modelTilt)key(state.cursorModel,state.cursorTurn) {
         val tilt=modelTilt
         // MapLibre owns the visible cursor so it cannot drift from the streets during gestures.
         CursorModelView(requireNotNull(state.cursorModel),Modifier.size(128.dp).graphicsLayer { alpha=0f },
-            tilt=tilt,onSnapshot={bitmap ->
+            tilt=tilt,turn=state.cursorTurn,onSnapshot={bitmap ->
                 bitmap.density=context.resources.displayMetrics.densityDpi
                 modelBitmap=bitmap;modelSnapshotTilt=tilt
             },onError={message -> modelFailed=true;currentError(message)})

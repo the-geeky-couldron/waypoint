@@ -103,6 +103,9 @@ data class NavState(
     val overSpeedLimit: Boolean = false,
     val cursorModel: String? = null,
     val cursorModelEnabled: Boolean = false,
+    /** Clockwise quarter turns for an imported cursor that does not face forward. */
+    val cursorTurn: Int = 0,
+    val customCursors: List<String> = emptyList(),
 )
 
 class WaypointApplication : Application() {
@@ -150,7 +153,8 @@ class NavigationController(private val app: Application, private val repository:
     private val scope = CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
     private val initialWorld=World.entries.find{it.name==prefs.getString("world",null)} ?: World.LOS_SANTOS
     val cursorModels = bundledCursorModels(app.assets)
-    private val initialCursorModel=prefs.getString("cursorModel",null)?.takeIf { it in cursorModels }
+    private val initialCustomCursors=CustomCursors.list(app)
+    private val initialCursorModel=prefs.getString("cursorModel",null)?.takeIf { it in cursorModels || it in initialCustomCursors }
     private val _state = MutableStateFlow(NavState(
         world = initialWorld,
         mode = TravelMode.entries.find{it.name==prefs.getString("mode",null)} ?: TravelMode.CAR,
@@ -167,13 +171,31 @@ class NavigationController(private val app: Application, private val repository:
         keepMapNorthUp = prefs.getBoolean("keepMapNorthUp",false),
         speedWarning = prefs.getBoolean("speedWarning",true),
         cursorModel = initialCursorModel,
-        cursorModelEnabled = initialCursorModel!=null && prefs.getBoolean("cursorModelEnabled",false)
+        cursorModelEnabled = initialCursorModel!=null && prefs.getBoolean("cursorModelEnabled",false),
+        cursorTurn = initialCursorModel?.let(::cursorTurn) ?: 0,
+        customCursors = initialCustomCursors,
     ))
     val state = _state.asStateFlow()
     fun setCursorModel(model: String) {
-        require(model in cursorModels) { "Choose a bundled cursor model." }
+        require(model in cursorModels || model in _state.value.customCursors) { "Choose an available cursor." }
         prefs.edit().putString("cursorModel",model).putBoolean("cursorModelEnabled",true).apply()
-        _state.update { it.copy(cursorModel=model,cursorModelEnabled=true) }
+        _state.update { it.copy(cursorModel=model,cursorModelEnabled=true,cursorTurn=cursorTurn(model)) }
+    }
+    fun cursorTurn(model: String): Int = prefs.getInt("cursorTurn.$model",0).mod(4)
+    fun turnCursor(model: String) {
+        val turn=(cursorTurn(model)+1).mod(4)
+        prefs.edit().putInt("cursorTurn.$model",turn).apply()
+        _state.update { if(it.cursorModel==model)it.copy(cursorTurn=turn) else it }
+    }
+    fun refreshCustomCursors() { _state.update { it.copy(customCursors=CustomCursors.list(app)) } }
+    fun removeCustomCursor(model: String) {
+        CustomCursors.delete(app,model)
+        val selected=_state.value.cursorModel==model
+        prefs.edit().remove("cursorTurn.$model").apply { if(selected)remove("cursorModel").putBoolean("cursorModelEnabled",false) }.apply()
+        _state.update {
+            val kept=it.copy(customCursors=CustomCursors.list(app))
+            if(selected)kept.copy(cursorModel=null,cursorModelEnabled=false,cursorTurn=0) else kept
+        }
     }
     fun toggleCursorModel() {
         val enabled=_state.value.cursorModel!=null && !_state.value.cursorModelEnabled

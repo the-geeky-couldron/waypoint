@@ -9,6 +9,7 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 - Added Italian, Spanish, German, Brazilian Portuguese, Hindi and Simplified Chinese to **Settings → Language** ([#112](https://github.com/the-geeky-couldron/waypoint/issues/112)). Like French, they cover the interface; turn instructions and world voices are still spoken in English.
 - Added a **Directions size** setting (Standard, Large, Extra large) for the turn panel Waypoint draws on the Android Auto map, on the phone and in the car's map settings. The car's own turn card keeps the size set by the car ([#107](https://github.com/the-geeky-couldron/waypoint/issues/107)).
 - Active quests with a place now appear as pins on the phone map. Tap a pin to open the quest; overlapping pins open the quest list. Pins are hidden while navigating ([#117](https://github.com/the-geeky-couldron/waypoint/issues/117)).
+- Added **Import your own cursor** in Settings: use a PNG, JPEG or WebP picture, or a GLB 3D model, up to 10 MB as the phone map's position cursor, turn it in 90° steps, and keep up to 12. Android Auto keeps its standard marker ([#103](https://github.com/the-geeky-couldron/waypoint/issues/103)).
 
 ## 2.8.3
 

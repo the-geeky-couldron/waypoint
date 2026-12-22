@@ -19,7 +19,7 @@ distance, speed, spoken instructions, off-route recalculation, and arrival.
 - **Worlds:** 38 game-inspired styles, with search, Favourites and New filters. Preview before applying. All included.
 - **Saved:** bookmark a destination; navigate to it again later.
 - **Settings:** language (eight, including English), voice guidance, voice volume (0%–100%),
-  world voice style, metric/imperial, speed limit warning, 2D/3D, 3D position cursor,
+  world voice style, metric/imperial, speed limit warning, 2D/3D, position cursor (included 3D models or your own picture or GLB model),
   Compact/Standard/Large map controls, Left/Right control placement, updates,
   permissions, and clearing saved places/history.
 - The phone map shows a live scale bar below the controls. Long world names scroll in
@@ -234,7 +234,7 @@ bias; OSRM or Valhalla receives route origin/destination coordinates and the sel
 settings remain in device preferences, excluded from cloud backup/device transfer.
 You can clear those places in Settings. Location history is not recorded. The small search-result cache lives only in memory and is bounded to 40 queries. Confirmed spelling aliases change the search text; they never supply invented destination coordinates.
 
-Quests, notes, reminders, progress and resized character photos stay in private device storage, excluded from cloud backup and device transfer. The system photo picker grants access only to the selected image. GitHub receives ordinary release-check requests, including scheduled background checks; these requests contain no quest content, saved places or location coordinates. APK downloads happen only when you choose to update.
+Quests, notes, reminders, progress and resized character photos stay in private device storage, excluded from cloud backup and device transfer. The system photo picker grants access only to the selected image. Imported cursors are stored the same way: pictures are resized and saved without photo metadata, and GLB models are kept as you chose them. GitHub receives ordinary release-check requests, including scheduled background checks; these requests contain no quest content, saved places or location coordinates. APK downloads happen only when you choose to update.
 
 ## Architecture
 
