@@ -4,6 +4,9 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 
 ## Unreleased
 
+- Fixed routing on Android 8 and 9, where every route failed with "Handshake failed". The public routing servers now require TLS 1.3, so Waypoint bundles the Conscrypt TLS library for those versions ([#83](https://github.com/the-geeky-couldron/waypoint/issues/83)).
+- Car routes now fall back to Valhalla when the OSRM connection fails, and map service connection errors explain what to try instead of showing raw system messages.
+
 ## 2.8.3
 
 - Added an optional **Adaptive name size** switch and saved **Size adjustment** slider (0%–100%, default 30%) in Settings in English and French, scaling road, place and POI map labels to phone and Android Auto display dimensions without reloading styles. Enlarged road names can overlap at ≥1.15× while preserving city/region placement.

@@ -258,7 +258,7 @@ The optional Ko-fi link opens Ko-fi in your browser. Waypoint does not process o
 | --- | --- |
 | Map tiles and labels | OpenFreeMap using OpenStreetMap data |
 | Search and reverse geocoding | Photon; Android Geocoder when available |
-| Car routes | OSRM |
+| Car routes | OSRM, with Valhalla if OSRM cannot be reached |
 | Motorcycle, bicycle and walking routes | Valhalla |
 | Posted speed limits (car guidance, can be switched off) | Overpass API using OpenStreetMap `maxspeed` tags; sends your position about once a minute while guiding |
 | Bus and transit trips (only when you open Bus & transit) | Transitous (MOTIS); sends your position and the destination |

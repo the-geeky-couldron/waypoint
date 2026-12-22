@@ -10,6 +10,7 @@ Waypoint's application code is distributed under GPL-3.0-only; the full text is 
 | Navigation progress and rerouting | Ferrostar |
 | Android UI and storage | AndroidX, Jetpack Compose and Room |
 | Network client | OkHttp |
+| TLS 1.3 on Android 8 and 9 | Conscrypt (Apache License 2.0) |
 | Map tiles and labels | OpenFreeMap, using OpenMapTiles data derived from OpenStreetMap |
 | Place search | Photon and the Android Geocoder when available |
 | Nearby place archive | Vela regional PMTiles release; Overture, AllThePlaces and OpenStreetMap records |

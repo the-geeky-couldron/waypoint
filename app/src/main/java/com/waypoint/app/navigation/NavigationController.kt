@@ -109,6 +109,7 @@ class WaypointApplication : Application() {
     private val appPrefs by lazy { getSharedPreferences("waypoint", Context.MODE_PRIVATE) }
     override fun onCreate() {
         super.onCreate()
+        ModernTls.install()
         // An empty preference store means a fresh install; updates retain the previous store.
         if (appPrefs.all.isEmpty()) appPrefs.edit().putInt("whatsNewShownVersion", BuildConfig.VERSION_CODE).apply()
         MapGlyphs.install(this)

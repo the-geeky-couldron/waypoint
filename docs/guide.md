@@ -176,7 +176,7 @@ No private signing material is included in the source.
   [OpenStreetMap](https://www.openstreetmap.org/copyright).
 - Satellite imagery under the Elden Ring, Zelda and Hogwarts maps: [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) (Esri, Maxar, Earthstar Geographics, and the GIS User Community). Only those worlds request it, and the request carries the map area on screen. Check Esri's current terms and key requirements before a public release.
 - Search and reverse geocoding: [Photon public demo](https://github.com/komoot/photon). Search also uses [Android Geocoder](https://developer.android.com/reference/android/location/Geocoder) when available and Photon lacks a strong match, or when you explicitly submit a search. The device selects that backend; its data is not necessarily open source.
-- Driving routes and steps: [OSRM public demo](https://project-osrm.org/).
+- Driving routes and steps: [OSRM public demo](https://project-osrm.org/), with the Valhalla public demo for alternatives and when OSRM cannot be reached.
 - Live traffic and traffic-adjusted ETA: no provider is configured. Ferrostar uses the selected OSRM or Valhalla route for guidance progress, rerouting and remaining ETA.
 - Motorcycle and walking routes: Valhalla public demo.
 - Posted speed limits: [Overpass API](https://overpass-api.de/) reading OpenStreetMap `maxspeed` tags near the car, only while guiding by car with Speed limit warning on.

@@ -34,7 +34,11 @@ private fun encodePolyline6(points:List<Coordinate>):String = buildString {
 class MapRepositoryTest {
     private lateinit var server:MockWebServer
     private lateinit var repository:MapRepository
-    @Before fun setup(){server=MockWebServer();server.start();repository=MapRepository(server.url("/").toString(),server.url("/").toString(),server.url("/").toString(),{_,_,_->null})}
+    private val failures=java.util.Collections.synchronizedList(mutableListOf<String>())
+    @Before fun setup(){server=MockWebServer();server.start();repository=MapRepository(server.url("/").toString(),server.url("/").toString(),server.url("/").toString(),{_,_,_->null},{failures+=it})}
+    /** The car provider speaks plain HTTP where TLS is expected, so its handshake really fails. */
+    private fun repositoryWithBrokenCarProvider(broken:MockWebServer)=
+        MapRepository(server.url("/").toString(),"https://${broken.hostName}:${broken.port}",server.url("/").toString(),{_,_,_->null},{failures+=it})
     @After fun close(){server.shutdown()}
     private fun response(body:String,code:Int=200){server.enqueue(MockResponse().setResponseCode(code).setBody(body).addHeader("Content-Type","application/json"))}
     private val feature="""{"properties":{"osm_type":"N","osm_id":1,"name":"River Cafe","street":"Example Road","city":"Town"},"geometry":{"type":"Point","coordinates":[-0.12,51.5]}}"""
@@ -197,5 +201,34 @@ class MapRepositoryTest {
         val request=launch { repository.search("Park",Coordinate(0.0,0.0)) }
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { assertNotNull(server.takeRequest(5,TimeUnit.SECONDS)) }
         withTimeout(1000) { request.cancelAndJoin() }
+    }
+    @Test fun carRouteFallsBackWhenTheFirstProviderHandshakeFails()=runBlocking {
+        MockWebServer().use { broken ->
+            broken.start();response(route)
+            val result=repositoryWithBrokenCarProvider(broken).routeOptions(Coordinate(0.0,0.0),Coordinate(0.0,0.001))
+            assertEquals(111.0,result.single().meters,0.1)
+            assertEquals(1,server.requestCount)
+            assertTrue(server.takeRequest().requestUrl!!.queryParameter("json")!!.contains("\"costing\":\"auto\""))
+        }
+    }
+    @Test fun handshakeFailureIsReadableAndLoggedWithoutCoordinates()=runBlocking {
+        MockWebServer().use { broken ->
+            broken.start();response("{}",503)
+            val error=runCatching { repositoryWithBrokenCarProvider(broken).route(Coordinate(51.5012,-0.1234),Coordinate(51.5099,-0.1299)) }.exceptionOrNull()
+            assertTrue(error?.message,error?.message?.contains("secure connection")==true)
+            assertTrue(failures.single(),failures.single().contains("SSL"))
+            assertFalse(failures.single().contains("51.5"))
+        }
+    }
+    @Test fun alternativesPollNeverUsesTheRateLimitedProvider()=runBlocking {
+        MockWebServer().use { broken ->
+            broken.start()
+            assertTrue(runCatching { repositoryWithBrokenCarProvider(broken).routeAlternativesNearby(Coordinate(0.0,0.0),Coordinate(0.0,0.001)) }.isFailure)
+            assertEquals(0,server.requestCount)
+        }
+    }
+    @Test fun wrongPhoneClockIsNamedAsTheCause() {
+        val error=javax.net.ssl.SSLHandshakeException("Handshake failed").apply { initCause(java.security.cert.CertificateNotYetValidException()) }
+        assertTrue(mapServiceConnectionMessage(error).contains("date and time"))
     }
 }
