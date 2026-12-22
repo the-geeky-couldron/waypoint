@@ -245,6 +245,10 @@ class MapRepositoryTest {
             assertEquals(0,server.requestCount)
         }
     }
+    @Test fun handshakeFailureIsNamedWhenAnotherAddressWasUnreachable() {
+        val error=java.net.ConnectException("Connection refused").apply { addSuppressed(javax.net.ssl.SSLHandshakeException("Handshake failed")) }
+        assertTrue(mapServiceConnectionMessage(error).contains("secure connection"))
+    }
     @Test fun wrongPhoneClockIsNamedAsTheCause() {
         val error=javax.net.ssl.SSLHandshakeException("Handshake failed").apply { initCause(java.security.cert.CertificateNotYetValidException()) }
         assertTrue(mapServiceConnectionMessage(error).contains("date and time"))

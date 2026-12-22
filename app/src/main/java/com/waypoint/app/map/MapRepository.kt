@@ -95,9 +95,23 @@ internal fun ferrostarRouteFromOsrm(route: JSONObject, from: Coordinate, to: Coo
 /** The connection to a map service failed before a usable answer arrived. The message is safe to show. */
 internal class MapServiceConnectionException(cause: IOException) : IOException(mapServiceConnectionMessage(cause), cause)
 
+/**
+ * The error with everything behind it. With several server addresses, OkHttp throws one address's error and only
+ * attaches the others, so a refused IPv6 address can hide the TLS failure that matters.
+ */
+private fun failureChain(error: Throwable): List<Throwable> {
+    val found=mutableListOf(error)
+    var index=0
+    while(index<found.size && found.size<16) {
+        val current=found[index++]
+        (listOfNotNull(current.cause)+current.suppressed).forEach { next -> if(found.none { it===next })found+=next }
+    }
+    return found
+}
+
 /** Platform text such as "Handshake failed" tells the user nothing, so name the problem and what to try. */
 internal fun mapServiceConnectionMessage(error: IOException): String {
-    val causes=generateSequence<Throwable>(error) { it.cause }.take(8).toList()
+    val causes=failureChain(error)
     return when {
         causes.any { it is CertificateExpiredException || it is CertificateNotYetValidException } ->
             "Couldn't make a secure connection to the map service. Check that your phone's date and time are correct."
@@ -118,7 +132,7 @@ class MapRepository(private val photonBase:String="https://photon.komoot.io", pr
         .followRedirects(false).followSslRedirects(false).build()
     /** Host and error types only: request URLs and messages can carry the user's coordinates. */
     private fun connectionFailure(call: Call, error: IOException): MapServiceConnectionException {
-        val types=generateSequence<Throwable>(error) { it.cause }.take(8).joinToString(" <- ") { it.javaClass.simpleName }
+        val types=failureChain(error).joinToString(" <- ") { it.javaClass.simpleName }
         logFailure("Request to ${call.request().url.host} failed: $types")
         return MapServiceConnectionException(error)
     }
