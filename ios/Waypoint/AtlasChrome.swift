@@ -8,6 +8,7 @@ struct AtlasActions {
     let settings: () -> Void
     let quests: () -> Void
     let nearby: () -> Void
+    let key: () -> Void
 }
 
 struct AtlasChrome: View {
@@ -38,8 +39,10 @@ private struct AtlasLayout: View {
         ZStack {
             if size.height < 420 { compact }
             else { composition }
-            if !["los_santos","night_city","horizon","hogwarts","bridges","far_cry"].contains(w.id) || size.height < 420 {
-                tool("Map tilt", "view.3d", action: { model.tilted.toggle() }).placed(.trailing)
+            if size.height < 420 || !["los_santos", "night_city", "far_cry"].contains(w.id) {
+                VStack(spacing: 8) { if size.height < 420 || !["horizon", "hogwarts", "bridges"].contains(w.id) { tilt }; key }
+                    // These two keep a compass above.
+                    .padding(.top, size.height >= 420 && ["assassin", "hogwarts"].contains(w.id) ? 90 : 0).placed(.trailing)
             }
         }.padding(12)
         // Mirroring the layout moves the tools without redrawing each world. Texts keep their own direction.
@@ -195,6 +198,7 @@ private struct AtlasLayout: View {
     private var saved: some View { tool("Saved", "bookmark", action: actions.saved) }
     private var settings: some View { tool("Settings", "slider.horizontal.3", action: actions.settings) }
     private var tilt: some View { tool("Map tilt", "view.3d", action: { model.tilted.toggle() }) }
+    private var key: some View { tool("Map key", "info.circle", action: actions.key) }
     private func action(_ title: String, _ perform: @escaping () -> Void) -> some View {
         Button(action: perform) { text(title, pick(14, 16, 17)).padding(.horizontal, pick(11, 14, 14)).frame(minHeight: pick(44, 46, 56)) }
             .buttonStyle(.plain).atlasPanel(w)
@@ -259,7 +263,7 @@ private struct AtlasLayout: View {
     private var losSantos: some View {
         ZStack {
             VStack { HStack { text(model.city, 25); Spacer(); search }; tabs }.placed(.top)
-            VStack(alignment: .trailing, spacing: 1) { nearby("Food", "fork.knife"); nearby("Fuel", "fuelpump"); nearby("Parking", "parkingsign"); tilt }.placed(.trailing)
+            VStack(alignment: .trailing, spacing: 1) { nearby("Food", "fork.knife"); nearby("Fuel", "fuelpump"); nearby("Parking", "parkingsign"); tilt; key }.placed(.trailing)
             HStack(alignment: .bottom) { VStack(alignment: .leading, spacing: 0) { fix; statusBars }; Spacer(); tool("Locate", "location.viewfinder", light: true, action: model.locate) }.placed(.bottom)
         }
     }
@@ -281,7 +285,7 @@ private struct AtlasLayout: View {
         ZStack {
             frame
             VStack(alignment: .leading, spacing: 4) { HStack { text("MAP", 32, color: Color(hex: "FF656A")); Spacer(); search; settings }; Rectangle().fill(Color(hex: "CC3D49")).frame(height: 1); text(tr(model.city).uppercased(), 18) }.padding(5).placed(.top)
-            VStack(alignment: .trailing, spacing: 7) { text("DESTINATIONS", 12, color: p.accent); action("FIND LOCATION", { actions.search("") }); action("SAVED PLACES", actions.saved) }.placed(.trailing)
+            VStack(alignment: .trailing, spacing: 7) { text("DESTINATIONS", 12, color: p.accent); action("FIND LOCATION", { actions.search("") }); action("SAVED PLACES", actions.saved); key }.placed(.trailing)
             VStack(alignment: .leading) { fix; HStack { action("Worlds", actions.worlds); Spacer(); action("RECENTER", model.locate); tilt } }.placed(.bottom)
         }
     }
@@ -389,7 +393,7 @@ private struct AtlasLayout: View {
     }
     private var farCry: some View {
         ZStack { VStack(alignment: .leading) { tabs; text(model.city, 24).padding(10) }.atlasPanel(w).placed(.top)
-            VStack { nearby("Fuel", "fuelpump"); nearby("Food", "fork.knife"); tilt }.placed(.trailing); HStack { find(); locate }.placed(.bottom) }
+            VStack { nearby("Fuel", "fuelpump"); nearby("Food", "fork.knife"); tilt; key }.placed(.trailing); HStack { find(); locate }.placed(.bottom) }
     }
     private var bridges: some View {
         ZStack { frame; VStack(alignment: .leading) { text("Map / INFORMATION", 24); text(tr(model.city).uppercased(), 15); fix }.placed(.topLeading)

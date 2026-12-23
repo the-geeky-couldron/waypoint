@@ -3,12 +3,15 @@ import UIKit
 
 /// Player, destination and discovery markers follow the Android cartography.
 enum MapArtwork {
+    struct Category: Decodable, Identifiable { let id: String; let label: String; let group: String }
     private struct IconSheet: Decodable {
         let columns: Int
         let cell: Int
-        let ids: [String]
+        let categories: [Category]
         let liberty: [String: String]
     }
+    /// The kinds of places the map can show.
+    static var categories: [Category] { sheet?.categories ?? [] }
     private static let sheet: IconSheet? = Bundle.main.url(forResource: "categories", withExtension: "json", subdirectory: "poi")
         .flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(IconSheet.self, from: $0) }
     /// A 128-pixel icon cell covers about 24 points, the size Android draws before its zoom scale.
@@ -34,7 +37,7 @@ enum MapArtwork {
     static func placeIcons(_ world: World) -> [String: UIImage] {
         guard let sheet, let source = file(world.artFile, folder: "poi")?.cgImage, let atlas = decoded(source) else { return [:] }
         var icons = [String: UIImage]()
-        for (index, id) in sheet.ids.enumerated() {
+        for (index, id) in sheet.categories.map(\.id).enumerated() {
             let cell = CGRect(x: index % sheet.columns * sheet.cell, y: index / sheet.columns * sheet.cell, width: sheet.cell, height: sheet.cell)
             if let icon = atlas.cropping(to: cell) { icons[id] = UIImage(cgImage: icon, scale: iconScale, orientation: .up) }
         }

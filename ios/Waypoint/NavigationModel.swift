@@ -299,6 +299,10 @@ final class NavigationModel: NSObject {
     }
 
     var bearing: Double? { headingSource == .course ? headingDegrees : routeBearing ?? headingDegrees }
+    /// The direction of travel, when it is known well enough to tell one road at a junction from another.
+    var roadHeading: Double? { (navigating ? routeBearing : nil) ?? (headingSource == .course ? headingDegrees : nil) }
+    /// How many metres the scale bar's full width covers.
+    var scaleMetres: Double?
     var fixLabel: String {
         if let fix, hasFreshFix { return "GPS ±\(Int(fix.horizontalAccuracy.rounded())) m · \(tr(mode.title))" }
         return tr(fix == nil ? "Map preview" : "Finding GPS") + " · " + tr(mode.title)
@@ -336,6 +340,13 @@ final class NavigationModel: NSObject {
         if case .deviation = navigation?.currentDeviation { return tr("Checking your position for a new route") }
         return navigation?.currentVisualInstruction?.primaryContent.text
             ?? navigation?.currentStep?.instruction ?? tr("Follow the route")
+    }
+
+    /// The turn after the one being shown, so that quick successions are no surprise.
+    var followingInstruction: String? {
+        guard navigating, hasFreshFix, let navigation, !navigation.isCalculatingNewRoute, let steps = navigation.remainingSteps, steps.count > 2 else { return nil }
+        if case .deviation = navigation.currentDeviation { return nil }
+        return steps[1].visualInstructions.first?.primaryContent.text
     }
 
     func finishWelcome() {

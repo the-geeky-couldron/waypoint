@@ -70,7 +70,7 @@ struct WorldMap: UIViewRepresentable {
         if coordinator.cameraRequest != model.cameraRequest {
             coordinator.cameraRequest = model.cameraRequest
             coordinator.frameSelection()
-        } else if model.followLocation, let location = model.navigation?.preferredUserLocation?.coordinates.clLocationCoordinate2D ?? model.fix?.coordinate {
+        } else if model.followLocation, let location = coordinator.position() {
             let camera = map.camera
             camera.centerCoordinate = location
             camera.pitch = model.tilted ? (model.navigating ? 55 : model.world.artTilt) : 0
@@ -113,6 +113,54 @@ struct WorldMap: UIViewRepresentable {
         private var pitchStep = 0
         private var renderedRoute: [CLLocationCoordinate2D] = []
         private var userGesture = false
+        private var steady = SteadyPosition()
+        private var shown: (reading: Reading, position: CLLocationCoordinate2D)?
+        private var roadLayers = [Bool: Set<String>]()
+        private var scaleTime: TimeInterval = 0
+
+        /// One GPS reading, so that redrawing the map does not count as another.
+        private struct Reading: Equatable { let time: Date, latitude, longitude: Double, mode: TravelMode }
+        /// Where the traveller is drawn: on the road they are using, and still while they are stopped.
+        func position() -> CLLocationCoordinate2D? {
+            guard let fix = model.fix else { return nil }
+            let measured = model.navigation?.preferredUserLocation?.coordinates.clLocationCoordinate2D ?? fix.coordinate
+            let reading = Reading(time: fix.timestamp, latitude: measured.latitude, longitude: measured.longitude, mode: model.mode)
+            if let shown, shown.reading == reading { return shown.position }
+            let point = Coordinate(latitude: measured.latitude, longitude: measured.longitude)
+            let drawn = steady.update(road(near: point, accuracy: fix.horizontalAccuracy) ?? point, walking: model.mode == .walk, speed: fix.speed, accuracy: fix.horizontalAccuracy)
+            let position = CLLocationCoordinate2D(latitude: drawn.latitude, longitude: drawn.longitude)
+            shown = (reading, position)
+            return position
+        }
+        private func road(near point: Coordinate, accuracy: Double) -> Coordinate? {
+            guard ready, let map, let style = map.style else { return nil }
+            let paths = model.mode == .walk || model.mode == .bicycle
+            let layers = roadLayers[paths] ?? Set(style.layers.compactMap { layer -> String? in
+                guard let line = layer as? MLNLineStyleLayer, line.sourceLayerIdentifier == "transportation" else { return nil }
+                let id = line.identifier.lowercased()
+                guard !["casing", "rail", "ferry"].contains(where: id.contains) else { return nil }
+                return id.contains("path") ? (paths ? line.identifier : nil) : id.contains("road") ? line.identifier : nil
+            })
+            roadLayers[paths] = layers
+            guard !layers.isEmpty else { return nil }
+            let screen = map.convert(CLLocationCoordinate2D(latitude: point.latitude, longitude: point.longitude), toPointTo: map)
+            guard map.bounds.contains(screen) else { return nil }
+            let lines = map.visibleFeatures(in: CGRect(x: screen.x - 14, y: screen.y - 14, width: 28, height: 28), styleLayerIdentifiers: layers)
+                .flatMap { ($0 as? MLNMultiPolyline)?.polylines ?? ($0 as? MLNPolyline).map { [$0] } ?? [] }
+            let roads = lines.map { line in (0..<Int(line.pointCount)).map { Coordinate(latitude: line.coordinates[$0].latitude, longitude: line.coordinates[$0].longitude) } }
+            return RoadSnap.nearest(to: point, roads: roads, heading: model.roadHeading, limit: RoadSnap.limit(accuracy: accuracy))
+        }
+
+        /// Measures the map where the scale is drawn, because a tilted map shows more ground towards the top.
+        private func measureScale() {
+            guard let map, map.bounds.width > 0 else { return }
+            scaleTime = ElapsedClock.now
+            let y = map.bounds.height - (map.window?.safeAreaInsets.bottom ?? 0) - MapScaleBar.height / 2, half = MapScaleBar.width / 2
+            let ends = [-half, half].map { map.convert(CGPoint(x: map.bounds.midX + $0, y: y), toCoordinateFrom: map) }
+                .map { Coordinate(latitude: $0.latitude, longitude: $0.longitude) }
+            let metres = ends[0].distance(to: ends[1])
+            if metres.isFinite, abs(metres / (model.scaleMetres ?? 0) - 1) > 0.01 { model.scaleMetres = metres }
+        }
 
         func mapView(_ mapView: MLNMapView, regionWillChangeWith reason: MLNCameraChangeReason, animated: Bool) {
             if reason.rawValue & 0x1FE != 0 { userGesture = true; model.mapGestureStarted() }
@@ -123,6 +171,7 @@ struct WorldMap: UIViewRepresentable {
             DispatchQueue.main.async { [weak self] in self?.reportView() }
         }
         func mapViewRegionIsChanging(_ mapView: MLNMapView) {
+            if ElapsedClock.now - scaleTime > 0.12 { scaleTime = ElapsedClock.now; DispatchQueue.main.async { [weak self] in self?.measureScale() } }
             // A 3D cursor is drawn for the current tilt, so it follows while two fingers tilt the map.
             let step = Int((mapView.camera.pitch / 5).rounded())
             guard step != pitchStep, model.cursors.enabled else { return }
@@ -132,6 +181,7 @@ struct WorldMap: UIViewRepresentable {
         /// Tells the model which part of the world is on screen.
         func reportView() {
             guard let map, map.bounds.width > 0 else { return }
+            measureScale()
             let center = map.centerCoordinate, view = map.convert(map.bounds, toCoordinateBoundsFrom: map)
             model.mapMoved(to: Coordinate(latitude: center.latitude, longitude: center.longitude), zoom: map.zoomLevel,
                            bounds: MapBounds(south: view.sw.latitude, west: view.sw.longitude, north: view.ne.latitude, east: view.ne.longitude))
@@ -209,6 +259,7 @@ struct WorldMap: UIViewRepresentable {
                 style.addLayer(layer)
             }
             ready = true
+            roadLayers = [:]
             labels = MapLabelSizes(style: mapView.styleURL.flatMap { try? Data(contentsOf: $0) } ?? Data())
             labelScale = nil
             cursor = nil
@@ -391,10 +442,10 @@ struct WorldMap: UIViewRepresentable {
             renderQuests(in: style)
             renderPlaces(in: style)
             renderOtherRoutes(in: style)
-            let dotted = (model.world.id == "night_city" && model.mode == .walk) || (model.world.id == "saints" && model.navigating)
+            let drawn = model.world.routeLine(model.mode, navigating: model.navigating)
             let line = style.layer(withIdentifier: "ios-route-line") as? MLNLineStyleLayer
-            line?.lineColor = NSExpression(forConstantValue: model.world.id == "saints" && model.navigating ? UIColor(hex: "86D955") : model.world.routeColor)
-            line?.lineDashPattern = NSExpression(forConstantValue: dotted ? [0.35, 1.35] : model.world.routeDash)
+            line?.lineColor = NSExpression(forConstantValue: drawn.color)
+            line?.lineDashPattern = NSExpression(forConstantValue: drawn.dash)
             var opacity = model.navigation?.isCalculatingNewRoute == true ? 0.45 : 1.0
             if case .deviation = model.navigation?.currentDeviation { opacity = 0.45 }
             line?.lineOpacity = NSExpression(forConstantValue: opacity)
@@ -420,7 +471,7 @@ struct WorldMap: UIViewRepresentable {
             }
             if let fix = model.fix {
                 let point = MLNPointFeature()
-                point.coordinate = model.navigation?.preferredUserLocation?.coordinates.clLocationCoordinate2D ?? fix.coordinate
+                point.coordinate = position() ?? fix.coordinate
                 (style.source(withIdentifier: "ios-position") as? MLNShapeSource)?.shape = point
                 let metresPerPoint = map.metersPerPoint(atLatitude: fix.coordinate.latitude)
                 let radius = fix.horizontalAccuracy.isFinite && fix.horizontalAccuracy >= 0 && fix.horizontalAccuracy < 5000 && metresPerPoint > 0

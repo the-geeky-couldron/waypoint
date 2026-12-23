@@ -143,5 +143,7 @@
   "Choose an included model or import your own.": "Scegli un modello incluso o importa il tuo.",
   "Makes the names on the map larger on larger screens.": "Ingrandisce i nomi sulla mappa sugli schermi più grandi.",
   "App updates preserve your quests. Uninstalling Waypoint removes them. There is no account, and Waypoint does not sync them.": "Gli aggiornamenti dell’app conservano le tue missioni. Disinstallando Waypoint vengono eliminate. Non c’è alcun account e Waypoint non le sincronizza.",
-  "Choose a photo smaller than 16 MB.": "Scegli una foto più piccola di 16 MB."
+  "Choose a photo smaller than 16 MB.": "Scegli una foto più piccola di 16 MB.",
+  "Satellite imagery": "Immagini satellitari",
+  "Some worlds show satellite imagery and ask Esri for the area on screen. Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community.": "Alcuni mondi mostrano immagini satellitari e chiedono a Esri l’area sullo schermo. Immagini: Esri, Maxar, Earthstar Geographics, and the GIS User Community."
 }

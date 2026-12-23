@@ -143,5 +143,7 @@
   "Choose an included model or import your own.": "选择内置模型或导入你自己的模型。",
   "Makes the names on the map larger on larger screens.": "在较大的屏幕上放大地图上的名称。",
   "App updates preserve your quests. Uninstalling Waypoint removes them. There is no account, and Waypoint does not sync them.": "更新应用会保留你的任务。卸载 Waypoint 会将其删除。没有账号，Waypoint 也不会同步任务。",
-  "Choose a photo smaller than 16 MB.": "请选择小于 16 MB 的照片。"
+  "Choose a photo smaller than 16 MB.": "请选择小于 16 MB 的照片。",
+  "Satellite imagery": "卫星影像",
+  "Some worlds show satellite imagery and ask Esri for the area on screen. Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community.": "部分世界会显示卫星影像，并向 Esri 请求屏幕所示区域。影像来源：Esri, Maxar, Earthstar Geographics, and the GIS User Community."
 }

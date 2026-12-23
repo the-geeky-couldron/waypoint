@@ -210,6 +210,66 @@ final class WaypointUITests: XCTestCase {
     }
 
     /// Drives a made-up route in the simulator: permission, preview, guidance, a wrong turn, the background and arrival.
+    // Two halves, so that neither runs into the time limit of a single test.
+    func testMapButtonsStayApartInTheFirstWorlds() throws { let worlds = try worldIDs(); try checkMapButtons(in: worlds.prefix(worlds.count / 2)) }
+    func testMapButtonsStayApartInTheOtherWorlds() throws { let worlds = try worldIDs(); try checkMapButtons(in: worlds.dropFirst(worlds.count / 2)) }
+    private func worldIDs() throws -> [String] {
+        let catalogue = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Generated/worlds.json")
+        let worlds = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: catalogue)) as? [[String: Any]])
+        return worlds.compactMap { $0["id"] as? String }
+    }
+    private func checkMapButtons(in worlds: ArraySlice<String>) throws {
+        let app = XCUIApplication()
+        XCTAssertGreaterThan(worlds.count, 10)
+        for world in worlds {
+            app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-world", world, "-mapAppearance", "light"]
+            app.launch()
+            XCTAssertTrue(app.buttons["Map key"].waitForExistence(timeout: 10), world)
+            let clashes = try clashingButtons(app)
+            XCTAssertEqual(clashes, [], world)
+            if !clashes.isEmpty { keepScreenshot(app, "Buttons in \(world)") }
+        }
+        // Every world shares one layout in landscape.
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(app.buttons["Map key"].waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(app.frame.width, app.frame.height)
+        XCTAssertEqual(try clashingButtons(app), [], "landscape")
+        keepScreenshot(app, "Landscape buttons")
+    }
+    private func clashingButtons(_ app: XCUIApplication) throws -> [String] {
+        var buttons = [(name: String, frame: CGRect)]()
+        func collect(_ element: XCUIElementSnapshot) {
+            if element.elementType == .button, !element.frame.isEmpty { buttons.append((element.label, element.frame)) } else { element.children.forEach(collect) }
+        }
+        let screen = try app.snapshot()
+        collect(screen)
+        XCTAssertGreaterThan(buttons.count, 6)
+        var clashes = buttons.filter { !screen.frame.insetBy(dx: -1, dy: -1).contains($0.frame) }.map { "\($0.name) is off the screen" }
+        for (index, button) in buttons.enumerated() {
+            for other in buttons[(index + 1)...] {
+                let shared = button.frame.intersection(other.frame)
+                if !shared.isNull, shared.width > 2, shared.height > 2 { clashes.append("\(button.name) covers \(other.name)") }
+            }
+        }
+        return clashes
+    }
+    func testMapKeyNamesThePlacesOfThisWorld() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-world", "old_west", "-mapAppearance", "light"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Map key"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Map scale: '")).firstMatch.waitForExistence(timeout: 20))
+        app.buttons["Map key"].tap()
+        XCTAssertTrue(app.staticTexts["TRAIL LEDGER"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'RIDING TRAIL'")).firstMatch.exists)
+        let saloon = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Saloon' AND label CONTAINS 'Pubs'")).firstMatch
+        for _ in 0..<8 where !saloon.exists { app.swipeUp() }
+        XCTAssertTrue(saloon.exists)
+        keepScreenshot(app, "Map key")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Map key"].waitForExistence(timeout: 5))
+    }
     func testNavigationGuidesReroutesSurvivesBackgroundAndArrives() {
         continueAfterFailure = false
         let start = CLLocationCoordinate2D(latitude: 51.5, longitude: -0.12)
@@ -224,6 +284,7 @@ final class WaypointUITests: XCTestCase {
         XCTAssertTrue(turnRight.waitForExistence(timeout: 15), app.debugDescription)
         travel(from: start, to: CLLocationCoordinate2D(latitude: 51.5012, longitude: -0.12), course: 0)
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'speed limit'")).firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Then '")).firstMatch.exists, app.debugDescription)
         keepScreenshot(app, "Guidance")
 
         travel(from: CLLocationCoordinate2D(latitude: 51.5012, longitude: -0.12), to: corner, course: 0)

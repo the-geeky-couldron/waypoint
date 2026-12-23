@@ -20,6 +20,14 @@ public struct Coordinate: Codable, Hashable, Sendable {
         let a = pow(sin(lat / 2), 2) + cos(latitude * radians) * cos(other.latitude * radians) * pow(sin(lon / 2), 2)
         return 6_371_000 * 2 * atan2(sqrt(max(0, min(1, a))), sqrt(max(0, 1 - a)))
     }
+
+    /// The direction of `other`, in degrees clockwise from north.
+    public func bearing(to other: Coordinate) -> Double {
+        let radians = Double.pi / 180, turn = (other.longitude - longitude) * radians
+        let y = sin(turn) * cos(other.latitude * radians)
+        let x = cos(latitude * radians) * sin(other.latitude * radians) - sin(latitude * radians) * cos(other.latitude * radians) * cos(turn)
+        return (atan2(y, x) / radians + 360).truncatingRemainder(dividingBy: 360)
+    }
 }
 
 public struct Place: Codable, Hashable, Identifiable, Sendable {

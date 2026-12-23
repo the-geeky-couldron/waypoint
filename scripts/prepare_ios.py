@@ -39,9 +39,15 @@ def stage_data(root, destination):
     styles, patterns = fresh(destination / "styles"), fresh(destination / "patterns")
     for world in worlds:
         available, used = pattern_images(root, world["id"]), set()
+        world.update(imagery=False, terrain=False)
         for name in style_names(world):
             style = prepare_style(json.loads((assets / f"styles/{name}.json").read_text()), world, categories)
             world.setdefault("mapFont", map_font(style))
+            credits = " ".join(source.get("attribution", "") for source in style["sources"].values())
+            world["imagery"] |= "Esri" in credits
+            world["terrain"] |= "Mapzen" in credits
+            if any("arcgisonline" in json.dumps(source) and "Esri" not in source.get("attribution", "") for source in style["sources"].values()):
+                raise ValueError(f"{name}: satellite imagery without its credit")
             (styles / f"{name}.json").write_text(json.dumps(style, separators=(",", ":"), ensure_ascii=False))
             for layer in style["layers"]:
                 for key, value in {**layer.get("paint", {}), **layer.get("layout", {})}.items():
@@ -62,7 +68,8 @@ def stage_data(root, destination):
         shutil.copyfile(assets / f"poi/liberty_blips/radar_{file}.png", icons / f"liberty_blips/{file}.png")
     columns, cell = atlas_grid(root)
     (icons / "categories.json").write_text(json.dumps(
-        {"columns": columns, "cell": cell, "ids": [category["id"] for category in categories], "liberty": liberty}, indent=2) + "\n")
+        {"columns": columns, "cell": cell, "liberty": liberty,
+         "categories": [{key: category[key] for key in ("id", "label", "group")} for category in categories]}, indent=2) + "\n")
 
     (destination / "worlds.json").write_text(json.dumps(worlds, indent=2, ensure_ascii=False) + "\n")
     shutil.copytree(assets / "glyphs", fresh(destination / "glyphs"), dirs_exist_ok=True)
@@ -83,6 +90,7 @@ def stage_notices(root, destination):
                "Map data © OpenStreetMap contributors (ODbL). https://www.openstreetmap.org/copyright\n"
                "Map tiles: OpenFreeMap. https://openfreemap.org\n"
                "Terrain: Mapzen / Tilezen. https://www.mapzen.com/rights/\n"
+               "Satellite imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community. https://www.esri.com\n"
                "MapLibre Native: BSD 2-Clause. https://github.com/maplibre/maplibre-native\n"
                "Ferrostar: BSD 3-Clause. https://github.com/stadiamaps/ferrostar\n"]
     for path in sorted((root / "docs/licenses").iterdir()) + sorted((root / "ios/ThirdPartyLicenses").iterdir()):

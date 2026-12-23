@@ -88,9 +88,16 @@ class StagingTests(unittest.TestCase):
                                 self.assertIn(pattern, world["patterns"], name)
                                 self.assertTrue((self.out / f"patterns/{pattern}.png").is_file(), pattern)
 
+    def test_worlds_with_satellite_imagery_credit_it(self):
+        for world in self.worlds:
+            styles = "".join((self.out / f"styles/{name}.json").read_text() for name in (world["id"], world["id"] + "_night") if (self.out / f"styles/{name}.json").is_file())
+            self.assertEqual("arcgisonline" in styles, world["imagery"], world["id"])
+        self.assertIn("lands_between", {world["id"] for world in self.worlds if world["imagery"]})
+        self.assertIn("skyrim", {world["id"] for world in self.worlds if world["terrain"]})
+
     def test_day_and_night_artwork_is_staged_for_every_world(self):
         grid = json.loads((self.out / "poi/categories.json").read_text())
-        rows = -(-len(grid["ids"]) // grid["columns"])
+        rows = -(-len(grid["categories"]) // grid["columns"])
         for world in self.worlds:
             for name in (world["id"], world["id"] + "_night"):
                 self.assertEqual((grid["columns"] * grid["cell"], rows * grid["cell"]), png_size(self.out / f"poi/{name}.png"))

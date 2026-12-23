@@ -246,7 +246,13 @@ struct SettingsView: View {
                     Text("Open place names come from files on GitHub, and saved map areas from OpenFreeMap. Place photos are off until you turn them on; Wikimedia Commons then receives each place's position.").font(.footnote).foregroundStyle(.secondary)
                     Text("Search queries and an optional nearby position go to Photon, with Apple geocoding as an address fallback. Route endpoints go to OSRM or Valhalla. While you drive with speed limit warnings on, your position goes to Overpass now and then to find the posted limit. Tiles and terrain come from OpenFreeMap and Mapzen. Core Location reverse geocoding supplies the current city label. There is no account or analytics service. Saved and recent destinations stay on this device.").font(.footnote)
                 }
+                Section("Satellite imagery") {
+                    Text("Some worlds show satellite imagery and ask Esri for the area on screen. Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community.").font(.footnote).foregroundStyle(.secondary)
+                }
                 Section("Open source") {
+                    Link("Join the Waypoint Discord", destination: ProjectLinks.discord)
+                    Link("Support Waypoint on Ko-fi", destination: ProjectLinks.support)
+                    Link("Visit site", destination: ProjectLinks.website)
                     Link("Waypoint source", destination: URL(string: "https://github.com/the-geeky-couldron/waypoint")!)
                     Link("Ferrostar navigation", destination: URL(string: "https://github.com/stadiamaps/ferrostar")!)
                     Link("MapLibre Native", destination: URL(string: "https://maplibre.org")!)

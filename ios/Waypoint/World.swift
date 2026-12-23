@@ -19,6 +19,18 @@ struct MapArt: Decodable, Hashable {
     let lightLabels: Bool
 }
 
+/// What the map's marks and places are called in one world.
+struct MapKey: Decodable, Hashable {
+    struct Group: Decodable, Hashable, Identifiable { let id: String; let title: String }
+    let title: String
+    let aliases: [String: String]
+    let layout: String
+    let groups: [Group]
+    let route: String
+    let position: String
+    let destination: String
+}
+
 struct World: Decodable, Identifiable, Hashable {
     let id: String
     let title: String
@@ -38,12 +50,16 @@ struct World: Decodable, Identifiable, Hashable {
     let patterns: [String: Int]
     let hudPalette: WorldTheme
     let nightPalette: WorldTheme
+    let mapKey: MapKey
+    /// Whether the map also shows satellite imagery or shaded terrain, which need their own credits.
+    let imagery: Bool
+    let terrain: Bool
     /// Set by the Map appearance preference; not part of the staged catalogue.
     private(set) var night = false
 
     private enum CodingKeys: String, CodingKey {
         case id, title, subtitle, accentHex, routeHex, groundHex, inspiration, vehicle, voice, titleTypeface, readingTypeface
-        case mapFont, mapArt, routeDash, patterns, hudPalette, nightPalette
+        case mapFont, mapArt, routeDash, patterns, hudPalette, nightPalette, mapKey, imagery, terrain
     }
 
     var accent: Color { Color(hex: accentHex) }
@@ -62,6 +78,12 @@ struct World: Decodable, Identifiable, Hashable {
         var world = self
         world.night = MapStyleName.usesNight(world: id, night: night)
         return world
+    }
+
+    /// The route's colour and dashes, which two worlds change with the trip.
+    func routeLine(_ mode: TravelMode, navigating: Bool) -> (color: UIColor, dash: [Double]) {
+        let guiding = id == "saints" && navigating
+        return (guiding ? UIColor(hex: "86D955") : routeColor, guiding || id == "night_city" && mode == .walk ? [0.35, 1.35] : routeDash)
     }
 
     /// Artwork file name for the current appearance.

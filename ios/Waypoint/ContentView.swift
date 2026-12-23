@@ -2,7 +2,7 @@ import SwiftUI
 import WaypointKit
 
 private enum Panel: String, Identifiable {
-    case search, worlds, saved, settings, steps, whatsNew, quests, transit, nearby, offline
+    case search, worlds, saved, settings, steps, whatsNew, quests, transit, nearby, offline, key
     var id: String { rawValue }
 }
 
@@ -22,7 +22,7 @@ struct ContentView: View {
             if model.choosingArea {
                 OfflineAreaPicker(model: model) { model.choosingArea = false; panel = .offline }
             } else if model.destination == nil && !model.navigating {
-                AtlasChrome(model: model, actions: AtlasActions(search: { query in searchQuery = query; panel = .search }, worlds: { panel = .worlds }, saved: { panel = .saved }, settings: { panel = .settings }, quests: { selectedQuest = nil; panel = .quests }, nearby: { selectedPlace = nil; panel = .nearby }))
+                AtlasChrome(model: model, actions: AtlasActions(search: { query in searchQuery = query; panel = .search }, worlds: { panel = .worlds }, saved: { panel = .saved }, settings: { panel = .settings }, quests: { selectedQuest = nil; panel = .quests }, nearby: { selectedPlace = nil; panel = .nearby }, key: { panel = .key }))
                 notices.padding(.horizontal, 16).padding(.top, 160).frame(maxHeight: .infinity, alignment: .top)
             } else {
                 GeometryReader { size in
@@ -75,6 +75,7 @@ struct ContentView: View {
                 case .transit: if let place = model.destination { TransitView(model: model, place: place) }
                 case .nearby: NearbyView(model: model, selected: selectedPlace).presentationDetents([.fraction(0.62), .large])
                 case .offline: NavigationStack { OfflineMapsView(maps: model.offline, choose: chooseArea).toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { self.panel = nil } } } }
+                case .key: MapKeyView(model: model).presentationDetents([.fraction(0.62), .large])
                 case .quests: QuestsView(model: model, selected: selectedQuest)
                 }
             }.tint(model.world.theme.accent).preferredColorScheme(model.world.lightInterface ? .light : .dark)
@@ -177,6 +178,18 @@ struct ContentView: View {
         }.atlasPanel(model.world)
     }
     private var guidance: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            currentTurn
+            if let next = model.followingInstruction {
+                HStack(spacing: 10) {
+                    Text("Then").font(model.world.font(16)).foregroundStyle(model.world.theme.muted)
+                    Image(systemName: maneuverSymbol(next)).font(.title3)
+                }.padding(.horizontal, 14).padding(.vertical, 8).atlasPanel(model.world).padding(.leading, 12)
+                    .accessibilityElement(children: .ignore).accessibilityLabel("Then \(next)")
+            }
+        }
+    }
+    private var currentTurn: some View {
         Button { panel = .steps } label: {
             HStack(alignment: .center, spacing: 14) {
                 Image(systemName: maneuverSymbol(model.instruction)).font(.largeTitle).foregroundStyle(model.world.theme.accent)
@@ -230,11 +243,15 @@ struct ContentView: View {
         }.padding(14).atlasPanel(model.world)
     }
     private var attribution: some View {
-        HStack(spacing: 4) {
-            Link("© OpenStreetMap", destination: URL(string: "https://www.openstreetmap.org/copyright")!); Text("·")
-            Link("OpenFreeMap", destination: URL(string: "https://openfreemap.org")!); Text("·")
-            Link("MapLibre", destination: URL(string: "https://maplibre.org")!)
-        }.font(.system(size: 10)).padding(6).atlasPanel(model.world).frame(maxWidth: .infinity).padding(.bottom, 2)
+        HStack(spacing: 10) {
+            if !model.navigating { MapScaleBar(model: model) }
+            HStack(spacing: 4) {
+                Link("© OpenStreetMap", destination: URL(string: "https://www.openstreetmap.org/copyright")!); Text("·")
+                Link("OpenFreeMap", destination: URL(string: "https://openfreemap.org")!); Text("·")
+                Link("MapLibre", destination: URL(string: "https://maplibre.org")!)
+                if model.world.imagery { Text("·"); Link(destination: MapCredits.imagery) { Text(verbatim: "Esri") } }
+            }.font(.system(size: 10)).padding(6).atlasPanel(model.world)
+        }.frame(maxWidth: .infinity).padding(.bottom, 2)
     }
     private func control(_ title: String, _ icon: String, _ perform: @escaping () -> Void) -> some View {
         let side: CGFloat = model.controlSize == .compact ? 48 : model.controlSize == .large ? 66 : 56

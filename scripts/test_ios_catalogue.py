@@ -30,6 +30,16 @@ class CatalogueTests(unittest.TestCase):
             self.assertIn(len(world["routeDash"]), (2, 4))
         self.assertGreater(len({tuple(world["routeDash"]) for world in self.worlds}), 3)
 
+    def test_every_world_has_its_own_map_key(self):
+        keys = [world["mapKey"] for world in self.worlds]
+        for key in keys: self.assertEqual(7, len({group["id"] for group in key["groups"]}))
+        self.assertEqual(len(keys), len({tuple(sorted(group["title"] for group in key["groups"])) for key in keys}))
+        self.assertEqual(len(keys), len({(key["route"], key["position"], key["destination"]) for key in keys}))
+        self.assertEqual({"grid", "ledger", "radar", "table"}, {key["layout"] for key in keys})
+        santos, west = (next(world["mapKey"] for world in self.worlds if world["id"] == name) for name in ("los_santos", "old_west"))
+        self.assertEqual(("STREET DIRECTORY", "Grill / eatery", "PLAYER BLIP"), (santos["title"], santos["aliases"]["restaurant"], santos["position"]))
+        self.assertEqual("TOWNS / RAIL", next(group["title"] for group in west["groups"] if group["id"] == "community"))
+
     def test_hud_text_is_readable_by_day_and_night(self):
         for world in self.worlds:
             for palette in (world["hudPalette"], world["nightPalette"]):

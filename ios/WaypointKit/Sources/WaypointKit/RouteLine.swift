@@ -28,10 +28,6 @@ public enum RouteLine {
 
     /// The direction of the road under `point`, in degrees clockwise from north.
     public static func bearing(on line: [Coordinate], at point: Coordinate, hint: Int? = nil) -> Double? {
-        guard let index = segment(of: line, nearest: point, hint: hint) else { return nil }
-        let radians = Double.pi / 180, a = line[index], b = line[index + 1], turn = (b.longitude - a.longitude) * radians
-        let y = sin(turn) * cos(b.latitude * radians)
-        let x = cos(a.latitude * radians) * sin(b.latitude * radians) - sin(a.latitude * radians) * cos(b.latitude * radians) * cos(turn)
-        return (atan2(y, x) / radians + 360).truncatingRemainder(dividingBy: 360)
+        segment(of: line, nearest: point, hint: hint).map { line[$0].bearing(to: line[$0 + 1]) }
     }
 }

@@ -306,6 +306,32 @@ def treatments(root, worlds):
         world.update(mapArt=art[name], vehicle=livery[name], voice=voices[name], routeDash=dashes[grammar.get(name, "SOLID")])
 
 
+def map_keys(root, worlds):
+    """Each world's own names and order for the map key, which lists the shared place categories."""
+    source = kotlin(root, "WorldLegendProfiles.kt")
+    def texts(values): return re.findall(r'"([^"]*)"', values)
+    profiles = {name: (title, dict(re.findall(r'"(\w+)" to "([^"]*)"', aliases)))
+                for name, title, aliases in re.findall(r'World\.(\w+) to WorldLegendProfile\("([^"]*)", mapOf\(([^)]*)\)\)', source)}
+    orders = {name: texts(groups) for name, groups in re.findall(r'World\.(\w+) to listOf\(([^)]*)\)', source)}
+    layouts = {name: layout.lower() for names, layout in re.findall(r'setOf\(([^)]*)\)\.associateWith \{ WorldLegendLayout\.(\w+) \}', source)
+               for name in re.findall(r'World\.(\w+)', names)}
+    keys = texts(source.split("val groupKeys = listOf(", 1)[1].split(")", 1)[0])
+    headings = {name: texts(titles) for name, titles in re.findall(r'World\.(\w+) to groupTitles\(([^)]*)\)', source)}
+    marks = {name: texts(labels) for name, labels in re.findall(r'World\.(\w+) to MapLegendNavigationLabels\(([^)]*)\)', source)}
+    categories = poi_categories(root)
+    if {category["group"] for category in categories} != set(keys): raise ValueError("Review the groups of the Android map key")
+    for world in worlds:
+        name = world["enum"]
+        if any(name not in found for found in (profiles, orders, layouts, headings, marks)): raise ValueError("Missing map key for " + name)
+        title, aliases = profiles[name]
+        if (sorted(orders[name]) != sorted(keys) or len(headings[name]) != len(keys) or len(marks[name]) != 3
+                or not aliases or set(aliases) - {category["id"] for category in categories}):
+            raise ValueError("Review the map key for " + name)
+        titles = dict(zip(keys, headings[name]))
+        world["mapKey"] = dict(title=title, aliases=aliases, layout=layouts[name], groups=[dict(id=key, title=titles[key]) for key in orders[name]],
+                               **dict(zip(("route", "position", "destination"), marks[name])))
+
+
 def inspirations(root, worlds):
     names = dict(re.findall(r'World\.(\w+)->"([^"]+)"', kotlin(root, "GameHud.kt").split("fun World.inspiration()", 1)[1].split("\n}", 1)[0]))
     for world in worlds:
@@ -321,4 +347,5 @@ def load_worlds(root):
     palettes(root, worlds)
     treatments(root, worlds)
     inspirations(root, worlds)
+    map_keys(root, worlds)
     return worlds
