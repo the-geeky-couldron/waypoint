@@ -109,6 +109,24 @@ final class NavigationModel: NSObject {
     var placePhotos = UserDefaults.standard.bool(forKey: "placePhotos") {
         didSet { UserDefaults.standard.set(placePhotos, forKey: "placePhotos") }
     }
+    /// When off, a map that follows turns with the traveller.
+    var northUp = UserDefaults.standard.bool(forKey: "northUp") {
+        didSet { UserDefaults.standard.set(northUp, forKey: "northUp") }
+    }
+    var controlSize = UserDefaults.standard.string(forKey: "controlSize").flatMap(MapControlSize.init) ?? .standard {
+        didSet { UserDefaults.standard.set(controlSize.rawValue, forKey: "controlSize") }
+    }
+    var controlSide = UserDefaults.standard.string(forKey: "controlSide").flatMap(MapControlSide.init) ?? .original {
+        didSet { UserDefaults.standard.set(controlSide.rawValue, forKey: "controlSide") }
+    }
+    /// Map names that grow with the screen.
+    var largerNames = UserDefaults.standard.bool(forKey: "largerNames") {
+        didSet { UserDefaults.standard.set(largerNames, forKey: "largerNames") }
+    }
+    var nameStrength = UserDefaults.standard.object(forKey: "nameStrength") as? Int ?? MapLabelSizes.defaultStrength {
+        didSet { UserDefaults.standard.set(nameStrength, forKey: "nameStrength") }
+    }
+    let cursors: Cursors
     /// Set when a place pin is tapped.
     var nearbyRequest: NearbyPlace?
     @ObservationIgnored private(set) var mapCenter: Coordinate?
@@ -179,7 +197,8 @@ final class NavigationModel: NSObject {
     nonisolated static let offlinePlaces = OfflinePlaces(directory: URL.applicationSupportDirectory.appending(path: "OfflinePlaces"))
     nonisolated static let nearbyPlaces = NearbyPlaces(saved: offlinePlaces, load: loader)
     private static let preferenceKeys = ["world", "onboarded", "saved", "recent", "mode", "releaseNotesSeen", "favoriteWorlds", "voice", "themedVoice",
-                                         "imperial", "tilted", "referral", "searchAliases", "lastUpdateCheck", "mapAppearance", "speedWarning", "voiceVolume", "openPlacePins", "placePhotos"]
+                                         "imperial", "tilted", "referral", "searchAliases", "lastUpdateCheck", "mapAppearance", "speedWarning", "voiceVolume", "openPlacePins", "placePhotos",
+                                         "cursorModel", "cursorEnabled", "cursorTurns", "northUp", "controlSize", "controlSide", "largerNames", "nameStrength"]
 
     static var releaseID: String {
         AppPreferences.releaseID(version: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0",
@@ -221,6 +240,7 @@ final class NavigationModel: NSObject {
         saved = Self.restore("saved")
         recent = Self.restore("recent")
         mode = AppPreferences.travelMode(in: defaults)
+        cursors = Cursors()
         super.init()
         refreshAppearance()
         location.mode = mode
@@ -232,6 +252,8 @@ final class NavigationModel: NSObject {
             voiceEnabled = true
             tiltOverride = nil
             defaults.removeObject(forKey: "tilted")
+            (showPlacePins, placePhotos, northUp, largerNames) = (true, false, false, false)
+            (controlSize, controlSide, nameStrength) = (.standard, .original, MapLabelSizes.defaultStrength)
         }
         #endif
         releaseNotesPending = AppPreferences.prepareReleaseNotice(Self.releaseID, existingInstall: existingInstall, in: defaults)

@@ -232,7 +232,8 @@ struct ContentView: View {
         }.font(.system(size: 10)).padding(6).atlasPanel(model.world).frame(maxWidth: .infinity).padding(.bottom, 2)
     }
     private func control(_ title: String, _ icon: String, _ perform: @escaping () -> Void) -> some View {
-        Button(action: perform) { VStack(spacing: 4) { Image(systemName: icon).font(.system(size: 20)); Text(tr(title)).font(SharedArt.font("roboto_condensed", 12)) }.frame(minWidth: 56, minHeight: 56) }.buttonStyle(.plain).atlasPanel(model.world).accessibilityLabel(title)
+        let side: CGFloat = model.controlSize == .compact ? 48 : model.controlSize == .large ? 66 : 56
+        return Button(action: perform) { VStack(spacing: 4) { Image(systemName: icon).font(.system(size: side * 0.36)); Text(tr(title)).font(SharedArt.font("roboto_condensed", 12)) }.frame(minWidth: side, minHeight: side) }.buttonStyle(.plain).atlasPanel(model.world).accessibilityLabel(title)
     }
 }
 

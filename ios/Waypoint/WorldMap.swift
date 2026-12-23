@@ -74,9 +74,14 @@ struct WorldMap: UIViewRepresentable {
             let camera = map.camera
             camera.centerCoordinate = location
             camera.pitch = model.tilted ? (model.navigating ? 55 : model.world.artTilt) : 0
-            camera.heading = model.navigating ? (model.bearing ?? camera.heading) : camera.heading
+            camera.heading = model.northUp ? 0 : model.bearing ?? camera.heading
+            map.setCamera(camera, animated: true)
+        } else if model.northUp, !coordinator.northUp {
+            let camera = map.camera
+            camera.heading = 0
             map.setCamera(camera, animated: true)
         }
+        coordinator.northUp = model.northUp
         if coordinator.tilted != model.tilted, !model.choosingArea {
             coordinator.tilted = model.tilted
             let camera = map.camera
@@ -101,6 +106,11 @@ struct WorldMap: UIViewRepresentable {
         var mapReloadRequest: UUID?
         var tilted = false
         var choosingArea = false
+        var northUp = false
+        private var labels = MapLabelSizes(style: Data())
+        private var labelScale: Double?
+        private var cursor: Cursors.Drawing?
+        private var pitchStep = 0
         private var renderedRoute: [CLLocationCoordinate2D] = []
         private var userGesture = false
 
@@ -111,6 +121,13 @@ struct WorldMap: UIViewRepresentable {
             if userGesture { userGesture = false; model.mapGestureEnded() }
             // The map can report while SwiftUI is still updating it.
             DispatchQueue.main.async { [weak self] in self?.reportView() }
+        }
+        func mapViewRegionIsChanging(_ mapView: MLNMapView) {
+            // A 3D cursor is drawn for the current tilt, so it follows while two fingers tilt the map.
+            let step = Int((mapView.camera.pitch / 5).rounded())
+            guard step != pitchStep, model.cursors.enabled else { return }
+            pitchStep = step
+            DispatchQueue.main.async { [weak self] in if self?.ready == true { self?.renderRoute() } }
         }
         /// Tells the model which part of the world is on screen.
         func reportView() {
@@ -171,7 +188,7 @@ struct WorldMap: UIViewRepresentable {
             addQuestLayer(to: style)
             addPlaceLayer(to: style)
             for (name, icon, size) in [("ios-destination", "destination-marker", NSExpression(forConstantValue: 0.45)),
-                                       ("ios-position", "nav-arrow", Self.byZoom([(10, 0.2), (14, 0.26), (16, 0.3), (18, 0.34), (22, 0.38)]))] {
+                                       ("ios-position", "nav-arrow", Self.markerScale)] {
                 let source = MLNShapeSource(identifier: name, shape: nil, options: nil)
                 style.addSource(source)
                 if name == "ios-position" {
@@ -192,6 +209,9 @@ struct WorldMap: UIViewRepresentable {
                 style.addLayer(layer)
             }
             ready = true
+            labels = MapLabelSizes(style: mapView.styleURL.flatMap { try? Data(contentsOf: $0) } ?? Data())
+            labelScale = nil
+            cursor = nil
             routeKey = nil
             destinationID = nil
             questPins = nil
@@ -205,6 +225,23 @@ struct WorldMap: UIViewRepresentable {
         private func addBelowBuildings(_ layer: MLNStyleLayer, to style: MLNStyle) {
             if let building = style.layers.first(where: { $0 is MLNFillExtrusionStyleLayer }) { style.insertLayer(layer, below: building) }
             else { style.addLayer(layer) }
+        }
+        private static let markerScale = byZoom([(10, 0.2), (14, 0.26), (16, 0.3), (18, 0.34), (22, 0.38)])
+        private static let cursorScale = byZoom([(10, 0.3), (12, 0.38), (14, 0.52), (16, 0.74), (18, 1), (22, 1.1)])
+        private static let placeNames = [(13.0, 11.0), (15, 12), (17, 13), (19, 14), (21, 15)]
+        /// Sizes map names for this screen, starting from the style's own sizes every time.
+        private func sizeLabels(in style: MLNStyle) {
+            guard let map else { return }
+            let scale = MapLabelSizes.scale(enabled: model.largerNames, longestSide: max(map.bounds.width, map.bounds.height), strength: model.nameStrength)
+            guard labelScale != scale else { return }
+            if labelScale != nil || scale != 1 {
+                for (id, size) in labels.sizes(scale: scale) { (style.layer(withIdentifier: id) as? MLNSymbolStyleLayer)?.textFontSize = NSExpression(mglJSONObject: size) }
+                (style.layer(withIdentifier: "ios-places") as? MLNSymbolStyleLayer)?.textFontSize = Self.byZoom(Self.placeNames.map { ($0.0, $0.1 * scale) })
+                let roads = style.layer(withIdentifier: "waypoint-road-labels") as? MLNSymbolStyleLayer
+                roads?.textAllowsOverlap = NSExpression(forConstantValue: MapLabelSizes.roadNamesMayOverlap(scale))
+                roads?.textIgnoresPlacement = NSExpression(forConstantValue: MapLabelSizes.roadNamesMayOverlap(scale))
+            }
+            labelScale = scale
         }
         private static func byZoom(_ stops: [(Double, Double)]) -> NSExpression {
             NSExpression(mglJSONObject: ["interpolate", ["linear"], ["zoom"]] + stops.flatMap { [$0.0, $0.1] } as [Any])
@@ -309,7 +346,7 @@ struct WorldMap: UIViewRepresentable {
             layer.iconScale = Self.byZoom([(13, 1.32), (15, 1.5), (17, 1.78), (19, 2.14), (21, 2.45)])
             layer.text = NSExpression(forKeyPath: "name")
             layer.textFontNames = NSExpression(forConstantValue: model.world.mapFont)
-            layer.textFontSize = Self.byZoom([(13, 11), (15, 12), (17, 13), (19, 14), (21, 15)])
+            layer.textFontSize = Self.byZoom(Self.placeNames)
             layer.textAnchor = NSExpression(forConstantValue: "top")
             layer.textOffset = NSExpression(forConstantValue: NSValue(cgVector: CGVector(dx: 0, dy: 1.15)))
             layer.textOptional = NSExpression(forConstantValue: true)
@@ -350,6 +387,7 @@ struct WorldMap: UIViewRepresentable {
 
         func renderRoute() {
             guard let map, let style = map.style else { return }
+            sizeLabels(in: style)
             renderQuests(in: style)
             renderPlaces(in: style)
             renderOtherRoutes(in: style)
@@ -391,7 +429,15 @@ struct WorldMap: UIViewRepresentable {
                 if let layer = style.layer(withIdentifier: "ios-position") as? MLNSymbolStyleLayer {
                     let known = model.hasFreshFix && model.bearing != nil
                     let marker = model.mode == .walk ? "nav-arrow" : "nav-\(model.mode.rawValue)"
-                    layer.iconImageName = NSExpression(forConstantValue: known ? marker : "position-uncertain")
+                    let chosen = known ? model.cursors.mapDrawing(tilt: map.camera.pitch) : nil
+                    if let chosen, chosen != cursor { style.setImage(chosen.picture, forName: "cursor") }
+                    if (chosen == nil) != (cursor == nil) {
+                        layer.iconScale = chosen == nil ? Self.markerScale : Self.cursorScale
+                        // A model is already drawn for the map's tilt.
+                        layer.iconPitchAlignment = NSExpression(forConstantValue: chosen == nil ? "auto" : "viewport")
+                    }
+                    cursor = chosen
+                    layer.iconImageName = NSExpression(forConstantValue: chosen != nil ? "cursor" : known ? marker : "position-uncertain")
                     layer.iconRotation = NSExpression(forConstantValue: known ? (model.bearing ?? 0) : 0)
                 }
             } else { (style.source(withIdentifier: "ios-position") as? MLNShapeSource)?.shape = nil }

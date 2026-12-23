@@ -9,6 +9,7 @@ resources:
   - Generated/patterns
   - Generated/poi
   - Generated/markers
+  - Generated/cursors
   - Generated/voice
   - Generated/strings/en.lproj
   - Generated/strings/en-GB.lproj

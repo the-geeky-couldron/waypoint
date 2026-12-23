@@ -153,5 +153,7 @@
   "This area exceeded the 3,000 tile or 50 MB limit. Zoom in and try again.": "यह क्षेत्र 3,000 टाइल या 50 MB की सीमा से बड़ा हो गया। ज़ूम इन करें और फिर से कोशिश करें।",
   "This area has too many places to save. Zoom in and try again.": "इस क्षेत्र में सहेजने के लिए बहुत ज़्यादा स्थान हैं। ज़ूम इन करें और फिर से कोशिश करें।",
   "Waypoint couldn't prepare this map area. Check your connection and try again.": "Waypoint इस मैप क्षेत्र को तैयार नहीं कर सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।",
-  "Waypoint couldn't remove this map area. Try again.": "Waypoint इस मैप क्षेत्र को हटा नहीं सका। फिर से कोशिश करें।"
+  "Waypoint couldn't remove this map area. Try again.": "Waypoint इस मैप क्षेत्र को हटा नहीं सका। फिर से कोशिश करें।",
+  "Choose an included model or import your own.": "कोई शामिल मॉडल चुनें या अपना मॉडल इम्पोर्ट करें।",
+  "Makes the names on the map larger on larger screens.": "बड़ी स्क्रीन पर मैप के नाम बड़े दिखाता है।"
 }

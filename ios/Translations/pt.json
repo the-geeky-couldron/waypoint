@@ -153,5 +153,7 @@
   "This area exceeded the 3,000 tile or 50 MB limit. Zoom in and try again.": "Esta área ultrapassou o limite de 3.000 blocos ou 50 MB. Aproxime o mapa e tente de novo.",
   "This area has too many places to save. Zoom in and try again.": "Esta área tem lugares demais para salvar. Aproxime o mapa e tente de novo.",
   "Waypoint couldn't prepare this map area. Check your connection and try again.": "O Waypoint não conseguiu preparar esta área do mapa. Verifique sua conexão e tente de novo.",
-  "Waypoint couldn't remove this map area. Try again.": "O Waypoint não conseguiu remover esta área do mapa. Tente de novo."
+  "Waypoint couldn't remove this map area. Try again.": "O Waypoint não conseguiu remover esta área do mapa. Tente de novo.",
+  "Choose an included model or import your own.": "Escolha um modelo incluído ou importe o seu.",
+  "Makes the names on the map larger on larger screens.": "Aumenta os nomes no mapa em telas maiores."
 }

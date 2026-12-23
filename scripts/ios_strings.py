@@ -95,7 +95,7 @@ SHOWN = re.compile(r"\b(?:Text|Button|Label|Toggle|Picker|Section|LabeledContent
                    r"accessibilityLabel|accessibilityHint|alert|confirmationDialog|tr|tool|action|find|nearby|pixelSlot|control|bar)\(|"
                    r"\b(?:prompt|localized): |LabeledContent\(\"[^\"]*\", value: |\bbecause: |\b(?:message|[pP]roblem|placesProblem|error|city|notice) = |\bLocalized\w+\W+(?:switch self )?")
 CORE = re.compile(r'(?:return |note = |\? |: )(?=")')
-CORE_FILES = ("Models.swift", "MapAppearance.swift", "PlaceSearch.swift", "NavigationImport.swift")
+CORE_FILES = ("Models.swift", "MapAppearance.swift", "PlaceSearch.swift", "NavigationImport.swift", "MapControls.swift")
 
 
 def literal(source, index):

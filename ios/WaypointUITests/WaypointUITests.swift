@@ -244,6 +244,54 @@ final class WaypointUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Example Coffee House"].exists)
         keepScreenshot(app, "Place pins")
     }
+    func testCursorAndMapControlsCanBeChanged() {
+        continueAfterFailure = false
+        place(at: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.12), course: 0, speed: 0)
+        let app = XCUIApplication()
+        app.resetAuthorizationStatus(for: .location)
+        app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-waypoint-nearby-fixture", "-world", "division", "-mapAppearance", "light"]
+        app.launch()
+        let locate = app.buttons["Locate"].firstMatch
+        XCTAssertTrue(locate.waitForExistence(timeout: 15))
+        XCTAssertGreaterThan(locate.frame.midX, app.frame.midX)
+        let width = locate.frame.width
+        locate.tap()
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow While Using App"]
+        if allow.waitForExistence(timeout: 10) { allow.tap() }
+        place(at: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.12), course: 0, speed: 0)
+
+        app.buttons["Settings"].firstMatch.tap()
+        reveal(app, app.buttons["Position cursor"]).tap()
+        app.buttons["Car"].tap()
+        let use = app.buttons["Use this model"]
+        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: use)
+        waitForExpectations(timeout: 15)
+        use.tap()
+        XCTAssertTrue(app.buttons["Selected"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.switches["Replace the position cursor"].value as? String, "1")
+        keepScreenshot(app, "Position cursor")
+        app.navigationBars.buttons.firstMatch.tap()
+        choose(app, "Size", "Large")
+        choose(app, "Side", "Left")
+        keepScreenshot(app, "Map settings")
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(locate.waitForExistence(timeout: 5))
+        XCTAssertLessThan(locate.frame.midX, app.frame.midX, "the tools moved to the left")
+        XCTAssertGreaterThan(locate.frame.width, width, "and grew")
+        locate.tap()
+        Thread.sleep(forTimeInterval: 3)
+        keepScreenshot(app, "Car cursor and left controls")
+    }
+    private func reveal(_ app: XCUIApplication, _ element: XCUIElement) -> XCUIElement {
+        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp() }
+        return element
+    }
+    private func choose(_ app: XCUIApplication, _ setting: String, _ value: String) {
+        reveal(app, app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", setting + ",")).firstMatch).tap()
+        let option = app.buttons[value].firstMatch
+        XCTAssertTrue(option.waitForExistence(timeout: 5), app.debugDescription)
+        option.tap()
+    }
     func testSavedAreaWorksWithoutAConnection() {
         continueAfterFailure = false
         let app = XCUIApplication(), fixture = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-waypoint-nearby-fixture", "-waypoint-map-fixture"]
@@ -285,9 +333,7 @@ final class WaypointUITests: XCTestCase {
     private func openOfflineMaps(_ app: XCUIApplication) {
         XCTAssertTrue(app.buttons["Settings"].firstMatch.waitForExistence(timeout: 15))
         app.buttons["Settings"].firstMatch.tap()
-        let link = app.buttons["Offline maps"]
-        for _ in 0..<8 where !(link.exists && link.isHittable) { app.swipeUp() }
-        link.tap()
+        reveal(app, app.buttons["Offline maps"]).tap()
         XCTAssertTrue(app.navigationBars["Offline maps"].waitForExistence(timeout: 5))
     }
     func testAppFollowsTheChosenLanguage() {

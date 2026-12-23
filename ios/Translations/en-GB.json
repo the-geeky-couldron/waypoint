@@ -153,5 +153,7 @@
   "This area exceeded the 3,000 tile or 50 MB limit. Zoom in and try again.": "This area exceeded the 3,000 tile or 50 MB limit. Zoom in and try again.",
   "This area has too many places to save. Zoom in and try again.": "This area has too many places to save. Zoom in and try again.",
   "Waypoint couldn't prepare this map area. Check your connection and try again.": "Waypoint couldn't prepare this map area. Check your connection and try again.",
-  "Waypoint couldn't remove this map area. Try again.": "Waypoint couldn't remove this map area. Try again."
+  "Waypoint couldn't remove this map area. Try again.": "Waypoint couldn't remove this map area. Try again.",
+  "Choose an included model or import your own.": "Choose an included model or import your own.",
+  "Makes the names on the map larger on larger screens.": "Makes the names on the map larger on larger screens."
 }

@@ -153,5 +153,7 @@
   "This area exceeded the 3,000 tile or 50 MB limit. Zoom in and try again.": "此区域超出了 3,000 个图块或 50 MB 的限制。请放大地图后重试。",
   "This area has too many places to save. Zoom in and try again.": "此区域的地点过多，无法保存。请放大地图后重试。",
   "Waypoint couldn't prepare this map area. Check your connection and try again.": "Waypoint 无法准备此地图区域。请检查网络连接后重试。",
-  "Waypoint couldn't remove this map area. Try again.": "Waypoint 无法移除此地图区域。请重试。"
+  "Waypoint couldn't remove this map area. Try again.": "Waypoint 无法移除此地图区域。请重试。",
+  "Choose an included model or import your own.": "选择内置模型或导入你自己的模型。",
+  "Makes the names on the map larger on larger screens.": "在较大的屏幕上放大地图上的名称。"
 }

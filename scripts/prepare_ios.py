@@ -71,6 +71,7 @@ def stage_data(root, destination):
     for name in ("stratum2_regular.ttf", "stratum2_bold.ttf"): normalize_stratum(fonts / name)
     stage_strings(root, fresh(destination / "strings"))
     stage_clips(root, fresh(destination / "voice"))
+    shutil.copytree(assets / "cursor-models", fresh(destination / "cursors"), dirs_exist_ok=True)
     motion = fresh(destination / "motion")
     for name in MOTION: shutil.copyfile(root / "app/src/main/res/raw" / name, motion / name)
     return worlds

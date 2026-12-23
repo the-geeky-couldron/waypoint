@@ -189,9 +189,25 @@ struct SettingsView: View {
                     Picker("Map appearance", selection: $model.mapAppearance) { ForEach(MapAppearance.allCases, id: \.self) { Text(tr($0.title)).tag($0) } }
                     Text("Automatic uses dark maps from 19:00 to 06:00. Machine Atlas always stays light.").font(.footnote).foregroundStyle(.secondary)
                     Toggle("3D perspective", isOn: $model.tilted)
+                    Toggle("North-up map", isOn: $model.northUp)
+                    Text("When off, follow your phone heading while still and travel direction while moving.").font(.footnote).foregroundStyle(.secondary)
+                    NavigationLink { CursorSettings(cursors: model.cursors) } label: {
+                        LabeledContent("Position cursor", value: model.cursors.enabled ? model.cursors.selected.map { CursorLibrary.isImported($0) ? CursorLibrary.title($0) : tr(CursorLibrary.title($0)) } ?? "" : "")
+                    }
+                    Toggle("Adaptive name size", isOn: $model.largerNames)
+                    Text("Makes the names on the map larger on larger screens.").font(.footnote).foregroundStyle(.secondary)
+                    if model.largerNames {
+                        LabeledContent("Size adjustment", value: "\(model.nameStrength)%")
+                        Slider(value: Binding(get: { Double(model.nameStrength) }, set: { model.nameStrength = Int($0.rounded()) }), in: 0...100, step: 5) { Text("Size adjustment") }
+                    }
                     Toggle("Open place pins", isOn: $model.showPlacePins)
                     Text("Shows places from open map data while you browse. The files for the area on screen come from GitHub; what you search for is not sent there.").font(.footnote).foregroundStyle(.secondary)
                     if !model.navigating { NavigationLink("Offline maps") { OfflineMapsView(maps: model.offline, choose: chooseArea) } }
+                }
+                Section("Map controls") {
+                    Text("These presets affect controls floating over the phone map.").font(.footnote).foregroundStyle(.secondary)
+                    Picker("Size", selection: $model.controlSize) { ForEach(MapControlSize.allCases, id: \.self) { Text(tr($0.title)).tag($0) } }
+                    Picker("Side", selection: $model.controlSide) { ForEach(MapControlSide.allCases, id: \.self) { Text(tr($0.title)).tag($0) } }
                 }
                 Section("Language") {
                     Link(destination: URL(string: UIApplication.openSettingsURLString)!) {

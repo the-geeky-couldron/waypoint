@@ -12,27 +12,43 @@ struct AtlasActions {
 struct AtlasChrome: View {
     let model: NavigationModel
     let actions: AtlasActions
+    var body: some View {
+        GeometryReader { screen in
+            // Rows of large controls do not fit the narrowest screens.
+            AtlasLayout(model: model, actions: actions, size: screen.size, controls: screen.size.width < 360 ? .compact : model.controlSize)
+        }
+    }
+}
+
+private struct AtlasLayout: View {
+    let model: NavigationModel
+    let actions: AtlasActions
+    let size: CGSize
+    let controls: MapControlSize
+    /// Worlds whose compass and position tools are on the left by design.
+    private static let toolsOnLeft: Set = ["sea_chart", "old_west", "horizon_wilds", "kingdom"]
+    private func pick<T>(_ compact: T, _ standard: T, _ large: T) -> T { controls == .compact ? compact : controls == .large ? large : standard }
     private var w: World { model.world }
     private var p: WorldTheme { w.theme }
     /// Dark title inks belong to the light maps; night maps use the panel's readable foreground.
     private func ink(_ day: String) -> Color { w.night ? p.foreground : Color(hex: day) }
 
     var body: some View {
-        GeometryReader { size in
-            ZStack {
-                if size.size.height < 420 { compact }
-                else { composition }
-                if !["los_santos","night_city","horizon","hogwarts","bridges","far_cry"].contains(w.id) || size.size.height < 420 {
-                    tool("Map tilt", "view.3d", action: { model.tilted.toggle() }).placed(.trailing)
-                }
-            }.padding(12)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                HStack(spacing: 8) {
-                    Button(action: actions.quests) { Label("Quests", systemImage: "checklist").font(w.font(16)).frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle()) }.atlasPanel(w)
-                    Button(action: actions.nearby) { Label("Nearby", systemImage: "safari").font(w.font(16)).frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle()) }.atlasPanel(w)
-                        .accessibilityLabel("Explore nearby places")
-                }.buttonStyle(.plain).padding(.horizontal, 12)
+        ZStack {
+            if size.height < 420 { compact }
+            else { composition }
+            if !["los_santos","night_city","horizon","hogwarts","bridges","far_cry"].contains(w.id) || size.height < 420 {
+                tool("Map tilt", "view.3d", action: { model.tilted.toggle() }).placed(.trailing)
             }
+        }.padding(12)
+        // Mirroring the layout moves the tools without redrawing each world. Texts keep their own direction.
+        .environment(\.layoutDirection, model.controlSide.mirrors(toolsOnLeft: Self.toolsOnLeft.contains(w.id)) ? .rightToLeft : .leftToRight)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            HStack(spacing: 8) {
+                Button(action: actions.quests) { Label("Quests", systemImage: "checklist").font(w.font(16)).frame(maxWidth: .infinity, minHeight: pick(44, 48, 56)).contentShape(Rectangle()) }.atlasPanel(w)
+                Button(action: actions.nearby) { Label("Nearby", systemImage: "safari").font(w.font(16)).frame(maxWidth: .infinity, minHeight: pick(44, 48, 56)).contentShape(Rectangle()) }.atlasPanel(w)
+                    .accessibilityLabel("Explore nearby places")
+            }.buttonStyle(.plain).padding(.horizontal, 12)
         }
     }
 
@@ -155,20 +171,21 @@ struct AtlasChrome: View {
     }
     private func text(_ value: String, _ size: CGFloat = 18, color: Color? = nil, title: Bool = false) -> some View {
         Text(tr(value)).font(w.font(size, title: title)).foregroundStyle(color ?? p.foreground).lineLimit(1).minimumScaleFactor(0.7)
+            .environment(\.layoutDirection, .leftToRight)
     }
     private var city: some View { text(model.city, 20).padding(.horizontal, 12).padding(.vertical, 7).atlasPanel(w) }
     private var fix: some View { text(model.fixLabel, 12).padding(7).atlasPanel(w).accessibilityLabel(model.fixLabel) }
     private func tool(_ title: String, _ icon: String, light: Bool = false, round: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 3) {
-                Image(systemName: icon).font(.system(size: 21)).frame(width: 46, height: 46)
+                Image(systemName: icon).font(.system(size: pick(19, 21, 25))).frame(width: pick(40, 46, 56), height: pick(40, 46, 56))
                     .foregroundStyle(light ? Color(hex: p.panelHex) : p.foreground)
                     .background(light ? p.foreground : p.panel)
                     .clipShape(round ? AnyAtlasShape.circle : AnyAtlasShape.panel(w))
                     .overlay((round ? AnyAtlasShape.circle : AnyAtlasShape.panel(w)).stroke(round ? p.foreground : (w.hudBorder ?? .clear), lineWidth: 1))
-                Text(tr(title)).font(SharedArt.font("roboto_condensed", 12)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(tr(title)).font(SharedArt.font("roboto_condensed", pick(12, 12, 13))).lineLimit(1).minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity).padding(.vertical, 2).atlasPanel(w)
-            }.frame(width: 58).foregroundStyle(p.foreground)
+            }.frame(width: pick(54, 58, 66)).foregroundStyle(p.foreground)
         }.buttonStyle(.plain).accessibilityLabel(tr(title == "Search" ? "Search places" : title))
     }
     private var locate: some View { tool("Locate", "location.viewfinder", round: ["old_west","rivia","lands_between"].contains(w.id), action: model.locate) }
@@ -178,14 +195,14 @@ struct AtlasChrome: View {
     private var settings: some View { tool("Settings", "slider.horizontal.3", action: actions.settings) }
     private var tilt: some View { tool("Map tilt", "view.3d", action: { model.tilted.toggle() }) }
     private func action(_ title: String, _ perform: @escaping () -> Void) -> some View {
-        Button(action: perform) { text(title, 16).padding(.horizontal, 14).frame(minHeight: 46) }
+        Button(action: perform) { text(title, pick(14, 16, 17)).padding(.horizontal, pick(11, 14, 14)).frame(minHeight: pick(44, 46, 56)) }
             .buttonStyle(.plain).atlasPanel(w)
             .accessibilityLabel(tr(title == "Search places" || title == "Set a destination" || title == "FIND LOCATION" ? "Search places" : title))
     }
     private func find(_ title: String = "Search places") -> some View {
         Button { actions.search("") } label: {
             HStack { Image(systemName: "magnifyingglass"); text(title, 18); Spacer(minLength: 2); Image(systemName: "chevron.right") }
-                .padding(14).frame(minHeight: 52)
+                .padding(.horizontal, 14).frame(minHeight: pick(48, 52, 60))
         }.buttonStyle(.plain).atlasPanel(w).accessibilityLabel("Search places")
     }
     private var tabs: some View {
@@ -196,7 +213,7 @@ struct AtlasChrome: View {
             settings
         }.atlasPanel(w)
     }
-    private var compass: some View { AtlasCompass(bearing: model.bearing, world: w, ornate: ["old_west","ghost","lands_between","kingdom","hogwarts"].contains(w.id), action: model.locate) }
+    private var compass: some View { AtlasCompass(bearing: model.bearing, world: w, ornate: ["old_west","ghost","lands_between","kingdom","hogwarts"].contains(w.id), scale: pick(0.89, 1, 1.12), action: model.locate) }
     private var frame: some View {
         Canvas { context, size in
             let c = p.accent.opacity(0.6)
@@ -417,6 +434,7 @@ struct AtlasCompass: View {
     let bearing: Double?
     let world: World
     var ornate = false
+    var scale: CGFloat = 1
     let action: () -> Void
     var body: some View {
         Button(action: action) {
@@ -424,7 +442,7 @@ struct AtlasCompass: View {
                 Circle().fill(world.theme.panel)
                 dial
                 directionLabel
-            }.frame(width: ornate ? 96 : 72, height: ornate ? 96 : 72)
+            }.frame(width: (ornate ? 96 : 72) * scale, height: (ornate ? 96 : 72) * scale)
         }.buttonStyle(.plain).accessibilityLabel(bearing.map { Text("Heading \(Int($0)) degrees; tap to recenter") } ?? Text("Heading unavailable; tap to recenter"))
     }
     private var dial: some View {
