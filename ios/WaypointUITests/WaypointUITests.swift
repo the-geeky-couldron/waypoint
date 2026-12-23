@@ -109,6 +109,8 @@ final class WaypointUITests: XCTestCase {
     }
     func testAFocusSessionAlertsAndEarnsItsReward() {
         continueAfterFailure = false
+        // It waits for a real one-minute timer on top of a long set of taps.
+        executionTimeAllowance = 600
         let app = XCUIApplication(), springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro"]
         app.launch()
@@ -321,6 +323,12 @@ final class WaypointUITests: XCTestCase {
         other.tap()
         XCTAssertTrue(other.isSelected)
         keepScreenshot(app, "Other route chosen")
+        // A warning about an old position would move the buttons, so report the position again as a phone does.
+        let old = app.staticTexts["GPS position is stale. Waiting for a fresh location."]
+        for attempt in 0..<5 where attempt == 0 || old.exists {
+            place(at: CLLocationCoordinate2D(latitude: 51.5 + Double(attempt) * 0.00001, longitude: -0.12), course: 0, speed: 0)
+            _ = old.waitForNonExistence(timeout: 3)
+        }
         app.buttons["Bus & transit"].tap()
         XCTAssertTrue(app.staticTexts["Take Bus 12 toward Example Square"].waitForExistence(timeout: 10), app.debugDescription)
         keepScreenshot(app, "Transit")
@@ -381,7 +389,8 @@ final class WaypointUITests: XCTestCase {
         app.buttons["Car"].tap()
         let use = app.buttons["Use this model"]
         expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: use)
-        waitForExpectations(timeout: 15)
+        // Macs without a graphics chip take far longer than a phone to draw the model.
+        waitForExpectations(timeout: 45)
         use.tap()
         XCTAssertTrue(app.buttons["Selected"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.switches["Replace the position cursor"].value as? String, "1")

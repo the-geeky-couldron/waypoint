@@ -151,7 +151,7 @@ jobs:
           xcodebuild test -project ios/Waypoint.xcodeproj -scheme Waypoint \
             -destination "platform=iOS Simulator,id=$simulator_id" -onlyUsePackageVersionsFromResolvedFile \
             -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 \
-            -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 420 \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 600 \
             -derivedDataPath ios/build/DerivedData -resultBundlePath ios/build/UITests.xcresult \
             -IDEBuildingContinueBuildingAfterErrors=YES \
             CODE_SIGNING_ALLOWED=NO > ios/build-tests.log 2>&1 || status=$?
