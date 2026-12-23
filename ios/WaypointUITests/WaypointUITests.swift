@@ -419,8 +419,8 @@ final class WaypointUITests: XCTestCase {
     /// Adds what was on the screen to the first failure of a test.
     override func record(_ issue: XCTIssue) {
         var issue = issue
-        // Xcode also reports warnings about its own reading of an element here.
-        if !explained, !issue.compactDescription.contains("Automation type mismatch") {
+        // Xcode also reports warnings from its own and the system's code here, which do not fail a test.
+        if !explained, !["Automation type mismatch", "[Internal]"].contains(where: issue.compactDescription.contains) {
             explained = true
             let app = XCUIApplication()
             if app.state == .runningForeground, let screen = try? app.snapshot() {
@@ -430,7 +430,11 @@ final class WaypointUITests: XCTestCase {
                     element.children.forEach(collect)
                 }
                 collect(screen)
-                keepScreenshot(app, "Failed \(name) \(issue.compactDescription.prefix(90))")
+                // The whole screen, because a picture of an app that is still opening would be a failure of its own.
+                let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                picture.name = "Failed \(name)"
+                picture.lifetime = .keepAlways
+                add(picture)
                 issue.compactDescription += "\nOn the screen:\n" + names.prefix(60).joined(separator: "\n")
             }
         }

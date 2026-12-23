@@ -1,35 +1,51 @@
 # iOS validation
 
-This record covers the 0.3.0 contribution branch, compared with upstream Android 2.0.1 at `124e173`. Android's results in [the existing validation record](../docs/validation.md) apply to Android. Full Android/iOS behavioural parity has not been established.
+This record covers the iOS preview **0.4.0**, compared with Android **2.9.0**. Android's results in [the existing validation record](../docs/validation.md) apply to Android. Nothing here was checked on a real iPhone unless it says so.
 
-## Checks completed locally
+## Automated checks
 
-- All 67 `WaypointKit` XCTest cases pass. They cover routing profiles including Bicycle, bounded response/geometry validation, imperial speech, themed voice rules, font transport, GPS retry, heading/follow policies, imported-destination parsing and redirect limits, upstream release selection, saved-place naming and quest rewards/timers/persistence.
-- The unsigned arm64 device app builds with xtool 1.24.0 and Swift Build, using Command Line Tools and the iOS SDK from a user-folder Xcode installation.
-- All 39 staged iOS styles pass the official MapLibre style validator, including the base style and all 38 world styles with their added discovery layers.
-- Five catalogue/font staging tests pass. They cover catalogue expansion, changed constructors, duplicate IDs, missing assets/HUDs and name-only Stratum normalization. No fixed count limits the catalogue. Font tests confirm glyph and licence tables are unchanged.
-- The device package contains the 38-world catalogue, world styles, emblems/artwork, vehicle/voice metadata, 24 UI fonts, original POI atlases, motion resources and MapLibre. Packaging checks verify the iOS Mach-O platform, arm64 architecture, version metadata and ZIP integrity. Run the package verification command below on each release candidate.
-- The earlier published 0.2.0 IPA was downloaded again and matched its published SHA-256 checksum and the local build. That result does not verify a 0.3.0 download.
-- All 38 HUDs were rendered with synthetic display state at regular phone (390 × 760), compact phone (320 × 500) and landscape (780 × 320) dimensions using macOS SwiftUI. All 24 UI fonts register. These renders assess layout; they do not exercise the iPhone map renderer, location provider or touch handling.
-- The repository hygiene check passes. Generated apps, IPAs, local renders and logs stay outside tracked files.
+GitHub's macOS runners check every change to the iPhone app. The [iOS workflow](https://github.com/the-geeky-couldron/waypoint/actions/workflows/ios.yml) keeps the result for each revision, and 0.4.0 is merged only after all of these pass.
+
+| Check | What it covers |
+| --- | --- |
+| 145 core tests | Routing, guidance rules, transit, nearby and offline places, cursors, voices, quests, imports and saved data |
+| 30 staging tests | Android's worlds, maps, fonts, recordings and translations arrive complete and match the originals |
+| 22 native tests | Fonts, artwork, recordings, map styles, 3D models, voice effects, alerts and photos, inside the app on iOS |
+| 17 screen tests | The flows listed below, in an iPhone simulator |
+| Device build | A release build for arm64 iPhones, packaged without a signature and inspected (114 MiB) |
+
+The core and staging tests also run on Linux. All 78 staged map styles pass the official MapLibre style validator, which is run by hand as shown below.
+
+## What the simulator tests do
+
+- **Trip:** ask for permission, preview a made-up route, start it, take a wrong turn, get a new route, go to the background and arrive.
+- **Other routes and transit:** choose another route on the map and plan a made-up bus trip.
+- **Offline maps:** save a small area, turn off the app's connection, then find a saved place.
+- **Nearby places and pins:** open a made-up place, use it as the destination, and tap a quest pin.
+- **Quests:** complete, undo and rename across a relaunch, and wait for a real focus alert with the app in the background.
+- **Cursors and controls:** draw the included 3D models and choose one, convert pictures and refuse unusable files, and change the size and side of the controls. Picking a file in the iOS file browser is not covered.
+- **Worlds:** load all 78 day and night styles, and open all 38 worlds to look for buttons that overlap or leave the screen, also in landscape.
+- **Languages and text size:** run the app in German, Hindi and Chinese, and with the largest accessibility text.
+
+Trips, timetables and nearby places in these tests are made up, so they do not show whether the online services answer. The simulator can't show how speech sounds, how GPS behaves on a road, or whether guidance lasts with the screen locked.
+
+## Problems these tests found
+
+The first runs failed and led to fixes in the app: map code that the compiler on Intel Macs could not finish, button names that VoiceOver read in English in every language, the first spoken direction losing its world's effect, a question about notifications that never appeared, and hidden MapLibre buttons offered to VoiceOver.
+
+The Intel runner has no graphics chip and is much slower. Its last full run before 0.4.0 passed 36 of 39 native and screen tests. The other three ran out of time or were disturbed by a late GPS warning, and now allow for that. Use the Apple silicon runner for a result that counts.
 
 ## Device report
 
-On 5 November 2026, the device tester reported navigation working on an iPhone installed through LiveContainer with the earlier 0.2.0 preview. The supplied screenshots show the themed phone UI and rendered maps for Night City and Los Santos, with selected destinations and route preview controls. They are included in the [README](../README.md#ios-port-work-in-progress), with [capture and editing notes](../docs/images/ios/README.md).
+No device result exists for 0.4.0. On 5 November 2026, the device tester reported navigation working on an iPhone installed through LiveContainer with the earlier 0.2.0 preview. The supplied screenshots show the themed phone UI and rendered maps for Night City and Los Santos, with selected destinations and route preview controls. They are included in the [README](../README.md#ios-port-work-in-progress), with [capture and editing notes](../docs/images/ios/README.md).
 
-The reported device is an iPhone 18 Pro on iOS 27.0.1, using LiveContainer. Its host version was not supplied. This is a user report without a recorded route or test checklist. The screenshots show destination selection rather than active guidance. They do not establish spoken output, rerouting, arrival, background use or full Android parity. No current-location capture was supplied. The 0.3.0 device checks remain pending.
+The reported device is an iPhone 18 Pro on iOS 27.0.1, using LiveContainer. Its host version was not supplied. This is a user report without a recorded route or test checklist. The screenshots show destination selection rather than active guidance. They do not establish spoken output, rerouting, arrival, background use or full Android parity. No current-location capture was supplied. The 0.4.0 device checks remain pending.
 
-## Native CI and remaining checks
+## Still to check on an iPhone
 
-[NavigationContractTests.swift](WaypointTests/NavigationContractTests.swift) tests prepared route data against the actual Ferrostar parser. [WorldResourceTests.swift](WaypointTests/WorldResourceTests.swift) checks fonts, artwork and transport image bounds. [WaypointUITests.swift](WaypointUITests/WaypointUITests.swift) covers onboarding, world selection, main panels, large-text route controls, Quests, saved-place renaming and relaunch persistence. These cannot run in the current local toolchain; native CI results must be recorded against the tested revision.
+Spoken directions with the ring switch off and the screen locked, real GPS and rerouting on a road, permission changes, saved data after an update, delivered quest alerts, shared links and installer refresh. Use the [device checklist](DEVICE_CHECKS.md). The new translations also need reading by native speakers.
 
-Fork CI run [41977618068](https://github.com/sanskarjaiswal2001/waypoint/actions/runs/41977618068), at revision `61e63a5`, passed the full workflow: 66 core tests, five staging tests, the unsigned device build/package check, four native parser/resource tests and three simulator UI tests. The UI flows covered onboarding/world selection/main panels, large-text route actions, and Quests completion/Undo plus saved-place rename across relaunch. Later changes add the fresh-install/upgrade release-notice rule and staged HUD palettes; that passing run does not verify those changes. Results for subsequent revisions are recorded in [PR #13](https://github.com/the-geeky-couldron/waypoint/pull/13).
-
-Earlier runs failed while waiting for an ARM runner, at a compass type-check timeout, or at a version-row UI selector. The workflow now uses an Intel runner, and the compiler/selector failures were corrected. Those failed runs are retained as history, not passing evidence.
-
-Repeatable device checks are still needed for route guidance, speech interruptions, rerouting, arrival, map gestures, shared-link confirmation, saved-place persistence, locked-screen use and installer refresh. Use synthetic fixtures or fixed public landmarks. Do not publish personal routes, coordinates, device identifiers or unredacted captures.
-
-Use the [device checklist](DEVICE_CHECKS.md) for the new build. The [parity record](PARITY.md) lists the remaining Quests and platform differences.
+Use synthetic fixtures or fixed public landmarks. Do not publish personal routes, coordinates, device identifiers or unredacted captures.
 
 ## Reproducing checks
 
