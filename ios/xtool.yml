@@ -1,0 +1,30 @@
+version: 1
+skipLSP: true
+bundleID: org.waypoint.ios
+infoPath: Generated/Info-xtool.plist
+iconPath: Generated/Assets.xcassets/AppIcon.appiconset/icon.png
+resources:
+  - Generated/styles
+  - Generated/glyphs
+  - Generated/patterns
+  - Generated/poi
+  - Generated/markers
+  - Generated/cursors
+  - Generated/quest-sounds
+  - Generated/voice
+  - Generated/strings/en.lproj
+  - Generated/strings/en-GB.lproj
+  - Generated/strings/fr.lproj
+  - Generated/strings/it.lproj
+  - Generated/strings/es.lproj
+  - Generated/strings/de.lproj
+  - Generated/strings/pt.lproj
+  - Generated/strings/hi.lproj
+  - Generated/strings/zh-Hans.lproj
+  - Generated/worlds.json
+  - Generated/notices.txt
+  - Generated/WaypointMark.png
+  - Generated/ui
+  - Generated/fonts
+  - Generated/motion
+  - Generated/font-names.json

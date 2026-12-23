@@ -21,6 +21,7 @@
 <p align="center">
   <a href="#your-map-your-world">Explore the worlds</a> ·
   <a href="#your-world-on-the-dashboard">Android Auto</a> ·
+  <a href="#ios-port-work-in-progress">iOS port</a> ·
   <a href="#get-waypoint">Install</a> ·
   <a href="#build-from-source">Build</a> ·
   <a href="#privacy-and-services">Privacy</a> ·
@@ -219,6 +220,22 @@ Android Auto keeps Google Maps available in the launcher. Open Waypoint there to
 
 <img src="docs/images/promo/identity.jpg" width="100%" alt="Waypoint's launcher emblem and compact navigation identity." />
 
+## iOS port (work in progress)
+
+A native iPhone and iPad app for iOS 17 or later is being developed in [`ios/`](ios/README.md). Preview 0.4.0 is based on Waypoint 2.9.0 for Android: all 38 worlds with day and night maps, spoken guidance for four travel modes, transit, nearby places, offline maps, imported cursors, Quests and eight languages.
+
+No iOS build has been released from this repository yet. The app builds without a signature, so installing it needs SideStore, AltStore Classic or LiveContainer. CarPlay is not included. The [feature comparison](ios/PARITY.md) lists the other differences, and the [validation record](ios/VALIDATION.md) separates simulator results from checks that need a real iPhone. The promotional screenshots above show Android.
+
+These device screenshots are from the earlier 0.2.0 preview and show selected destinations in Night City and Los Santos:
+
+<p align="center">
+  <img src="docs/images/ios/night-city-apple-valley.png" width="30%" alt="iOS Night City map with Apple Valley selected and route preview controls." />
+  <img src="docs/images/ios/night-city-destination.png" width="30%" alt="iOS Night City map with a public destination in Ecuador selected." />
+  <img src="docs/images/ios/los-santos-destination.png" width="30%" alt="iOS Los Santos map showing the same destination and route preview controls." />
+</p>
+
+<p><sub>The captures show selected destinations, with no current-location view included. Status-bar items were removed without cropping, and metadata was stripped. <a href="docs/images/ios/README.md">Screenshot notes</a>.</sub></p>
+
 ## Get Waypoint
 
 **[Download Waypoint.apk from GitHub Releases →](https://github.com/the-geeky-couldron/waypoint/releases/latest)**
@@ -235,6 +252,12 @@ Installed versions check for a newer stable GitHub release on foreground entry, 
 The APK is checked against its checksum, package, version and installed signing identity. Waypoint shows What’s New once after a compatible update and keeps saved places and settings. If you installed Waypoint via **KingInstaller** for Android Auto launcher visibility, install updates through KingInstaller too so Android preserves the install record. This source tree is **Waypoint 2.9.0**; see the [release notes](docs/releases/current.html) and [changelog](CHANGELOG.md).
 
 ## Build from source
+
+### iOS
+
+The [iOS build guide](ios/README.md#build) covers Xcode/XcodeGen and the user-folder xtool setup used for the preview IPA. Build outputs and signing material stay outside Git.
+
+### Android
 
 You need **JDK 17**, Android **SDK Platform 37.2** and **Build Tools 36.0.0**. Set `ANDROID_HOME` or put your SDK path in the ignored `local.properties` file.
 
