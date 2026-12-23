@@ -238,7 +238,7 @@ Quests, notes, reminders, progress and resized character photos stay in private 
 
 ## Architecture
 
-- `MainActivity.kt` and `LanguageSettings.kt`: native Material 3 screens, per-app language selector, permissions and preferences.
+- `MainActivity.kt`, `SettingsSheet.kt`, `SearchScreen.kt` and `LanguageSettings.kt`: native Material 3 screens, per-app language selector, permissions and preferences.
 - `WorldClipVoice.kt`, `VoiceFx.kt`, `FxVoice.kt` and `WorldVoice.kt`: world voice styling, 0%–100% processed voice volume control and Los Santos pre-recorded clip playback.
 - `GameAtlasHud.kt` and `MapChrome.kt`: shared, aligned phone map controls with world-specific palettes, shapes and typography across all 38 worlds.
 - `GameHud.kt`: panel shapes, typography, library and shared route guidance.

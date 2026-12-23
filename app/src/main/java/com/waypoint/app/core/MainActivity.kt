@@ -26,21 +26,13 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -49,13 +41,9 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -63,11 +51,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -75,22 +61,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.currentCoroutineContext
 import com.waypoint.app.places.NearbyPlace
 import com.waypoint.app.places.NearbyCategory
-import com.waypoint.app.places.GoogleMapSuggestResult
-import com.waypoint.app.places.GoogleMapSuggestions
 import com.waypoint.app.places.OfflinePlacesStore
 import com.waypoint.app.places.VelaNearbyPlacesRepository
 import com.waypoint.app.offline.OfflineMapArea
@@ -217,7 +197,6 @@ class MainActivity : AppCompatActivity() {
 @Composable
 fun WaypointApp(controller: NavigationController,state: NavState,destinationLaunch:Int=0,foregroundEntry:Int=0,openQuestId:String?=null,questLaunch:Int=0,updateLaunch:Int=0,onToggleHolidayTheme:(Boolean)->Unit={}) {
     val context=LocalContext.current
-    val carSettingsUnavailable=stringResource(R.string.car_settings_unavailable)
     val application=context.applicationContext as WaypointApplication
     val updater=application.updater
     val offlineMapDownloads=remember(context.applicationContext) { OfflineMapDownloads(context.applicationContext) }
@@ -688,129 +667,14 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                     onDelete=offlineMapDownloads::delete,
                 )
             } else {
-            Column(Modifier.padding(horizontal=24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(16.dp)) {
-                Text(stringResource(R.string.settings_title),style=MaterialTheme.typography.headlineLarge)
-                HolidayGarlandDivider(holiday.effectivePhase)
-                LanguageSettings()
-                if (holiday.isWindowOpen) {
-                    SettingRow(
-                        stringResource(R.string.settings_holiday_theme),
-                        stringResource(R.string.settings_holiday_theme_summary),
-                        holiday.userEnabled,
-                    ) { onToggleHolidayTheme(!holiday.userEnabled) }
-                }
-                UpdatePanel((context.applicationContext as WaypointApplication).updater, state.navigating)
-                ListItem(
-                    headlineContent={Text(stringResource(R.string.settings_offline_maps))},
-                    supportingContent={Text(stringResource(R.string.settings_offline_maps_summary,offlineMapState.regions.size))},
-                    leadingContent={Icon(Icons.Default.Download,null,tint=shellAccent)},
-                    trailingContent={Icon(Icons.AutoMirrored.Filled.ArrowForward,null,tint=Muted)},
-                    modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { offlineMapsPage=true },
-                    colors=ListItemDefaults.colors(containerColor=shellPanel,headlineColor=holidayPalette.paper,supportingColor=holidayPalette.muted),
-                )
-                HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
-                SettingRow(stringResource(R.string.settings_voice),stringResource(R.string.settings_voice_summary),state.voice,controller::toggleVoice)
-                VoiceVolumeControl(state.voiceVolumePercent,controller::setVoiceVolumePercent)
-                SettingRow(stringResource(R.string.settings_world_voice),stringResource(R.string.settings_world_voice_summary),state.gameVoice,controller::toggleGameVoice)
-                SettingRow(stringResource(R.string.settings_imperial),stringResource(R.string.settings_imperial_summary),state.imperial,controller::toggleUnits)
-                SettingRow(stringResource(R.string.settings_speed_warning),stringResource(R.string.settings_speed_warning_summary),state.speedWarning,controller::toggleSpeedWarning)
-                SettingRow(stringResource(R.string.settings_google),stringResource(R.string.settings_google_summary),googleWebLookupsEnabled,{setGoogleWebLookupsEnabled(!googleWebLookupsEnabled)})
-                SettingRow(stringResource(R.string.settings_place_pins),stringResource(R.string.settings_place_pins_summary),mapPlacePinsEnabled,{setMapPlacePinsEnabled(!mapPlacePinsEnabled)})
-                SettingRow(stringResource(R.string.settings_perspective),stringResource(R.string.settings_perspective_summary),state.tilted,controller::toggleTilt)
-                Text(stringResource(R.string.settings_map_theme),style=MaterialTheme.typography.titleSmall)
-                Text(stringResource(R.string.settings_map_theme_summary),style=MaterialTheme.typography.bodySmall,color=Muted)
-                FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),
-                    verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                    MapThemeMode.entries.forEach { mode ->
-                        FilterChip(selected=state.mapTheme==mode,onClick={controller.setMapTheme(mode)},
-                            label={Text(stringResource(mode.label))},modifier=Modifier.heightIn(min=48.dp))
-                    }
-                }
-                CursorModelSettings(state,controller)
-                SettingRow(stringResource(R.string.settings_north_up),stringResource(R.string.settings_north_up_summary),state.keepMapNorthUp,controller::toggleMapOrientation)
-                SettingRow(
-                    stringResource(R.string.settings_adaptive_name_size),
-                    stringResource(R.string.settings_adaptive_name_size_summary),
-                    state.adaptiveNameSize,
-                    { controller.setAdaptiveNameSize(!state.adaptiveNameSize) },
-                )
-                if(state.adaptiveNameSize) {
-                    Column(Modifier.fillMaxWidth().padding(horizontal=4.dp)) {
-                        var previewStrength by remember(state.adaptiveNameStrength) {
-                            mutableIntStateOf(state.adaptiveNameStrength)
-                        }
-                        val title=stringResource(R.string.settings_adaptive_name_strength)
-                        val value=stringResource(R.string.settings_adaptive_name_strength_value,previewStrength)
-                        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                            Text(title,Modifier.weight(1f),style=MaterialTheme.typography.titleSmall)
-                            Text(value,style=MaterialTheme.typography.titleSmall,color=shellAccent)
-                        }
-                        Slider(
-                            value=previewStrength.toFloat(),
-                            onValueChange={previewStrength=it.roundToInt()},
-                            onValueChangeFinished={controller.setAdaptiveNameStrength(previewStrength)},
-                            valueRange=0f..100f,
-                            steps=9,
-                            modifier=Modifier.semantics { contentDescription=title;stateDescription=value },
-                            colors=SliderDefaults.colors(thumbColor=shellAccent,
-                                activeTrackColor=shellAccent,inactiveTrackColor=Muted.copy(alpha=.35f)),
-                        )
-                    }
-                }
-                HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
-                Text(stringResource(R.string.settings_map_controls), style=MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.settings_map_controls_summary),
-                    style=MaterialTheme.typography.bodySmall, color=Muted)
-                Text(stringResource(R.string.settings_size), style=MaterialTheme.typography.titleSmall)
-                FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),
-                    verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                    HudSize.entries.forEach { size ->
-                        FilterChip(selected=state.hudSize==size,onClick={controller.setHudSize(size)},
-                            label={Text(stringResource(when(size) { HudSize.COMPACT->R.string.settings_size_compact; HudSize.STANDARD->R.string.settings_size_standard; HudSize.LARGE->R.string.settings_size_large }))},modifier=Modifier.heightIn(min=48.dp))
-                    }
-                }
-                Text(stringResource(R.string.settings_side), style=MaterialTheme.typography.titleSmall)
-                FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),
-                    verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                    listOf<Pair<HudSide?,String>>(null to stringResource(R.string.settings_side_original), HudSide.LEFT to stringResource(R.string.settings_side_left), HudSide.RIGHT to stringResource(R.string.settings_side_right))
-                        .forEach { (side,label) ->
-                            FilterChip(selected=state.hudSide==side,onClick={controller.setHudSide(side)},
-                                label={Text(label)},modifier=Modifier.heightIn(min=48.dp))
-                        }
-                }
-                HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
-                AndroidAutoSettingsPanel(state.carConnected,controller.hasLocationPermission(),state.navigating,
-                    state.carDirectionsSize,controller::setCarDirectionsSize,
-                    onLocation={context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:${context.packageName}")))},
-                    onUnavailable={navigationScope.launch { snackbar.showSnackbar(carSettingsUnavailable) }})
-                HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
-                Text(stringResource(R.string.settings_location_sensors),style=MaterialTheme.typography.titleMedium)
-                Text(state.locationProvider,style=MaterialTheme.typography.bodyMedium)
-                Text(state.sensorDescription,style=MaterialTheme.typography.bodySmall,color=Muted)
-                Text(state.headingStatus,style=MaterialTheme.typography.bodySmall,color=if(state.headingReliable)shellAccent else Color(0xFFFFCF89))
-                if(state.fix!=null)Text(stringResource(R.string.settings_accuracy,state.accuracy.roundToInt()),style=MaterialTheme.typography.bodySmall,color=Muted)
-                state.satellitesVisible?.let{Text(stringResource(R.string.settings_satellites,state.satellitesUsed ?: 0,it),style=MaterialTheme.typography.bodySmall,color=Muted)}
-                Text(state.gpsStatus,style=MaterialTheme.typography.bodyMedium,color=Muted)
-                TextButton(onClick={context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))}) { Text(stringResource(R.string.settings_open_location)) }
-                TextButton(onClick={context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:${context.packageName}")))}) { Text(stringResource(R.string.settings_location_permissions)) }
-                TextButton(onClick={clearConfirm=true}) { Text(stringResource(R.string.settings_clear_history),color=MaterialTheme.colorScheme.error) }
-                HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
-                FeedbackSettingsRow(onClick={feedbackOpen=true})
-                CommunitySettingsRow()
-                KoFiSettingsRow()
-                Text("WAYPOINT",style=MaterialTheme.typography.headlineMedium,color=shellAccent)
-                Text(stringResource(R.string.about_made_in),style=MaterialTheme.typography.bodySmall,color=Muted)
-                Text(stringResource(R.string.about_open_source),style=MaterialTheme.typography.bodyMedium)
-                Text(stringResource(R.string.about_services),style=MaterialTheme.typography.bodySmall,color=Muted)
-                Text(stringResource(R.string.about_satellite),style=MaterialTheme.typography.bodySmall,color=Muted)
-                Text(stringResource(R.string.map_data_credits),style=MaterialTheme.typography.titleSmall)
-                val creditsUri=LocalUriHandler.current
-                TextButton(onClick={creditsUri.openUri("https://www.openstreetmap.org/copyright")}){Text(stringResource(R.string.map_osm))}
-                TextButton(onClick={creditsUri.openUri("https://openfreemap.org/")}){Text(stringResource(R.string.map_tiles))}
-                TextButton(onClick={creditsUri.openUri("https://github.com/tilezen/joerd/blob/master/docs/attribution.md")}){Text(stringResource(R.string.map_terrain))}
-                Text(stringResource(R.string.about_unaffiliated),style=MaterialTheme.typography.bodySmall,color=Muted)
-                Spacer(Modifier.height(24.dp))
-            }
+            SettingsContent(state,controller,updater,offlineMapState.regions.size,googleWebLookupsEnabled,mapPlacePinsEnabled,
+                onToggleHolidayTheme=onToggleHolidayTheme,
+                onGoogleWebLookups=::setGoogleWebLookupsEnabled,
+                onMapPlacePins=::setMapPlacePinsEnabled,
+                onOfflineMaps={offlineMapsPage=true},
+                onFeedback={feedbackOpen=true},
+                onClearPlaces={clearConfirm=true},
+                onMessage={message -> navigationScope.launch { snackbar.showSnackbar(message) }})
             }
         }
         if(nearbyOpen && !state.navigating && !state.carConnected) NearbyPlacesSheet(
@@ -873,125 +737,6 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
 
 @Composable fun CircleControl(icon: ImageVector,label: String,onClick:()->Unit) { FilledIconButton(onClick=onClick,modifier=Modifier.size(48.dp),colors=IconButtonDefaults.filledIconButtonColors(containerColor=Ink,contentColor=Cream)) { Icon(icon,label,Modifier.size(22.dp)) } }
 @Composable fun Notice(text: String,icon: ImageVector) { Surface(color=Panel,shape=RoundedCornerShape(12.dp)) { Row(Modifier.padding(12.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) { Icon(icon,null,Modifier.size(20.dp),tint=Color(0xFFFFCF89));Text(text,style=MaterialTheme.typography.bodySmall) } } }
-@Composable fun Attribution(world:World,mode:TravelMode?=null,navigating:Boolean=false) {
-    val context=LocalContext.current
-    val uri=LocalUriHandler.current
-    val palette=hudPalette(world)
-    val profile=remember(world){WorldLegendProfiles.forWorld(world)}
-    val routeColor=Color(android.graphics.Color.parseColor(
-        if(world==World.SAINTS && navigating)"#86D955" else world.routeColor))
-    var open by remember { mutableStateOf(false) }
-    val mapDescription=stringResource(R.string.map_information)
-    TextButton(onClick={open=true},modifier=Modifier.heightIn(min=48.dp).semantics{contentDescription=mapDescription}) {
-        Row(Modifier.background(Ink.copy(alpha=.94f),RoundedCornerShape(4.dp)).padding(horizontal=8.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)){Icon(Icons.Default.Info,null,Modifier.size(14.dp),tint=Cream);Text(stringResource(R.string.map_info),color=Cream,fontSize=TypeScale.Caption)}
-    }
-    if(open) AlertDialog(onDismissRequest={open=false},title={Text(stringResource(R.string.map_information_world,world.title),color=palette.foreground)},text={
-        Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.map_key),style=MaterialTheme.typography.titleSmall,color=palette.foreground)
-            MapLegendRow(world,"route",profile.navigation.route,routeColor=routeColor,textColor=palette.foreground,mode=mode,navigating=navigating)
-            MapLegendRow(world,"your-location",profile.navigation.position,textColor=palette.foreground)
-            MapLegendRow(world,"destination",profile.navigation.destination,textColor=palette.foreground)
-            Text(profile.title,style=MaterialTheme.typography.titleSmall,color=palette.foreground,modifier=Modifier.padding(top=4.dp))
-            val categories=MapPoiCategories.all(context)
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f)) {
-                    categories.filterIndexed { index, _ -> index % 2 == 0 }.forEach { category ->
-                        MapLegendRow(world,category.id,profile.aliases[category.id] ?: category.label,textColor=palette.foreground)
-                    }
-                }
-                Column(Modifier.weight(1f)) {
-                    categories.filterIndexed { index, _ -> index % 2 == 1 }.forEach { category ->
-                        MapLegendRow(world,category.id,profile.aliases[category.id] ?: category.label,textColor=palette.foreground)
-                    }
-                }
-            }
-            Text(stringResource(R.string.map_data_credits),style=MaterialTheme.typography.titleSmall,color=palette.foreground,modifier=Modifier.padding(top=4.dp))
-            TextButton(onClick={uri.openUri("https://www.openstreetmap.org/copyright")}){Text(stringResource(R.string.map_osm),color=palette.accent)}
-            TextButton(onClick={uri.openUri("https://openfreemap.org/")}){Text(stringResource(R.string.map_tiles),color=palette.accent)}
-            if(world.hasTerrain())TextButton(onClick={uri.openUri("https://github.com/tilezen/joerd/blob/master/docs/attribution.md")}){Text(stringResource(R.string.map_terrain),color=palette.accent)}
-        }
-    },confirmButton={TextButton(onClick={open=false}){Text(stringResource(R.string.map_close),color=palette.accent)}},
-        containerColor=palette.panel,titleContentColor=palette.foreground,textContentColor=palette.foreground)
-}
-@Composable private fun MapLegendRow(world:World,kind:String,label:String,modifier:Modifier=Modifier,
-                                     routeColor:Color=Color(android.graphics.Color.parseColor(world.routeColor)),
-                                     textColor:Color=MaterialTheme.colorScheme.onSurface,
-                                     mode:TravelMode?=null,navigating:Boolean=false) {
-    Row(modifier.heightIn(min=30.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-        MapLegendIcon(world,kind,routeColor,mode,navigating)
-        Text(label,style=MaterialTheme.typography.bodySmall,color=textColor,maxLines=1,overflow=TextOverflow.Ellipsis)
-    }
-}
-@Composable private fun MapLegendIcon(world:World,kind:String,routeColor:Color,mode:TravelMode?,navigating:Boolean) {
-    if(kind=="route") {
-        Canvas(Modifier.size(26.dp)) {
-            val y=size.height/2;val width=4.dp.toPx();val start=2.dp.toPx();val end=size.width-2.dp.toPx()
-            val grammar=world.routeGrammar(mode,navigating)
-            val pattern=world.routeLineDash(mode,navigating)
-            val effect=if(grammar==RouteGrammar.SOLID) null else androidx.compose.ui.graphics.PathEffect.dashPathEffect(pattern.map{it*width*1.5f}.toFloatArray())
-            drawLine(routeColor,Offset(start,y),Offset(end,y),strokeWidth=width,cap=StrokeCap.Round,pathEffect=effect)
-        }
-    } else {
-        val context=LocalContext.current
-        val night=LocalNightMapTheme.current
-        val bitmap=remember(context,world,kind,night) {
-            when(kind) {
-                "your-location" -> mapPlayer(world)
-                "destination" -> mapDestination(context,world,night)
-                else -> mapPoi(context,kind,world,night)
-            }.asImageBitmap()
-        }
-        Image(bitmap=bitmap,contentDescription=null,modifier=Modifier.size(26.dp))
-    }
-}
-@Composable fun SettingRow(title:String,subtitle:String,checked:Boolean,action:()->Unit) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min=48.dp),
-        verticalAlignment=Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title,style=MaterialTheme.typography.titleMedium)
-            Text(subtitle,style=MaterialTheme.typography.bodySmall,color=Muted)
-        }
-        Switch(checked,onCheckedChange={action()},modifier=Modifier.semantics { contentDescription=title })
-    }
-}
-@Composable private fun VoiceVolumeControl(volumePercent:Int,onVolumeChanged:(Int)->Unit) {
-    var previewVolume by remember(volumePercent) { mutableIntStateOf(volumePercent) }
-    val title=stringResource(R.string.settings_voice_volume)
-    val valueDescription=stringResource(R.string.settings_voice_volume_value,previewVolume)
-    val accent=MaterialTheme.colorScheme.primary
-    Surface(
-        modifier=Modifier.fillMaxWidth(),
-        color=MaterialTheme.colorScheme.surfaceVariant,
-        shape=RoundedCornerShape(16.dp),
-    ) {
-        Column(Modifier.padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment=Alignment.CenterVertically) {
-                Icon(Icons.AutoMirrored.Filled.VolumeUp,null,tint=accent)
-                Spacer(Modifier.width(12.dp))
-                Text(title,modifier=Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
-                Text(valueDescription,style=MaterialTheme.typography.titleSmall,color=accent)
-            }
-            Slider(
-                value=previewVolume.toFloat(),
-                onValueChange={previewVolume=it.roundToInt()},
-                onValueChangeFinished={onVolumeChanged(previewVolume)},
-                valueRange=VOICE_VOLUME_MIN_PERCENT.toFloat()..VOICE_VOLUME_MAX_PERCENT.toFloat(),
-                steps=9,
-                modifier=Modifier.semantics {
-                    contentDescription=title
-                    stateDescription=valueDescription
-                },
-                colors=SliderDefaults.colors(
-                    thumbColor=accent,
-                    activeTrackColor=accent,
-                    inactiveTrackColor=Muted.copy(alpha=.35f),
-                ),
-            )
-        }
-    }
-}
 fun maneuverIcon(step: Maneuver?): ImageVector = when { step==null->Icons.Default.North; step.type=="arrive"->Icons.Default.Flag; step.type.contains("roundabout")||step.type.contains("rotary")->Icons.Default.RoundaboutRight; step.modifier=="uturn"->if(step.uTurnRight)Icons.Default.UTurnRight else Icons.Default.UTurnLeft; step.modifier.contains("left")->Icons.Default.TurnLeft;step.modifier.contains("right")->Icons.Default.TurnRight;else->Icons.Default.Straight }
 
 @Composable fun ManeuverBanner(state: NavState,onClick:()->Unit,modifier:Modifier=Modifier) = NavBanner(state,onClick,modifier)
@@ -1135,194 +880,7 @@ private fun placeCategory(kind:String):Pair<ImageVector,Int> = when(kind.lowerca
     }
 }
 
-@Composable fun SearchScreen(state: NavState,onQuery:(String)->Unit,onSelect:(Place)->Unit,onBack:()->Unit,onMode:(TravelMode)->Unit,onSubmit:()->Unit={onQuery(state.query)},googleSuggestionsEnabled:Boolean=false,onFallbackSearch:(String)->Unit=onQuery) {
-    val keyboard=LocalSoftwareKeyboardController.current
-    val context=LocalContext.current
-    fun submit(){keyboard?.hide();onSubmit()}
-    val palette=hudPalette(state.world)
-    val suggestionProvider=remember { GoogleMapSuggestions() }
-    val offlinePlaces=remember(context.applicationContext) { OfflinePlacesStore(context.applicationContext) }
-    var liveSuggestions by remember { mutableStateOf(GoogleMapSuggestResult(emptyList(),emptyList())) }
-    var offlineSuggestions by remember { mutableStateOf<List<Place>>(emptyList()) }
-    var liveSuggestionsLoading by remember { mutableStateOf(false) }
-    LaunchedEffect(state.query,state.fix) {
-        val term=state.query.trim()
-        val near=state.fix ?: PreviewCenter
-        offlineSuggestions=emptyList()
-        if(term.length>=2) {
-            delay(320)
-            offlineSuggestions=withContext(Dispatchers.IO) { offlinePlaces.search(term,near) }
-        }
-    }
-    LaunchedEffect(state.query, googleSuggestionsEnabled) {
-        val term=state.query.trim()
-        val sharedLink=term.startsWith("https:",true) || term.startsWith("geo:",true)
-        val directCoordinates=Regex("^[+-]?[0-9.]+\\s*,\\s*[+-]?[0-9.]*\\s*(?:\\([^()]*\\))?$").matches(term)
-        if(!googleSuggestionsEnabled || term.length<2 || sharedLink || directCoordinates) {
-            liveSuggestions=GoogleMapSuggestResult(emptyList(),emptyList())
-            liveSuggestionsLoading=false
-            if(googleSuggestionsEnabled && directCoordinates) onFallbackSearch(term)
-        } else {
-            liveSuggestionsLoading=true
-            delay(320)
-            val center=state.fix
-            liveSuggestions=if(center==null) GoogleMapSuggestResult(emptyList(),emptyList()) else try {
-                suggestionProvider.suggest(term,center)
-            } catch(e:CancellationException) { throw e }
-            catch(_:Exception) { GoogleMapSuggestResult(emptyList(),emptyList()) }
-            currentCoroutineContext().ensureActive()
-            liveSuggestionsLoading=false
-            if(liveSuggestions.places.isEmpty() && liveSuggestions.queries.isEmpty()) onFallbackSearch(term)
-        }
-    }
-    val searchTerm=state.query.trim().lowercase(Locale.ROOT)
-    val personalSuggestions=if(searchTerm.length<2) emptyList() else (state.recent+state.saved)
-        .filter { it.name.lowercase(Locale.ROOT).contains(searchTerm) || it.address.lowercase(Locale.ROOT).contains(searchTerm) }
-        .filterNot { saved -> offlineSuggestions.any { offline ->
-            offline.id==saved.id || offline.name.equals(saved.name,true) && distance(offline.point,saved.point)<120.0
-        } }
-        .distinctBy { it.id }.take(6)
-    val localSuggestions=(offlineSuggestions.take(6)+personalSuggestions).distinctBy { it.id }.take(12)
-    val placeSuggestions=liveSuggestions.places.filterNot { suggestion ->
-        localSuggestions.any { it.id==suggestion.id || it.name.equals(suggestion.name,true) && distance(it.point,suggestion.point)<120.0 }
-    }
-    Surface(color=palette.panel,contentColor=palette.foreground,modifier=Modifier.fillMaxSize()) { Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
-        Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
-            IconButton(onClick=onBack){Icon(Icons.AutoMirrored.Filled.ArrowBack,stringResource(R.string.search_back))}
-            OutlinedTextField(value=state.query,onValueChange={onQuery(it.take(NavigationSharing.MAX_INPUT))},label={Text(stringResource(R.string.search_place_address))},singleLine=true,keyboardOptions=KeyboardOptions(imeAction=ImeAction.Search),keyboardActions=KeyboardActions(onSearch={submit()}),modifier=Modifier.weight(1f),shape=hudShape(state.world),trailingIcon={if(state.query.isNotEmpty())IconButton(onClick={onQuery("")}){Icon(Icons.Default.Close,stringResource(R.string.search_clear))}},colors=OutlinedTextFieldDefaults.colors(focusedTextColor=palette.foreground,unfocusedTextColor=palette.foreground,cursorColor=palette.accent,focusedBorderColor=palette.accent,unfocusedBorderColor=palette.muted,focusedLabelColor=palette.accent,unfocusedLabelColor=palette.muted,focusedLeadingIconColor=palette.foreground,focusedTrailingIconColor=palette.foreground,unfocusedTrailingIconColor=palette.foreground))
-        }
-        Button(onClick={submit()},enabled=state.query.trim().length>=2,shape=hudShape(state.world),modifier=Modifier.fillMaxWidth().padding(horizontal=24.dp)) {
-            Icon(painterResource(R.drawable.waypoint_search),null,Modifier.size(20.dp));Spacer(Modifier.width(8.dp));Text(stringResource(R.string.search_places))
-        }
-        ModeSegments(state.mode,onMode,state.world,Modifier.padding(horizontal=24.dp).fillMaxWidth())
-        Text(stringResource(if(state.fix==null)R.string.search_offline_no_fix else R.string.search_offline),style=MaterialTheme.typography.bodySmall,color=palette.muted,modifier=Modifier.padding(horizontal=24.dp,vertical=12.dp))
-        if(state.searchNote!=null)Text(state.searchNote,style=MaterialTheme.typography.bodySmall,color=palette.muted,modifier=Modifier.padding(horizontal=24.dp,vertical=8.dp))
-        if(state.searching) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal=24.dp))
-        if(state.searchError!=null) { Notice(state.searchError,Icons.Default.CloudOff);TextButton(onClick={submit()}){Text(stringResource(R.string.search_retry))} }
-        LazyColumn {
-            if(state.query.length<2) {
-                item { Text(stringResource(if(state.recent.isEmpty())R.string.search_start else R.string.search_recent),style=MaterialTheme.typography.titleMedium,modifier=Modifier.padding(24.dp)) }
-                items(state.recent,key={it.id}){PlaceRow(it,state,onSelect)}
-                if(state.recent.isEmpty()) item { Text(stringResource(R.string.search_hint),color=palette.muted,style=MaterialTheme.typography.bodyMedium,modifier=Modifier.padding(horizontal=24.dp)) }
-            } else {
-                val hasGoogleSuggestions=googleSuggestionsEnabled && (placeSuggestions.isNotEmpty() || liveSuggestions.queries.isNotEmpty())
-                if(googleSuggestionsEnabled) item {
-                    Text(stringResource(R.string.search_google_privacy),style=MaterialTheme.typography.labelSmall,
-                        color=palette.muted,modifier=Modifier.fillMaxWidth().padding(horizontal=24.dp,vertical=8.dp))
-                }
-                if(liveSuggestionsLoading && liveSuggestions.places.isEmpty() && liveSuggestions.queries.isEmpty()) item {
-                    Text(stringResource(R.string.search_finding),style=MaterialTheme.typography.bodySmall,color=palette.muted,modifier=Modifier.padding(horizontal=24.dp,vertical=8.dp))
-                }
-                if(offlineSuggestions.isNotEmpty()) {
-                    item { Text(stringResource(R.string.search_downloaded),style=MaterialTheme.typography.titleSmall,color=palette.accent,modifier=Modifier.padding(start=24.dp,top=8.dp,bottom=4.dp)) }
-                    items(offlineSuggestions.take(6),key={"offline:${it.id}"}) { PlaceRow(it,state,onSelect) }
-                }
-                if(personalSuggestions.isNotEmpty()) {
-                    item { Text(stringResource(R.string.search_your_places),style=MaterialTheme.typography.titleSmall,color=palette.accent,modifier=Modifier.padding(start=24.dp,top=8.dp,bottom=4.dp)) }
-                    items(personalSuggestions,key={"local:${it.id}"}) { PlaceRow(it,state,onSelect) }
-                }
-                if(hasGoogleSuggestions) {
-                    item { Text(stringResource(R.string.search_suggestions),style=MaterialTheme.typography.titleSmall,color=palette.accent,modifier=Modifier.padding(start=24.dp,top=8.dp,bottom=4.dp)) }
-                    items(placeSuggestions,key={"google:${it.id}"}) { place ->
-                        GoogleSuggestionRow(place,state,onSelect,{ onQuery(place.name) })
-                    }
-                    items(liveSuggestions.queries,key={"query:$it"}) { suggestion ->
-                        ListItem(
-                            headlineContent={Text(suggestion,maxLines=1,overflow=TextOverflow.Ellipsis)},
-                            supportingContent={Text(stringResource(R.string.search_phrase),style=MaterialTheme.typography.bodySmall)},
-                            leadingContent={Icon(Icons.Default.Search,null,tint=palette.accent)},
-                            trailingContent={Icon(Icons.AutoMirrored.Filled.ArrowForward,stringResource(R.string.search_for,suggestion),tint=palette.muted)},
-                            modifier=Modifier.clickable { onQuery(suggestion);submit() },
-                            colors=hudPalette(state.world).let { ListItemDefaults.colors(containerColor=Color.Transparent,headlineColor=it.foreground,supportingColor=it.muted,trailingIconColor=it.muted) },
-                        )
-                    }
-                }
-                val fallbackResults=state.searchResults.filterNot { fallback ->
-                    localSuggestions.any { it.id==fallback.id || it.name.equals(fallback.name,true) && distance(it.point,fallback.point)<120.0 } ||
-                        hasGoogleSuggestions && placeSuggestions.any { it.id==fallback.id || it.name.equals(fallback.name,true) && distance(it.point,fallback.point)<120.0 }
-                }
-                if(fallbackResults.isNotEmpty() && hasGoogleSuggestions) item {
-                    Text(stringResource(R.string.search_more),style=MaterialTheme.typography.titleSmall,color=palette.muted,modifier=Modifier.padding(start=24.dp,top=10.dp,bottom=4.dp))
-                }
-                items(fallbackResults,key={"fallback:${it.id}"}){PlaceRow(it,state,onSelect)}
-                if(!liveSuggestionsLoading && !state.searching && localSuggestions.isEmpty() && placeSuggestions.isEmpty() && liveSuggestions.queries.isEmpty() && state.searchResults.isEmpty() && state.searchError==null && state.searchNote==null)
-                    item{Text(stringResource(R.string.search_empty),modifier=Modifier.padding(24.dp),color=palette.muted)}
-            }
-        }
-    } }
-}
-
-@Composable private fun GoogleSuggestionRow(place:Place,state:NavState,onSelect:(Place)->Unit,onFill:()->Unit) {
-    val palette=hudPalette(state.world)
-    val fillDescription=stringResource(R.string.search_fill_place,place.name)
-    ListItem(
-        headlineContent={Text(place.name,maxLines=1,overflow=TextOverflow.Ellipsis)},
-        supportingContent={Text(place.address.ifBlank { stringResource(R.string.search_google_suggestion) },maxLines=1,overflow=TextOverflow.Ellipsis)},
-        leadingContent={Icon(painterResource(R.drawable.waypoint_map_pin),null,Modifier.size(24.dp),tint=palette.accent)},
-        trailingContent={IconButton(onClick=onFill,modifier=Modifier.size(48.dp).semantics { contentDescription=fillDescription }) {
-            Icon(Icons.Default.ArrowUpward,stringResource(R.string.search_use_place,place.name),tint=palette.muted)
-        }},
-        modifier=Modifier.clickable { onSelect(place) },
-        colors=ListItemDefaults.colors(containerColor=Color.Transparent,headlineColor=palette.foreground,supportingColor=palette.muted,trailingIconColor=palette.muted),
-    )
-}
-@Composable fun PlaceRow(place: Place,state: NavState,onSelect:(Place)->Unit) {
-    ListItem(headlineContent={Text(place.name,maxLines=2,overflow=TextOverflow.Ellipsis)},supportingContent={Column { Text(place.address,maxLines=3,overflow=TextOverflow.Ellipsis);if(place.source.isNotEmpty())Text(place.source,style=MaterialTheme.typography.labelSmall,color=hudPalette(state.world).muted) }},leadingContent={Icon(painterResource(R.drawable.waypoint_map_pin),null,Modifier.size(24.dp),tint=Color(0xFF9CCB83))},trailingContent={state.fix?.let{Text(formatDistance(distance(it,place.point),state.imperial),style=MaterialTheme.typography.labelSmall,color=hudPalette(state.world).muted)}},modifier=Modifier.clickable{onSelect(place)},colors=hudPalette(state.world).let{ListItemDefaults.colors(containerColor=Color.Transparent,headlineColor=it.foreground,supportingColor=it.muted,trailingIconColor=it.muted)})
-}
 @Composable fun WorldsScreen(selected: World,onSelect:(World)->Unit,onClose:()->Unit) = HudLibrary(selected,onSelect,onClose)
-internal enum class WorldRouteStyle { URBAN, NEON, PIXEL, TRAIL, COAST }
-
-internal fun World.routeStyle()=when {
-    this==World.PIXEL -> WorldRouteStyle.PIXEL
-    this in setOf(World.NIGHT_CITY,World.GREEN_TERMINAL,World.LIBERTY,World.SPIDER,World.SAINTS) -> WorldRouteStyle.NEON
-    this in setOf(World.OLD_WEST,World.RIVIA,World.HYRULE,World.SKYRIM,World.LANDS_BETWEEN,World.ASSASSIN,World.FAR_CRY,World.GHOST,World.BRIDGES,World.HORIZON_WILDS,World.HOGWARTS,World.KINGDOM,World.JUST_CAUSE) -> WorldRouteStyle.TRAIL
-    this in setOf(World.VICE_COAST,World.HORIZON,World.HEAT) -> WorldRouteStyle.COAST
-    else -> WorldRouteStyle.URBAN
-}
-
-internal data class RouteGeometry(val path:Path,val stops:List<Offset>)
-
-internal fun routeGeometry(world:World,width:Float,height:Float):RouteGeometry {
-    fun p(x:Float,y:Float)=Offset(width*x,height*y)
-    val style=world.routeStyle()
-    val stops:List<Offset>
-    val path=Path()
-    when(style) {
-        WorldRouteStyle.PIXEL -> {
-            stops=listOf(p(.12f,.84f),p(.36f,.84f),p(.36f,.64f),p(.58f,.64f),p(.58f,.39f),p(.84f,.39f),p(.84f,.16f))
-            path.moveTo(stops.first().x,stops.first().y);stops.drop(1).forEach{path.lineTo(it.x,it.y)}
-        }
-        WorldRouteStyle.NEON -> {
-            stops=listOf(p(.12f,.84f),p(.27f,.7f),p(.27f,.52f),p(.48f,.52f),p(.48f,.36f),p(.72f,.36f),p(.72f,.17f),p(.88f,.17f))
-            path.moveTo(stops.first().x,stops.first().y);stops.drop(1).forEach{path.lineTo(it.x,it.y)}
-        }
-        WorldRouteStyle.TRAIL -> {
-            stops=listOf(p(.12f,.84f),p(.31f,.67f),p(.48f,.59f),p(.62f,.39f),p(.86f,.17f))
-            path.moveTo(stops[0].x,stops[0].y)
-            path.cubicTo(p(.2f,.8f).x,p(.2f,.8f).y,p(.17f,.65f).x,p(.17f,.65f).y,stops[1].x,stops[1].y)
-            path.cubicTo(p(.42f,.7f).x,p(.42f,.7f).y,p(.38f,.46f).x,p(.38f,.46f).y,stops[2].x,stops[2].y)
-            path.cubicTo(p(.62f,.61f).x,p(.62f,.61f).y,p(.49f,.42f).x,p(.49f,.42f).y,stops[3].x,stops[3].y)
-            path.cubicTo(p(.78f,.39f).x,p(.78f,.39f).y,p(.66f,.22f).x,p(.66f,.22f).y,stops[4].x,stops[4].y)
-        }
-        WorldRouteStyle.COAST -> {
-            stops=listOf(p(.1f,.77f),p(.32f,.64f),p(.51f,.48f),p(.7f,.3f),p(.9f,.19f))
-            path.moveTo(stops[0].x,stops[0].y)
-            path.cubicTo(p(.2f,.75f).x,p(.2f,.75f).y,p(.19f,.58f).x,p(.19f,.58f).y,stops[1].x,stops[1].y)
-            path.cubicTo(p(.43f,.69f).x,p(.43f,.69f).y,p(.42f,.4f).x,p(.42f,.4f).y,stops[2].x,stops[2].y)
-            path.cubicTo(p(.62f,.53f).x,p(.62f,.53f).y,p(.6f,.26f).x,p(.6f,.26f).y,stops[3].x,stops[3].y)
-            path.cubicTo(p(.79f,.34f).x,p(.79f,.34f).y,p(.79f,.18f).x,p(.79f,.18f).y,stops[4].x,stops[4].y)
-        }
-        WorldRouteStyle.URBAN -> {
-            stops=listOf(p(.12f,.84f),p(.32f,.67f),p(.5f,.61f),p(.68f,.39f),p(.88f,.16f))
-            path.moveTo(stops[0].x,stops[0].y)
-            path.cubicTo(p(.22f,.79f).x,p(.22f,.79f).y,p(.21f,.65f).x,p(.21f,.65f).y,stops[1].x,stops[1].y)
-            path.cubicTo(p(.45f,.71f).x,p(.45f,.71f).y,p(.38f,.51f).x,p(.38f,.51f).y,stops[2].x,stops[2].y)
-            path.cubicTo(p(.63f,.6f).x,p(.63f,.6f).y,p(.55f,.4f).x,p(.55f,.4f).y,stops[3].x,stops[3].y)
-            path.cubicTo(p(.81f,.35f).x,p(.81f,.35f).y,p(.75f,.19f).x,p(.75f,.19f).y,stops[4].x,stops[4].y)
-        }
-    }
-    return RouteGeometry(path,stops)
-}
 
 @Composable fun WorldDropdown(label: String, selected: World, onSelect: (World)->Unit) {
     var expanded by remember { mutableStateOf(false) }
