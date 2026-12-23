@@ -3,10 +3,11 @@ name: iOS
 on:
   push:
     branches: [main, dev]
-    tags: ['ios-v*']
     paths:
       - 'ios/**'
       - 'scripts/*ios*'
+      - 'scripts/check_version.py'
+      - 'version.properties'
       - 'app/src/main/assets/**'
       - 'app/src/main/res/**'
       - 'app/src/main/java/com/waypoint/app/**/World.kt'
@@ -27,6 +28,8 @@ on:
     paths:
       - 'ios/**'
       - 'scripts/*ios*'
+      - 'scripts/check_version.py'
+      - 'version.properties'
       - 'app/src/main/assets/**'
       - 'app/src/main/res/**'
       - 'app/src/main/java/com/waypoint/app/**/World.kt'
@@ -55,8 +58,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: ios-${{ github.ref }}-${{ inputs.runner || 'macos-26' }}-${{ github.event_name }}
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+  # Each push to main keeps its own run, because that run also publishes the release.
+  group: ios-${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.sha || github.ref }}-${{ inputs.runner || 'macos-26' }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' }}
 
 jobs:
   build:
@@ -76,6 +80,8 @@ jobs:
           swift --version
       - name: Check repository hygiene
         run: python3 scripts/check_repo_hygiene.py
+      - name: Check version and release notes
+        run: python3 scripts/check_version.py
       - name: Stage the shared data that core tests read
         run: python3 scripts/prepare_ios.py --data-only
       - name: Test search and routing adapters
@@ -158,29 +164,112 @@ jobs:
           path: ios/build/UITests.xcresult
           if-no-files-found: ignore
 
-  release:
-    name: Publish iOS preview
-    if: startsWith(github.ref, 'refs/tags/ios-v') && github.event_name == 'push'
+  # The same gates as the Android release: tests, attestation, version check, owner approval.
+  attest:
+    name: Attest the iPhone package
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [build, simulator]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
-      contents: write
+      contents: read
+      attestations: write
+      id-token: write
+    steps:
+      - name: Download the tested package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Waypoint-iOS-unsigned
+          path: release
+      - name: Attest package build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release/Waypoint-iOS-unsigned.ipa
+
+  plan:
+    name: Prepare the iPhone release
+    needs: attest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      publish: ${{ steps.plan.outputs.publish }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+      - name: Check version and release notes
+        run: python3 scripts/check_version.py
+      - name: Decide whether this version needs publishing
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/ios_release_tag.sh plan
+
+  publish:
+    name: Publish the iPhone preview
+    if: needs.plan.outputs.publish == 'true'
+    needs: plan
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 15
+    concurrency:
+      group: ios-release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      attestations: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the tested package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: Waypoint-iOS-unsigned
           path: release
-      - name: Publish unsigned IPA and checksum
+      - name: Verify the downloaded package
+        run: (cd release && sha256sum --check --strict SHA256SUMS-iOS)
+      - name: Verify package build provenance
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_name }}
+        run: gh attestation verify release/Waypoint-iOS-unsigned.ipa --repo "$GITHUB_REPOSITORY"
+      - name: Create an annotated version tag if needed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/ios_release_tag.sh create
+      - name: Publish the verified GitHub prerelease
+        id: publish_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.plan.outputs.tag }}
         run: |
+          set -euo pipefail
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            echo "Release $RELEASE_TAG already exists; keeping the published assets."
+            echo "Release $RELEASE_TAG was published while this job waited for approval."
+            echo "created=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          notes="ios/releases/${RELEASE_TAG#ios-v}.md"
+          # A prerelease never becomes the latest release, which Android's updater reads.
           gh release create "$RELEASE_TAG" release/Waypoint-iOS-unsigned.ipa release/SHA256SUMS-iOS \
-            --verify-tag --title "Waypoint iOS $RELEASE_TAG" --notes-file ios/RELEASE_NOTES.md --prerelease --latest=false
+            --verify-tag --title "Waypoint for iOS ${RELEASE_TAG#ios-}" \
+            --notes-file "$notes" --prerelease --latest=false
+          echo "created=true" >> "$GITHUB_OUTPUT"
+          delimiter="RELEASE_NOTES_$(openssl rand -hex 16)"
+          {
+            echo "release_notes<<$delimiter"
+            cat "$notes"
+            echo
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+      - name: Announce the newly published release in Discord
+        if: steps.publish_release.outputs.created == 'true'
+        env:
+          DISCORD_ANNOUNCEMENTS_WEBHOOK_URL: ${{ secrets.DISCORD_ANNOUNCEMENTS_WEBHOOK_URL }}
+          WAYPOINT_RELEASE_TAG: ${{ needs.plan.outputs.tag }}
+          WAYPOINT_RELEASE_URL: https://github.com/${{ github.repository }}/releases/tag/${{ needs.plan.outputs.tag }}
+          WAYPOINT_RELEASE_NOTES: ${{ steps.publish_release.outputs.release_notes }}
+        run: python3 .github/scripts/announce_discord_release.py

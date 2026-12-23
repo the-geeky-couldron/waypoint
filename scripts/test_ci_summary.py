@@ -1,6 +1,8 @@
 """Regression tests for branch-specific Actions release gates."""
 
+import json
 import os
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -98,6 +100,38 @@ class CiSummaryTests(unittest.TestCase):
             "https://discord.com/api/webhooks/123/abc?wait=true",
             post.call_args.args[2],
         )
+
+    def test_announcement_names_the_platform(self):
+        def embed(tag):
+            url = f"https://github.com/the-geeky-couldron/waypoint/releases/tag/{tag}"
+            announce_discord_release.validate_release(tag, url)
+            return json.loads(announce_discord_release.release_payload(tag, url, "Notes"))["embeds"][0]
+
+        android, iphone = embed("v3.0.0"), embed("ios-v3.0.0")
+        self.assertEqual("Waypoint v3.0.0 is live", android["title"])
+        self.assertEqual("Release notes and APK", android["fields"][0]["name"])
+        self.assertEqual("Waypoint for iPhone v3.0.0 is live", iphone["title"])
+        self.assertEqual("Release notes and unsigned preview", iphone["fields"][0]["name"])
+        self.assertIn("/releases/tag/ios-v3.0.0)", iphone["fields"][0]["value"])
+
+    def test_iphone_release_has_the_android_gates(self):
+        workflow = (ROOT / ".github/workflows/ios.yml").read_text()
+        jobs = dict(re.findall(r"^  (\w+):\n((?:    .*\n|\n)+)", workflow.split("\njobs:\n", 1)[1] + "\n", re.MULTILINE))
+        self.assertIn("if: github.event_name == 'push' && github.ref == 'refs/heads/main'", jobs["attest"])
+        self.assertIn("needs: [build, simulator]", jobs["attest"])
+        self.assertIn("needs: attest", jobs["plan"])
+        self.assertIn("scripts/check_version.py", jobs["plan"])
+        publish = jobs["publish"]
+        self.assertIn("needs: plan", publish)
+        self.assertIn("if: needs.plan.outputs.publish == 'true'", publish)
+        self.assertIn("environment: release", publish)
+        self.assertIn("sha256sum --check --strict SHA256SUMS-iOS", publish)
+        self.assertIn("gh attestation verify", publish)
+        self.assertIn("--prerelease --latest=false", publish)
+        self.assertIn(".github/scripts/announce_discord_release.py", publish)
+        for name, job in jobs.items():
+            self.assertEqual(name == "publish", "contents: write" in job, name)
+        self.assertNotIn("tags:", workflow.split("\njobs:\n", 1)[0])
 
 
 if __name__ == "__main__":
