@@ -97,3 +97,11 @@
 .release-v283 .credits-grid{grid-template-columns:1fr}
 @media(prefers-reduced-motion:no-preference){.release-v283 .map-route{animation:waypoint-release-route 1.1s cubic-bezier(.16,1,.3,1) 120ms both}}
 @media(prefers-reduced-motion:reduce){.release-v283 .map-route{animation:none;stroke-dashoffset:0}}
+
+/* Waypoint 2.9.0: routing fix, imported cursors, quest pins and languages. */
+.release-v290 .release-nav nav a{display:inline-flex;min-height:2.75rem;align-items:center}
+.release-v290 .release-footer a{display:inline-flex;min-height:2.75rem;align-items:center}
+.release-v290 p{text-wrap:pretty}
+.release-v290 .credits-grid{grid-template-columns:1fr}
+@media(prefers-reduced-motion:no-preference){.release-v290 .map-route{animation:waypoint-release-route 1.1s cubic-bezier(.16,1,.3,1) 120ms both}}
+@media(prefers-reduced-motion:reduce){.release-v290 .map-route{animation:none;stroke-dashoffset:0}}
