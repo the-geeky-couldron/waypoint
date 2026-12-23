@@ -16,6 +16,7 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 - Added **Undo** after removing a saved place, which restores its position in the list.
 - Fixed nearby-place pins that could open a generic pin, offline search suggestions flickering on GPS updates, Google place photos often being missed, and dropped-pin coordinates using a decimal comma. One damaged saved place no longer hides the others.
 - Stopped writing spoken directions and guidance error details to the device log. Google web data is cleared when the place sheet closes and when the Google setting is turned off.
+- Changed when satellite status starts and stops, because overlapping it with a GPS start or stop could freeze Android's location service.
 - Translated route messages, GPS status, notifications, quest errors and Android Auto menus that still appeared in English.
 - Moved Settings, search, map attribution and route geometry out of `MainActivity.kt`, and removed unused screen code, text and a font.
 - Raised processed navigation speech by up to 35%, with a soft limiter so boosted peaks do not clip. Recorded clips keep their level and use the whole volume slider.

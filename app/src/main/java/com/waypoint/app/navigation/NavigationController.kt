@@ -134,6 +134,8 @@ class WaypointApplication : Application() {
     val quests by lazy { QuestController(this) }
 }
 
+private const val GNSS_STATUS_DELAY_MS=1_500L
+
 class NavigationController(private val app: Application, private val repository: NavigationRepository = MapRepository(), preferencesName: String = "waypoint", fallbackSearch: PlaceSearchProvider? = AndroidPlaceSearch(app), private val speedLimits: SpeedLimitSource = OverpassSpeedLimitSource()) {
     private fun text(@StringRes id: Int,vararg args: Any): String = app.appText(id,*args)
     private val prefs = app.getSharedPreferences(preferencesName,Context.MODE_PRIVATE)
@@ -236,7 +238,14 @@ class NavigationController(private val app: Application, private val repository:
     private val fusedCallback=object:LocationCallback() {
         override fun onLocationResult(result:LocationResult) { if(listening) result.locations.sortedBy { it.elapsedRealtimeNanos }.forEach(::receiveLocation) }
     }
-    private val gnssCallback=object:GnssStatus.Callback() {
+    private val gnssHandler=Handler(app.mainLooper)
+    // Android can lock up its location service, and restart the phone's system, if this listener changes
+    // while GPS is starting or stopping. So it joins after GPS has started and leaves before GPS stops.
+    @android.annotation.SuppressLint("MissingPermission")
+    private val registerGnss=Runnable {
+        if(listening && hasLocationPermission()) try { manager.registerGnssStatusCallback(gnssCallback,gnssHandler) } catch(_:SecurityException) {}
+    }
+    private val gnssCallback:GnssStatus.Callback=object:GnssStatus.Callback() {
         override fun onSatelliteStatusChanged(status:GnssStatus) {
             _state.update{it.copy(satellitesUsed=(0 until status.satelliteCount).count{index->status.usedInFix(index)},satellitesVisible=status.satelliteCount)}
         }
@@ -451,7 +460,7 @@ class NavigationController(private val app: Application, private val repository:
                 _state.update{it.copy(gpsStatus=R.string.gps_finding,sensorDescription=heading.description)}
                 headingArbiter.reset()
                 heading.start()
-                manager.registerGnssStatusCallback(gnssCallback,Handler(app.mainLooper))
+                gnssHandler.postDelayed(registerGnss,GNSS_STATUS_DELAY_MS)
                 if(GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(app)==ConnectionResult.SUCCESS) {
                     _state.update{it.copy(locationProvider=R.string.location_fused)}
                     val request=LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY,1000L)
@@ -484,9 +493,11 @@ class NavigationController(private val app: Application, private val repository:
     private fun stopTracking() {
         listening=false
         platformListening=false
+        gnssHandler.removeCallbacks(registerGnss)
+        manager.unregisterGnssStatusCallback(gnssCallback)
+        _state.update{it.copy(satellitesUsed=null,satellitesVisible=null)}
         manager.removeUpdates(locationListener)
         fused.removeLocationUpdates(fusedCallback)
-        manager.unregisterGnssStatusCallback(gnssCallback)
         heading.stop()
     }
     fun permissionDenied() { userFocusPending=false;_state.update{it.copy(gpsReady=false,gpsStatus=R.string.gps_precise_required,message=text(R.string.message_allow_precise))} }
