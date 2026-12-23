@@ -3,6 +3,26 @@ import FerrostarCore
 import SwiftUI
 import WaypointKit
 
+/// Leaves out MapLibre's compass and info button. The app hides both, but the map still offers them to VoiceOver:
+/// the compass as its first element and the info button as its last.
+private final class QuietMapView: MLNMapView {
+    override func accessibilityElementCount() -> Int {
+        let count = super.accessibilityElementCount()
+        guard count > 1 else { return count }
+        return count - skipped - (isUnused(super.accessibilityElement(at: count - 1)) ? 1 : 0)
+    }
+    override func accessibilityElement(at index: Int) -> Any? { super.accessibilityElement(at: index + skipped) }
+    override func index(ofAccessibilityElement element: Any) -> Int {
+        let index = super.index(ofAccessibilityElement: element)
+        return index == NSNotFound || isUnused(element) ? NSNotFound : index - skipped
+    }
+    private var skipped: Int { isUnused(super.accessibilityElement(at: 0)) ? 1 : 0 }
+    private func isUnused(_ element: Any?) -> Bool {
+        guard let view = element as? UIView else { return false }
+        return view === compassView || view === attributionButton
+    }
+}
+
 struct WorldMap: UIViewRepresentable {
     let model: NavigationModel
 
@@ -10,7 +30,7 @@ struct WorldMap: UIViewRepresentable {
 
     func makeUIView(context: Context) -> MLNMapView {
         let styleURL = try? model.world.styleURL(tilted: model.tilted)
-        let map = MLNMapView(frame: .zero, styleURL: styleURL)
+        let map = QuietMapView(frame: .zero, styleURL: styleURL)
         map.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         map.automaticallyAdjustsContentInset = false
         map.delegate = context.coordinator
@@ -22,11 +42,6 @@ struct WorldMap: UIViewRepresentable {
         map.logoView.isHidden = true
         map.attributionButton.isHidden = true
         map.compassView.isHidden = true
-        // The map offers both to VoiceOver even while they are hidden.
-        for unused: UIView in [map.attributionButton, map.compassView] {
-            unused.isAccessibilityElement = false
-            unused.accessibilityElementsHidden = true
-        }
         let hold = UILongPressGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.dropPin(_:)))
         map.addGestureRecognizer(hold)
         let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.selectPlace(_:)))

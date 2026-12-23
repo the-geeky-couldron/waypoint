@@ -133,6 +133,7 @@ final class WaypointUITests: XCTestCase {
             ask.tap()
             let allow = springboard.buttons["Allow"]
             XCTAssertTrue(allow.waitForExistence(timeout: 10))
+            keepScreenshot(springboard, "Alert question")
             allow.tap()
         }
         XCTAssertTrue(app.staticTexts["Alerts are ready. Your phone’s sound and Do Not Disturb settings still apply."].waitForExistence(timeout: 5))
@@ -141,7 +142,7 @@ final class WaypointUITests: XCTestCase {
         keepScreenshot(app, "Focus session")
         // The alert has to come from the phone, not from the open app.
         XCUIDevice.shared.press(.home)
-        let alert = springboard.otherElements.matching(NSPredicate(format: "label CONTAINS 'Short read'")).firstMatch
+        let alert = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Short read'")).firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: 90), springboard.debugDescription)
         keepScreenshot(springboard, "Focus alert")
         alert.tap()
@@ -374,7 +375,7 @@ final class WaypointUITests: XCTestCase {
         place(at: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.12), course: 0, speed: 0)
 
         app.buttons["Settings"].firstMatch.tap()
-        reveal(app, app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Position cursor'")).firstMatch).tap()
+        reveal(app, app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Position cursor'")).firstMatch).tap()
         app.buttons["Car"].tap()
         let use = app.buttons["Use this model"]
         expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: use)
@@ -407,7 +408,8 @@ final class WaypointUITests: XCTestCase {
     /// Adds what was on the screen to the first failure of a test.
     override func record(_ issue: XCTIssue) {
         var issue = issue
-        if !explained {
+        // Xcode also reports warnings about its own reading of an element here.
+        if !explained, !issue.compactDescription.contains("Automation type mismatch") {
             explained = true
             let app = XCUIApplication()
             if app.state == .runningForeground, let screen = try? app.snapshot() {

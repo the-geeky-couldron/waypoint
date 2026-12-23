@@ -135,6 +135,7 @@ schemes:
       config: Debug
     test:
       config: Debug
-      targets: [WaypointTests, WaypointUITests]
+      # Screens first: a native test allows quiet alerts, which would hide the question that people see.
+      targets: [WaypointUITests, WaypointTests]
     archive:
       config: Release
