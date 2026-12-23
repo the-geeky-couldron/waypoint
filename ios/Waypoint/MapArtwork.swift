@@ -3,27 +3,61 @@ import UIKit
 
 /// Player, destination and discovery markers follow the Android cartography.
 enum MapArtwork {
-    static let kinds = ["place","food","cafe","pub","stay","fuel","parking","shop","sights","health","nature","cash","education"]
+    private struct IconSheet: Decodable {
+        let columns: Int
+        let cell: Int
+        let ids: [String]
+        let liberty: [String: String]
+    }
+    private static let sheet: IconSheet? = Bundle.main.url(forResource: "categories", withExtension: "json", subdirectory: "poi")
+        .flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(IconSheet.self, from: $0) }
+    /// A 128-pixel icon cell covers about 24 points, the size Android draws before its zoom scale.
+    private static let iconScale: CGFloat = 16.0 / 3
+
     static func install(_ world: World, in style: MLNStyle) {
-        for kind in kinds {
-            if let image = SharedArt.image("poi_\(world.id)_\(kind)"), let cg = image.cgImage {
-                style.setImage(UIImage(cgImage: cg, scale: 4, orientation: .up), forName: "poi-\(kind)")
-            } else {
-                let fallback = generatedPOI(kind, world)
-                if let cg = fallback.cgImage { style.setImage(UIImage(cgImage: cg, scale: 2, orientation: .up), forName: "poi-\(kind)") }
+        for (id, icon) in placeIcons(world) { style.setImage(icon, forName: "poi-" + id) }
+        for (name, scale) in world.patterns {
+            if let image = file(name, folder: "patterns")?.cgImage {
+                style.setImage(UIImage(cgImage: image, scale: CGFloat(scale), orientation: .up), forName: name)
             }
         }
         style.setImage(player(world), forName: "nav-arrow")
         style.setImage(unknown(world), forName: "position-uncertain")
         style.setImage(destination(world), forName: "destination-marker")
-        if let livery = world.vehicle {
-            for (name, kind) in [("nav-car", livery.car), ("nav-motorcycle", livery.bike), ("nav-bicycle", "BICYCLE")] {
-                style.setImage(VehicleArtwork.image(livery, kind: kind), forName: name)
-            }
+        style.setImage(quest(world), forName: "quest-marker")
+        for (name, kind) in [("nav-car", world.vehicle.car), ("nav-motorcycle", world.vehicle.bike), ("nav-bicycle", "BICYCLE")] {
+            style.setImage(VehicleArtwork.image(world.vehicle, kind: kind), forName: name)
         }
     }
+
+    /// Every place category in this world's own icons, cut from the sheet Android uses.
+    static func placeIcons(_ world: World) -> [String: UIImage] {
+        guard let sheet, let source = file(world.artFile, folder: "poi")?.cgImage, let atlas = decoded(source) else { return [:] }
+        var icons = [String: UIImage]()
+        for (index, id) in sheet.ids.enumerated() {
+            let cell = CGRect(x: index % sheet.columns * sheet.cell, y: index / sheet.columns * sheet.cell, width: sheet.cell, height: sheet.cell)
+            if let icon = atlas.cropping(to: cell) { icons[id] = UIImage(cgImage: icon, scale: iconScale, orientation: .up) }
+        }
+        if world.id == "liberty" {
+            for (id, name) in sheet.liberty {
+                guard let icon = file(name, folder: "poi/liberty_blips")?.cgImage else { continue }
+                icons[id] = UIImage(cgImage: icon, scale: CGFloat(icon.width) / 24, orientation: .up)
+            }
+        }
+        return icons
+    }
+    private static func file(_ name: String, folder: String) -> UIImage? {
+        Bundle.main.url(forResource: name, withExtension: "png", subdirectory: folder).flatMap { UIImage(contentsOfFile: $0.path) }
+    }
+    /// Decodes a sheet once, so cutting its icons does not decode the whole PNG for each of them.
+    private static func decoded(_ image: CGImage) -> CGImage? {
+        let context = CGContext(data: nil, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: 0,
+                                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        context?.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        return context?.makeImage()
+    }
     private static func ink(_ w: World) -> UIColor {
-        switch w.mapArt?.marker {
+        switch w.mapArt.marker {
         case "PHOSPHOR": return UIColor(hex: "A4F780")
         case "TECH", "SHEIKAH": return UIColor(hex: "7DDDEC")
         case "GOLD": return UIColor(hex: "ECD797")
@@ -35,9 +69,10 @@ enum MapArtwork {
         return UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format).image { draw($0.cgContext) }
     }
     static func player(_ w: World) -> UIImage {
-        render(96, 104) { c in
+        if w.id == "night_city", let image = file("player_night_city", folder: "markers") { return image }
+        return render(96, 104) { c in
             let p = UIBezierPath()
-            switch w.mapArt?.player {
+            switch w.mapArt.player {
             case "TEARDROP":
                 p.move(to: CGPoint(x: 48, y: 8)); p.addCurve(to: CGPoint(x: 19, y: 70), controlPoint1: CGPoint(x: 28, y: 34), controlPoint2: CGPoint(x: 12, y: 47)); p.addCurve(to: CGPoint(x: 77, y: 70), controlPoint1: CGPoint(x: 28, y: 99), controlPoint2: CGPoint(x: 71, y: 99)); p.addCurve(to: CGPoint(x: 48, y: 8), controlPoint1: CGPoint(x: 83, y: 47), controlPoint2: CGPoint(x: 68, y: 34)); p.close()
                 UIColor.black.setStroke(); p.lineWidth = 10; p.stroke(); UIColor.white.setFill(); p.fill(); c.setFillColor(UIColor.black.cgColor); c.fillEllipse(in: CGRect(x: 32, y: 49, width: 32, height: 32))
@@ -51,7 +86,7 @@ enum MapArtwork {
             default:
                 p.move(to: CGPoint(x: 48,y: 9)); p.addLine(to: CGPoint(x: 81,y: 87)); p.addLine(to: CGPoint(x: 48,y: 68)); p.addLine(to: CGPoint(x: 15,y: 87)); p.close()
                 UIColor.black.setStroke(); p.lineWidth = 9; p.lineJoinStyle = .round; p.stroke(); ink(w).setFill(); ink(w).setStroke(); p.lineWidth = 7
-                if w.mapArt?.player == "CHEVRON" { p.stroke() } else { p.fill() }
+                if w.mapArt.player == "CHEVRON" { p.stroke() } else { p.fill() }
             }
         }
     }
@@ -63,41 +98,24 @@ enum MapArtwork {
         }
     }
     static func destination(_ w: World) -> UIImage {
-        render(80, 80) { c in
-            c.setStrokeColor(w.routeColor.cgColor); c.setFillColor(w.routeColor.cgColor); c.setLineWidth(5)
-            if ["TECH", "SHEIKAH", "DIAMOND", "SURVEY"].contains(w.mapArt?.marker ?? "") {
-                c.move(to: CGPoint(x:40,y:8)); c.addLines(between: [CGPoint(x:72,y:40),CGPoint(x:40,y:72),CGPoint(x:8,y:40),CGPoint(x:40,y:8)]); c.strokePath(); c.move(to: CGPoint(x:40,y:23)); c.addLine(to: CGPoint(x:40,y:57)); c.move(to: CGPoint(x:23,y:40)); c.addLine(to: CGPoint(x:57,y:40)); c.strokePath()
-            } else {
-                c.strokeEllipse(in: CGRect(x:16,y:16,width:48,height:48))
-                if w.mapArt?.marker == "INK" { c.move(to: CGPoint(x:15,y:15)); c.addLine(to: CGPoint(x:65,y:65)); c.move(to: CGPoint(x:15,y:65)); c.addLine(to: CGPoint(x:65,y:15)); c.strokePath() }
-                else { c.fillEllipse(in: CGRect(x:31,y:31,width:18,height:18)); c.setLineWidth(2); c.strokeEllipse(in: CGRect(x:9,y:9,width:62,height:62)) }
-            }
-        }
+        guard let image = file(w.artFile, folder: "markers")?.cgImage else { return unknown(w) }
+        return UIImage(cgImage: image, scale: CGFloat(image.width) / 80, orientation: .up)
     }
-    private static func generatedPOI(_ kind: String, _ w: World) -> UIImage {
-        let symbols = ["place":"mappin", "food":"fork.knife", "cafe":"cup.and.saucer.fill", "pub":"wineglass.fill", "stay":"bed.double.fill", "fuel":"fuelpump.fill", "parking":"parkingsign", "shop":"bag.fill", "sights":"building.columns.fill", "health":"cross.case.fill", "nature":"leaf.fill", "cash":"banknote", "education":"graduationcap.fill"]
-        return render(64, 64) { c in
-            let rect = CGRect(x: 5, y: 5, width: 54, height: 54)
-            let art = w.mapArt?.marker ?? "SILHOUETTE"
-            var fill = UIColor(hex: "10191D"), border = ink(w)
-            let shape: UIBezierPath
-            switch art {
-            case "PHOSPHOR": fill = UIColor(hex: "07160A"); shape = UIBezierPath(roundedRect: rect, cornerRadius: 5)
-            case "SILHOUETTE", "SILVER", "INK":
-                fill = UIColor(hex: "141C1D"); if art == "INK" { border = UIColor(hex: "E9DCBA") }; shape = UIBezierPath(ovalIn: rect)
-            case "PASTEL", "RACING":
-                let colors = ["food":"387C50", "cafe":"D98C29", "pub":"AA6129", "stay":"3B83A9", "shop":"A35276", "sights":"6657A8", "nature":"427F50", "health":"B15354", "cash":"438E88"]
-                fill = UIColor(hex: colors[kind] ?? "337C98"); shape = UIBezierPath(roundedRect: rect, cornerRadius: art == "RACING" ? 2 : 10)
-            case "PIXEL":
-                c.setShouldAntialias(false); fill = UIColor(hex: "263226"); border = UIColor(hex: "B5C7A8"); shape = UIBezierPath(rect: rect)
-            case "GOLD": fill = UIColor(hex: "4C452D"); shape = UIBezierPath(ovalIn: CGRect(x: 7, y: 7, width: 50, height: 50))
-            default:
-                shape = UIBezierPath(); shape.move(to: CGPoint(x: 32, y: 2)); shape.addLine(to: CGPoint(x: 62, y: 32)); shape.addLine(to: CGPoint(x: 32, y: 62)); shape.addLine(to: CGPoint(x: 2, y: 32)); shape.close()
-                if art == "DIAMOND" { border = w.routeColor }
-            }
-            fill.setFill(); shape.fill(); border.setStroke(); shape.lineWidth = art == "PIXEL" ? 4 : 2.5; shape.stroke()
-            if art == "GOLD" { c.setStrokeColor(border.cgColor); c.setLineWidth(3); c.strokeEllipse(in: CGRect(x: 3, y: 3, width: 58, height: 58)) }
-            UIImage(systemName: symbols[kind] ?? "mappin", withConfiguration: UIImage.SymbolConfiguration(pointSize: 28, weight: .semibold))?.withTintColor(ink(w), renderingMode: .alwaysOriginal).draw(in: CGRect(x: 17, y: 17, width: 30, height: 30))
+    static func quest(_ w: World) -> UIImage {
+        render(72, 92) { c in
+            let outline = UIColor(hex: "10191D")
+            let pin = UIBezierPath()
+            pin.move(to: CGPoint(x: 36, y: 88))
+            pin.addCurve(to: CGPoint(x: 6, y: 35), controlPoint1: CGPoint(x: 28, y: 70), controlPoint2: CGPoint(x: 6, y: 58))
+            pin.addCurve(to: CGPoint(x: 36, y: 5), controlPoint1: CGPoint(x: 6, y: 17), controlPoint2: CGPoint(x: 19, y: 5))
+            pin.addCurve(to: CGPoint(x: 66, y: 35), controlPoint1: CGPoint(x: 53, y: 5), controlPoint2: CGPoint(x: 66, y: 17))
+            pin.addCurve(to: CGPoint(x: 36, y: 88), controlPoint1: CGPoint(x: 66, y: 58), controlPoint2: CGPoint(x: 44, y: 70))
+            pin.close()
+            w.routeColor.setFill(); pin.fill()
+            outline.setStroke(); pin.lineWidth = 5; pin.lineJoinStyle = .round; pin.stroke()
+            c.setFillColor(UIColor.white.cgColor); c.fillEllipse(in: CGRect(x: 16, y: 15, width: 40, height: 40))
+            outline.setFill(); UIBezierPath(roundedRect: CGRect(x: 32, y: 21, width: 8, height: 18), cornerRadius: 3).fill()
+            c.setFillColor(outline.cgColor); c.fillEllipse(in: CGRect(x: 31.5, y: 41.5, width: 9, height: 9))
         }
     }
 }

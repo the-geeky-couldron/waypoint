@@ -13,6 +13,8 @@ struct AtlasChrome: View {
     let actions: AtlasActions
     private var w: World { model.world }
     private var p: WorldTheme { w.theme }
+    /// Dark title inks belong to the light maps; night maps use the panel's readable foreground.
+    private func ink(_ day: String) -> Color { w.night ? p.foreground : Color(hex: day) }
 
     var body: some View {
         GeometryReader { size in
@@ -284,14 +286,14 @@ struct AtlasChrome: View {
     }
     private var sanAndreas: some View {
         ZStack {
-            VStack(alignment: .leading) { Text("Map").font(SharedArt.font("kirsty_regular", 42)).foregroundStyle(Color(hex: "1D241C")); HStack { action("Worlds", actions.worlds); action("Saved", actions.saved); settings } }.placed(.topLeading)
+            VStack(alignment: .leading) { Text("Map").font(SharedArt.font("kirsty_regular", 42)).foregroundStyle(ink("1D241C")); HStack { action("Worlds", actions.worlds); action("Saved", actions.saved); settings } }.placed(.topLeading)
             compass.placed(.topTrailing)
             VStack(alignment: .leading) { city; HStack { find(); locate } }.placed(.bottom)
         }
     }
     private var vice: some View {
         ZStack {
-            VStack(alignment: .leading) { text("Map", 44, color: Color(hex: "6B184E"), title: true); city }.placed(.topLeading)
+            VStack(alignment: .leading) { text("Map", 44, color: ink("6B184E"), title: true); city }.placed(.topLeading)
             VStack { worlds; settings }.placed(.topTrailing)
             HStack(alignment: .bottom) { compass; VStack { find(); HStack { action("Saved", actions.saved); action("Locate", model.locate) } } }.placed(.bottom)
         }
@@ -301,7 +303,7 @@ struct AtlasChrome: View {
     }
     private var nudle: some View {
         ZStack {
-            VStack { HStack { text("nudle", 30, color: Color(hex: "236AAD")); Spacer(); worlds; settings }.padding(.leading, 12).atlasPanel(w); find() }.placed(.top)
+            VStack { HStack { text("nudle", 30, color: ink("236AAD")); Spacer(); worlds; settings }.padding(.leading, 12).atlasPanel(w); find() }.placed(.top)
             VStack { nearby("Food", "fork.knife"); nearby("Fuel", "fuelpump"); saved }.placed(.leading)
             HStack(alignment: .bottom) { VStack(alignment: .leading) { city; fix }; Spacer(); locate }.placed(.bottom)
         }
@@ -338,7 +340,7 @@ struct AtlasChrome: View {
             VStack(alignment: .leading) { text(model.city.uppercased(), 19); Divider().overlay(p.accent); allTools }.padding(8).atlasPanel(w).placed(.bottom) }
     }
     private var elden: some View {
-        ZStack { frame; VStack(alignment: .leading) { text("Map", 30, color: Color(hex: "302C20"), title: true); city }.padding(8).placed(.topLeading)
+        ZStack { frame; VStack(alignment: .leading) { text("Map", 30, color: ink("302C20"), title: true); city }.padding(8).placed(.topLeading)
             compass.padding(.top, 100).placed(.topTrailing)
             VStack { find(); HStack { locate; action("Worlds", actions.worlds); action("Saved", actions.saved); Spacer(); settings } }.padding(8).atlasPanel(w).placed(.bottom) }
     }
@@ -347,7 +349,7 @@ struct AtlasChrome: View {
             compass.padding(.top, 165).placed(.topTrailing); HStack { find(); locate }.padding(8).atlasPanel(w).placed(.bottom) }
     }
     private var ghost: some View {
-        ZStack { VStack(alignment: .leading) { tabs; HStack { VStack(alignment: .leading) { text("MAP", 28, color: Color(hex: "252921")); text(model.city, 18, color: Color(hex: "252921")) }; Spacer(); search } }.placed(.top)
+        ZStack { VStack(alignment: .leading) { tabs; HStack { VStack(alignment: .leading) { text("MAP", 28, color: ink("252921")); text(model.city, 18, color: ink("252921")) }; Spacer(); search } }.placed(.top)
             HStack(alignment: .bottom) { compass; Spacer(); VStack(alignment: .trailing) { action("GUIDING ROUTE", { actions.search("") }); action("RECENTER", model.locate); fix } }.placed(.bottom) }
     }
     private var embrace: some View {
@@ -360,7 +362,7 @@ struct AtlasChrome: View {
             VStack { find(); HStack { action("Saved", actions.saved); Spacer(); action("Locate", model.locate); tilt } }.placed(.bottom) }
     }
     private var bohemia: some View {
-        ZStack { frame; HStack { text("Map", 30, color: Color(hex: "302C20"), title: true); Spacer(); worlds; settings }.padding(8).placed(.top)
+        ZStack { frame; HStack { text("Map", 30, color: ink("302C20"), title: true); Spacer(); worlds; settings }.padding(8).placed(.top)
             VStack(alignment: .leading) { compass; city; HStack { search; action("Saved", actions.saved); action("Locate", model.locate) } }.padding(8).placed(.bottom) }
     }
     private var farCry: some View {

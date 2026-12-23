@@ -77,8 +77,35 @@ public enum TravelMode: String, CaseIterable, Codable, Sendable {
     }
 }
 
+/// Why a map service could not be reached. System text such as "TLS error" does not tell people what to try.
+public enum ConnectionProblem: Equatable, Sendable {
+    case clock, secure, unreachable, slow, failed
+
+    public init(_ error: URLError) {
+        switch error.code {
+        case .serverCertificateHasBadDate, .serverCertificateNotYetValid: self = .clock
+        case .secureConnectionFailed, .serverCertificateUntrusted, .serverCertificateHasUnknownRoot,
+             .clientCertificateRejected, .clientCertificateRequired: self = .secure
+        case .notConnectedToInternet, .cannotFindHost, .dnsLookupFailed, .dataNotAllowed,
+             .internationalRoamingOff, .callIsActive: self = .unreachable
+        case .timedOut: self = .slow
+        default: self = .failed
+        }
+    }
+
+    public var message: String {
+        switch self {
+        case .clock: return "Couldn’t make a secure connection to the map service. Check that your phone’s date and time are correct."
+        case .secure: return "Couldn’t make a secure connection to the map service. Try another network, or try again later."
+        case .unreachable: return "Couldn’t reach the map service. Check your internet connection."
+        case .slow: return "The map service took too long to respond. Try again."
+        case .failed: return "The connection to the map service failed. Check your connection and try again."
+        }
+    }
+}
+
 public enum ServiceError: LocalizedError {
-    case invalidResponse, invalidCoordinate, invalidQuery, noRoute, tooLarge, http(Int)
+    case invalidResponse, invalidCoordinate, invalidQuery, noRoute, tooLarge, http(Int), connection(ConnectionProblem)
 
     public var errorDescription: String? {
         switch self {
@@ -89,6 +116,7 @@ public enum ServiceError: LocalizedError {
         case .tooLarge: return "The response is too large. Try a shorter route or search."
         case .http(429): return "The map service is busy. Please try again shortly."
         case .http: return "The map service is unavailable. Check your connection and try again."
+        case .connection(let problem): return problem.message
         }
     }
 }

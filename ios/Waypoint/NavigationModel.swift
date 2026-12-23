@@ -15,7 +15,7 @@ struct RoutingProvider: CustomRouteProvider {
         guard let destination = waypoints.last else { throw ServiceError.noRoute }
         let origin = userLocation.coordinates
         do {
-            let data = try await MapService().routeData(
+            let data = try await NavigationModel.mapService.routeData(
                 from: Coordinate(latitude: origin.lat, longitude: origin.lng),
                 to: Coordinate(latitude: destination.coordinate.lat, longitude: destination.coordinate.lng), mode: mode, imperial: imperial)
             try Task.checkCancellation()
@@ -32,8 +32,21 @@ struct RoutingProvider: CustomRouteProvider {
 
 @MainActor @Observable
 final class NavigationModel: NSObject {
+    /// The chosen world in its current day or night appearance.
     var world: World {
-        didSet { UserDefaults.standard.set(world.id, forKey: "world"); cameraRequest = UUID() }
+        get { selectedWorld.at(night: night) }
+        set { selectedWorld = newValue }
+    }
+    private var selectedWorld: World {
+        didSet { UserDefaults.standard.set(selectedWorld.id, forKey: "world"); cameraRequest = UUID() }
+    }
+    var mapAppearance = MapAppearance(rawValue: UserDefaults.standard.string(forKey: "mapAppearance") ?? "") ?? .automatic {
+        didSet { UserDefaults.standard.set(mapAppearance.rawValue, forKey: "mapAppearance"); refreshAppearance() }
+    }
+    private(set) var night = false
+    func refreshAppearance() {
+        let night = mapAppearance.isNight()
+        if self.night != night { self.night = night }
     }
     var saved: [Place] {
         didSet { persist(saved, key: "saved") }
@@ -67,6 +80,11 @@ final class NavigationModel: NSObject {
     var city = "Map preview"
     var pendingImport: NavigationImport?
     var questPlaceDraft: Place?
+    /// Set when a quest pin is tapped. No ID means several quests share the spot.
+    var questRequest: QuestRequest?
+    struct QuestRequest: Equatable { let id = UUID(); let quest: UUID? }
+    func openQuests(_ quest: UUID?) { questRequest = QuestRequest(quest: quest) }
+    private(set) var removedPlace: (place: Place, index: Int)?
     let quests = QuestModel()
     var availableUpdate: IOSRelease?
     var updateStatus: String?
@@ -86,6 +104,15 @@ final class NavigationModel: NSObject {
     var themedVoice = UserDefaults.standard.object(forKey: "themedVoice") as? Bool ?? true {
         didSet { UserDefaults.standard.set(themedVoice, forKey: "themedVoice") }
     }
+    var speedWarning = UserDefaults.standard.object(forKey: "speedWarning") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(speedWarning, forKey: "speedWarning"); if !speedWarning { clearSpeedLimit() } }
+    }
+    /// The posted limit in km/h, shown only while driving with guidance.
+    private(set) var speedLimit: Int?
+    private(set) var overSpeedLimit = false
+    @ObservationIgnored private var speedMonitor = SpeedLimitMonitor()
+    @ObservationIgnored private var speedTask: Task<Void, Never>?
+    @ObservationIgnored private var speaker: WorldSpeechSynthesizer?
     var favoriteWorlds = UserDefaults.standard.stringArray(forKey: "favoriteWorlds") ?? ["los_santos"] {
         didSet { UserDefaults.standard.set(favoriteWorlds, forKey: "favoriteWorlds") }
     }
@@ -104,9 +131,18 @@ final class NavigationModel: NSObject {
     @ObservationIgnored private var importID = UUID()
     @ObservationIgnored private var searchService: PlaceSearch?
 
+    nonisolated static let mapService: MapService = {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-waypoint-trip-fixture") { return MapService(load: TripFixture.load) }
+        #endif
+        return MapService()
+    }()
+    private static let preferenceKeys = ["world", "onboarded", "saved", "recent", "mode", "releaseNotesSeen", "favoriteWorlds", "voice", "themedVoice",
+                                         "imperial", "tilted", "referral", "searchAliases", "lastUpdateCheck", "mapAppearance", "speedWarning"]
+
     static var releaseID: String {
-        AppPreferences.releaseID(version: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.3.0",
-                                 build: Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "6")
+        AppPreferences.releaseID(version: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0",
+                                 build: Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0")
     }
     var releaseNotesPending = false
     func markReleaseNotesSeen() {
@@ -117,7 +153,7 @@ final class NavigationModel: NSObject {
     func search(_ query: String, expanded: Bool = false) async throws -> PlaceSearchResult {
         if searchService == nil {
             let values = UserDefaults.standard.dictionary(forKey: "searchAliases") as? [String: String] ?? [:]
-            searchService = PlaceSearch(primary: { try await MapService().search($0, near: $1) },
+            searchService = PlaceSearch(primary: { try await Self.mapService.search($0, near: $1) },
                 fallback: { try await ApplePlaceSearch.find($0, near: $1) }, aliases: SearchAliases(values))
         }
         return try await searchService!.search(query, near: coordinate, local: saved + recent, expanded: expanded)
@@ -127,19 +163,20 @@ final class NavigationModel: NSObject {
         let defaults = UserDefaults.standard
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-waypoint-ui-testing") && !ProcessInfo.processInfo.arguments.contains("-waypoint-preserve-preferences") {
-            for key in ["world", "onboarded", "saved", "recent", "mode", "releaseNotesSeen", "favoriteWorlds", "voice", "themedVoice", "imperial", "tilted", "referral", "searchAliases", "lastUpdateCheck"] { defaults.removeObject(forKey: key) }
+            for key in Self.preferenceKeys { defaults.removeObject(forKey: key) }
             if ProcessInfo.processInfo.arguments.contains("-waypoint-upgrade-fixture") {
                 defaults.set(true, forKey: "onboarded")
                 defaults.set("0.2.0.5", forKey: "releaseNotesSeen")
             }
         }
         #endif
-        let existingInstall = ["world", "onboarded", "saved", "recent", "mode", "favoriteWorlds", "voice", "themedVoice", "imperial", "tilted", "referral", "searchAliases", "lastUpdateCheck", "releaseNotesSeen"].contains { defaults.object(forKey: $0) != nil }
-        world = World.all.first { $0.id == defaults.string(forKey: "world") } ?? World.all[0]
+        let existingInstall = Self.preferenceKeys.contains { defaults.object(forKey: $0) != nil }
+        selectedWorld = World.all.first { $0.id == defaults.string(forKey: "world") } ?? World.all[0]
         saved = Self.restore("saved")
         recent = Self.restore("recent")
         mode = AppPreferences.travelMode(in: defaults)
         super.init()
+        refreshAppearance()
         location.mode = mode
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-waypoint-ui-testing") && !ProcessInfo.processInfo.arguments.contains("-waypoint-preserve-preferences") {
@@ -156,7 +193,7 @@ final class NavigationModel: NSObject {
             if self?.fix == nil && $0 != nil { self?.cameraRequest = UUID() }
             self?.fix = $0
             self?.gpsStale = $0.map { !LocationUpdateWatchdog.isFresh($0.timestamp) } ?? false
-            if let fix = $0 { self?.updateCity(fix) }
+            if let fix = $0 { self?.updateCity(fix); self?.updateSpeedLimit(fix) }
         }.store(in: &subscriptions)
         location.$headingDegrees.receive(on: DispatchQueue.main).sink { [weak self] in self?.headingDegrees = $0 }.store(in: &subscriptions)
         location.$headingSource.receive(on: DispatchQueue.main).sink { [weak self] in self?.headingSource = $0 }.store(in: &subscriptions)
@@ -173,9 +210,12 @@ final class NavigationModel: NSObject {
             releaseNotesPending = false
             select(Place(id: "layout-fixture", name: String(repeating: "Example public demonstration destination ", count: 5), address: String(repeating: "Example address for layout testing. ", count: 12), coordinate: Coordinate(latitude: 51.5, longitude: -0.12)))
         }
+        if ProcessInfo.processInfo.arguments.contains("-waypoint-trip-fixture") { select(TripFixture.destination) }
         if ProcessInfo.processInfo.arguments.contains("-waypoint-skip-intro") { showWelcome = false; releaseNotesPending = false }
         if ProcessInfo.processInfo.arguments.contains("-waypoint-places-fixture") && !ProcessInfo.processInfo.arguments.contains("-waypoint-preserve-preferences") {
-            saved = [Place(id: "public-museum", name: "Example public museum", address: "Public demonstration", coordinate: Coordinate(latitude: 51.5, longitude: -0.12))]
+            let museum = Place(id: "public-museum", name: "Example public museum", address: "Public demonstration", coordinate: Coordinate(latitude: 51.5, longitude: -0.12))
+            saved = [museum]
+            if ProcessInfo.processInfo.arguments.contains("-waypoint-quest-fixture") { _ = quests.save(Quest(title: "Visit the museum", place: museum)) }
         }
         #endif
     }
@@ -202,7 +242,7 @@ final class NavigationModel: NSObject {
         if imperial { return metres < 1609.344 ? "\(Int((metres * 3.28084).rounded())) ft" : String(format: "%.1f mi", metres / 1609.344) }
         return metres < 1000 ? "\(Int(metres.rounded())) m" : String(format: "%.1f km", metres / 1000)
     }
-    func clearPlaces() { saved = []; recent = [] }
+    func clearPlaces() { saved = []; recent = []; removedPlace = nil }
     func toggleFavorite(_ world: World) {
         if favoriteWorlds.contains(world.id) { favoriteWorlds.removeAll { $0 == world.id } }
         else { favoriteWorlds.append(world.id) }
@@ -308,7 +348,7 @@ final class NavigationModel: NSObject {
             guard let response = response as? HTTPURLResponse, response.statusCode == 200, response.expectedContentLength <= 2_000_000 else { throw ServiceError.invalidResponse }
             var data = Data()
             for try await byte in bytes { guard data.count < 2_000_000 else { throw ServiceError.tooLarge }; data.append(byte) }
-            let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.3.0"
+            let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
             availableUpdate = try IOSRelease.newerRelease(in: data, currentVersion: version)
             lastUpdateCheck = Date()
             UserDefaults.standard.set(lastUpdateCheck, forKey: "lastUpdateCheck")
@@ -360,9 +400,10 @@ final class NavigationModel: NSObject {
             routeDeviationTracking: .staticThreshold(minimumHorizontalAccuracy: policy.deviationAccuracy, maxAcceptableDeviation: policy.deviationDistance),
             snappedLocationCourseFiltering: .snapToRoute
         )
-        let speaker = WorldSpeechSynthesizer { [weak self] in
+        let speaker = WorldSpeechSynthesizer { @MainActor [weak self] in
             (self?.world ?? World.all[0], self?.navigation?.currentProgress?.distanceToNextManeuver ?? 0, self?.themedVoice ?? false, self?.imperial ?? false)
         }
+        self.speaker = speaker
         let engine = FerrostarCore(routeProvider: .customProvider(provider), locationProvider: location,
                                   navigationControllerConfig: config, networkSession: URLSession.shared,
                                   spokenInstructionObserver: SpokenInstructionObserver(synthesizer: speaker, isMuted: !voiceEnabled))
@@ -435,6 +476,8 @@ final class NavigationModel: NSObject {
         coreSubscriptions.removeAll()
         core?.stopNavigation()
         core = nil
+        speaker = nil
+        clearSpeedLimit()
         location.navigating = false
         navigation = nil
         route = nil
@@ -451,6 +494,48 @@ final class NavigationModel: NSObject {
         cameraRequest = UUID()
     }
 
+    /// Asks for the posted limit now and then, and warns once when the driver is clearly over it.
+    private func updateSpeedLimit(_ fix: CLLocation) {
+        guard navigating, speedWarning, mode == .car else { clearSpeedLimit(); return }
+        guard hasFreshFix else { return }
+        let point = Coordinate(latitude: fix.coordinate.latitude, longitude: fix.coordinate.longitude), now = ElapsedClock.now
+        if speedTask == nil, speedMonitor.shouldLookUp(from: point, at: now) {
+            speedTask = Task { [weak self] in
+                var found: Int?? = .none
+                do { found = .some(try await Self.mapService.speedLimit(at: point)) } catch {}
+                guard let self, !Task.isCancelled else { return }
+                self.speedTask = nil
+                if let limit = found { self.speedMonitor.found(limit, at: point) } else { self.speedMonitor.lookupFailed(at: point) }
+                self.showSpeedLimit()
+            }
+        }
+        let alert = speedMonitor.update(metresPerSecond: fix.speed, at: now)
+        showSpeedLimit()
+        if alert, voiceEnabled, let limit = speedMonitor.limit {
+            speaker?.announce("Speed limit \(SpeedLimit.display(limit, imperial: imperial)). Slow down.")
+        }
+    }
+    private func showSpeedLimit() {
+        if speedLimit != speedMonitor.limit { speedLimit = speedMonitor.limit }
+        if overSpeedLimit != speedMonitor.isOver { overSpeedLimit = speedMonitor.isOver }
+    }
+    private func clearSpeedLimit() {
+        speedTask?.cancel(); speedTask = nil
+        speedMonitor = SpeedLimitMonitor()
+        showSpeedLimit()
+    }
+
+    func removeSaved(_ place: Place) {
+        guard let index = saved.firstIndex(where: { $0.id == place.id }) else { return }
+        removedPlace = (saved[index], index)
+        saved.remove(at: index)
+    }
+    func undoRemoval() {
+        guard let removed = removedPlace else { return }
+        saved = saved.restoring(removed.place, at: removed.index)
+        removedPlace = nil
+    }
+    func forgetRemoval() { removedPlace = nil }
     func toggleSaved(_ place: Place) {
         if saved.contains(where: { $0.id == place.id }) { saved.removeAll { $0.id == place.id } }
         else { saved = Array(([place] + saved).prefix(200)) }
@@ -494,9 +579,7 @@ final class NavigationModel: NSObject {
     }
 
     private static func restore(_ key: String) -> [Place] {
-        guard let data = UserDefaults.standard.data(forKey: key),
-              let places = try? JSONDecoder().decode([Place].self, from: data) else { return [] }
-        return places.filter { $0.coordinate.isValid }
+        UserDefaults.standard.data(forKey: key).map(StoredPlaces.decode) ?? []
     }
 }
 

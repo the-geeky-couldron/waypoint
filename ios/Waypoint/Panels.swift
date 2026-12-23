@@ -68,7 +68,7 @@ struct WorldsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var favoritesOnly = false
-    private var worlds: [World] { World.all.filter { (!favoritesOnly || model.favoriteWorlds.contains($0.id)) && (query.isEmpty || ($0.title + " " + $0.inspiration).localizedCaseInsensitiveContains(query)) } }
+    private var worlds: [World] { World.all.map { $0.at(night: model.night) }.filter { (!favoritesOnly || model.favoriteWorlds.contains($0.id)) && (query.isEmpty || ($0.title + " " + $0.inspiration).localizedCaseInsensitiveContains(query)) } }
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -122,9 +122,15 @@ struct PlacesView: View {
                 Section("Saved") { ForEach(model.saved) { place in
                     row(place).swipeActions(edge: .leading) { Button("Rename") { name = place.name; renaming = place } }
                         .contextMenu { Button("Rename") { name = place.name; renaming = place } }
-                }.onDelete { model.saved.remove(atOffsets: $0) } }
+                }.onDelete { offsets in if let index = offsets.first { model.removeSaved(model.saved[index]) } } }
                 Section("Recent") { ForEach(model.recent) { place in row(place) }.onDelete { model.recent.remove(atOffsets: $0) } }
             }.navigationTitle("Your places").toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+                .safeAreaInset(edge: .bottom) {
+                    if let removed = model.removedPlace {
+                        HStack { Text("Removed \(removed.place.name)").lineLimit(2); Spacer(); Button("Undo") { model.undoRemoval() }.bold() }.padding().background(.regularMaterial)
+                    }
+                }
+                .onDisappear { model.forgetRemoval() }
                 .alert("Name this place", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
                     TextField("Place name", text: $name)
                     Button("Save name") { if let place = renaming { _ = model.renameSaved(place.id, name: name) }; renaming = nil }.disabled(renaming?.renamed(name) == nil)
@@ -161,17 +167,23 @@ struct SettingsView: View {
     let replayIntroduction: () -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var clearConfirm = false
-    private var appVersion: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.3.0" }
+    private var appVersion: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "" }
     var body: some View {
         NavigationStack {
             List {
                 Section("Navigation") {
                     Toggle("Spoken directions", isOn: $model.voiceEnabled)
                     Toggle("World-themed voice", isOn: $model.themedVoice)
+                    Toggle("Speed limit warning", isOn: $model.speedWarning)
+                    Text("Shows the road's posted limit while you drive, and says so once if you go over it. Limits come from OpenStreetMap and can be missing or out of date.").font(.footnote).foregroundStyle(.secondary)
                     Toggle("Miles and feet", isOn: $model.imperial)
-                    Toggle("3D perspective", isOn: $model.tilted)
                     Picker("Travel mode", selection: Binding(get: { model.mode }, set: model.changeMode)) { ForEach(TravelMode.allCases, id: \.self) { Text($0.title).tag($0) } }.disabled(model.navigating)
                     Text("Background location and the screen-awake state are used only during active navigation.").font(.footnote).foregroundStyle(.secondary)
+                }
+                Section("Map") {
+                    Picker("Map appearance", selection: $model.mapAppearance) { ForEach(MapAppearance.allCases, id: \.self) { Text($0.title).tag($0) } }
+                    Text("Automatic uses dark maps from 19:00 to 06:00. Machine Atlas always stays light.").font(.footnote).foregroundStyle(.secondary)
+                    Toggle("3D perspective", isOn: $model.tilted)
                 }
                 Section("Location") {
                     LabeledContent("Status", value: model.fixLabel)
@@ -201,7 +213,7 @@ struct SettingsView: View {
                     Link("iOS build and installation guide", destination: URL(string: "https://github.com/the-geeky-couldron/waypoint/blob/main/ios/README.md")!)
                 }
                 Section("Location and privacy") {
-                    Text("Search queries and an optional nearby position go to Photon, with Apple geocoding as an address fallback. Route endpoints go to OSRM or Valhalla. Tiles and terrain come from OpenFreeMap and Mapzen. Core Location reverse geocoding supplies the current city label. There is no account or analytics service. Saved and recent destinations stay on this device.").font(.footnote)
+                    Text("Search queries and an optional nearby position go to Photon, with Apple geocoding as an address fallback. Route endpoints go to OSRM or Valhalla. While you drive with speed limit warnings on, your position goes to Overpass now and then to find the posted limit. Tiles and terrain come from OpenFreeMap and Mapzen. Core Location reverse geocoding supplies the current city label. There is no account or analytics service. Saved and recent destinations stay on this device.").font(.footnote)
                 }
                 Section("Open source") {
                     Link("Waypoint source", destination: URL(string: "https://github.com/the-geeky-couldron/waypoint")!)
@@ -284,8 +296,9 @@ struct WelcomeView: View {
     private func story(_ size: CGSize) -> some View {
         VStack(spacing: 0) {
             if page == 2 { HorsePhoneHero().frame(height: size.height * 0.5).accessibilityHidden(true) }
-            else if reduceMotion { Image(systemName: page == 0 ? "globe.europe.africa.fill" : "mappin.and.ellipse").font(.system(size: 150)).frame(height: size.height * 0.48).foregroundStyle(Color(hex: "9DC4FF")) }
-            else { LoopingMotion(name: ["onboarding_globe_motion","onboarding_icons_motion"][page]).id(page).frame(height: size.height * 0.5).allowsHitTesting(false) }
+            else if page == 1 { IconsHero().frame(height: size.height * 0.5).accessibilityHidden(true) }
+            else if reduceMotion { Image(systemName: "globe.europe.africa.fill").font(.system(size: 150)).frame(height: size.height * 0.48).foregroundStyle(Color(hex: "9DC4FF")) }
+            else { LoopingMotion(name: "onboarding_globe_motion").frame(height: size.height * 0.5).allowsHitTesting(false) }
             VStack(spacing: 3) {
                 Text(["Waypoint\nReal streets\nnew worlds", "Map Icons of your\nfavourite game", "Navigate with\nyour phone"][page]).font(SharedArt.font("barlow_condensed_bold", size.width < 360 ? 37 : 45)).multilineTextAlignment(.center)
                 Text(["Find your favourite game. Explore real roads through another world.", "Real streets, familiar icons, typography and maps inspired by the games you love.", "Follow real routes on a game-inspired map with clear turn-by-turn voice guidance."][page]).font(.system(size: 16)).foregroundStyle(.white.opacity(0.75)).multilineTextAlignment(.center).padding(.top, 12)
@@ -314,7 +327,7 @@ struct WelcomeView: View {
     private var worldPage: some View {
         VStack(spacing: 14) {
             Text("Choose your world").font(SharedArt.font("barlow_condensed_bold", 36)).padding(.top, 60)
-            Text("Swipe to preview all 27 worlds.").foregroundStyle(.white.opacity(0.7))
+            Text("Swipe to preview every world.").foregroundStyle(.white.opacity(0.7))
             TabView(selection: Binding(get: { model.world.id }, set: { id in if let world = World.all.first(where: { $0.id == id }) { model.world = world } })) {
                 ForEach(World.all.sorted { model.favoriteWorlds.contains($0.id) && !model.favoriteWorlds.contains($1.id) }) { world in WorldCard(world: world, selected: model.world.id == world.id).atlasPanel(world).padding(.horizontal, 24).tag(world.id) }
             }.tabViewStyle(.page(indexDisplayMode: .always)).frame(maxHeight: 400)
@@ -331,6 +344,38 @@ struct WelcomeView: View {
             if let problem = model.locationProblem { Text(problem).font(.footnote).multilineTextAlignment(.center) }
             Spacer(); Spacer(minLength: 100)
         }.padding(.horizontal, 30)
+    }
+}
+
+/// The drifting map-icon stickers from Android's introduction.
+private struct IconsHero: View {
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private struct Sticker { let name: String; let x, y, size, tilt, phase: Double }
+    private static let stickers = [
+        Sticker(name: "food", x: -0.05, y: 12, size: 110, tilt: -13, phase: 0), Sticker(name: "pub", x: 0.38, y: -8, size: 105, tilt: 11, phase: 1.7),
+        Sticker(name: "sights", x: 0.78, y: 16, size: 104, tilt: 17, phase: 2.6), Sticker(name: "stay", x: -0.04, y: 123, size: 104, tilt: -21, phase: 1.1),
+        Sticker(name: "parking", x: 0.38, y: 120, size: 108, tilt: -7, phase: 3.6), Sticker(name: "cafe", x: 0.78, y: 124, size: 104, tilt: 14, phase: 4.1),
+        Sticker(name: "place", x: -0.04, y: 240, size: 104, tilt: -17, phase: 2.3), Sticker(name: "shop", x: 0.38, y: 238, size: 108, tilt: 9, phase: 5.1),
+        Sticker(name: "nature", x: 0.78, y: 244, size: 104, tilt: 26, phase: 0.8), Sticker(name: "health", x: -0.04, y: 354, size: 104, tilt: -10, phase: 4.4),
+        Sticker(name: "fuel", x: 0.38, y: 354, size: 108, tilt: 12, phase: 1.9), Sticker(name: "cash", x: 0.78, y: 354, size: 104, tilt: -8, phase: 3.1)
+    ]
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: scenePhase != .active || reduceMotion)) { timeline in
+            Canvas { context, size in
+                let drift = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 7.6) / 7.6 * 2 * .pi
+                for sticker in Self.stickers {
+                    guard let image = SharedArt.image("onboarding_marker_" + sticker.name) else { continue }
+                    let bob = reduceMotion ? 0 : sin(drift + sticker.phase)
+                    var layer = context
+                    layer.translateBy(x: size.width * sticker.x + sticker.size / 2, y: sticker.y + sticker.size / 2 + bob * 5)
+                    layer.rotate(by: .degrees(sticker.tilt + bob * 1.5))
+                    let fit = sticker.size / max(image.size.width, image.size.height)
+                    let width = image.size.width * fit, height = image.size.height * fit
+                    layer.draw(Image(uiImage: image), in: CGRect(x: -width / 2, y: -height / 2, width: width, height: height))
+                }
+            }
+        }.clipped()
     }
 }
 

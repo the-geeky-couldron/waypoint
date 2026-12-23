@@ -26,12 +26,25 @@ struct World: Decodable, Identifiable, Hashable {
     let accentHex: String
     let routeHex: String
     let groundHex: String
-    var vehicle: VehicleLivery? = nil
-    var voice: WorldVoice? = nil
-    var titleTypeface: String? = nil
-    var readingTypeface: String? = nil
-    var mapArt: MapArt? = nil
-    var hudPalette: WorldTheme? = nil
+    let inspiration: String
+    let vehicle: VehicleLivery
+    let voice: WorldVoice
+    let titleTypeface: String
+    let readingTypeface: String
+    let mapFont: [String]
+    let mapArt: MapArt
+    let routeDash: [Double]
+    /// Images the map styles repeat, with the scale each was drawn at.
+    let patterns: [String: Int]
+    let hudPalette: WorldTheme
+    let nightPalette: WorldTheme
+    /// Set by the Map appearance preference; not part of the staged catalogue.
+    private(set) var night = false
+
+    private enum CodingKeys: String, CodingKey {
+        case id, title, subtitle, accentHex, routeHex, groundHex, inspiration, vehicle, voice, titleTypeface, readingTypeface
+        case mapFont, mapArt, routeDash, patterns, hudPalette, nightPalette
+    }
 
     var accent: Color { Color(hex: accentHex) }
     var routeColor: UIColor { UIColor(hex: routeHex) }
@@ -45,8 +58,19 @@ struct World: Decodable, Identifiable, Hashable {
         return worlds
     }()
 
-    func styleURL() throws -> URL {
-        guard let url = Bundle.main.url(forResource: id, withExtension: "json", subdirectory: "styles") else {
+    func at(night: Bool) -> World {
+        var world = self
+        world.night = MapStyleName.usesNight(world: id, night: night)
+        return world
+    }
+
+    /// Artwork file name for the current appearance.
+    var artFile: String { night ? id + "_night" : id }
+
+    func styleName(tilted: Bool) -> String { MapStyleName.file(world: id, night: night, tilted: tilted) }
+
+    func styleURL(tilted: Bool = false) throws -> URL {
+        guard let url = Bundle.main.url(forResource: styleName(tilted: tilted), withExtension: "json", subdirectory: "styles") else {
             throw CocoaError(.fileNoSuchFile)
         }
         return url

@@ -112,23 +112,10 @@ for url in try files.contentsOfDirectory(at: root.appendingPathComponent("app/sr
         try save(image(url), ui.appendingPathComponent(base + ".png"))
     }
 }
-let kinds = ["place", "food", "cafe", "pub", "stay", "fuel", "parking", "shop", "sights", "health", "nature", "cash"]
-for url in try files.contentsOfDirectory(at: root.appendingPathComponent("app/src/main/assets/poi"), includingPropertiesForKeys: nil) where url.pathExtension == "webp" {
-    let atlas = try image(url)
-    let name = url.deletingPathExtension().lastPathComponent
-    if atlas.width == 512 && atlas.height == 384 {
-        for (index, kind) in kinds.enumerated() {
-            guard let tile = atlas.cropping(to: CGRect(x: index % 4 * 128, y: index / 4 * 128, width: 128, height: 128)) else { fatalError("Invalid atlas") }
-            try save(tile, ui.appendingPathComponent("poi_\(name)_\(kind).png"))
-        }
-    } else {
-        try save(atlas, ui.appendingPathComponent("poi_\(name).png"))
-    }
-}
 var names = [String: String]()
 for url in try files.contentsOfDirectory(at: destination.appendingPathComponent("fonts"), includingPropertiesForKeys: nil) {
     guard let data = CGDataProvider(url: url as CFURL), let font = CGFont(data), let name = font.postScriptName else { fatalError("Invalid font") }
     names[url.deletingPathExtension().lastPathComponent] = name as String
 }
 try JSONSerialization.data(withJSONObject: names, options: [.sortedKeys]).write(to: destination.appendingPathComponent("font-names.json"))
-print("Staged shared artwork, POI atlases and \(names.count) UI fonts")
+print("Staged shared artwork and \(names.count) UI fonts")

@@ -5,14 +5,13 @@ import re
 import sys
 import zipfile
 from pathlib import Path
-from ios_catalogue import read_worlds, validate_worlds
+from ios_catalogue import load_worlds, style_names
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def verify(path):
-    worlds = read_worlds((ROOT / "app/src/main/java/com/waypoint/app/World.kt").read_text())
-    validate_worlds(ROOT, worlds)
+    worlds = load_worlds(ROOT)
     with zipfile.ZipFile(path) as package:
         if package.testzip() is not None: raise ValueError("Invalid ZIP data")
         prefix = "Payload/Waypoint.app/"
@@ -26,10 +25,13 @@ def verify(path):
         if [w["id"] for w in bundled] != [w["id"] for w in worlds]: raise ValueError("Incomplete world catalogue")
         for world in bundled:
             key = world["id"]
-            for name in [f"styles/{key}.json", f"ui/world_emblem_{key}.png"]:
+            required = [f"styles/{style}.json" for style in style_names(world)] + [f"ui/world_emblem_{key}.png"]
+            required += [f"{folder}/{key}{night}.png" for folder in ("poi", "markers") for night in ("", "_night")]
+            required += [f"patterns/{pattern}.png" for pattern in world["patterns"]]
+            for name in required:
                 if prefix + name not in names: raise ValueError("Missing " + name)
             if not any(prefix + f"ui/art_{key}.{extension}" in names for extension in ("jpg", "png")): raise ValueError("Missing artwork for " + key)
-            if not world.get("voice") or not world.get("vehicle") or not world.get("mapArt"): raise ValueError("Missing world treatment for " + key)
+            if not world.get("voice") or not world.get("vehicle") or not world.get("mapArt") or not world.get("nightPalette"): raise ValueError("Missing world treatment for " + key)
         fonts = json.loads(package.read(prefix + "font-names.json"))
         if len(set(fonts.values())) != len(fonts): raise ValueError("Colliding font names")
         for font in (ROOT / "ios/Generated/fonts").iterdir():
@@ -39,7 +41,7 @@ def verify(path):
                 if world.get(role) not in fonts: raise ValueError("Missing world font: " + world["id"])
         if any("_CodeSignature/" in name or name.endswith("embedded.mobileprovision") for name in names): raise ValueError("Unexpected signing material")
         if prefix + "Frameworks/MapLibre.framework/MapLibre" not in names: raise ValueError("Missing MapLibre")
-        print(f"Verified iOS {version} ({build}): {len(worlds)} worlds, {len(fonts)} fonts, artwork, voices, vehicles and ZIP integrity")
+        print(f"Verified iOS {version} ({build}): {len(worlds)} worlds by day and night, {len(fonts)} fonts, artwork, voices, vehicles and ZIP integrity")
 
 
 if __name__ == "__main__": verify(Path(sys.argv[1]))

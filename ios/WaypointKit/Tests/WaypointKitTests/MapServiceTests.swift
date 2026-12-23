@@ -103,6 +103,53 @@ final class MapServiceTests: XCTestCase {
                        "At the roundabout, take exit 3 onto Example Road")
     }
 
+    private let routeOrigin = Coordinate(latitude: 0, longitude: 0)
+    private let routeDestination = Coordinate(latitude: 0.1, longitude: 0.1)
+
+    func testCarRouteFallsBackToValhallaOnlyWhenOSRMCannotBeReached() async throws {
+        let answer = try response()
+        let log = RequestLog()
+        let service = MapService { request, _ in
+            let host = try XCTUnwrap(request.url?.host)
+            await log.add(host)
+            guard host == "valhalla1.openstreetmap.de" else { throw ServiceError.connection(.secure) }
+            return answer
+        }
+        let route = try await service.routeData(from: routeOrigin, to: routeDestination, mode: .car)
+        XCTAssertFalse(route.isEmpty)
+        let hosts = await log.hosts
+        XCTAssertEqual(hosts, ["router.project-osrm.org", "valhalla1.openstreetmap.de"])
+    }
+
+    func testAnAnswerFromOSRMIsFinal() async throws {
+        for failure in [ServiceError.http(500), .http(429), .tooLarge] {
+            let log = RequestLog()
+            let service = MapService { request, _ in await log.add(request.url?.host ?? ""); throw failure }
+            do { _ = try await service.routeData(from: routeOrigin, to: routeDestination, mode: .car); XCTFail("Expected an error") }
+            catch { XCTAssertEqual(error.localizedDescription, failure.localizedDescription) }
+            let hosts = await log.hosts
+            XCTAssertEqual(hosts, ["router.project-osrm.org"])
+        }
+    }
+
+    func testWhenBothRoutersFailTheFirstProblemIsShown() async throws {
+        let service = MapService { request, _ in
+            throw ServiceError.connection(request.url?.host == "router.project-osrm.org" ? .clock : .slow)
+        }
+        do { _ = try await service.routeData(from: routeOrigin, to: routeDestination, mode: .car); XCTFail("Expected an error") }
+        catch { XCTAssertEqual(error.localizedDescription, ConnectionProblem.clock.message) }
+        do { _ = try await service.routeData(from: routeOrigin, to: routeDestination, mode: .walk); XCTFail("Expected an error") }
+        catch { XCTAssertEqual(error.localizedDescription, ConnectionProblem.slow.message) }
+    }
+
+    func testConnectionProblemsSayWhatToTry() {
+        for (code, problem) in [(URLError.Code.serverCertificateHasBadDate, ConnectionProblem.clock), (.secureConnectionFailed, .secure),
+                                (.notConnectedToInternet, .unreachable), (.cannotFindHost, .unreachable), (.timedOut, .slow),
+                                (.networkConnectionLost, .failed)] {
+            XCTAssertEqual(ConnectionProblem(URLError(code)), problem)
+        }
+    }
+
     private func response(geometry: String = "??_ibE_ibE", distance: Double = 500, existingVoice: Bool = false) throws -> Data {
         var first: [String: Any] = ["distance": 400.0, "duration": 40.0, "geometry": geometry,
                                      "maneuver": ["type": "depart", "location": [0.0, 0.0]]]
@@ -113,4 +160,9 @@ final class MapServiceTests: XCTestCase {
             "distance": distance, "duration": 50.0, "geometry": geometry, "legs": [["steps": [first, second]]]
         ]]])
     }
+}
+
+private actor RequestLog {
+    private(set) var hosts = [String]()
+    func add(_ host: String) { hosts.append(host) }
 }

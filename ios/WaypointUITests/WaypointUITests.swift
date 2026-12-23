@@ -1,3 +1,4 @@
+import CoreLocation
 import XCTest
 
 final class WaypointUITests: XCTestCase {
@@ -33,11 +34,11 @@ final class WaypointUITests: XCTestCase {
         app.buttons["Done"].tap()
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.switches["Spoken directions"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.switches["Miles and feet"].exists)
+        XCTAssertTrue(app.switches["Speed limit warning"].exists)
         let version = app.descendants(matching: .any).matching(identifier: "app-version").firstMatch
         for _ in 0..<8 { if version.exists && version.isHittable { break }; app.swipeUp() }
         XCTAssertTrue(version.waitForExistence(timeout: 5))
-        XCTAssertTrue(version.label.contains("0.3.0"))
+        XCTAssertTrue(version.label.contains("0.4.0"))
         for _ in 0..<5 { if app.buttons["Replay introduction"].isHittable { break }; app.swipeDown() }
         app.buttons["Replay introduction"].tap()
         XCTAssertTrue(app.buttons["Skip introduction"].waitForExistence(timeout: 5))
@@ -113,5 +114,125 @@ final class WaypointUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["Quests"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.navigationBars["What's new"].exists)
+    }
+    func testRemovedPlaceCanBeRestored() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-waypoint-places-fixture"]
+        app.launch()
+        app.buttons["Saved"].tap()
+        let place = app.buttons["place-public-museum"]
+        XCTAssertTrue(place.waitForExistence(timeout: 10))
+        place.swipeLeft()
+        app.buttons["Delete"].tap()
+        XCTAssertTrue(place.waitForNonExistence(timeout: 5))
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(place.waitForExistence(timeout: 5))
+    }
+    func testTappingAQuestPinOpensThatQuest() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-waypoint-places-fixture", "-waypoint-quest-fixture"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Quests"].waitForExistence(timeout: 10))
+        // Before the first GPS fix the map is centred on the fixture, so the pin's tip is in the middle of the screen.
+        let pin = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: 0, dy: -14))
+        let selected = app.staticTexts["Selected on the map"]
+        for _ in 0..<6 where !selected.exists {
+            pin.tap()
+            _ = selected.waitForExistence(timeout: 3)
+        }
+        keepScreenshot(app, "Quest from map pin")
+        XCTAssertTrue(selected.exists)
+        XCTAssertTrue(app.staticTexts["Visit the museum"].exists)
+    }
+    func testDayAndNightMapsLoadInSeveralWorlds() {
+        for (world, appearance) in [("los_santos", "light"), ("los_santos", "dark"), ("old_west", "light"), ("old_west", "dark"),
+                                    ("division", "dark"), ("hyrule", "light"), ("pixel", "light"), ("nier", "dark")] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-world", world, "-mapAppearance", appearance]
+            app.launch()
+            XCTAssertTrue(app.buttons["Quests"].waitForExistence(timeout: 15), world)
+            XCTAssertFalse(app.buttons["Retry map"].waitForExistence(timeout: 8), "\(world) \(appearance)")
+            keepScreenshot(app, "Map \(world) \(appearance)")
+            app.terminate()
+        }
+    }
+
+    /// Drives a made-up route in the simulator: permission, preview, guidance, a wrong turn, the background and arrival.
+    func testNavigationGuidesReroutesSurvivesBackgroundAndArrives() {
+        continueAfterFailure = false
+        let start = CLLocationCoordinate2D(latitude: 51.5, longitude: -0.12)
+        let corner = CLLocationCoordinate2D(latitude: 51.502, longitude: -0.12)
+        let missed = CLLocationCoordinate2D(latitude: 51.5038, longitude: -0.12)
+        let end = CLLocationCoordinate2D(latitude: 51.502, longitude: -0.118)
+        place(at: start, course: 0, speed: 0)
+        let app = XCUIApplication()
+        app.resetAuthorizationStatus(for: .location)
+        app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-waypoint-trip-fixture", "-world", "los_santos", "-mapAppearance", "light"]
+        app.launch()
+        let preview = app.buttons["Preview route"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 15))
+        preview.tap()
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow While Using App"]
+        if allow.waitForExistence(timeout: 10) { allow.tap() }
+        let begin = app.buttons["Start navigation"]
+        for _ in 0..<15 where !begin.exists {
+            place(at: start, course: 0, speed: 0)
+            if preview.exists && preview.isHittable { preview.tap() }
+            _ = begin.waitForExistence(timeout: 2)
+        }
+        XCTAssertTrue(begin.exists, app.debugDescription)
+        keepScreenshot(app, "Route preview")
+        begin.tap()
+
+        let turnRight = guidance(app, "Turn right onto Example Road")
+        XCTAssertTrue(turnRight.waitForExistence(timeout: 15), app.debugDescription)
+        travel(from: start, to: CLLocationCoordinate2D(latitude: 51.5012, longitude: -0.12), course: 0)
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'speed limit'")).firstMatch.waitForExistence(timeout: 10))
+        keepScreenshot(app, "Guidance")
+
+        travel(from: CLLocationCoordinate2D(latitude: 51.5012, longitude: -0.12), to: corner, course: 0)
+        travel(from: corner, to: missed, course: 0)
+        let turnLeft = guidance(app, "Turn left onto Example Road")
+        for _ in 0..<15 where !turnLeft.exists { place(at: missed, course: 0, speed: 5); _ = turnLeft.waitForExistence(timeout: 1) }
+        XCTAssertTrue(turnLeft.exists, app.debugDescription)
+        keepScreenshot(app, "Rerouted")
+
+        XCUIDevice.shared.press(.home)
+        travel(from: missed, to: CLLocationCoordinate2D(latitude: 51.5026, longitude: -0.12), course: 180)
+        app.activate()
+        XCTAssertTrue(app.buttons["End navigation"].waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(turnLeft.exists, app.debugDescription)
+
+        travel(from: CLLocationCoordinate2D(latitude: 51.5026, longitude: -0.12), to: corner, course: 180)
+        travel(from: corner, to: end, course: 90)
+        let arrived = app.staticTexts["You have arrived at your destination."]
+        for _ in 0..<15 where !arrived.exists { place(at: end, course: 90, speed: 1); _ = arrived.waitForExistence(timeout: 1) }
+        XCTAssertTrue(arrived.exists, app.debugDescription)
+        XCTAssertFalse(app.buttons["End navigation"].exists)
+        keepScreenshot(app, "Arrived")
+    }
+
+    private func guidance(_ app: XCUIApplication, _ text: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+    private func place(at coordinate: CLLocationCoordinate2D, course: Double, speed: Double) {
+        XCUIDevice.shared.location = XCUILocation(location: CLLocation(coordinate: coordinate, altitude: 10, horizontalAccuracy: 5, verticalAccuracy: 5,
+                                                                      course: course, speed: speed, timestamp: Date()))
+    }
+    private func travel(from start: CLLocationCoordinate2D, to end: CLLocationCoordinate2D, course: Double, speed: Double = 11) {
+        let length = CLLocation(latitude: start.latitude, longitude: start.longitude).distance(from: CLLocation(latitude: end.latitude, longitude: end.longitude))
+        let seconds = max(1, Int((length / speed).rounded(.up)))
+        for second in 1...seconds {
+            let part = Double(second) / Double(seconds)
+            place(at: CLLocationCoordinate2D(latitude: start.latitude + (end.latitude - start.latitude) * part,
+                                             longitude: start.longitude + (end.longitude - start.longitude) * part), course: course, speed: speed)
+            Thread.sleep(forTimeInterval: 1)
+        }
+    }
+    private func keepScreenshot(_ app: XCUIApplication, _ name: String) {
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = name
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
     }
 }

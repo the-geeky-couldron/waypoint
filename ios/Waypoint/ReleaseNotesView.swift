@@ -6,18 +6,20 @@ struct ReleaseNotesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("Waypoint for iOS \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.3.0")").font(.title2.bold())
+                Text("Waypoint for iOS \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")").font(.title2.bold())
                 Group {
-                    Text("Worlds and Quests").font(.headline)
-                    Text("The catalogue now follows Android 2.0.1 with 38 worlds, shared typography and themed vehicle markers. Every idle map opens Quests, with local tasks, explicit completion, Undo and a focus timer. Photos and quest notifications are not included in this preview.")
-                    Text("Search").font(.headline)
-                    Text("Results now use Android's name and category matching, include saved and recent places, and check Apple geocoding when Photon finds no strong match. Repeated searches use a small cache kept in memory.")
+                    Text("Day and night maps").font(.headline)
+                    Text("Maps, panels and place icons now have a dark version in every world except Machine Atlas. In Settings, Map appearance can follow the time of day or stay light or dark.")
                     Text("Navigation").font(.headline)
-                    Text("After you pan during navigation, the map resumes following eight seconds after the gesture ends. Locate resumes it immediately. GPS course now needs reliable speed and direction readings; the compass takes over when you slow down.")
-                    Text("Preferences and guidance").font(.headline)
-                    Text("Bicycle has its own routing profile, and your travel mode is kept between launches. Saved places can be renamed. Arrival and route-deviation thresholds match Android's active guidance configuration. If a new route cannot load, guidance keeps the current route and shows a message.")
+                    Text("Directions now play when the ring switch is off or the screen is locked, and lower your music while they speak. The posted speed limit appears while you drive, with one spoken warning if you go over it. You can turn this off in Settings.")
+                    Text("Routes").font(.headline)
+                    Text("If the car route server cannot be reached, Waypoint tries a second one. Connection messages now say what went wrong and what to try.")
+                    Text("Quests and places").font(.headline)
+                    Text("Open quests with a place appear on the map. Tap a pin to open its quest. Removing a saved place now offers Undo, and one damaged entry no longer hides your other places.")
+                    Text("Maps").font(.headline)
+                    Text("Each world uses its own textures, route line, destination marker and the full set of 49 place icons from Waypoint 2.9.0 for Android.")
                     Text("Still being tested").font(.headline)
-                    Text("Android parity is still in progress. Speech, wrong-turn recovery, arrival and locked-screen use need further device checks. CarPlay and a share extension are not included.")
+                    Text("Speech, rerouting, arrival and locked-screen use still need checks on real iPhones. Offline maps, transit, imported cursors, other languages and CarPlay are not included yet.")
                 }
                 Link("iOS releases", destination: URL(string: "https://github.com/the-geeky-couldron/waypoint/releases")!)
                 Button("Explore map") { model.markReleaseNotesSeen(); dismiss() }.buttonStyle(.borderedProminent)

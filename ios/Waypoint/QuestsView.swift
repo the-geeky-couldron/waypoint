@@ -3,9 +3,15 @@ import WaypointKit
 
 struct QuestsView: View {
     let model: NavigationModel
+    /// The quest whose map pin was tapped.
+    var selected: UUID?
     @Environment(\.dismiss) private var dismiss
     @State private var draft: Quest?
     @State private var showCompleted = false
+    private var shown: [Quest] {
+        let quests = model.quests.book.quests.filter { showCompleted || $0.completedAt == nil }
+        return quests.filter { $0.id == selected } + quests.filter { $0.id != selected }
+    }
     var body: some View {
         NavigationStack {
             List {
@@ -16,9 +22,10 @@ struct QuestsView: View {
                     Toggle("Show completed quests", isOn: $showCompleted)
                 }
                 if model.quests.book.quests.isEmpty { ContentUnavailableView("Your quests", systemImage: "checklist", description: Text("Add an everyday task, a place to visit or time to focus.")) }
-                ForEach(model.quests.book.quests.filter { showCompleted || $0.completedAt == nil }) { quest in
+                ForEach(shown) { quest in
                     Section {
                         VStack(alignment: .leading, spacing: 8) {
+                            if quest.id == selected { Label("Selected on the map", systemImage: "mappin.and.ellipse").font(.caption).foregroundStyle(model.world.theme.accent) }
                             Text(quest.title).font(.headline)
                             if !quest.notes.isEmpty { Text(quest.notes) }
                             if let place = quest.place {

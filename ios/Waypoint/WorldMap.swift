@@ -9,11 +9,13 @@ struct WorldMap: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(model: model) }
 
     func makeUIView(context: Context) -> MLNMapView {
-        let styleURL = try? model.world.styleURL()
+        let styleURL = try? model.world.styleURL(tilted: model.tilted)
         let map = MLNMapView(frame: .zero, styleURL: styleURL)
         map.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        map.automaticallyAdjustsContentInset = false
         map.delegate = context.coordinator
         context.coordinator.worldID = model.world.id
+        context.coordinator.styleName = model.world.styleName(tilted: model.tilted)
         context.coordinator.mapReloadRequest = model.mapReloadRequest
         if styleURL == nil { context.coordinator.report("The bundled map style could not load.") }
         map.setCenter(CLLocationCoordinate2D(latitude: 51.5, longitude: -0.12), zoomLevel: 10, animated: false)
@@ -34,12 +36,16 @@ struct WorldMap: UIViewRepresentable {
     func updateUIView(_ map: MLNMapView, context: Context) {
         let coordinator = context.coordinator
         coordinator.model = model
-        if coordinator.worldID != model.world.id {
-            coordinator.worldID = model.world.id
+        let styleName = model.world.styleName(tilted: model.tilted)
+        if coordinator.styleName != styleName {
+            coordinator.styleName = styleName
             coordinator.ready = false
-            coordinator.tilted = !model.tilted
+            if coordinator.worldID != model.world.id {
+                coordinator.worldID = model.world.id
+                coordinator.tilted = !model.tilted
+            }
             coordinator.watchLoading()
-            do { map.styleURL = try model.world.styleURL() }
+            do { map.styleURL = try model.world.styleURL(tilted: model.tilted) }
             catch { coordinator.report("The bundled map style could not load.") }
         }
         if coordinator.mapReloadRequest != model.mapReloadRequest {
@@ -49,6 +55,9 @@ struct WorldMap: UIViewRepresentable {
             map.reloadStyle(nil)
         }
         map.showsUserLocation = false
+        // While guiding, the traveller sits below the middle so more of the road ahead is visible.
+        let inset = model.navigating && model.followLocation ? UIEdgeInsets(top: map.bounds.height * 0.46, left: 0, bottom: 0, right: 0) : .zero
+        if map.contentInset != inset { map.contentInset = inset }
         if coordinator.ready { coordinator.renderRoute() }
         if coordinator.cameraRequest != model.cameraRequest {
             coordinator.cameraRequest = model.cameraRequest
@@ -56,7 +65,7 @@ struct WorldMap: UIViewRepresentable {
         } else if model.followLocation, let location = model.navigation?.preferredUserLocation?.coordinates.clLocationCoordinate2D ?? model.fix?.coordinate {
             let camera = map.camera
             camera.centerCoordinate = location
-            camera.pitch = model.tilted ? (model.navigating ? 50 : model.world.artTilt) : 0
+            camera.pitch = model.tilted ? (model.navigating ? 55 : model.world.artTilt) : 0
             camera.heading = model.navigating ? (model.bearing ?? camera.heading) : camera.heading
             map.setCamera(camera, animated: true)
         }
@@ -78,6 +87,7 @@ struct WorldMap: UIViewRepresentable {
         var model: NavigationModel
         weak var map: MLNMapView?
         var worldID: String?
+        var styleName: String?
         var ready = false
         var cameraRequest: UUID?
         var mapReloadRequest: UUID?
@@ -93,6 +103,7 @@ struct WorldMap: UIViewRepresentable {
         }
         private var routeKey: Int?
         private var destinationID: String?
+        private var questPins: [QuestPin]?
         private var loadingTimeout: DispatchWorkItem?
         private var renderedFrame = false
 
@@ -122,25 +133,23 @@ struct WorldMap: UIViewRepresentable {
 
         func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
             MapArtwork.install(model.world, in: style)
-            for name in ["paper-fibre", "pixel-grass", "pixel-stone", "pixel-water"] {
-                if let url = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "patterns"),
-                   let image = UIImage(contentsOfFile: url.path) { style.setImage(image, forName: name) }
-            }
             let source = MLNShapeSource(identifier: "ios-route", shape: nil, options: nil)
             style.addSource(source)
             let casing = MLNLineStyleLayer(identifier: "ios-route-casing", source: source)
-            casing.lineColor = NSExpression(forConstantValue: UIColor.black.withAlphaComponent(0.8))
-            casing.lineWidth = NSExpression(forConstantValue: model.world.routeWidth + 3)
+            casing.lineColor = NSExpression(forConstantValue: Self.casingColor(model.world))
+            casing.lineWidth = Self.routeWidth(model.world.mapArt.routeWidth, extra: 4)
             casing.lineJoin = NSExpression(forConstantValue: "round")
             casing.lineCap = NSExpression(forConstantValue: "round")
-            style.addLayer(casing)
+            addBelowBuildings(casing, to: style)
             let line = MLNLineStyleLayer(identifier: "ios-route-line", source: source)
             line.lineColor = NSExpression(forConstantValue: model.world.routeColor)
-            line.lineWidth = NSExpression(forConstantValue: model.world.routeWidth)
+            line.lineWidth = Self.routeWidth(model.world.mapArt.routeWidth, extra: 0)
             line.lineJoin = NSExpression(forConstantValue: "round")
             line.lineCap = NSExpression(forConstantValue: "round")
-            style.addLayer(line)
-            for (name, icon, size) in [("ios-destination", "destination-marker", 0.45), ("ios-position", "nav-arrow", 0.32)] {
+            addBelowBuildings(line, to: style)
+            addQuestLayer(to: style)
+            for (name, icon, size) in [("ios-destination", "destination-marker", NSExpression(forConstantValue: 0.45)),
+                                       ("ios-position", "nav-arrow", Self.byZoom([(10, 0.2), (14, 0.26), (16, 0.3), (18, 0.34), (22, 0.38)]))] {
                 let source = MLNShapeSource(identifier: name, shape: nil, options: nil)
                 style.addSource(source)
                 if name == "ios-position" {
@@ -154,7 +163,7 @@ struct WorldMap: UIViewRepresentable {
                 }
                 let layer = MLNSymbolStyleLayer(identifier: name, source: source)
                 layer.iconImageName = NSExpression(forConstantValue: icon)
-                layer.iconScale = NSExpression(forConstantValue: size)
+                layer.iconScale = size
                 layer.iconAllowsOverlap = NSExpression(forConstantValue: true)
                 layer.iconIgnoresPlacement = NSExpression(forConstantValue: true)
                 layer.iconRotationAlignment = NSExpression(forConstantValue: "map")
@@ -163,7 +172,57 @@ struct WorldMap: UIViewRepresentable {
             ready = true
             routeKey = nil
             destinationID = nil
+            questPins = nil
             renderRoute()
+        }
+
+        /// The route stays over the roads but passes behind 3D buildings.
+        private func addBelowBuildings(_ layer: MLNStyleLayer, to style: MLNStyle) {
+            if let building = style.layers.first(where: { $0 is MLNFillExtrusionStyleLayer }) { style.insertLayer(layer, below: building) }
+            else { style.addLayer(layer) }
+        }
+        private static func byZoom(_ stops: [(Double, Double)]) -> NSExpression {
+            NSExpression(mglJSONObject: ["interpolate", ["linear"], ["zoom"]] + stops.flatMap { [$0.0, $0.1] } as [Any])
+        }
+        private static func routeWidth(_ base: Double, extra: Double) -> NSExpression {
+            byZoom([(10, base + extra), (14, base * 1.4 + extra), (18, base * 2 + 8 + extra), (20, base * 2.4 + 12 + extra)])
+        }
+        private static func casingColor(_ world: World) -> UIColor {
+            if world.night { return UIColor(hex: "071018") }
+            var white: CGFloat = 0
+            UIColor(hex: world.groundHex).getWhite(&white, alpha: nil)
+            return UIColor(hex: white < 0.45 ? "F1F4EE" : "17211F")
+        }
+        private func addQuestLayer(to style: MLNStyle) {
+            let source = MLNShapeSource(identifier: "ios-quests", shape: nil, options: nil)
+            style.addSource(source)
+            let layer = MLNSymbolStyleLayer(identifier: "ios-quests", source: source)
+            layer.iconImageName = NSExpression(forConstantValue: "quest-marker")
+            layer.iconScale = NSExpression(forConstantValue: 0.5)
+            layer.iconAnchor = NSExpression(forConstantValue: "bottom")
+            layer.iconAllowsOverlap = NSExpression(forConstantValue: true)
+            layer.iconIgnoresPlacement = NSExpression(forConstantValue: true)
+            layer.text = NSExpression(forKeyPath: "title")
+            layer.textFontNames = NSExpression(forConstantValue: model.world.mapFont)
+            layer.textFontSize = NSExpression(forConstantValue: 13)
+            layer.textAnchor = NSExpression(forConstantValue: "top")
+            layer.textOptional = NSExpression(forConstantValue: true)
+            layer.textColor = NSExpression(forConstantValue: UIColor(hex: model.world.mapArt.lightLabels || model.world.night ? "EEEEDF" : "282E26"))
+            layer.textHaloColor = NSExpression(forConstantValue: UIColor(hex: model.world.mapArt.lightLabels || model.world.night ? "18201C" : "E3DABF"))
+            layer.textHaloWidth = NSExpression(forConstantValue: 1.5)
+            style.addLayer(layer)
+        }
+        private func renderQuests(in style: MLNStyle) {
+            // Quests are paused while guiding, so their pins would only cover the road.
+            let pins = model.navigating ? [] : model.quests.book.mapPins
+            guard questPins != pins else { return }
+            questPins = pins
+            (style.source(withIdentifier: "ios-quests") as? MLNShapeSource)?.shape = MLNShapeCollectionFeature(shapes: pins.map { pin in
+                let point = MLNPointFeature()
+                point.coordinate = CLLocationCoordinate2D(latitude: pin.coordinate.latitude, longitude: pin.coordinate.longitude)
+                point.attributes = ["quest_id": pin.id.uuidString, "title": pin.title]
+                return point
+            })
         }
 
         func mapViewDidFinishLoadingMap(_ mapView: MLNMapView) {
@@ -186,14 +245,15 @@ struct WorldMap: UIViewRepresentable {
 
         func renderRoute() {
             guard let map, let style = map.style else { return }
+            renderQuests(in: style)
             let dotted = (model.world.id == "night_city" && model.mode == .walk) || (model.world.id == "saints" && model.navigating)
             let line = style.layer(withIdentifier: "ios-route-line") as? MLNLineStyleLayer
             line?.lineColor = NSExpression(forConstantValue: model.world.id == "saints" && model.navigating ? UIColor(hex: "86D955") : model.world.routeColor)
-            line?.lineDashPattern = NSExpression(forConstantValue: dotted ? [0.3, 1.8] : [1.0, 0.0])
+            line?.lineDashPattern = NSExpression(forConstantValue: dotted ? [0.35, 1.35] : model.world.routeDash)
             var opacity = model.navigation?.isCalculatingNewRoute == true ? 0.45 : 1.0
             if case .deviation = model.navigation?.currentDeviation { opacity = 0.45 }
             line?.lineOpacity = NSExpression(forConstantValue: opacity)
-            (style.layer(withIdentifier: "ios-route-casing") as? MLNLineStyleLayer)?.lineOpacity = NSExpression(forConstantValue: dotted ? 0 : opacity)
+            (style.layer(withIdentifier: "ios-route-casing") as? MLNLineStyleLayer)?.lineOpacity = NSExpression(forConstantValue: opacity)
             var hasher = Hasher()
             hasher.combine(model.route)
             hasher.combine(model.navigation?.tripState)
@@ -229,7 +289,7 @@ struct WorldMap: UIViewRepresentable {
                 (style.layer(withIdentifier: "ios-accuracy") as? MLNCircleStyleLayer)?.circleRadius = NSExpression(forConstantValue: radius)
                 if let layer = style.layer(withIdentifier: "ios-position") as? MLNSymbolStyleLayer {
                     let known = model.hasFreshFix && model.bearing != nil
-                    let marker = model.mode == .walk || model.world.vehicle == nil ? "nav-arrow" : "nav-\(model.mode.rawValue)"
+                    let marker = model.mode == .walk ? "nav-arrow" : "nav-\(model.mode.rawValue)"
                     layer.iconImageName = NSExpression(forConstantValue: known ? marker : "position-uncertain")
                     layer.iconRotation = NSExpression(forConstantValue: known ? (model.bearing ?? 0) : 0)
                 }
@@ -250,7 +310,7 @@ struct WorldMap: UIViewRepresentable {
                 map.setCenter(CLLocationCoordinate2D(latitude: place.coordinate.latitude, longitude: place.coordinate.longitude),
                               zoomLevel: 15, animated: true)
             } else if let fix = model.fix {
-                map.setCenter(fix.coordinate, zoomLevel: model.navigating ? 17 : model.world.artZoom, animated: true)
+                map.setCenter(fix.coordinate, zoomLevel: model.navigating ? 18.5 : 18.3, animated: true)
             }
         }
 
@@ -264,8 +324,12 @@ struct WorldMap: UIViewRepresentable {
 
         @objc func selectPlace(_ recognizer: UITapGestureRecognizer) {
             guard recognizer.state == .ended, !model.navigating, let map else { return }
+            let finger = recognizer.location(in: map)
+            let quests = map.visibleFeatures(in: CGRect(x: finger.x - 22, y: finger.y - 22, width: 44, height: 44), styleLayerIdentifiers: ["ios-quests"])
+                .compactMap { ($0.attribute(forKey: "quest_id") as? String).flatMap(UUID.init(uuidString:)) }
+            if !quests.isEmpty { model.openQuests(QuestPin.toOpen(quests)); return }
             let layers = Set(["essential","utility","discovery","community","support","social","other"].map { "waypoint-\($0)-places" })
-            let features = map.visibleFeatures(at: recognizer.location(in: map), styleLayerIdentifiers: layers)
+            let features = map.visibleFeatures(at: finger, styleLayerIdentifiers: layers)
             for feature in features {
                 guard let point = feature as? MLNPointFeature else { continue }
                 let raw = feature.attributes["name:en"] as? String ?? feature.attributes["name_en"] as? String ?? feature.attributes["name"] as? String

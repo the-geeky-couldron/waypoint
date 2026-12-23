@@ -1,7 +1,18 @@
 import Foundation
 
 public struct MapService: Sendable {
-    public init() {}
+    public typealias Loader = @Sendable (_ request: URLRequest, _ limit: Int) async throws -> Data
+    private let load: Loader
+
+    public init(load: @escaping Loader = { try await MapService.download($0, limit: $1) }) { self.load = load }
+
+    /// Request URLs carry coordinates and search text, so nothing is cached on disk and no cookies are kept.
+    private static let session: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        configuration.httpShouldSetCookies = false
+        return URLSession(configuration: configuration)
+    }()
 
     public func search(_ query: String, near: Coordinate?) async throws -> [Place] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -18,8 +29,32 @@ public struct MapService: Sendable {
     }
 
     public func routeData(from: Coordinate, to: Coordinate, mode: TravelMode, imperial: Bool = false) async throws -> Data {
+        func route(_ url: URL) async throws -> Data {
+            try RoutePreparation.prepare(await fetch(url, limit: 8 * 1024 * 1024), expectedOrigin: from, expectedDestination: to, imperial: imperial)
+        }
         let url = try Self.routeURL(from: from, to: to, mode: mode)
-        return try RoutePreparation.prepare(await fetch(url, limit: 8 * 1024 * 1024), expectedOrigin: from, expectedDestination: to, imperial: imperial)
+        do { return try await route(url) } catch let primary as ServiceError {
+            // Valhalla also routes cars. An answer such as "no route" is final; only a failed connection falls back.
+            guard case .connection = primary, mode == .car else { throw primary }
+            do { return try await route(Self.valhallaURL(from: from, to: to, mode: mode)) }
+            catch ServiceError.connection { throw primary }
+        }
+    }
+
+    /// The posted limit from OpenStreetMap through the public Overpass API. Sends only the current position.
+    public func speedLimit(at point: Coordinate) async throws -> Int? {
+        try SpeedLimit.nearest(in: await load(Self.speedLimitRequest(at: point), 512 * 1024), to: point)
+    }
+
+    public static func speedLimitRequest(at point: Coordinate) throws -> URLRequest {
+        guard point.isValid else { throw ServiceError.invalidCoordinate }
+        let position = String(format: "%.5f,%.5f", locale: Locale(identifier: "en_US_POSIX"), point.latitude, point.longitude)
+        let query = "[out:json][timeout:8];way(around:25,\(position))[highway][maxspeed];out tags geom 8;"
+        var request = request(URL(string: "https://overpass-api.de/api/interpreter")!, timeout: 12)
+        request.httpMethod = "POST"
+        request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        request.httpBody = Data(("data=" + query.addingPercentEncoding(withAllowedCharacters: .alphanumerics)!).utf8)
+        return request
     }
 
     public static func routeURL(from: Coordinate, to: Coordinate, mode: TravelMode) throws -> URL {
@@ -27,6 +62,11 @@ public struct MapService: Sendable {
         if mode == .car {
             return URL(string: "https://router.project-osrm.org/route/v1/driving/\(from.longitude),\(from.latitude);\(to.longitude),\(to.latitude)?overview=full&geometries=polyline6&steps=true")!
         }
+        return try valhallaURL(from: from, to: to, mode: mode)
+    }
+
+    static func valhallaURL(from: Coordinate, to: Coordinate, mode: TravelMode) throws -> URL {
+        guard from.isValid, to.isValid else { throw ServiceError.invalidCoordinate }
         let payload: [String: Any] = [
             "locations": [["lat": from.latitude, "lon": from.longitude], ["lat": to.latitude, "lon": to.longitude]],
             "costing": mode.costing, "format": "osrm", "shape_format": "polyline6",
@@ -62,19 +102,33 @@ public struct MapService: Sendable {
     }
 
     private func fetch(_ url: URL, limit: Int, timeout: TimeInterval = 25) async throws -> Data {
+        try await load(Self.request(url, timeout: timeout), limit)
+    }
+
+    private static func request(_ url: URL, timeout: TimeInterval) -> URLRequest {
         var request = URLRequest(url: url, timeoutInterval: timeout)
-        request.setValue("WaypointiOS/0.3 (https://github.com/the-geeky-couldron/waypoint)", forHTTPHeaderField: "User-Agent")
-        let (bytes, response) = try await URLSession.shared.bytes(for: request)
-        guard let response = response as? HTTPURLResponse else { throw ServiceError.invalidResponse }
-        guard response.statusCode == 200 else { throw ServiceError.http(response.statusCode) }
-        guard response.expectedContentLength <= limit else { throw ServiceError.tooLarge }
-        var data = Data()
-        for try await byte in bytes {
-            try Task.checkCancellation()
-            guard data.count < limit else { throw ServiceError.tooLarge }
-            data.append(byte)
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
+        request.setValue("WaypointiOS/\(version) (https://github.com/the-geeky-couldron/waypoint)", forHTTPHeaderField: "User-Agent")
+        return request
+    }
+
+    public static func download(_ request: URLRequest, limit: Int) async throws -> Data {
+        do {
+            let (bytes, response) = try await session.bytes(for: request)
+            guard let response = response as? HTTPURLResponse else { throw ServiceError.invalidResponse }
+            guard response.statusCode == 200 else { throw ServiceError.http(response.statusCode) }
+            guard response.expectedContentLength <= limit else { throw ServiceError.tooLarge }
+            var data = Data()
+            for try await byte in bytes {
+                try Task.checkCancellation()
+                guard data.count < limit else { throw ServiceError.tooLarge }
+                data.append(byte)
+            }
+            return data
+        } catch let error as URLError {
+            if error.code == .cancelled { throw CancellationError() }
+            throw ServiceError.connection(ConnectionProblem(error))
         }
-        return data
     }
 }
 

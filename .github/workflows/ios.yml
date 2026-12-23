@@ -2,20 +2,41 @@ name: iOS
 
 on:
   push:
-    branches: [main, ios-port]
+    branches: [main, dev, claude/adoring-edison-z71003]
     tags: ['ios-v*']
+    paths:
+      - 'ios/**'
+      - 'scripts/*ios*'
+      - 'app/src/main/assets/**'
+      - 'app/src/main/res/**'
+      - 'app/src/main/java/com/waypoint/app/**/World.kt'
+      - 'app/src/main/java/com/waypoint/app/**/WorldTypography.kt'
+      - 'app/src/main/java/com/waypoint/app/**/WorldVoice*.kt'
+      - 'app/src/main/java/com/waypoint/app/**/WorldMap.kt'
+      - 'app/src/main/java/com/waypoint/app/**/AdaptiveMapLabels.kt'
+      - 'app/src/main/java/com/waypoint/app/**/MapPoiCategories.kt'
+      - 'app/src/main/java/com/waypoint/app/**/VehicleMarkers.kt'
+      - 'app/src/main/java/com/waypoint/app/**/Cartography.kt'
+      - 'app/src/main/java/com/waypoint/app/**/GameHud.kt'
+      - 'app/src/main/java/com/waypoint/app/**/WaypointColors.kt'
+      - 'docs/licenses/**'
+      - '.github/workflows/ios.yml'
   pull_request:
     paths:
       - 'ios/**'
       - 'scripts/*ios*'
       - 'app/src/main/assets/**'
       - 'app/src/main/res/**'
-      - 'app/src/main/java/com/waypoint/app/World.kt'
-      - 'app/src/main/java/com/waypoint/app/WorldTypography.kt'
-      - 'app/src/main/java/com/waypoint/app/WorldVoice*.kt'
-      - 'app/src/main/java/com/waypoint/app/VehicleMarkers.kt'
-      - 'app/src/main/java/com/waypoint/app/Cartography.kt'
-      - 'app/src/main/java/com/waypoint/app/GameHud.kt'
+      - 'app/src/main/java/com/waypoint/app/**/World.kt'
+      - 'app/src/main/java/com/waypoint/app/**/WorldTypography.kt'
+      - 'app/src/main/java/com/waypoint/app/**/WorldVoice*.kt'
+      - 'app/src/main/java/com/waypoint/app/**/WorldMap.kt'
+      - 'app/src/main/java/com/waypoint/app/**/AdaptiveMapLabels.kt'
+      - 'app/src/main/java/com/waypoint/app/**/MapPoiCategories.kt'
+      - 'app/src/main/java/com/waypoint/app/**/VehicleMarkers.kt'
+      - 'app/src/main/java/com/waypoint/app/**/Cartography.kt'
+      - 'app/src/main/java/com/waypoint/app/**/GameHud.kt'
+      - 'app/src/main/java/com/waypoint/app/**/WaypointColors.kt'
       - 'docs/licenses/**'
       - '.github/workflows/ios.yml'
   workflow_dispatch:
@@ -79,15 +100,63 @@ jobs:
           name: iOS-package-resolution
           path: ios/Waypoint.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
           if-no-files-found: ignore
-      - name: Test iPhone launch and primary screens
+
+  simulator:
+    name: Test in the iPhone simulator
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select newest installed Xcode
+        run: |
+          xcode_app=$(find /Applications -maxdepth 1 -name 'Xcode_*.app' | sort -V | tail -n 1)
+          test -n "$xcode_app"
+          sudo xcode-select -s "$xcode_app/Contents/Developer"
+          xcodebuild -version
+      - name: Install project generator
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: brew install xcodegen
+      - name: Generate the project
+        run: |
+          python3 scripts/prepare_ios.py
+          xcodegen generate --spec ios/project.yml
+          resolution=ios/Waypoint.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+          mkdir -p "$resolution"
+          cp ios/Package.resolved "$resolution/Package.resolved"
+      - name: Run native and simulator tests
         run: |
           simulator_id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices.values())) for d in runtime if d["name"].startswith("iPhone")))')
+          status=0
           xcodebuild test -project ios/Waypoint.xcodeproj -scheme Waypoint \
-            -destination "platform=iOS Simulator,id=$simulator_id" \
+            -destination "platform=iOS Simulator,id=$simulator_id" -onlyUsePackageVersionsFromResolvedFile \
             -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 420 \
             -derivedDataPath ios/build/DerivedData -resultBundlePath ios/build/UITests.xcresult \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO > ios/build-tests.log 2>&1 || status=$?
+          grep -E "error:|warning: .*ios/Waypoint|^Test (Case|Suite)|\\*\\* TEST|Executed" ios/build-tests.log | cut -c1-600 || true
+          if [ "$status" -ne 0 ]; then tail -n 60 ios/build-tests.log | cut -c1-600; fi
+          exit "$status"
+      - name: Show simulator screenshots (temporary)
+        if: always()
+        run: |
+          mkdir -p ios/build/shots && xcrun xcresulttool export attachments --path ios/build/UITests.xcresult --output-path ios/build/shots || exit 0
+          python3 - <<'PY'
+          import base64, json, pathlib, subprocess
+          root = pathlib.Path("ios/build/shots")
+          for test in json.loads((root / "manifest.json").read_text()):
+              for item in test["attachments"]:
+                  source = root / item["exportedFileName"]
+                  if source.suffix.lower() not in (".png", ".jpg", ".jpeg", ".heic"): continue
+                  small = source.with_suffix(".small.jpg")
+                  subprocess.run(["sips", "-Z", "900", "-s", "format", "jpeg", "-s", "formatOptions", "45", str(source), "--out", str(small)], check=True, capture_output=True)
+                  data = base64.b64encode(small.read_bytes()).decode()
+                  print("SHOT-BEGIN", item["suggestedHumanReadableName"])
+                  for start in range(0, len(data), 4000): print("SHOT-DATA", data[start:start + 4000])
+                  print("SHOT-END")
+          PY
       - name: Save simulator test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -99,7 +168,7 @@ jobs:
   release:
     name: Publish iOS preview
     if: startsWith(github.ref, 'refs/tags/ios-v') && github.event_name == 'push'
-    needs: build
+    needs: [build, simulator]
     runs-on: ubuntu-latest
     permissions:
       contents: write

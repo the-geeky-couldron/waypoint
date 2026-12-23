@@ -15,6 +15,19 @@ public struct Quest: Codable, Identifiable, Equatable, Sendable {
     }
 }
 
+/// An open quest with a place, shown on the map while browsing.
+public struct QuestPin: Identifiable, Hashable, Sendable {
+    public let id: UUID
+    public let title: String
+    public let coordinate: Coordinate
+
+    /// One quest under the finger opens directly; several at the same spot open the quest list instead.
+    public static func toOpen(_ ids: [UUID]) -> UUID? {
+        let unique = Set(ids)
+        return unique.count == 1 ? unique.first : nil
+    }
+}
+
 public struct QuestReward: Codable, Equatable, Sendable {
     public let questID: UUID
     public let focused: Bool
@@ -57,6 +70,13 @@ public struct QuestBook: Codable, Equatable, Sendable {
     public var xp: Int { rewards.reduce(0) { $0 + $1.xp } }
     public var level: Int { 1 + xp / 100 }
     public var focusedCount: Int { rewards.filter(\.focused).count }
+    public var mapPins: [QuestPin] {
+        quests.compactMap { quest in
+            guard quest.completedAt == nil, let place = quest.place, place.coordinate.isValid else { return nil }
+            let title = quest.title.count > 40 ? quest.title.prefix(39).trimmingCharacters(in: .whitespaces) + "…" : quest.title
+            return QuestPin(id: quest.id, title: title, coordinate: place.coordinate)
+        }
+    }
     public static func title(_ value: String, limit: Int = 160) -> String? {
         let cleaned = value.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleaned.isEmpty, cleaned.count <= limit, !cleaned.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) else { return nil }

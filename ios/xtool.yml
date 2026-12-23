@@ -7,6 +7,8 @@ resources:
   - Generated/styles
   - Generated/glyphs
   - Generated/patterns
+  - Generated/poi
+  - Generated/markers
   - Generated/worlds.json
   - Generated/notices.txt
   - Generated/WaypointMark.png

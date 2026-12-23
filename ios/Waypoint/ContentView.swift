@@ -10,6 +10,7 @@ struct ContentView: View {
     @Bindable var model: NavigationModel
     @State private var panel: Panel?
     @State private var searchQuery = ""
+    @State private var selectedQuest: UUID?
     @State private var replayIntroPending = false
     @State private var showImportConfirmation = false
     @State private var introPresented = false
@@ -18,7 +19,7 @@ struct ContentView: View {
         ZStack {
             WorldMap(model: model).ignoresSafeArea()
             if model.destination == nil && !model.navigating {
-                AtlasChrome(model: model, actions: AtlasActions(search: { query in searchQuery = query; panel = .search }, worlds: { panel = .worlds }, saved: { panel = .saved }, settings: { panel = .settings }, quests: { panel = .quests }))
+                AtlasChrome(model: model, actions: AtlasActions(search: { query in searchQuery = query; panel = .search }, worlds: { panel = .worlds }, saved: { panel = .saved }, settings: { panel = .settings }, quests: { selectedQuest = nil; panel = .quests }))
                 notices.padding(.horizontal, 16).padding(.top, 160).frame(maxHeight: .infinity, alignment: .top)
             } else {
                 GeometryReader { size in
@@ -62,13 +63,18 @@ struct ContentView: View {
                 case .settings: SettingsView(model: model, replayIntroduction: { replayIntroPending = true; self.panel = nil })
                 case .steps: RouteStepsView(model: model)
                 case .whatsNew: NavigationStack { ReleaseNotesView(model: model) }
-                case .quests: QuestsView(model: model)
+                case .quests: QuestsView(model: model, selected: selectedQuest)
                 }
             }.tint(model.world.theme.accent).preferredColorScheme(model.world.lightInterface ? .light : .dark)
         }
         .fullScreenCover(isPresented: $model.showWelcome, onDismiss: { introPresented = false; if model.pendingImport != nil { showImportConfirmation = true } }) { WelcomeView(model: model).onAppear { introPresented = true } }
         .onOpenURL { model.offerImport($0.absoluteString) }
         .onChange(of: model.navigating) { _, navigating in if navigating && panel == .quests { panel = nil } }
+        .onChange(of: model.questRequest) { _, request in
+            guard let request, panel == nil, !model.navigating else { return }
+            selectedQuest = request.quest
+            panel = .quests
+        }
         .onChange(of: model.pendingImport) { _, proposal in
             guard proposal != nil else { return }
             if panel != nil { panel = nil }
@@ -89,6 +95,7 @@ struct ContentView: View {
                 do { try await Task.sleep(for: .seconds(1)) } catch { return }
                 model.checkGPS()
                 model.refreshFollow()
+                model.refreshAppearance()
             }
         }
     }
@@ -104,7 +111,13 @@ struct ContentView: View {
     }
     private var routeControls: some View {
         HStack(alignment: .bottom) {
-            if model.navigating { VStack(spacing: 0) { Text(model.speedText).font(model.world.font(30)); Text(model.imperial ? "mph" : "km/h").font(.caption) }.padding(12).atlasPanel(model.world) }
+            if model.navigating {
+                VStack(spacing: 0) {
+                    Text(model.speedText).font(model.world.font(30)).foregroundStyle(model.overSpeedLimit ? Color(hex: "FF2D1F") : model.world.theme.foreground)
+                    Text(model.imperial ? "mph" : "km/h").font(.caption)
+                }.padding(12).atlasPanel(model.world)
+                if let limit = model.speedLimit { SpeedLimitSign(limit: SpeedLimit.display(limit, imperial: model.imperial), over: model.overSpeedLimit) }
+            }
             Spacer()
             HStack { control("Map tilt", "view.3d") { model.tilted.toggle() }; control("Locate", "location.viewfinder", model.locate) }
         }
@@ -161,7 +174,7 @@ struct ContentView: View {
                     Button { model.clearDestination() } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }.accessibilityLabel("Clear destination")
                 }
                 Picker("Travel mode", selection: Binding(get: { model.mode }, set: model.changeMode)) { ForEach(TravelMode.allCases, id: \.self) { Text($0.title).tag($0) } }.pickerStyle(.menu)
-                Button("Add a quest here") { model.questPlaceDraft = place; panel = .quests }
+                Button("Add a quest here") { model.questPlaceDraft = place; selectedQuest = nil; panel = .quests }
                 ShareLink("Share destination", item: NavigationSharing.mapURL(for: place, mode: model.mode))
                 Link("Open in Google Maps", destination: NavigationSharing.mapURL(for: place, mode: model.mode))
             }
@@ -209,4 +222,18 @@ func maneuverSymbol(_ instruction: String) -> String {
     if text.contains("left") { return "arrow.turn.up.left" }
     if text.contains("right") { return "arrow.turn.up.right" }
     return "arrow.up"
+}
+
+/// The posted limit as a round road sign. Its ring brightens while the driver is over it.
+private struct SpeedLimitSign: View {
+    let limit: Int
+    let over: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var body: some View {
+        Text("\(limit)").font(.system(size: limit >= 100 ? 18 : 22, weight: .heavy)).foregroundStyle(Color(hex: "111111"))
+            .frame(width: 56, height: 56).background(.white, in: Circle())
+            .overlay { Circle().strokeBorder(Color(hex: over ? "FF2D1F" : "D81E14"), lineWidth: 6) }
+            .scaleEffect(over ? 1.12 : 1).animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: over)
+            .accessibilityElement(children: .ignore).accessibilityLabel(over ? "Over the speed limit of \(limit)" : "Speed limit \(limit)")
+    }
 }
