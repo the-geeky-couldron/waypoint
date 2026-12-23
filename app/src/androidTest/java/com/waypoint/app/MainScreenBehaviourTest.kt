@@ -1,6 +1,7 @@
 package com.waypoint.app
 
 import android.content.Context
+import android.os.Build
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
@@ -12,6 +13,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -51,9 +53,25 @@ class MainScreenBehaviourTest {
     private fun find(selector: BySelector, what: String): UiObject2 =
         device.wait(Until.findObject(selector), 10_000) ?: throw AssertionError("$what is missing")
 
-    private fun openSettings() {
+    /** Opens Settings and returns its list, not a scrollable view of the map screen beneath the sheet. */
+    private fun openSettings(): UiObject2 {
+        val title = By.text(context.getString(R.string.settings_title))
         find(By.desc(context.getString(R.string.nav_settings)).pkg(context.packageName), "Settings button").click()
-        find(By.text(context.getString(R.string.settings_title)), "Settings page")
+        find(title, "Settings page")
+        device.waitForIdle()
+        return find(By.scrollable(true).hasDescendant(title), "Settings list").apply { setGestureMargin(120) }
+    }
+
+    /** The sheet opens at half height, so lower rows need a scroll and a moment to settle. */
+    private fun findRow(list: UiObject2, text: String): UiObject2 {
+        val row = By.text(text)
+        repeat(8) {
+            if (Build.VERSION.SDK_INT >= 33) inst.uiAutomation.clearCache()
+            device.wait(Until.findObject(row), 1_500)?.let { return it }
+            list.scroll(Direction.DOWN, .4f)
+        }
+        val seen = device.findObjects(By.pkg(context.packageName)).mapNotNull { runCatching { it.text }.getOrNull() }
+        throw AssertionError("$text is missing. On screen: $seen")
     }
 
     @Test fun backAsksBeforeEndingATrip() {
@@ -81,12 +99,9 @@ class MainScreenBehaviourTest {
 
     @Test fun backFromASettingsPageReturnsToSettings() {
         ActivityScenario.launch(MainActivity::class.java).use {
-            openSettings()
+            val list = openSettings()
             val row = By.text(context.getString(R.string.settings_offline_maps))
-            repeat(8) {
-                if (!device.hasObject(row)) device.findObject(By.scrollable(true))?.scroll(androidx.test.uiautomator.Direction.DOWN, .4f)
-            }
-            find(row, "Offline maps row").click()
+            findRow(list, context.getString(R.string.settings_offline_maps)).click()
             val offlinePage = By.text(context.getString(R.string.offline_heading))
             find(offlinePage, "Offline maps page")
             device.pressBack()
@@ -100,13 +115,9 @@ class MainScreenBehaviourTest {
     @Test fun settingsRowTogglesFromItsLabel() {
         val before = state.value.imperial
         ActivityScenario.launch(MainActivity::class.java).use {
-            openSettings()
-            val label = By.text(context.getString(R.string.settings_imperial))
-            repeat(8) {
-                if (!device.hasObject(label)) device.findObject(By.scrollable(true))?.scroll(androidx.test.uiautomator.Direction.DOWN, .4f)
-            }
+            val list = openSettings()
             try {
-                find(label, "Units row").click()
+                findRow(list, context.getString(R.string.settings_imperial)).click()
                 assertTrue("Tapping the label must switch units", waitUntil(5_000) { state.value.imperial != before })
             } finally {
                 inst.runOnMainSync { if (state.value.imperial != before) app.navigation.toggleUnits() }
