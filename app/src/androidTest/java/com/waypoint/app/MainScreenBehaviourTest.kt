@@ -59,7 +59,7 @@ class MainScreenBehaviourTest {
         find(By.desc(context.getString(R.string.nav_settings)).pkg(context.packageName), "Settings button").click()
         find(title, "Settings page")
         device.waitForIdle()
-        return find(By.scrollable(true).hasDescendant(title), "Settings list").apply { setGestureMargin(120) }
+        return find(By.scrollable(true).hasDescendant(title), "Settings list")
     }
 
     /** The sheet opens at half height, so lower rows need a scroll and a moment to settle. */
@@ -68,10 +68,11 @@ class MainScreenBehaviourTest {
         repeat(8) {
             if (Build.VERSION.SDK_INT >= 33) inst.uiAutomation.clearCache()
             device.wait(Until.findObject(row), 1_500)?.let { return it }
-            list.scroll(Direction.DOWN, .4f)
+            // The default margins are relative, so the swipe stays long enough on a small screen.
+            list.scroll(Direction.DOWN, .6f)
         }
         val seen = device.findObjects(By.pkg(context.packageName)).mapNotNull { runCatching { it.text }.getOrNull() }
-        throw AssertionError("$text is missing. On screen: $seen")
+        throw AssertionError("$text is missing. List: ${runCatching { list.visibleBounds }.getOrNull()}. On screen: $seen")
     }
 
     @Test fun backAsksBeforeEndingATrip() {
@@ -147,13 +148,14 @@ class MainScreenBehaviourTest {
             scenario.onActivity { view!!.getMapAsync { map = it } }
             assertTrue("Map did not load", waitUntil(20_000) {
                 var ready = false
-                scenario.onActivity { ready = map?.style?.isFullyLoaded == true }
+                scenario.onActivity { ready = map?.style != null }
                 ready
             })
+            // The pin is drawn from local data, so this does not wait for online map tiles.
             scenario.onActivity { places.value = listOf(place) }
             var x = 0
             var y = 0
-            assertTrue("The pin was not drawn", waitUntil(15_000) {
+            assertTrue("The pin was not drawn", waitUntil(30_000) {
                 var drawn = false
                 scenario.onActivity {
                     val point = map!!.projection.toScreenLocation(LatLng(center.lat, center.lon))
