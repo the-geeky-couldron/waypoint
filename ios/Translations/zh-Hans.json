@@ -145,5 +145,16 @@
   "App updates preserve your quests. Uninstalling Waypoint removes them. There is no account, and Waypoint does not sync them.": "更新应用会保留你的任务。卸载 Waypoint 会将其删除。没有账号，Waypoint 也不会同步任务。",
   "Choose a photo smaller than 16 MB.": "请选择小于 16 MB 的照片。",
   "Satellite imagery": "卫星影像",
-  "Some worlds show satellite imagery and ask Esri for the area on screen. Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community.": "部分世界会显示卫星影像，并向 Esri 请求屏幕所示区域。影像来源：Esri, Maxar, Earthstar Geographics, and the GIS User Community."
+  "Some worlds show satellite imagery and ask Esri for the area on screen. Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community.": "部分世界会显示卫星影像，并向 Esri 请求屏幕所示区域。影像来源：Esri, Maxar, Earthstar Geographics, and the GIS User Community.",
+  "Choose between several routes on the map, or look up buses, trams and trains. If the car route server cannot be reached, Waypoint tries a second one.": "在地图上从多条路线中选择，或查询公交、电车和火车。如果无法连接驾车路线服务器，Waypoint 会尝试另一个。",
+  "Places": "地点",
+  "Explore nearby places, see them as pins, and save map areas to use without a connection. Removing a saved place offers Undo.": "探索附近地点，以图钉形式查看，并保存地图区域以便离线使用。移除已保存的地点后可以撤销。",
+  "Quests can remind you, tell you when a focus session is over and have a character with a photo. Open quests with a place appear on the map.": "任务可以提醒你，在专注时段结束时通知你，还可以拥有带照片的角色。带地点的未完成任务会显示在地图上。",
+  "Make it yours": "个性化",
+  "Use a 3D vehicle or your own picture or model as the position cursor. Choose the size and side of the map controls. The map key explains the icons of each world.": "使用 3D 车辆或你自己的图片、模型作为位置光标。选择地图控件的大小和位置。图例会说明每个世界的图标。",
+  "Languages": "语言",
+  "Waypoint follows your phone’s language in English, French, Italian, Spanish, German, Portuguese, Hindi and Chinese. Spoken directions stay in English.": "Waypoint 跟随手机语言，支持英语、法语、意大利语、西班牙语、德语、葡萄牙语、印地语和中文。语音指引仍为英语。",
+  "Speech, rerouting, arrival and locked-screen use still need checks on real iPhones. CarPlay is not included.": "语音、重新规划路线、到达和锁屏使用仍需在真实 iPhone 上检查。不包含 CarPlay。",
+  "The update check failed. Try again later or open iOS releases.": "检查更新失败。请稍后重试，或打开 iOS 版本页面。",
+  "Version %@ is available.": "版本 %@ 已可用。"
 }

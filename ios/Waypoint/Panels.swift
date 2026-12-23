@@ -17,7 +17,7 @@ struct SearchView: View {
             List {
                 Picker("Travel mode", selection: Binding(get: { model.mode }, set: model.changeMode)) { ForEach(TravelMode.allCases, id: \.self) { Text(tr($0.title)).tag($0) } }.pickerStyle(.menu)
                 if query.isEmpty {
-                    Section("Nearby") { HStack { ForEach(["Coffee","Food","Fuel","Parking"], id: \.self) { value in Button(value) { query = value }.buttonStyle(.bordered) } } }
+                    Section("Nearby") { HStack { ForEach(["Coffee","Food","Fuel","Parking"], id: \.self) { value in Button(tr(value)) { query = value }.buttonStyle(.bordered) } } }
                 }
                 if NavigationSharing.isDestinationInput(query), NavigationSharing.parseText(query) != nil {
                     Button("Open destination") { model.offerImport(query); dismiss() }
@@ -280,7 +280,11 @@ struct FeedbackView: View {
     }
     var body: some View {
         Form {
-            Picker("Type", selection: $kind) { ForEach(["Bug","Idea","Other"], id: \.self) { Text($0) } }
+            Picker("Type", selection: $kind) {
+                Text("Bug report").tag("Bug")
+                Text("Feature request").tag("Idea")
+                Text("Other").tag("Other")
+            }
             TextField("Title", text: $title)
             Section("Details") { TextEditor(text: $details).frame(minHeight: 180) }
             Text("This opens a draft GitHub issue with your feedback, selected world and app version. Review it in your browser before submitting. No location or route is attached.").font(.footnote).foregroundStyle(.secondary)

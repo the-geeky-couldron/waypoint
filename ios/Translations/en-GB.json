@@ -145,5 +145,16 @@
   "App updates preserve your quests. Uninstalling Waypoint removes them. There is no account, and Waypoint does not sync them.": "App updates preserve your quests. Uninstalling Waypoint removes them. There is no account, and Waypoint does not sync them.",
   "Choose a photo smaller than 16 MB.": "Choose a photo smaller than 16 MB.",
   "Satellite imagery": "Satellite imagery",
-  "Some worlds show satellite imagery and ask Esri for the area on screen. Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community.": "Some worlds show satellite imagery and ask Esri for the area on screen. Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community."
+  "Some worlds show satellite imagery and ask Esri for the area on screen. Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community.": "Some worlds show satellite imagery and ask Esri for the area on screen. Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community.",
+  "Choose between several routes on the map, or look up buses, trams and trains. If the car route server cannot be reached, Waypoint tries a second one.": "Choose between several routes on the map, or look up buses, trams and trains. If the car route server cannot be reached, Waypoint tries a second one.",
+  "Places": "Places",
+  "Explore nearby places, see them as pins, and save map areas to use without a connection. Removing a saved place offers Undo.": "Explore nearby places, see them as pins, and save map areas to use without a connection. Removing a saved place offers Undo.",
+  "Quests can remind you, tell you when a focus session is over and have a character with a photo. Open quests with a place appear on the map.": "Quests can remind you, tell you when a focus session is over and have a character with a photo. Open quests with a place appear on the map.",
+  "Make it yours": "Make it yours",
+  "Use a 3D vehicle or your own picture or model as the position cursor. Choose the size and side of the map controls. The map key explains the icons of each world.": "Use a 3D vehicle or your own picture or model as the position cursor. Choose the size and side of the map controls. The map key explains the icons of each world.",
+  "Languages": "Languages",
+  "Waypoint follows your phone’s language in English, French, Italian, Spanish, German, Portuguese, Hindi and Chinese. Spoken directions stay in English.": "Waypoint follows your phone’s language in English, French, Italian, Spanish, German, Portuguese, Hindi and Chinese. Spoken directions stay in English.",
+  "Speech, rerouting, arrival and locked-screen use still need checks on real iPhones. CarPlay is not included.": "Speech, rerouting, arrival and locked-screen use still need checks on real iPhones. CarPlay is not included.",
+  "The update check failed. Try again later or open iOS releases.": "The update check failed. Try again later or open iOS releases.",
+  "Version %@ is available.": "Version %@ is available."
 }

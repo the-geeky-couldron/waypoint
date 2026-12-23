@@ -460,8 +460,8 @@ final class NavigationModel: NSObject {
             availableUpdate = try IOSRelease.newerRelease(in: data, currentVersion: version)
             lastUpdateCheck = Date()
             UserDefaults.standard.set(lastUpdateCheck, forKey: "lastUpdateCheck")
-            updateStatus = availableUpdate.map { "Version \($0.version) is available." } ?? "No newer upstream iOS preview found."
-        } catch { if !quiet { updateStatus = "The update check failed. Try again later or open iOS releases." } }
+            updateStatus = availableUpdate.map { String(localized: "Version \($0.version) is available.") } ?? tr("You're up to date")
+        } catch { if !quiet { updateStatus = tr("The update check failed. Try again later or open iOS releases.") } }
     }
 
     func select(_ place: Place) {

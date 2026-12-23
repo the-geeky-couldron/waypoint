@@ -145,5 +145,16 @@
   "App updates preserve your quests. Uninstalling Waypoint removes them. There is no account, and Waypoint does not sync them.": "ऐप अपडेट होने पर आपके क्वेस्ट बने रहते हैं। Waypoint को अनइंस्टॉल करने पर वे हट जाते हैं। कोई अकाउंट नहीं है और Waypoint उन्हें सिंक नहीं करता।",
   "Choose a photo smaller than 16 MB.": "16 MB से छोटी फ़ोटो चुनें।",
   "Satellite imagery": "सैटेलाइट इमेजरी",
-  "Some worlds show satellite imagery and ask Esri for the area on screen. Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community.": "कुछ दुनिया सैटेलाइट इमेजरी दिखाती हैं और स्क्रीन पर दिख रहे इलाके के लिए Esri से अनुरोध करती हैं। इमेजरी: Esri, Maxar, Earthstar Geographics, and the GIS User Community."
+  "Some worlds show satellite imagery and ask Esri for the area on screen. Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community.": "कुछ दुनिया सैटेलाइट इमेजरी दिखाती हैं और स्क्रीन पर दिख रहे इलाके के लिए Esri से अनुरोध करती हैं। इमेजरी: Esri, Maxar, Earthstar Geographics, and the GIS User Community.",
+  "Choose between several routes on the map, or look up buses, trams and trains. If the car route server cannot be reached, Waypoint tries a second one.": "मैप पर कई रास्तों में से चुनें, या बस, ट्राम और ट्रेन देखें। कार रूट सर्वर तक न पहुँच पाने पर Waypoint दूसरा सर्वर आज़माता है।",
+  "Places": "जगहें",
+  "Explore nearby places, see them as pins, and save map areas to use without a connection. Removing a saved place offers Undo.": "आस-पास की जगहें देखें, उन्हें पिन के रूप में देखें और बिना कनेक्शन इस्तेमाल के लिए मैप के इलाके सेव करें। सेव की गई जगह हटाने पर उसे वापस लाया जा सकता है।",
+  "Quests can remind you, tell you when a focus session is over and have a character with a photo. Open quests with a place appear on the map.": "क्वेस्ट आपको याद दिला सकते हैं, फ़ोकस सेशन खत्म होने पर बता सकते हैं और उनमें फ़ोटो वाला किरदार हो सकता है। जगह वाले खुले क्वेस्ट मैप पर दिखते हैं।",
+  "Make it yours": "अपने अंदाज़ में",
+  "Use a 3D vehicle or your own picture or model as the position cursor. Choose the size and side of the map controls. The map key explains the icons of each world.": "पोज़िशन कर्सर के लिए 3D गाड़ी या अपनी तस्वीर या मॉडल इस्तेमाल करें। मैप कंट्रोल का आकार और किनारा चुनें। मैप की हर दुनिया के आइकन का मतलब बताती है।",
+  "Languages": "भाषाएँ",
+  "Waypoint follows your phone’s language in English, French, Italian, Spanish, German, Portuguese, Hindi and Chinese. Spoken directions stay in English.": "Waypoint आपके फ़ोन की भाषा के अनुसार अंग्रेज़ी, फ़्रेंच, इतालवी, स्पैनिश, जर्मन, पुर्तगाली, हिन्दी और चीनी में चलता है। बोले गए निर्देश अंग्रेज़ी में रहते हैं।",
+  "Speech, rerouting, arrival and locked-screen use still need checks on real iPhones. CarPlay is not included.": "आवाज़, नया रास्ता निकालना, पहुँचना और लॉक स्क्रीन पर इस्तेमाल अभी असली iPhone पर जाँचना बाकी है। CarPlay शामिल नहीं है।",
+  "The update check failed. Try again later or open iOS releases.": "अपडेट की जाँच नहीं हो सकी। बाद में फिर कोशिश करें या iOS रिलीज़ खोलें।",
+  "Version %@ is available.": "वर्शन %@ उपलब्ध है।"
 }

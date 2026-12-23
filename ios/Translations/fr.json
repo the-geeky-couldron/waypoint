@@ -145,5 +145,16 @@
   "App updates preserve your quests. Uninstalling Waypoint removes them. There is no account, and Waypoint does not sync them.": "Les mises à jour de l’app conservent tes quêtes. Désinstaller Waypoint les supprime. Il n’y a pas de compte et Waypoint ne les synchronise pas.",
   "Choose a photo smaller than 16 MB.": "Choisis une photo de moins de 16 Mo.",
   "Satellite imagery": "Images satellite",
-  "Some worlds show satellite imagery and ask Esri for the area on screen. Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community.": "Certains mondes affichent des images satellite et demandent à Esri la zone à l’écran. Images : Esri, Maxar, Earthstar Geographics, and the GIS User Community."
+  "Some worlds show satellite imagery and ask Esri for the area on screen. Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community.": "Certains mondes affichent des images satellite et demandent à Esri la zone à l’écran. Images : Esri, Maxar, Earthstar Geographics, and the GIS User Community.",
+  "Choose between several routes on the map, or look up buses, trams and trains. If the car route server cannot be reached, Waypoint tries a second one.": "Choisis entre plusieurs itinéraires sur la carte, ou consulte les bus, trams et trains. Si le serveur d’itinéraires voiture est injoignable, Waypoint en essaie un second.",
+  "Places": "Lieux",
+  "Explore nearby places, see them as pins, and save map areas to use without a connection. Removing a saved place offers Undo.": "Explore les lieux à proximité, vois-les sous forme de repères et enregistre des zones de carte à utiliser sans connexion. Supprimer un lieu enregistré propose d’annuler.",
+  "Quests can remind you, tell you when a focus session is over and have a character with a photo. Open quests with a place appear on the map.": "Les quêtes peuvent t’envoyer un rappel, te prévenir à la fin d’une séance de concentration et avoir un personnage avec une photo. Les quêtes en cours liées à un lieu apparaissent sur la carte.",
+  "Make it yours": "À ton image",
+  "Use a 3D vehicle or your own picture or model as the position cursor. Choose the size and side of the map controls. The map key explains the icons of each world.": "Utilise un véhicule 3D ou ta propre image ou ton propre modèle comme curseur de position. Choisis la taille et le côté des commandes de la carte. La légende explique les icônes de chaque monde.",
+  "Languages": "Langues",
+  "Waypoint follows your phone’s language in English, French, Italian, Spanish, German, Portuguese, Hindi and Chinese. Spoken directions stay in English.": "Waypoint suit la langue de ton téléphone en anglais, français, italien, espagnol, allemand, portugais, hindi et chinois. Les indications vocales restent en anglais.",
+  "Speech, rerouting, arrival and locked-screen use still need checks on real iPhones. CarPlay is not included.": "La voix, le recalcul, l’arrivée et l’utilisation écran verrouillé doivent encore être vérifiés sur de vrais iPhone. CarPlay n’est pas inclus.",
+  "The update check failed. Try again later or open iOS releases.": "La recherche de mise à jour a échoué. Réessaie plus tard ou ouvre les versions iOS.",
+  "Version %@ is available.": "La version %@ est disponible."
 }

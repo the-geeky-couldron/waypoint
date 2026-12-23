@@ -145,5 +145,16 @@
   "App updates preserve your quests. Uninstalling Waypoint removes them. There is no account, and Waypoint does not sync them.": "Las actualizaciones de la app conservan tus misiones. Al desinstalar Waypoint se eliminan. No hay cuenta y Waypoint no las sincroniza.",
   "Choose a photo smaller than 16 MB.": "Elige una foto de menos de 16 MB.",
   "Satellite imagery": "Imágenes satelitales",
-  "Some worlds show satellite imagery and ask Esri for the area on screen. Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community.": "Algunos mundos muestran imágenes satelitales y piden a Esri la zona en pantalla. Imágenes: Esri, Maxar, Earthstar Geographics, and the GIS User Community."
+  "Some worlds show satellite imagery and ask Esri for the area on screen. Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community.": "Algunos mundos muestran imágenes satelitales y piden a Esri la zona en pantalla. Imágenes: Esri, Maxar, Earthstar Geographics, and the GIS User Community.",
+  "Choose between several routes on the map, or look up buses, trams and trains. If the car route server cannot be reached, Waypoint tries a second one.": "Elige entre varias rutas en el mapa o consulta autobuses, tranvías y trenes. Si no se puede acceder al servidor de rutas en auto, Waypoint prueba con otro.",
+  "Places": "Lugares",
+  "Explore nearby places, see them as pins, and save map areas to use without a connection. Removing a saved place offers Undo.": "Explora lugares cercanos, míralos como marcadores y guarda zonas del mapa para usarlas sin conexión. Al quitar un lugar guardado puedes deshacer.",
+  "Quests can remind you, tell you when a focus session is over and have a character with a photo. Open quests with a place appear on the map.": "Las misiones pueden recordarte algo, avisarte cuando termina una sesión de concentración y tener un personaje con foto. Las misiones abiertas con un lugar aparecen en el mapa.",
+  "Make it yours": "A tu manera",
+  "Use a 3D vehicle or your own picture or model as the position cursor. Choose the size and side of the map controls. The map key explains the icons of each world.": "Usa un vehículo 3D o tu propia imagen o modelo como cursor de posición. Elige el tamaño y el lado de los controles del mapa. La leyenda explica los iconos de cada mundo.",
+  "Languages": "Idiomas",
+  "Waypoint follows your phone’s language in English, French, Italian, Spanish, German, Portuguese, Hindi and Chinese. Spoken directions stay in English.": "Waypoint sigue el idioma de tu teléfono en inglés, francés, italiano, español, alemán, portugués, hindi y chino. Las indicaciones de voz siguen en inglés.",
+  "Speech, rerouting, arrival and locked-screen use still need checks on real iPhones. CarPlay is not included.": "La voz, el recálculo, la llegada y el uso con la pantalla bloqueada aún deben comprobarse en iPhone reales. CarPlay no está incluido.",
+  "The update check failed. Try again later or open iOS releases.": "No se pudo buscar actualizaciones. Inténtalo más tarde o abre las versiones para iOS.",
+  "Version %@ is available.": "La versión %@ está disponible."
 }
