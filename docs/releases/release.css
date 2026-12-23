@@ -113,3 +113,5 @@
 .release-v300 .credits-grid{grid-template-columns:1fr}
 @media(prefers-reduced-motion:no-preference){.release-v300 .map-route{animation:waypoint-release-route 1.1s cubic-bezier(.16,1,.3,1) 120ms both}}
 @media(prefers-reduced-motion:reduce){.release-v300 .map-route{animation:none;stroke-dashoffset:0}}
+/* The dot map goes around the words, so these boxes are only as wide as their text. */
+.release-v300 .release-hero h1,.release-v300 .release-kicker,.release-v300 .release-hero .hero-actions{width:fit-content}

@@ -9,9 +9,10 @@
     <link rel="icon" href="images/waypoint-icon.png" type="image/png" />
     <link rel="preload" href="fonts/barlow_condensed_bold_site.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="images/landing/old-west-heath-screen.jpg" as="image" fetchpriority="high" />
-    <link rel="stylesheet" href="site.css?v=20261116-r1" />
+    <link rel="stylesheet" href="site.css?v=20261224-r1" />
     <script>document.documentElement.className+=' js';setTimeout(function(){window.__wp||(document.documentElement.className=document.documentElement.className.replace(' js',''))},3000)</script>
     <script src="site.js?v=20261109-r1" defer></script>
+    <script src="dots.js?v=20261224-r1" defer></script>
     <script src="github-metrics.js?v=20261107-r1" defer></script>
   </head>
   <body>
@@ -38,7 +39,7 @@
 
     <main id="main">
       <section class="hero" id="top" aria-labelledby="hero-title">
-        <div class="hero-panel" data-in data-scrub="top" data-spot>
+        <div class="hero-panel" data-in data-scrub="top" data-spot data-dots="night" data-dots-seed="11" data-dots-from="0.09,0.62" data-dots-to="0.86,0.3" data-dots-from-small="0.1,0.68" data-dots-to-small="0.9,0.6" data-dots-avoid="h1 .w,.hero-lede,.hero-reach,.hero-actions,.hero-note">
           <div class="hero-field" aria-hidden="true">
             <div class="hero-route">
               <svg viewBox="0 0 1400 400" preserveAspectRatio="none" focusable="false">
@@ -581,7 +582,7 @@
         </div>
       </section>
 
-      <section class="download-section" id="download" aria-labelledby="download-title" data-scrub>
+      <section class="download-section" id="download" aria-labelledby="download-title" data-scrub data-dots="ink" data-dots-seed="23" data-dots-from="0.05,0.86" data-dots-to="0.95,0.2" data-dots-avoid="h2 .w,.download-actions">
         <div class="download-inner">
           <div>
             <h2 id="download-title" data-split>Choose a world. Take the road you know.</h2>

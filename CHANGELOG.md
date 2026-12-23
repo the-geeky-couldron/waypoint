@@ -7,6 +7,7 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 - Removed two faulty Los Santos recordings that ran for 15 and 18 seconds: "in 150 meters, slight right" and "in 500 feet, take the fourth exit". Each direction keeps its other recording.
 - Updated Gradle (`9.9.4`), Filament (`1.82.0`), Ferrostar (`0.61.0`), `@maplibre/maplibre-gl-style-spec` (`27.4.0`), and the ESLint, Prettier and type packages used for the motion source ([#124](https://github.com/the-geeky-couldron/waypoint/pull/124), [#128](https://github.com/the-geeky-couldron/waypoint/pull/128)).
 - The Android and iPhone apps now share one version number and this changelog.
+- The website's landing, release journey and 3.0.0 pages have a street map made of dots, where a route follows your pointer or finger. It stays still when your device asks for reduced motion. The page header is no longer cut off on phones.
 
 ### iPhone
 
