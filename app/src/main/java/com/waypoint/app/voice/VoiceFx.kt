@@ -13,7 +13,7 @@ internal const val VOICE_VOLUME_MAX_PERCENT = 100
 internal const val VOICE_VOLUME_DEFAULT_PERCENT = 100
 
 internal fun voiceVolumeGain(percent: Int): Float =
-    percent.coerceIn(VOICE_VOLUME_MIN_PERCENT, VOICE_VOLUME_MAX_PERCENT) / 100f
+    percent.coerceIn(VOICE_VOLUME_MIN_PERCENT, VOICE_VOLUME_MAX_PERCENT) * 0.0135f
 
 /**
  * Game-style processing for synthesized speech: band-limited radio and comms sound, grit, bit-crushed
@@ -44,7 +44,7 @@ internal object VoiceFx {
         require(sampleRate in WavPcm.MIN_SAMPLE_RATE..WavPcm.MAX_SAMPLE_RATE && input.size <= WavPcm.MAX_FRAMES) {
             "Unsupported synthesized audio."
         }
-        require(outputGain.isFinite() && outputGain in 0f..1f) { "Unsupported voice volume." }
+        require(outputGain.isFinite() && outputGain in 0f..1.35f) { "Unsupported voice volume." }
         require(preset.tailSeconds in 0f..1f) { "Unsupported voice effect tail." }
         val tail = (preset.tailSeconds * sampleRate).toInt().coerceAtLeast(0)
         require(input.size.toLong() + tail <= WavPcm.MAX_FRAMES + WavPcm.MAX_SAMPLE_RATE) {
