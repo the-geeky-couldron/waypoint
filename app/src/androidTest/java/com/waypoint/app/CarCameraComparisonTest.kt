@@ -68,7 +68,7 @@ class CarCameraComparisonTest {
                 val speed = if (phase == "moving" || phase=="at") 8f else 0f
                 inst.runOnMainSync {
                     state.value = state.value.copy(world = world, mode = mode, fix = point, accuracy = 3f,
-                        gpsReady = true, gpsStatus = "Simulated drive", city = "London · simulation",
+                        gpsReady = true, gpsStatus = R.string.gps_simulated, city = "London · simulation",
                         speed = speed, headingReliable = true, headingSource = HeadingSource.COURSE, bearing = bearing,
                         selected = place, route = route, progress = if (phase == "preview") null else progress,
                         navigating = phase != "preview", routing = false, routeError = null, offRoute = false)

@@ -1,5 +1,7 @@
 package com.waypoint.app
 
+import androidx.compose.ui.platform.LocalResources
+import com.waypoint.app.places.clearGoogleWebData
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
@@ -233,6 +235,7 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
     fun setGoogleWebLookupsEnabled(enabled: Boolean) {
         googleWebLookupsEnabled = enabled
         privacyPreferences.edit().putBoolean("google-place-details", enabled).apply()
+        if (!enabled) clearGoogleWebData()
     }
     fun setCommonsPlacePhotosEnabled(enabled: Boolean) {
         commonsPlacePhotosEnabled = enabled
@@ -244,7 +247,8 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
     var settings by rememberSaveable { mutableStateOf(false) }
     var offlineMapsPage by rememberSaveable { mutableStateOf(false) }
     var offlineAreaPicking by rememberSaveable { mutableStateOf(false) }
-    var offlineAreaName by rememberSaveable { mutableStateOf("Saved area") }
+    val resources=LocalResources.current
+    var offlineAreaName by rememberSaveable { mutableStateOf(resources.getString(R.string.offline_default_name)) }
     var visibleMapArea by remember { mutableStateOf<OfflineMapArea?>(null) }
     var browseMapCamera by remember { mutableStateOf<Pair<Coordinate, Double>?>(null) }
     LaunchedEffect(nearbyOpen, browseMapCamera?.first, state.fix, nearbyCenterIsExplicit) {
@@ -269,6 +273,8 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
     LaunchedEffect(updateLaunch) { if(updateLaunch>0 && !controller.isDriving) { landing=false;settings=true } }
     var feedbackOpen by rememberSaveable { mutableStateOf(false) }
     var clearConfirm by remember { mutableStateOf(false) }
+    var endTripConfirm by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(state.navigating) { if(!state.navigating) endTripConfirm=false }
     var steps by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(
         browseMapCamera?.first, browseMapCamera?.second, mapPlacePinsEnabled, nearbyOpen,
@@ -327,8 +333,17 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
     val navigationScope=rememberCoroutineScope()
     fun selectTab(destination:Int) {
         if(destination==3 && controller.state.value.carConnected) {
-            navigationScope.launch { snackbar.showSnackbar("Quests are available after Android Auto disconnects.") }
+            navigationScope.launch { snackbar.showSnackbar(resources.getString(R.string.quests_car_blocked)) }
         } else tab=destination
+    }
+    fun removeSaved(place: Place) {
+        val index=controller.removeSaved(place)
+        if(index>=0) navigationScope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            val result=snackbar.showSnackbar(resources.getString(R.string.place_removed,place.name),
+                resources.getString(R.string.quest_undo),duration=SnackbarDuration.Long)
+            if(result==SnackbarResult.ActionPerformed) controller.restoreSaved(place,index)
+        }
     }
     val permissions=rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         permissionDenied=!controller.hasLocationPermission()
@@ -369,18 +384,24 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
         background=shellBg,surface=shellBg,surfaceVariant=shellPanel,onSurface=holidayPalette.paper,onSurfaceVariant=holidayPalette.muted,outline=holidayPalette.outline,secondary=shellAccent,
         secondaryContainer=shellAccent.copy(alpha=.18f),onSecondaryContainer=holidayPalette.paper),typography=AppTypography) {
         UpdateAlertPermissions(application.updateAlerts,ready=!welcomeVisible && !showWhatsNew && !showUpdatePrompt && !settings && !search && tab==0 && !state.navigating && !state.carConnected && state.pendingSharedDestination==null)
-        BackHandler(offlineAreaPicking || search || nearbyOpen || settings || steps || tab!=0 || (!welcomeVisible && state.selected!=null)) {
-            when {
-                offlineAreaPicking->{offlineAreaPicking=false;settings=true;offlineMapsPage=true}
-                search->search=false
-                nearbyOpen->closeNearby()
-                feedbackOpen->feedbackOpen=false
-                settings->{settings=false;offlineMapsPage=false}
-                steps->steps=false
-                tab!=0->tab=0
-                state.selected!=null->controller.clearDestination()
+        val back=backTarget(offlineAreaPicking,search,nearbyOpen,feedbackOpen,offlineMapsPage,settings,steps,tab!=0,
+            destination=!welcomeVisible && state.selected!=null,navigating=state.navigating)
+        fun goBack() {
+            when(back) {
+                BackTarget.AREA_PICKER->{offlineAreaPicking=false;settings=true;offlineMapsPage=true}
+                BackTarget.SEARCH->search=false
+                BackTarget.NEARBY->closeNearby()
+                BackTarget.FEEDBACK->feedbackOpen=false
+                BackTarget.OFFLINE_MAPS->offlineMapsPage=false
+                BackTarget.SETTINGS->settings=false
+                BackTarget.STEPS->steps=false
+                BackTarget.TAB->tab=0
+                BackTarget.END_TRIP_PROMPT->endTripConfirm=true
+                BackTarget.ROUTE_PREVIEW->controller.clearDestination()
+                BackTarget.NONE->Unit
             }
         }
+        BackHandler(back!=BackTarget.NONE) { goBack() }
         LaunchedEffect(state.message) { state.message?.let{snackbar.showSnackbar(it);controller.dismissMessage()} }
         CompositionLocalProvider(LocalPageSystemBarSurface provides { pageSystemBarSurface=it }) {
         BoxWithConstraints(Modifier.fillMaxSize().background(shellBg)) {
@@ -438,7 +459,7 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                         },label={Text(name)})
                     }
                 }
-                Scaffold(modifier=Modifier.weight(1f).withReadyWindowInsets(),snackbarHost={SnackbarHost(snackbar)},contentWindowInsets=WindowInsets(0),bottomBar={
+                Scaffold(modifier=Modifier.weight(1f).withReadyWindowInsets(),snackbarHost={if(!settings)SnackbarHost(snackbar)},contentWindowInsets=WindowInsets(0),bottomBar={
                     if(!wide && !state.navigating && !welcomeVisible) HudNavigationBar(state.world,tab,{selectTab(it)})
                 }) { padding ->
                     Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
@@ -529,8 +550,8 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                                         CompactLandscapeSpeedReadout(state)
                                         when {
                                             mapError!=null -> Notice(mapError!!,Icons.Default.CloudOff)
-                                            !state.gpsReady -> Notice(state.gpsStatus,Icons.Default.GpsOff)
-                                            state.routeError!=null -> Notice("Reroute unavailable. ${state.routeError}",Icons.Default.CloudOff)
+                                            !state.gpsReady -> Notice(stringResource(state.gpsStatus),Icons.Default.GpsOff)
+                                            state.routeError!=null -> Notice(stringResource(R.string.route_reroute_unavailable,state.routeError.orEmpty()),Icons.Default.CloudOff)
                                         }
                                     }
                                     Box(Modifier.align(Alignment.BottomEnd)
@@ -568,8 +589,8 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                                                         RoutePreviewHeader(state,controller::clearDestination,controller::changeMode)
                                                     }
                                                     if(mapError!=null)Notice(mapError!!,Icons.Default.CloudOff)
-                                                    if(navigating && !state.gpsReady)Notice(state.gpsStatus,Icons.Default.GpsOff)
-                                                    if(navigating && state.routeError!=null)Notice("Reroute unavailable. ${state.routeError}",Icons.Default.CloudOff)
+                                                    if(navigating && !state.gpsReady)Notice(stringResource(state.gpsStatus),Icons.Default.GpsOff)
+                                                    if(navigating && state.routeError!=null)Notice(stringResource(R.string.route_reroute_unavailable,state.routeError.orEmpty()),Icons.Default.CloudOff)
                                                 }
                                                 Column(Modifier.align(if(compactHeight)Alignment.BottomEnd else Alignment.BottomCenter).fillMaxWidth(if(compactHeight)0.48f else 1f).onGloballyPositioned{routePanelBounds=it.boundsInRoot()}.padding(horizontal=if(navigating)0.dp else 16.dp).padding(bottom=if(navigating)0.dp else 12.dp).then(if(compactHeight)Modifier.heightIn(max=300.dp).verticalScroll(rememberScrollState()) else Modifier),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                                                     if(navigating && awayFromUser) Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center) { RecentrePill(state.world,atlasActions.locate) }
@@ -577,9 +598,10 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                                                     if(!navigating && !state.gpsReady) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.Bottom) {
                                                         FixLabel(state,Modifier.weight(1f))
                                                         if(compactHeight) {
-                                                            TextButton(onClick=atlasActions.locate,modifier=Modifier.heightIn(min=48.dp).background(hudPalette(state.world).panel,hudShape(state.world)).semantics{contentDescription="Use my location"}) {
+                                                            val locateDescription=stringResource(R.string.nav_use_location)
+                                                            TextButton(onClick=atlasActions.locate,modifier=Modifier.heightIn(min=48.dp).background(hudPalette(state.world).panel,hudShape(state.world)).semantics{contentDescription=locateDescription}) {
                                                                 Icon(Icons.Default.MyLocation,null,Modifier.size(18.dp),tint=hudPalette(state.world).foreground)
-                                                                Spacer(Modifier.width(8.dp));Text("Locate",fontFamily=PipBoyFont,fontSize=12.sp,color=hudPalette(state.world).foreground)
+                                                                Spacer(Modifier.width(8.dp));Text(stringResource(R.string.nav_locate),fontFamily=PipBoyFont,fontSize=12.sp,color=hudPalette(state.world).foreground)
                                                             }
                                                         } else AtlasTool(state.world,Icons.Default.MyLocation,"Use my location",atlasActions.locate)
                                                     }
@@ -609,7 +631,7 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                                 if(controller.hasLocationPermission()){controller.enableLocation();permissionRevision++}
                                 else permissions.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION))
                             },
-                            onOpenAppSettings={context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:${context.packageName}")))}
+                            onOpenAppSettings={context.openAppSettings()}
                         )
                         AnimatedContent(targetState=tab,modifier=Modifier.fillMaxSize(),
                             transitionSpec={(fadeIn(tween(180,delayMillis=40)) togetherWith fadeOut(tween(100))).using(null)},
@@ -618,7 +640,7 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                                 1 -> worldsStateHolder.SaveableStateProvider("worlds") {
                                     WorldsScreen(state.world,{controller.changeWorld(it);tab=0},{tab=0})
                                 }
-                                2 -> if(!state.navigating) SavedScreen(state,::choose,{controller.toggleSaved(it)},{search=true},controller::renameSaved)
+                                2 -> if(!state.navigating) SavedScreen(state,::choose,::removeSaved,{search=true},controller::renameSaved)
                                 3 -> if(!state.navigating && !state.carConnected) QuestsScreen(state.world,application.quests,controller,state,pendingQuestId,questSeed,questEntry,::choose,{tab=0},{pendingQuestId=null;questSeed=null})
                                 else -> Box(Modifier.fillMaxSize())
                             }
@@ -650,6 +672,11 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                 onOpen={tab=3})
         }
         if(settings) ModalBottomSheet(onDismissRequest={feedbackOpen=false;settings=false;offlineMapsPage=false},containerColor=shellBg) {
+            // The sheet has its own window, so Back must be handled inside it to leave a sub-page first.
+            BackHandler(feedbackOpen || offlineMapsPage) { goBack() }
+            // Kept here so returning from a sub-page lands on the same row.
+            val settingsScroll=rememberScrollState()
+            Box {
             if(feedbackOpen) {
                 FeedbackSheet(state.world,onBack={feedbackOpen=false},onLeaveApp={feedbackOpen=false;settings=false})
             } else if(offlineMapsPage) {
@@ -658,7 +685,7 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                     canChooseArea=!state.navigating && state.selected==null,
                     onBack={offlineMapsPage=false},
                     onChooseArea={
-                        offlineAreaName="Saved area"
+                        offlineAreaName=resources.getString(R.string.offline_default_name)
                         offlineMapDownloads.clearNotice()
                         offlineAreaPicking=true;settings=false;offlineMapsPage=false
                     },
@@ -674,7 +701,10 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                 onOfflineMaps={offlineMapsPage=true},
                 onFeedback={feedbackOpen=true},
                 onClearPlaces={clearConfirm=true},
-                onMessage={message -> navigationScope.launch { snackbar.showSnackbar(message) }})
+                onMessage={message -> navigationScope.launch { snackbar.showSnackbar(message) }},
+                scroll=settingsScroll)
+            }
+            SnackbarHost(snackbar,Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
             }
         }
         if(nearbyOpen && !state.navigating && !state.carConnected) NearbyPlacesSheet(
@@ -722,6 +752,10 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                 runCatching { NavigationSharing.open(context,place,state.mode) }.onSuccess { if(state.navigating)controller.stopNavigation() }
                     .onFailure { uiScope.launch { snackbar.showSnackbar(externalMapError) } }
             }){Text(stringResource(R.string.route_choose_app))}},dismissButton={TextButton(onClick={externalPlace=null}){Text(stringResource(R.string.action_cancel))}}) }
+        if(endTripConfirm && state.navigating) AlertDialog(onDismissRequest={endTripConfirm=false},
+            title={Text(stringResource(R.string.route_end_question))},text={Text(stringResource(R.string.route_end_help))},
+            confirmButton={TextButton(onClick={endTripConfirm=false;controller.clearDestination()}){Text(stringResource(R.string.route_end_description))}},
+            dismissButton={TextButton(onClick={endTripConfirm=false}){Text(stringResource(R.string.route_keep))}})
         if(clearConfirm) AlertDialog(onDismissRequest={clearConfirm=false},title={Text(stringResource(R.string.route_clear_title))},text={Text(stringResource(R.string.route_clear_help))},confirmButton={TextButton(onClick={controller.clearHistory();clearConfirm=false}){Text(stringResource(R.string.route_clear))}},dismissButton={TextButton(onClick={clearConfirm=false}){Text(stringResource(R.string.action_cancel))}})
         if(steps) ModalBottomSheet(onDismissRequest={steps=false},containerColor=Ink) {
             Text(stringResource(R.string.route_title),style=MaterialTheme.typography.headlineLarge,modifier=Modifier.padding(horizontal=24.dp))
@@ -735,7 +769,6 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
     }
 }
 
-@Composable fun CircleControl(icon: ImageVector,label: String,onClick:()->Unit) { FilledIconButton(onClick=onClick,modifier=Modifier.size(48.dp),colors=IconButtonDefaults.filledIconButtonColors(containerColor=Ink,contentColor=Cream)) { Icon(icon,label,Modifier.size(22.dp)) } }
 @Composable fun Notice(text: String,icon: ImageVector) { Surface(color=Panel,shape=RoundedCornerShape(12.dp)) { Row(Modifier.padding(12.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) { Icon(icon,null,Modifier.size(20.dp),tint=Color(0xFFFFCF89));Text(text,style=MaterialTheme.typography.bodySmall) } } }
 fun maneuverIcon(step: Maneuver?): ImageVector = when { step==null->Icons.Default.North; step.type=="arrive"->Icons.Default.Flag; step.type.contains("roundabout")||step.type.contains("rotary")->Icons.Default.RoundaboutRight; step.modifier=="uturn"->if(step.uTurnRight)Icons.Default.UTurnRight else Icons.Default.UTurnLeft; step.modifier.contains("left")->Icons.Default.TurnLeft;step.modifier.contains("right")->Icons.Default.TurnRight;else->Icons.Default.Straight }
 
@@ -761,7 +794,7 @@ private fun placeCategory(kind:String):Pair<ImageVector,Int> = when(kind.lowerca
     val palette=hudPalette(state.world)
     val (categoryIcon,categoryResource)=placeCategory(place.kind)
     val categoryLabel=stringResource(categoryResource)
-    val detail=if(place.address=="Selected on map")stringResource(R.string.place_selected_map,categoryLabel) else place.address
+    val detail=if(place.address==MAP_SELECTED_ADDRESS)stringResource(R.string.place_selected_map,categoryLabel) else place.address
     val expandedActions=roomyActions || LocalDensity.current.fontScale>1.3f
     Surface(color=palette.panel,contentColor=palette.foreground,shape=hudShape(state.world),border=hudBorder(state.world),
         modifier=Modifier.fillMaxWidth().animateContentSize(animationSpec=tween(280,easing=FastOutSlowInEasing))) {
@@ -775,12 +808,7 @@ private fun placeCategory(kind:String):Pair<ImageVector,Int> = when(kind.lowerca
             if(expandedActions) DestinationActions(state,onSave,onQuest,onShare,true,onTransit)
             when {
                 state.arrived -> Button(onClick=onClose,modifier=Modifier.fillMaxWidth()) { Text(stringResource(R.string.route_done)) }
-                state.routing -> { LinearProgressIndicator(modifier=Modifier.fillMaxWidth());Text(stringResource(when(state.mode){
-                    TravelMode.CAR -> R.string.route_finding_car
-                    TravelMode.MOTORCYCLE -> R.string.route_finding_motorcycle
-                    TravelMode.BICYCLE -> R.string.route_finding_bicycle
-                    TravelMode.WALK -> R.string.route_finding_walk
-                }),style=MaterialTheme.typography.bodySmall,color=palette.muted) }
+                state.routing -> { LinearProgressIndicator(modifier=Modifier.fillMaxWidth());Text(stringResource(routeFindingLabel(state.mode)),style=MaterialTheme.typography.bodySmall,color=palette.muted) }
                 state.routeError!=null -> { Text(state.routeError,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.error);Button(onClick=onRetry,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.route_retry))} }
                 state.route!=null -> {
                     FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
@@ -881,10 +909,3 @@ private fun placeCategory(kind:String):Pair<ImageVector,Int> = when(kind.lowerca
 }
 
 @Composable fun WorldsScreen(selected: World,onSelect:(World)->Unit,onClose:()->Unit) = HudLibrary(selected,onSelect,onClose)
-
-@Composable fun WorldDropdown(label: String, selected: World, onSelect: (World)->Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    Box { OutlinedButton(onClick={expanded=true},modifier=Modifier.fillMaxWidth()) { Text("$label · ${selected.title}",modifier=Modifier.weight(1f));Icon(Icons.Default.ExpandMore,null) }
-        DropdownMenu(expanded,onDismissRequest={expanded=false}) { World.entries.forEach { w -> DropdownMenuItem(text={Text(w.title)},onClick={onSelect(w);expanded=false}) } }
-    }
-}

@@ -1,5 +1,6 @@
 package com.waypoint.app
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -32,17 +33,17 @@ import androidx.compose.ui.unit.sp
                 if(headerWidth>=304.dp) {
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
                         horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        ChromeButton(state.world,Icons.AutoMirrored.Filled.ArrowBack,"Close route preview",onBack)
+                        ChromeButton(state.world,Icons.AutoMirrored.Filled.ArrowBack,stringResource(R.string.map_close_preview),onBack)
                         ModeSegments(state.mode,onMode,state.world,Modifier.weight(1f))
-                        ChromeButton(state.world,Icons.Default.Tune,"Settings",onSettings)
+                        ChromeButton(state.world,Icons.Default.Tune,stringResource(R.string.nav_settings),onSettings)
                     }
                 } else {
                     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
                         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                            ChromeButton(state.world,Icons.AutoMirrored.Filled.ArrowBack,"Close route preview",onBack)
-                            Text("Route",fontFamily=worldFont(state.world),style=MaterialTheme.typography.titleMedium,
+                            ChromeButton(state.world,Icons.AutoMirrored.Filled.ArrowBack,stringResource(R.string.map_close_preview),onBack)
+                            Text(stringResource(R.string.nearby_route),fontFamily=worldFont(state.world),style=MaterialTheme.typography.titleMedium,
                                 modifier=Modifier.weight(1f))
-                            ChromeButton(state.world,Icons.Default.Tune,"Settings",onSettings)
+                            ChromeButton(state.world,Icons.Default.Tune,stringResource(R.string.nav_settings),onSettings)
                         }
                         if(headerWidth>=192.dp) ModeSegments(state.mode,onMode,state.world,Modifier.fillMaxWidth())
                         else TransportModes(state.mode,onMode,state.world)
@@ -52,12 +53,12 @@ import androidx.compose.ui.unit.sp
         } else {
             Surface(color=palette.panel,contentColor=palette.foreground,shape=hudShape(state.world)) {
                 Row(Modifier.fillMaxWidth().heightIn(min=56.dp),verticalAlignment=Alignment.CenterVertically) {
-                    IconButton(onClick=onBack,modifier=Modifier.semantics { contentDescription="Close route preview" }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack,null)
+                    IconButton(onClick=onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack,stringResource(R.string.map_close_preview))
                     }
-                    Text("Route",fontFamily=worldFont(state.world),style=MaterialTheme.typography.titleLarge,modifier=Modifier.weight(1f))
-                    IconButton(onClick=onSettings,modifier=Modifier.semantics { contentDescription="Settings" }) {
-                        Icon(Icons.Default.Tune,null)
+                    Text(stringResource(R.string.nearby_route),fontFamily=worldFont(state.world),style=MaterialTheme.typography.titleLarge,modifier=Modifier.weight(1f))
+                    IconButton(onClick=onSettings) {
+                        Icon(Icons.Default.Tune,stringResource(R.string.nav_settings))
                     }
                 }
             }
@@ -71,7 +72,7 @@ import androidx.compose.ui.unit.sp
                     horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     if(needsFix) FixLabel(state,Modifier.weight(1f))
                     else Spacer(Modifier.weight(1f))
-                    ChromeButton(state.world,Icons.Default.MyLocation,"Use my location",onLocate)
+                    ChromeButton(state.world,Icons.Default.MyLocation,stringResource(R.string.nav_use_location),onLocate)
                 }
             } else {
                 Surface(color=palette.panel,contentColor=palette.foreground,shape=hudShape(state.world)) {
@@ -80,7 +81,7 @@ import androidx.compose.ui.unit.sp
                         TextButton(onClick=onLocate,modifier=Modifier.heightIn(min=48.dp)) {
                             Icon(Icons.Default.MyLocation,null,tint=palette.foreground)
                             Spacer(Modifier.width(8.dp))
-                            Text("Use my location",color=palette.foreground)
+                            Text(stringResource(R.string.nav_use_location),color=palette.foreground)
                         }
                     }
                 }
@@ -97,17 +98,18 @@ import androidx.compose.ui.unit.sp
     onQuest: (() -> Unit)?,onShare: (() -> Unit)?,expanded: Boolean,onTransit: (() -> Unit)? = null) {
     val palette=hudPalette(state.world)
     val saved=state.saved.any { it.id==state.selected?.id }
+    val saveLabel=stringResource(R.string.nearby_save_place)
     var more by remember { mutableStateOf(false) }
     @Composable fun Save() {
         val saveIcon = if(saved) R.drawable.waypoint_bookmark_filled else R.drawable.waypoint_bookmark
         TextButton(onClick=onSave,contentPadding=if(expanded)PaddingValues(horizontal=12.dp,vertical=8.dp) else PaddingValues(2.dp),
-            modifier=(if(expanded)Modifier else Modifier.width(64.dp)).heightIn(min=56.dp).semantics { contentDescription="Save place" }) {
+            modifier=(if(expanded)Modifier else Modifier.width(64.dp)).heightIn(min=56.dp).semantics { contentDescription=saveLabel }) {
             if(expanded) {
                 Icon(painterResource(saveIcon),null,tint=palette.accent)
-                Spacer(Modifier.width(8.dp));Text(if(saved)"Saved" else "Save",color=palette.accent)
+                Spacer(Modifier.width(8.dp));Text(if(saved)stringResource(R.string.nav_saved) else stringResource(R.string.place_save),color=palette.accent)
             } else Column(horizontalAlignment=Alignment.CenterHorizontally) {
                 Icon(painterResource(saveIcon),null,tint=palette.accent)
-                Text(if(saved)"Saved" else "Save",fontFamily=hudFont(state.world),fontSize=12.sp,lineHeight=16.sp,letterSpacing=0.sp,maxLines=1,softWrap=false,color=palette.accent)
+                Text(if(saved)stringResource(R.string.nav_saved) else stringResource(R.string.place_save),fontFamily=hudFont(state.world),fontSize=12.sp,lineHeight=16.sp,letterSpacing=0.sp,maxLines=1,softWrap=false,color=palette.accent)
             }
         }
     }
@@ -116,15 +118,15 @@ import androidx.compose.ui.unit.sp
             TextButton(onClick={more=true},contentPadding=if(expanded)PaddingValues(horizontal=12.dp,vertical=8.dp) else PaddingValues(2.dp),
                 modifier=(if(expanded)Modifier else Modifier.width(48.dp)).heightIn(min=56.dp)) {
                 if(expanded) {
-                    Icon(Icons.Default.MoreVert,null,tint=palette.accent);Spacer(Modifier.width(8.dp));Text("More",color=palette.accent)
+                    Icon(Icons.Default.MoreVert,null,tint=palette.accent);Spacer(Modifier.width(8.dp));Text(stringResource(R.string.place_more),color=palette.accent)
                 } else Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                    Icon(Icons.Default.MoreVert,null,tint=palette.accent);Text("More",fontSize=12.sp,color=palette.accent)
+                    Icon(Icons.Default.MoreVert,null,tint=palette.accent);Text(stringResource(R.string.place_more),fontSize=12.sp,color=palette.accent)
                 }
             }
             DropdownMenu(expanded=more,onDismissRequest={more=false}) {
-                onTransit?.let { DropdownMenuItem(text={Text("Bus & transit options")},onClick={more=false;it()},leadingIcon={Icon(Icons.Default.DirectionsBus,null)}) }
-                onQuest?.let { DropdownMenuItem(text={Text("Add a quest here")},onClick={more=false;it()},leadingIcon={Icon(Icons.Default.Assignment,null)}) }
-                onShare?.let { DropdownMenuItem(text={Text("Open in another map app")},onClick={more=false;it()},leadingIcon={Icon(Icons.Default.OpenInNew,null)}) }
+                onTransit?.let { DropdownMenuItem(text={Text(stringResource(R.string.transit_title))},onClick={more=false;it()},leadingIcon={Icon(Icons.Default.DirectionsBus,null)}) }
+                onQuest?.let { DropdownMenuItem(text={Text(stringResource(R.string.place_add_quest))},onClick={more=false;it()},leadingIcon={Icon(Icons.Default.Assignment,null)}) }
+                onShare?.let { DropdownMenuItem(text={Text(stringResource(R.string.route_open_other))},onClick={more=false;it()},leadingIcon={Icon(Icons.Default.OpenInNew,null)}) }
             }
         }
     }

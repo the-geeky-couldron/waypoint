@@ -146,7 +146,7 @@ internal fun atlasToolCaption(label:String)=when(label) {
 @Composable internal fun FixLabel(s:NavState,modifier:Modifier=Modifier) {
     val p=hudPalette(s.world)
     Surface(color=p.panel,modifier=modifier) {Column(Modifier.padding(horizontal=10.dp,vertical=6.dp)) {
-        AtlasText(if(s.gpsReady)stringResource(R.string.map_fix_mode,s.accuracy.roundToInt(),travelModeLabel(s.mode)) else s.gpsStatus,s.world,size=12,color=p.foreground)
+        AtlasText(if(s.gpsReady)stringResource(R.string.map_fix_mode,s.accuracy.roundToInt(),travelModeLabel(s.mode)) else stringResource(s.gpsStatus),s.world,size=12,color=p.foreground)
         if(s.gpsReady && !s.headingReliable)AtlasText(stringResource(R.string.map_compass_calibrating),s.world,size=11,color=p.muted)
     }}
 }

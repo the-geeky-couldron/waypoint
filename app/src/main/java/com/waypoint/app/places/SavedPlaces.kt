@@ -58,7 +58,7 @@ internal fun savedPlaceName(value: String): String? = value.trim().takeIf {
     state.saved.firstOrNull { it.id == editingId }?.let { place ->
         AlertDialog(onDismissRequest = { editingId = null }, title = { Text(stringResource(R.string.saved_name_title)) },
             text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(place.address, style = MaterialTheme.typography.bodyMedium)
+                Text(placeAddress(place), style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(label, onValueChange = { label = it.take(SAVED_PLACE_NAME_LIMIT); error = false },
                     label = { Text(stringResource(R.string.saved_name)) }, placeholder = { Text(stringResource(R.string.saved_name_example)) }, singleLine = true,
                     isError = error, supportingText = { Text(stringResource(if(error) R.string.saved_name_error else R.string.saved_name_help)) },

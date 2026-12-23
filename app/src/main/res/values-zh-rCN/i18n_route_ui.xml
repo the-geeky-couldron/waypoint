@@ -15,8 +15,6 @@
     <string name="route_checking_position">正在确认您的位置以规划新路线</string>
     <string name="route_end">结束</string>
     <string name="route_end_description">结束导航</string>
-    <string name="route_arrival">%1$s 到达</string>
-    <string name="route_remaining">剩余 %1$s</string>
     <string name="route_title">您的路线</string>
     <string name="route_retry">重试路线</string>
     <string name="route_gps">启用 GPS 以获取路线指引</string>

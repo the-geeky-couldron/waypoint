@@ -15,8 +15,6 @@
     <string name="route_checking_position">Verifica della posizione per un nuovo percorso</string>
     <string name="route_end">Termina</string>
     <string name="route_end_description">Termina la navigazione</string>
-    <string name="route_arrival">Arrivo alle %1$s</string>
-    <string name="route_remaining">%1$s rimanenti</string>
     <string name="route_title">Il tuo percorso</string>
     <string name="route_retry">Riprova il percorso</string>
     <string name="route_gps">Attiva il GPS per le indicazioni</string>

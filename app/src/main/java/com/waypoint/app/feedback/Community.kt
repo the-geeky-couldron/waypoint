@@ -18,7 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -36,10 +36,10 @@ const val WAYPOINT_KOFI_URL = "https://ko-fi.com/thegeekycouldron"
 /** Settings entry that hands the invite to the browser or the Discord app. Nothing is sent from the phone. */
 @Composable
 internal fun CommunitySettingsRow() {
-    val uri = LocalUriHandler.current
+    val context = LocalContext.current
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp)
-            .clickable(role = Role.Button) { runCatching { uri.openUri(DISCORD_INVITE_URL) } }
+            .clickable(role = Role.Button) { context.openWebPage(DISCORD_INVITE_URL) }
             .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -56,10 +56,10 @@ internal fun CommunitySettingsRow() {
 /** Optional support link; payment details stay on Ko-fi and no third-party widget runs in the app. */
 @Composable
 internal fun KoFiSettingsRow() {
-    val uri = LocalUriHandler.current
+    val context = LocalContext.current
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp)
-            .clickable(role = Role.Button) { runCatching { uri.openUri(WAYPOINT_KOFI_URL) } }
+            .clickable(role = Role.Button) { context.openWebPage(WAYPOINT_KOFI_URL) }
             .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,

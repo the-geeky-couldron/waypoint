@@ -14,7 +14,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -23,7 +22,6 @@ import androidx.compose.ui.unit.dp
 
 @Composable fun Attribution(world:World,mode:TravelMode?=null,navigating:Boolean=false) {
     val context=LocalContext.current
-    val uri=LocalUriHandler.current
     val palette=hudPalette(world)
     val profile=remember(world){WorldLegendProfiles.forWorld(world)}
     val routeColor=Color(android.graphics.Color.parseColor(
@@ -54,9 +52,9 @@ import androidx.compose.ui.unit.dp
                 }
             }
             Text(stringResource(R.string.map_data_credits),style=MaterialTheme.typography.titleSmall,color=palette.foreground,modifier=Modifier.padding(top=4.dp))
-            TextButton(onClick={uri.openUri("https://www.openstreetmap.org/copyright")}){Text(stringResource(R.string.map_osm),color=palette.accent)}
-            TextButton(onClick={uri.openUri("https://openfreemap.org/")}){Text(stringResource(R.string.map_tiles),color=palette.accent)}
-            if(world.hasTerrain())TextButton(onClick={uri.openUri("https://github.com/tilezen/joerd/blob/master/docs/attribution.md")}){Text(stringResource(R.string.map_terrain),color=palette.accent)}
+            TextButton(onClick={context.openWebPage("https://www.openstreetmap.org/copyright")}){Text(stringResource(R.string.map_osm),color=palette.accent)}
+            TextButton(onClick={context.openWebPage("https://openfreemap.org/")}){Text(stringResource(R.string.map_tiles),color=palette.accent)}
+            if(world.hasTerrain())TextButton(onClick={context.openWebPage("https://github.com/tilezen/joerd/blob/master/docs/attribution.md")}){Text(stringResource(R.string.map_terrain),color=palette.accent)}
         }
     },confirmButton={TextButton(onClick={open=false}){Text(stringResource(R.string.map_close),color=palette.accent)}},
         containerColor=palette.panel,titleContentColor=palette.foreground,textContentColor=palette.foreground)

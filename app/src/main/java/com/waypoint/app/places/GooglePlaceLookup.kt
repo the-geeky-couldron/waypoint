@@ -210,6 +210,14 @@ private fun googleCid(featureId: String?): String? = runCatching {
     BigInteger(low, 16).toString()
 }.getOrNull()
 
+/** Only the hidden Google page uses a WebView, so everything the WebView stored belongs to it. */
+internal fun clearGoogleWebData() {
+    runCatching {
+        android.webkit.CookieManager.getInstance().apply { removeAllCookies(null); flush() }
+        android.webkit.WebStorage.getInstance().deleteAllData()
+    }
+}
+
 /** Off-screen page fetch, limited to Google's own Maps host and to photos for one opened place. */
 internal class GoogleMapPhotoFetcher(context: Context) {
     private val appContext = context.applicationContext
@@ -306,43 +314,45 @@ internal class GoogleMapPhotoFetcher(context: Context) {
 
     suspend fun close() = withContext(Dispatchers.Main) {
         webView?.let { view ->
-            runCatching { view.stopLoading(); view.removeJavascriptInterface(bridgeName); view.loadUrl("about:blank"); view.destroy() }
+            runCatching { view.stopLoading(); view.removeJavascriptInterface(bridgeName); view.loadUrl("about:blank"); view.clearCache(true); view.destroy() }
         }
         webView = null
         requestId = null
         result?.complete(emptyList())
         result = null
+        clearGoogleWebData()
     }
 
     private fun allowedGoogleHost(uri: Uri): Boolean = uri.scheme == "https" &&
         (uri.host == "google.com" || uri.host?.endsWith(".google.com") == true)
 
     private fun enc(value: String): String = URLEncoder.encode(value, Charsets.UTF_8.name())
+}
 
-    private fun photoScraper(id: String, bridge: String): String {
-        val safeId = JSONObject.quote(id)
-        val bridgeRef = "window[${JSONObject.quote(bridge)}]"
-        return """
-            (function(){
-              var id=$safeId, bridge=$bridgeRef, tries=0, found={}, stable=0, last=0, opened=false;
-              function key(u){return u.replace(/=[wshpc]\d+.*$/,'').replace(/=s\d+.*$/,'');}
-              function ok(u){try{var a=new URL(u);return a.protocol==='https:' && /(^|\.)googleusercontent\.com$/i.test(a.hostname) &&
-                !/streetviewpixels|\/a[-/]|ACg8oc|ALV-/.test(u) && !/=s(16|24|32|40|48|64|80|96|128)(-|$)/.test(u);}catch(e){return false;}}
-              function get(el){var u=el.currentSrc||el.src||''; if(!u && el.style)u=el.style.backgroundImage||'';
-                if(!u){try{u=getComputedStyle(el).backgroundImage||'';}catch(e){}}
-                var m=u.match(/url\([\"']?([^\"')]+)/);return m?m[1]:u;}
-              function collect(){[].slice.call(document.querySelectorAll('img,[role="img"],[style*="background"]')).forEach(function(el){
-                var u=get(el);if(ok(u)){var k=key(u);if(!found[k])found[k]=u;}});}
-              function openPhotos(){if(opened)return; var all=[].slice.call(document.querySelectorAll('button,[role="button"],a'));
-                for(var i=0;i<all.length;i++){var label=((all[i].getAttribute('aria-label')||'')+' '+(all[i].textContent||'')).trim().toLowerCase();
-                  if(/(^|\\s)(photos?|all photos)(\\s|$)/.test(label)&&!/street ?view|review|profile|video/.test(label)){try{all[i].click();opened=true;}catch(e){}return;}}}
-              function scroll(){[].slice.call(document.querySelectorAll('div')).forEach(function(d){if(d.scrollHeight>d.clientHeight+300&&d.clientHeight>100){d.scrollTop=d.scrollHeight;}});}
-              function finish(){var out=Object.keys(found).map(function(k){return found[k].replace(/=w\\d+-h\\d+.*$/,'=w640-h480').replace(/=s\\d+.*$/,'=s640');}).slice(0,24);
-                try{bridge.onResult(id,JSON.stringify(out));}catch(e){}}
-              function tick(){if(tries++>18){finish();return;}collect();openPhotos();scroll();var n=Object.keys(found).length;
-                stable=n===last?stable+1:0;last=n;if(n>=8&&stable>=2){finish();return;}setTimeout(tick,650);}
-              tick();
-            })();
-        """.trimIndent()
-    }
+/** The script the hidden page runs to collect photo addresses. Raw text: a regex needs one backslash, not two. */
+internal fun photoScraper(id: String, bridge: String): String {
+    val safeId = JSONObject.quote(id)
+    val bridgeRef = "window[${JSONObject.quote(bridge)}]"
+    return """
+        (function(){
+          var id=$safeId, bridge=$bridgeRef, tries=0, found={}, stable=0, last=0, opened=false;
+          function key(u){return u.replace(/=[wshpc]\d+.*$/,'').replace(/=s\d+.*$/,'');}
+          function ok(u){try{var a=new URL(u);return a.protocol==='https:' && /(^|\.)googleusercontent\.com$/i.test(a.hostname) &&
+            !/streetviewpixels|\/a[-/]|ACg8oc|ALV-/.test(u) && !/=s(16|24|32|40|48|64|80|96|128)(-|$)/.test(u);}catch(e){return false;}}
+          function get(el){var u=el.currentSrc||el.src||''; if(!u && el.style)u=el.style.backgroundImage||'';
+            if(!u){try{u=getComputedStyle(el).backgroundImage||'';}catch(e){}}
+            var m=u.match(/url\([\"']?([^\"')]+)/);return m?m[1]:u;}
+          function collect(){[].slice.call(document.querySelectorAll('img,[role="img"],[style*="background"]')).forEach(function(el){
+            var u=get(el);if(ok(u)){var k=key(u);if(!found[k])found[k]=u;}});}
+          function openPhotos(){if(opened)return; var all=[].slice.call(document.querySelectorAll('button,[role="button"],a'));
+            for(var i=0;i<all.length;i++){var label=((all[i].getAttribute('aria-label')||'')+' '+(all[i].textContent||'')).trim().toLowerCase();
+              if(/(^|\s)(photos?|all photos)(\s|$)/.test(label)&&!/street ?view|review|profile|video/.test(label)){try{all[i].click();opened=true;}catch(e){}return;}}}
+          function scroll(){[].slice.call(document.querySelectorAll('div')).forEach(function(d){if(d.scrollHeight>d.clientHeight+300&&d.clientHeight>100){d.scrollTop=d.scrollHeight;}});}
+          function finish(){var out=Object.keys(found).map(function(k){return found[k].replace(/=w\d+-h\d+.*$/,'=w640-h480').replace(/=s\d+.*$/,'=s640');}).slice(0,24);
+            try{bridge.onResult(id,JSON.stringify(out));}catch(e){}}
+          function tick(){if(tries++>18){finish();return;}collect();openPhotos();scroll();var n=Object.keys(found).length;
+            stable=n===last?stable+1:0;last=n;if(n>=8&&stable>=2){finish();return;}setTimeout(tick,650);}
+          tick();
+        })();
+    """.trimIndent()
 }

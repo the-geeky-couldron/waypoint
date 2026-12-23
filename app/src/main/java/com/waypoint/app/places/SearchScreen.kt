@@ -45,10 +45,14 @@ import kotlinx.coroutines.withContext
     var liveSuggestions by remember { mutableStateOf(GoogleMapSuggestResult(emptyList(),emptyList())) }
     var offlineSuggestions by remember { mutableStateOf<List<Place>>(emptyList()) }
     var liveSuggestionsLoading by remember { mutableStateOf(false) }
-    LaunchedEffect(state.query,state.fix) {
+    val originHolder=remember { arrayOf<Coordinate?>(null) }
+    val origin=searchOrigin(originHolder[0],state.fix).also { originHolder[0]=it }
+    val shownTerm=remember { arrayOf("") }
+    LaunchedEffect(state.query,origin) {
         val term=state.query.trim()
-        val near=state.fix ?: PreviewCenter
-        offlineSuggestions=emptyList()
+        val near=origin ?: PreviewCenter
+        // A move refreshes the list in place; only new text clears it.
+        if(term!=shownTerm[0]) { shownTerm[0]=term;offlineSuggestions=emptyList() }
         if(term.length>=2) {
             delay(320)
             offlineSuggestions=withContext(Dispatchers.IO) { offlinePlaces.search(term,near) }
@@ -166,6 +170,10 @@ import kotlinx.coroutines.withContext
         colors=ListItemDefaults.colors(containerColor=Color.Transparent,headlineColor=palette.foreground,supportingColor=palette.muted,trailingIconColor=palette.muted),
     )
 }
+/** Marks a place tapped on the map, which has no address of its own. Stored with saved places, so it never changes. */
+internal const val MAP_SELECTED_ADDRESS="Selected on map"
+@Composable internal fun placeAddress(place: Place): String =
+    if(place.address==MAP_SELECTED_ADDRESS)stringResource(R.string.map_selected_place) else place.address
 @Composable fun PlaceRow(place: Place,state: NavState,onSelect:(Place)->Unit) {
-    ListItem(headlineContent={Text(place.name,maxLines=2,overflow=TextOverflow.Ellipsis)},supportingContent={Column { Text(place.address,maxLines=3,overflow=TextOverflow.Ellipsis);if(place.source.isNotEmpty())Text(place.source,style=MaterialTheme.typography.labelSmall,color=hudPalette(state.world).muted) }},leadingContent={Icon(painterResource(R.drawable.waypoint_map_pin),null,Modifier.size(24.dp),tint=Color(0xFF9CCB83))},trailingContent={state.fix?.let{Text(formatDistance(distance(it,place.point),state.imperial),style=MaterialTheme.typography.labelSmall,color=hudPalette(state.world).muted)}},modifier=Modifier.clickable{onSelect(place)},colors=hudPalette(state.world).let{ListItemDefaults.colors(containerColor=Color.Transparent,headlineColor=it.foreground,supportingColor=it.muted,trailingIconColor=it.muted)})
+    ListItem(headlineContent={Text(place.name,maxLines=2,overflow=TextOverflow.Ellipsis)},supportingContent={Column { Text(placeAddress(place),maxLines=3,overflow=TextOverflow.Ellipsis);if(place.source.isNotEmpty())Text(place.source,style=MaterialTheme.typography.labelSmall,color=hudPalette(state.world).muted) }},leadingContent={Icon(painterResource(R.drawable.waypoint_map_pin),null,Modifier.size(24.dp),tint=Color(0xFF9CCB83))},trailingContent={state.fix?.let{Text(formatDistance(distance(it,place.point),state.imperial),style=MaterialTheme.typography.labelSmall,color=hudPalette(state.world).muted)}},modifier=Modifier.clickable{onSelect(place)},colors=hudPalette(state.world).let{ListItemDefaults.colors(containerColor=Color.Transparent,headlineColor=it.foreground,supportingColor=it.muted,trailingIconColor=it.muted)})
 }

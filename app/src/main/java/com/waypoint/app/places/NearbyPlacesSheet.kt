@@ -45,7 +45,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
@@ -57,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.Dialog
+import com.waypoint.app.openWebPage
 import com.waypoint.app.places.CommonsPlacePhoto
 import com.waypoint.app.places.CommonsPlacePhotoRepository
 import com.waypoint.app.places.GoogleMapPhotoFetcher
@@ -127,7 +127,6 @@ internal fun NearbyPlacesSheet(
     var googleError by remember { mutableStateOf<String?>(null) }
     var gallery by remember { mutableStateOf<List<String>>(emptyList()) }
     var galleryLoading by remember { mutableStateOf(false) }
-    val uriHandler = LocalUriHandler.current
     val nearbyError by rememberUpdatedState(stringResource(R.string.nearby_load_error))
     val googleNoMatch by rememberUpdatedState(stringResource(R.string.nearby_google_no_match))
     val googleFailure by rememberUpdatedState(stringResource(R.string.nearby_google_error))
@@ -305,7 +304,7 @@ internal fun NearbyPlacesSheet(
                     onGoogleEnabledChange = onGoogleEnabledChange,
                     onRoute = { onSelect(selected!!) },
                     onSave = { onSave(selected!!) },
-                    onOpenUrl = { url -> runCatching { uriHandler.openUri(url) } },
+                    onOpenUrl = { url -> context.openWebPage(url) },
                 )
             }
         }

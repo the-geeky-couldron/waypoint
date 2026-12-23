@@ -1,7 +1,11 @@
 package com.waypoint.app
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.annotation.StringRes
 import android.content.Intent
-import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -17,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -32,6 +35,7 @@ import kotlin.math.roundToInt
     googleWebLookupsEnabled:Boolean,mapPlacePinsEnabled:Boolean,
     onToggleHolidayTheme:(Boolean)->Unit,onGoogleWebLookups:(Boolean)->Unit,onMapPlacePins:(Boolean)->Unit,
     onOfflineMaps:()->Unit,onFeedback:()->Unit,onClearPlaces:()->Unit,onMessage:(String)->Unit,
+    scroll:ScrollState=rememberScrollState(),
 ) {
     val context=LocalContext.current
     val holiday=LocalHolidayTheme.current
@@ -39,9 +43,10 @@ import kotlin.math.roundToInt
     val shellPanel=if(holiday.isActive)holidayPalette.surface else Panel
     val shellAccent=holidayPalette.accent
     val carSettingsUnavailable=stringResource(R.string.car_settings_unavailable)
-    Column(Modifier.padding(horizontal=24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.padding(horizontal=24.dp).verticalScroll(scroll),verticalArrangement=Arrangement.spacedBy(16.dp)) {
         Text(stringResource(R.string.settings_title),style=MaterialTheme.typography.headlineLarge)
         HolidayGarlandDivider(holiday.effectivePhase)
+        SettingsHeading(R.string.settings_group_general)
         LanguageSettings()
         if (holiday.isWindowOpen) {
             SettingRow(
@@ -50,6 +55,7 @@ import kotlin.math.roundToInt
                 holiday.userEnabled,
             ) { onToggleHolidayTheme(!holiday.userEnabled) }
         }
+        SettingRow(stringResource(R.string.settings_imperial),stringResource(R.string.settings_imperial_summary),state.imperial,controller::toggleUnits)
         UpdatePanel(updater, state.navigating)
         ListItem(
             headlineContent={Text(stringResource(R.string.settings_offline_maps))},
@@ -60,14 +66,13 @@ import kotlin.math.roundToInt
             colors=ListItemDefaults.colors(containerColor=shellPanel,headlineColor=holidayPalette.paper,supportingColor=holidayPalette.muted),
         )
         HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
+        SettingsHeading(R.string.settings_group_voice)
         SettingRow(stringResource(R.string.settings_voice),stringResource(R.string.settings_voice_summary),state.voice,controller::toggleVoice)
         VoiceVolumeControl(state.voiceVolumePercent,controller::setVoiceVolumePercent)
         SettingRow(stringResource(R.string.settings_world_voice),stringResource(R.string.settings_world_voice_summary),state.gameVoice,controller::toggleGameVoice)
-        SettingRow(stringResource(R.string.settings_imperial),stringResource(R.string.settings_imperial_summary),state.imperial,controller::toggleUnits)
         SettingRow(stringResource(R.string.settings_speed_warning),stringResource(R.string.settings_speed_warning_summary),state.speedWarning,controller::toggleSpeedWarning)
-        SettingRow(stringResource(R.string.settings_google),stringResource(R.string.settings_google_summary),googleWebLookupsEnabled,{onGoogleWebLookups(!googleWebLookupsEnabled)})
-        SettingRow(stringResource(R.string.settings_place_pins),stringResource(R.string.settings_place_pins_summary),mapPlacePinsEnabled,{onMapPlacePins(!mapPlacePinsEnabled)})
-        SettingRow(stringResource(R.string.settings_perspective),stringResource(R.string.settings_perspective_summary),state.tilted,controller::toggleTilt)
+        HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
+        SettingsHeading(R.string.nav_map)
         Text(stringResource(R.string.settings_map_theme),style=MaterialTheme.typography.titleSmall)
         Text(stringResource(R.string.settings_map_theme_summary),style=MaterialTheme.typography.bodySmall,color=Muted)
         FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),
@@ -77,8 +82,9 @@ import kotlin.math.roundToInt
                     label={Text(stringResource(mode.label))},modifier=Modifier.heightIn(min=48.dp))
             }
         }
-        CursorModelSettings(state,controller)
+        SettingRow(stringResource(R.string.settings_perspective),stringResource(R.string.settings_perspective_summary),state.tilted,controller::toggleTilt)
         SettingRow(stringResource(R.string.settings_north_up),stringResource(R.string.settings_north_up_summary),state.keepMapNorthUp,controller::toggleMapOrientation)
+        SettingRow(stringResource(R.string.settings_place_pins),stringResource(R.string.settings_place_pins_summary),mapPlacePinsEnabled,{onMapPlacePins(!mapPlacePinsEnabled)})
         SettingRow(
             stringResource(R.string.settings_adaptive_name_size),
             stringResource(R.string.settings_adaptive_name_size_summary),
@@ -108,8 +114,9 @@ import kotlin.math.roundToInt
                 )
             }
         }
+        CursorModelSettings(state,controller)
         HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
-        Text(stringResource(R.string.settings_map_controls), style=MaterialTheme.typography.titleMedium)
+        SettingsHeading(R.string.settings_map_controls)
         Text(stringResource(R.string.settings_map_controls_summary),
             style=MaterialTheme.typography.bodySmall, color=Muted)
         Text(stringResource(R.string.settings_size), style=MaterialTheme.typography.titleSmall)
@@ -132,20 +139,24 @@ import kotlin.math.roundToInt
         HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
         AndroidAutoSettingsPanel(state.carConnected,controller.hasLocationPermission(),state.navigating,
             state.carDirectionsSize,controller::setCarDirectionsSize,
-            onLocation={context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:${context.packageName}")))},
+            onLocation={context.openAppSettings()},
             onUnavailable={onMessage(carSettingsUnavailable)})
         HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
-        Text(stringResource(R.string.settings_location_sensors),style=MaterialTheme.typography.titleMedium)
-        Text(state.locationProvider,style=MaterialTheme.typography.bodyMedium)
-        Text(state.sensorDescription,style=MaterialTheme.typography.bodySmall,color=Muted)
-        Text(state.headingStatus,style=MaterialTheme.typography.bodySmall,color=if(state.headingReliable)shellAccent else Color(0xFFFFCF89))
-        if(state.fix!=null)Text(stringResource(R.string.settings_accuracy,state.accuracy.roundToInt()),style=MaterialTheme.typography.bodySmall,color=Muted)
-        state.satellitesVisible?.let{Text(stringResource(R.string.settings_satellites,state.satellitesUsed ?: 0,it),style=MaterialTheme.typography.bodySmall,color=Muted)}
-        Text(state.gpsStatus,style=MaterialTheme.typography.bodyMedium,color=Muted)
-        TextButton(onClick={context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))}) { Text(stringResource(R.string.settings_open_location)) }
-        TextButton(onClick={context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:${context.packageName}")))}) { Text(stringResource(R.string.settings_location_permissions)) }
+        SettingsHeading(R.string.settings_group_privacy)
+        SettingRow(stringResource(R.string.settings_google),stringResource(R.string.settings_google_summary),googleWebLookupsEnabled,{onGoogleWebLookups(!googleWebLookupsEnabled)})
         TextButton(onClick=onClearPlaces) { Text(stringResource(R.string.settings_clear_history),color=MaterialTheme.colorScheme.error) }
         HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
+        SettingsHeading(R.string.settings_location_sensors)
+        Text(stringResource(state.locationProvider),style=MaterialTheme.typography.bodyMedium)
+        Text(stringResource(state.sensorDescription),style=MaterialTheme.typography.bodySmall,color=Muted)
+        Text(stringResource(state.headingStatus),style=MaterialTheme.typography.bodySmall,color=if(state.headingReliable)shellAccent else Color(0xFFFFCF89))
+        if(state.fix!=null)Text(stringResource(R.string.settings_accuracy,state.accuracy.roundToInt()),style=MaterialTheme.typography.bodySmall,color=Muted)
+        state.satellitesVisible?.let{Text(stringResource(R.string.settings_satellites,state.satellitesUsed ?: 0,it),style=MaterialTheme.typography.bodySmall,color=Muted)}
+        Text(stringResource(state.gpsStatus),style=MaterialTheme.typography.bodyMedium,color=Muted)
+        TextButton(onClick={context.openOrExplain(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))}) { Text(stringResource(R.string.settings_open_location)) }
+        TextButton(onClick={context.openAppSettings()}) { Text(stringResource(R.string.settings_location_permissions)) }
+        HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
+        SettingsHeading(R.string.settings_group_about)
         FeedbackSettingsRow(onClick=onFeedback)
         CommunitySettingsRow()
         KoFiSettingsRow()
@@ -155,25 +166,29 @@ import kotlin.math.roundToInt
         Text(stringResource(R.string.about_services),style=MaterialTheme.typography.bodySmall,color=Muted)
         Text(stringResource(R.string.about_satellite),style=MaterialTheme.typography.bodySmall,color=Muted)
         Text(stringResource(R.string.map_data_credits),style=MaterialTheme.typography.titleSmall)
-        val creditsUri=LocalUriHandler.current
-        TextButton(onClick={creditsUri.openUri("https://www.openstreetmap.org/copyright")}){Text(stringResource(R.string.map_osm))}
-        TextButton(onClick={creditsUri.openUri("https://openfreemap.org/")}){Text(stringResource(R.string.map_tiles))}
-        TextButton(onClick={creditsUri.openUri("https://github.com/tilezen/joerd/blob/master/docs/attribution.md")}){Text(stringResource(R.string.map_terrain))}
+        TextButton(onClick={context.openWebPage("https://www.openstreetmap.org/copyright")}){Text(stringResource(R.string.map_osm))}
+        TextButton(onClick={context.openWebPage("https://openfreemap.org/")}){Text(stringResource(R.string.map_tiles))}
+        TextButton(onClick={context.openWebPage("https://github.com/tilezen/joerd/blob/master/docs/attribution.md")}){Text(stringResource(R.string.map_terrain))}
         Text(stringResource(R.string.about_unaffiliated),style=MaterialTheme.typography.bodySmall,color=Muted)
         Spacer(Modifier.height(24.dp))
     }
 }
 
+@Composable private fun SettingsHeading(@StringRes title:Int) {
+    Text(stringResource(title),style=MaterialTheme.typography.titleLarge,modifier=Modifier.semantics { heading() })
+}
+
+/** The whole row is one switch, so the label is as easy to tap as the control. */
 @Composable fun SettingRow(title:String,subtitle:String,checked:Boolean,action:()->Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min=48.dp),
-        verticalAlignment=Alignment.CenterVertically,
+        Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=checked,role=Role.Switch,onValueChange={action()}),
+        verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(16.dp),
     ) {
         Column(Modifier.weight(1f)) {
             Text(title,style=MaterialTheme.typography.titleMedium)
             Text(subtitle,style=MaterialTheme.typography.bodySmall,color=Muted)
         }
-        Switch(checked,onCheckedChange={action()},modifier=Modifier.semantics { contentDescription=title })
+        Switch(checked,onCheckedChange=null)
     }
 }
 @Composable private fun VoiceVolumeControl(volumePercent:Int,onVolumeChanged:(Int)->Unit) {

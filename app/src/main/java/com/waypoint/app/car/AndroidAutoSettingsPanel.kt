@@ -30,7 +30,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -87,8 +86,8 @@ internal fun AndroidAutoSettingsPanel(connected: Boolean, preciseLocation: Boole
 }
 
 @Composable private fun CarSideloadGuideDisclosure(navigating: Boolean) {
+    val context = LocalContext.current
     var expanded by remember { mutableStateOf(false) }
-    val uriHandler = LocalUriHandler.current
     val chevronRotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
         animationSpec = tween(durationMillis = 200),
@@ -151,7 +150,7 @@ internal fun AndroidAutoSettingsPanel(connected: Boolean, preciseLocation: Boole
                     )
                     TextButton(
                         onClick = {
-                            try { uriHandler.openUri(CAR_SIDELOAD_GUIDE_URL) } catch (_: Exception) {}
+                            context.openWebPage(CAR_SIDELOAD_GUIDE_URL)
                         },
                         enabled = !navigating,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),

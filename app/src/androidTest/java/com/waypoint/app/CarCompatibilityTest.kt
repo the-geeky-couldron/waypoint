@@ -109,7 +109,7 @@ class CarCompatibilityTest {
                 assertTrue(active.destinationTravelEstimate!!.remainingTimeSeconds>=0)
 
                 state.value=state.value.copy(navigating=false,progress=null,route=null,
-                    gpsReady=false,gpsStatus="GPS signal lost · waiting for a fix")
+                    gpsReady=false,gpsStatus = R.string.gps_lost)
                 val waiting=screen.onGetTemplate() as NavigationTemplate
                 assertTrue((waiting.navigationInfo as MessageInfo).text.toString().contains("GPS signal lost"))
                 assertEquals(listOf("Cancel"),waiting.actionStrip!!.actions.map { it.title.toString() })

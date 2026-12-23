@@ -93,7 +93,15 @@ internal fun ferrostarRouteFromOsrm(route: JSONObject, from: Coordinate, to: Coo
         Waypoint(GeographicCoordinate(to.lat,to.lon),WaypointKind.BREAK,null)),6u)
 
 /** The connection to a map service failed before a usable answer arrived. The message is safe to show. */
-internal class MapServiceConnectionException(cause: IOException) : IOException(mapServiceConnectionMessage(cause), cause)
+internal class MapServiceConnectionException(cause: IOException) : IOException(mapServiceConnectionMessage(cause), cause), UserFacing {
+    override val textId = connectionProblem(cause).textId
+}
+
+/** The map service answered with something the user can act on. */
+internal class MapServiceException(override val textId: Int, message: String, vararg args: Any) :
+    IllegalStateException(message), UserFacing {
+    override val textArgs = args.toList()
+}
 
 /**
  * The error with everything behind it. With several server addresses, OkHttp throws one address's error and only
@@ -110,16 +118,24 @@ private fun failureChain(error: Throwable): List<Throwable> {
 }
 
 /** Platform text such as "Handshake failed" tells the user nothing, so name the problem and what to try. */
-internal fun mapServiceConnectionMessage(error: IOException): String {
+internal fun mapServiceConnectionMessage(error: IOException): String = connectionProblem(error).message
+
+private enum class ConnectionProblem(val textId: Int, val message: String) {
+    CLOCK(R.string.service_clock, "Couldn't make a secure connection to the map service. Check that your phone's date and time are correct."),
+    SECURE(R.string.service_secure, "Couldn't make a secure connection to the map service. Try another network, or try again later."),
+    UNREACHABLE(R.string.service_unreachable, "Couldn't reach the map service. Check your internet connection."),
+    SLOW(R.string.service_slow, "The map service took too long to respond. Try again."),
+    FAILED(R.string.service_failed, "The connection to the map service failed. Check your connection and try again."),
+}
+
+private fun connectionProblem(error: IOException): ConnectionProblem {
     val causes=failureChain(error)
     return when {
-        causes.any { it is CertificateExpiredException || it is CertificateNotYetValidException } ->
-            "Couldn't make a secure connection to the map service. Check that your phone's date and time are correct."
-        causes.any { it is SSLException } ->
-            "Couldn't make a secure connection to the map service. Try another network, or try again later."
-        causes.any { it is UnknownHostException } -> "Couldn't reach the map service. Check your internet connection."
-        causes.any { it is InterruptedIOException } -> "The map service took too long to respond. Try again."
-        else -> "The connection to the map service failed. Check your connection and try again."
+        causes.any { it is CertificateExpiredException || it is CertificateNotYetValidException } -> ConnectionProblem.CLOCK
+        causes.any { it is SSLException } -> ConnectionProblem.SECURE
+        causes.any { it is UnknownHostException } -> ConnectionProblem.UNREACHABLE
+        causes.any { it is InterruptedIOException } -> ConnectionProblem.SLOW
+        else -> ConnectionProblem.FAILED
     }
 }
 
@@ -146,9 +162,10 @@ class MapRepository(private val photonBase:String="https://photon.komoot.io", pr
             override fun onResponse(call: Call, response: Response) {
                 try {
                     val result = response.use {
-                        check(it.isSuccessful) { if (it.code == 429) "Service is busy. Try again shortly." else "Map service unavailable (${it.code}). Try again." }
+                        if (it.code == 429) throw MapServiceException(R.string.service_busy, "Service is busy. Try again shortly.")
+                        if (!it.isSuccessful) throw MapServiceException(R.string.service_unavailable, "Map service unavailable (${it.code}). Try again.", it.code)
                         val body = it.body ?: error("Empty response")
-                        require(body.contentLength() <= maxBytes) { "The map response is too large. Try a shorter route." }
+                        if (body.contentLength() > maxBytes) throw tooLarge()
                         val output = ByteArrayOutputStream()
                         body.byteStream().use { input ->
                             val buffer = ByteArray(8192)
@@ -156,7 +173,7 @@ class MapRepository(private val photonBase:String="https://photon.komoot.io", pr
                                 if (!continuation.isActive) throw IOException("Request cancelled")
                                 val count = input.read(buffer)
                                 if (count < 0) break
-                                require(output.size() + count <= maxBytes) { "The map response is too large. Try a shorter route." }
+                                if (output.size() + count > maxBytes) throw tooLarge()
                                 output.write(buffer, 0, count)
                             }
                         }
@@ -173,6 +190,7 @@ class MapRepository(private val photonBase:String="https://photon.komoot.io", pr
             }
         })
     }
+    private fun tooLarge() = MapServiceException(R.string.service_too_large, "The map response is too large. Try a shorter route.")
     private fun JSONArray.point(): Coordinate = Coordinate(getDouble(1),getDouble(0)).also {
         require(it.isValid()) { "The map service returned invalid coordinates. Try again." }
     }
@@ -256,7 +274,7 @@ class MapRepository(private val photonBase:String="https://photon.komoot.io", pr
                 catch(error: Exception) { primary.addSuppressed(error);throw primary }
             }
         } else valhallaRoutes(from,to,mode,if(includeAlternatives)2 else 0)
-        check(obj.optString("code") == "Ok") { "No ${mode.routeDescription} route found. Choose another destination." }
+        if (obj.optString("code") != "Ok") throw MapServiceException(R.string.route_error_none, "No ${mode.routeDescription} route found. Choose another destination.")
         val routes = obj.optJSONArray("routes")
         require(routes != null && routes.length() in 1..4) { "The map service returned an invalid number of routes. Try again." }
         val parsed = mutableListOf<RoadRoute>()
@@ -294,7 +312,7 @@ class MapRepository(private val photonBase:String="https://photon.komoot.io", pr
 
     private fun parseRoute(r: JSONObject, from: Coordinate, to: Coordinate, mode: TravelMode): RoadRoute {
         val points=decodePolyline6(r.getString("geometry"))
-        require(points.size in 2..50_000) { "This route is too short or too complex. Choose a closer destination." }
+        if (points.size !in 2..50_000) throw MapServiceException(R.string.route_error_complex, "This route is too short or too complex. Choose a closer destination.")
         val legs = r.getJSONArray("legs")
         require(legs.length() in 1..64) { "This route has too many sections. Choose a closer destination." }
         val steps = buildList {
@@ -311,7 +329,7 @@ class MapRepository(private val photonBase:String="https://photon.komoot.io", pr
         }
         val meters=number(r.getDouble("distance"),40_000_000.0)
         val seconds=number(r.getDouble("duration"),31*86400.0)
-        check(steps.isNotEmpty() && meters>0) { "That destination is too close. Choose another place." }
+        if (steps.isEmpty() || !(meters > 0)) throw MapServiceException(R.string.route_error_close, "That destination is too close. Choose another place.")
         // The public routing endpoints omit voice and banner prompts. Add them to
         // their OSRM response so Ferrostar owns instruction timing and de-duplication.
         val sourceSteps=buildList<JSONObject> {
@@ -343,7 +361,7 @@ class MapRepository(private val photonBase:String="https://photon.komoot.io", pr
                 }
             }
         }
-        check(distance(from,points.first()) < 1500 && distance(to,points.last()) < 1500) { "No nearby road access found for this location." }
+        if (!(distance(from,points.first()) < 1500 && distance(to,points.last()) < 1500)) throw MapServiceException(R.string.route_error_road, "No nearby road access found for this location.")
         val ferrostar=ferrostarParser(r,from,to)
         if(ferrostar!=null)require(ferrostar.geometry.size==points.size && ferrostar.steps.size==steps.size) {
             "The navigation route could not be matched to the map. Try again."
