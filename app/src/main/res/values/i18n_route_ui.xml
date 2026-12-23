@@ -15,8 +15,6 @@
     <string name="route_checking_position">Checking your position for a new route</string>
     <string name="route_end">End</string>
     <string name="route_end_description">End navigation</string>
-    <string name="route_arrival">%1$s arrival</string>
-    <string name="route_remaining">%1$s remaining</string>
     <string name="route_title">Your route</string>
     <string name="route_retry">Try route again</string>
     <string name="route_gps">Enable GPS for directions</string>

@@ -68,6 +68,20 @@ The completed review accounted for **31 coverage units** across five hunting wav
 
 Two baseline coverage gaps remain explicit: the original CI cache defaults/ref scoping and the complete packaged/runtime class inventory reachable by the car decoder. The release now disables signing-job caches and the car component. Neither change retroactively proves the baseline safe or exploited. Full traces stay in the local audit report; this public note records the fixes and limits.
 
+## Source review for 2.9.0
+
+A source review in December 2026 covered the manifest, updater, link import, WebView, tile, image and model parsers, logging and stored data. It found no serious hole. It led to these changes:
+
+| Boundary | Concern | Change |
+| --- | --- | --- |
+| Spoken directions → device log | Release builds logged instruction text, including street names. | Log lines hold clip ids and errors only, and are written only in debug builds. |
+| Guidance errors → device log | Full exceptions could include route data. | Only the error type is logged. |
+| Google place photos → stored web data | The hidden page left cookies and site storage behind. | Both are cleared when the place sheet closes and when the Google setting is turned off. |
+| Links and system settings → other apps | Opening some of them with no matching app could crash Waypoint. | They use a shared guarded helper that shows a message instead. |
+| Stored places → app state | One damaged entry hid every saved place, and the next save then erased them. | Entries are read one by one and only the damaged one is skipped. |
+
+This was a reading of the source, not an attack test, and it did not cover the native map, 3D or navigation libraries.
+
 ## Changes in the earlier 0.2.1 release
 
 | Boundary | Source concern | Remediation |
@@ -84,7 +98,7 @@ Disabling the Android Auto component contained the reviewed 0.2.1 paths at that 
 
 ## Controls already present
 
-- HTTPS-only app network policy; no WebView/native JavaScript bridge.
+- HTTPS-only app network policy. One hidden WebView exists, only for the optional Google place photos; its script bridge accepts a photo list for one opened place, and it is destroyed after use.
 - Private saved-place storage, with backup and device transfer disabled.
 - A non-exported update FileProvider restricted to its update cache.
 - Updates restricted to this repository's stable releases and GitHub download hosts.

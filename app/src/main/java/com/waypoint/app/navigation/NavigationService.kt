@@ -16,16 +16,17 @@ class NavigationService : Service() {
     override fun onCreate() {
         super.onCreate()
         serviceSessionId=controller.navigationSessionId
-        getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel("navigation","Active navigation",NotificationManager.IMPORTANCE_LOW))
-        startForeground(10,notification("Navigation is starting"))
+        getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel("navigation",appText(R.string.alert_navigation),NotificationManager.IMPORTANCE_LOW))
+        startForeground(10,notification(appText(R.string.alert_navigation_starting)))
         scope.launch {
-            controller.state.map { s ->
+            // Instructions are text; every other status is a string resource.
+            controller.state.map<NavState,Any?> { s ->
                 if(!s.navigating)null else if(!s.gpsReady)s.gpsStatus
-                else if(s.routing)"Rerouting from your current position"
-                else if(s.offRoute)"Off route · finding a new route"
+                else if(s.routing)R.string.route_updating
+                else if(s.offRoute)R.string.alert_off_route
                 else routeGuidance(s.route,s.progress).instruction
             }.distinctUntilChanged().collect { text ->
-                if(text!=null)getSystemService(NotificationManager::class.java).notify(10,notification(text))
+                if(text!=null)getSystemService(NotificationManager::class.java).notify(10,notification(if(text is Int)appText(text) else text.toString()))
             }
         }
     }
@@ -37,10 +38,10 @@ class NavigationService : Service() {
             .putExtra("navigation_session",token)
         val stop=PendingIntent.getService(this,1,stopIntent,PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return NotificationCompat.Builder(this,"navigation").setSmallIcon(R.drawable.ic_navigation)
-            .setContentTitle("Waypoint · ${controller.state.value.selected?.name ?: "Navigation"}")
+            .setContentTitle("Waypoint · ${controller.state.value.selected?.name ?: appText(R.string.alert_navigation_title)}")
             .setContentText(text).setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .setCategory(NotificationCompat.CATEGORY_NAVIGATION).addAction(0,"End navigation",stop).build()
+            .setCategory(NotificationCompat.CATEGORY_NAVIGATION).addAction(0,appText(R.string.route_end_description),stop).build()
     }
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if(intent?.action!="STOP")serviceSessionId=controller.navigationSessionId

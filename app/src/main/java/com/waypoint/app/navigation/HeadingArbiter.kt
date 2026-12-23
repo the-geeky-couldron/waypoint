@@ -27,7 +27,7 @@ fun bearingBetween(a: Coordinate, b: Coordinate): Float {
     val x = kotlin.math.cos(p1) * kotlin.math.sin(p2) - kotlin.math.sin(p1) * kotlin.math.cos(p2) * kotlin.math.cos(dl)
     return ((Math.toDegrees(atan2(y, x)).toFloat() % 360f) + 360f) % 360f
 }
-data class HeadingReading(val degrees:Float,val reliable:Boolean,val source:HeadingSource,val status:String)
+data class HeadingReading(val degrees:Float,val reliable:Boolean,val source:HeadingSource,val status:Int)
 
 /** Rejects stationary GPS bearings, noisy speed, and stale measurements; avoids threshold chatter. */
 class HeadingArbiter {
@@ -39,7 +39,7 @@ class HeadingArbiter {
     private var route:Float?=null
     private var routeAt=Long.MIN_VALUE
     private var last=0f
-    fun compass(degrees:Float,reliable:Boolean,status:String,now:Long):HeadingReading {
+    fun compass(degrees:Float,reliable:Boolean,status:Int,now:Long):HeadingReading {
         compass=HeadingReading(degrees,reliable && degrees.isFinite(),HeadingSource.COMPASS,status);compassAt=now
         return current(now)
     }
@@ -63,16 +63,16 @@ class HeadingArbiter {
     fun clearRoute(){route=null;routeAt=Long.MIN_VALUE}
     fun current(now:Long):HeadingReading {
         if(courseActive && course!=null && now-courseAt in 0..2500) {
-            last=course!!;return HeadingReading(last,true,HeadingSource.COURSE,"GPS course · direction of travel")
+            last=course!!;return HeadingReading(last,true,HeadingSource.COURSE,R.string.heading_course)
         }
         if(route!=null && now-routeAt in 0..2500) {
-            last=route!!;return HeadingReading(last,true,HeadingSource.ROUTE,"Route direction · along the road")
+            last=route!!;return HeadingReading(last,true,HeadingSource.ROUTE,R.string.heading_route)
         }
         val c=compass
         if(c!=null && now-compassAt in 0..2000 && c.reliable) {
             last=c.degrees;return c
         }
-        return HeadingReading(last,false,HeadingSource.NONE,if(c!=null && now-compassAt in 0..2000)c.status else "Heading unavailable · waiting for sensors")
+        return HeadingReading(last,false,HeadingSource.NONE,if(c!=null && now-compassAt in 0..2000)c.status else R.string.heading_none)
     }
     fun reset(){route=null;routeAt=Long.MIN_VALUE;compass=null;course=null;compassAt=Long.MIN_VALUE;courseAt=Long.MIN_VALUE;courseActive=false}
 }

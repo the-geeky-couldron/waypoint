@@ -31,8 +31,8 @@ class UpdateAlerts(private val context:Context) {
     fun scheduled():Boolean=scheduler.getPendingJob(JOB_ID)!=null
 
     fun schedule() {
-        notifications.createNotificationChannel(NotificationChannel(CHANNEL,"App updates",NotificationManager.IMPORTANCE_LOW).apply {
-            description="New Waypoint releases. Downloads and installation are always your choice."
+        notifications.createNotificationChannel(NotificationChannel(CHANNEL,context.appText(R.string.update_title),NotificationManager.IMPORTANCE_LOW).apply {
+            description=context.appText(R.string.alert_updates_help)
         })
         if(!scheduled())runCatching {
             scheduler.schedule(JobInfo.Builder(JOB_ID,ComponentName(context,UpdateCheckJob::class.java))
@@ -54,8 +54,8 @@ class UpdateAlerts(private val context:Context) {
         return try {
             notifications.notify(NOTIFICATION_ID,NotificationCompat.Builder(context,CHANNEL)
                 .setSmallIcon(R.drawable.ic_navigation)
-                .setContentTitle("Waypoint ${release.version} is available")
-                .setContentText("See what's new and choose when to update.")
+                .setContentTitle(context.appText(R.string.alert_update_title,release.version))
+                .setContentText(context.appText(R.string.alert_update_text))
                 .setCategory(NotificationCompat.CATEGORY_STATUS).setContentIntent(open)
                 .setAutoCancel(true).setOnlyAlertOnce(true).build())
             preferences.edit().putInt("lastNotifiedVersion",release.versionCode).apply()

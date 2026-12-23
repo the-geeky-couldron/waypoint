@@ -14,6 +14,9 @@ import kotlin.random.Random
 
 private const val TAG = "WorldClips"
 
+/** Clip ids and errors only: spoken directions name the streets around the user. */
+private inline fun debugLog(message: () -> String) { if (BuildConfig.DEBUG) Log.d(TAG, message()) }
+
 /**
  * Pre-rendered Trevor clips for Los Santos navigation. Each instruction is spoken as
  * `distance clip + manoeuvre clip`, chained without a gap; street names are intentionally not voiced.
@@ -155,7 +158,7 @@ internal class AssetClipVoice(context: Context) : WorldClipPlayer {
     override fun play(world: World, text: String, triggerMeters: Double?, volumePercent: Int, onFailure: () -> Unit): Boolean {
         if (world != World.LOS_SANTOS) return false
         val available = clips(world)
-        if (available.isEmpty()) { Log.d(TAG, "${world.name} no-clips fallback: $text"); return false }
+        if (available.isEmpty()) { debugLog { "${world.name} has no clips" }; return false }
         val imperial = app.getSharedPreferences("waypoint", 0).getBoolean("imperial", false)
         val now = android.os.SystemClock.elapsedRealtime()
         // Catchphrases are a treat, not a habit: only with time to spare (or on a reroute/arrival), at most once
@@ -163,15 +166,15 @@ internal class AssetClipVoice(context: Context) : WorldClipPlayer {
         val roomForCatch = (triggerMeters ?: 0.0) >= 150.0 || text.contains("arriv", true) || text.contains("recalc", true)
         val allowCatch = roomForCatch && now - lastCatchAt > 45_000L && Random.nextInt(4) == 0
         val plan = ClipPlan.plan(text, available = available.keys, triggerMeters = triggerMeters, imperial = imperial, allowCatch = allowCatch)
-        if (plan == null) { Log.d(TAG, "${world.name} unparsed fallback: $text"); return false }
+        if (plan == null) { debugLog { "${world.name} instruction has no clip plan" }; return false }
         // The app now speaks arrival itself and Ferrostar may too; say it once.
         if (plan.first().startsWith("evt_arrive")) {
-            if (now - lastArriveAt < 15_000L) { Log.d(TAG, "${world.name} duplicate arrival skipped"); return true }
+            if (now - lastArriveAt < 15_000L) { debugLog { "${world.name} duplicate arrival skipped" }; return true }
             lastArriveAt = now
         }
         if (plan.any { it.startsWith("catch_") }) lastCatchAt = now
         val resolved = plan.map { pick(world, it, available) }
-        Log.d(TAG, "${world.name} play $resolved <- $text (trigger=${triggerMeters?.toInt()})")
+        debugLog { "${world.name} play $resolved" }
         val mine = ++token
         worker.execute { start(world, resolved, mine, volumePercent.coerceIn(VOICE_VOLUME_MIN_PERCENT, VOICE_VOLUME_MAX_PERCENT), onFailure) }
         return true
@@ -192,21 +195,21 @@ internal class AssetClipVoice(context: Context) : WorldClipPlayer {
                 val volume = clipVolumeGain(volumePercent)
                 mp.setVolume(volume, volume)
                 prepared += mp
-            } else { Log.d(TAG, "${world.name} could not prepare $id"); runCatching { mp.release() } }
+            } else { debugLog { "${world.name} could not prepare $id" }; runCatching { mp.release() } }
         }
-        if (prepared.isEmpty()) { Log.d(TAG, "${world.name} nothing prepared for $ids"); main.post { if (mine == token) onFailure() }; return }
+        if (prepared.isEmpty()) { debugLog { "${world.name} nothing prepared for $ids" }; main.post { if (mine == token) onFailure() }; return }
         for (i in 0 until prepared.size - 1) prepared[i].setNextMediaPlayer(prepared[i + 1])
         prepared.forEachIndexed { i, mp ->
             mp.setOnCompletionListener {
-                Log.d(TAG, "${world.name} finished ${ids[i]}")
+                debugLog { "${world.name} finished ${ids[i]}" }
                 runCatching { it.release() }
                 if (i == prepared.size - 1) main.post { if (mine == token) finish() }
             }
-            mp.setOnErrorListener { p, what, extra -> Log.d(TAG, "${world.name} error on ${ids[i]}: $what/$extra"); runCatching { p.release() }; if (i == prepared.size - 1) main.post { finish() }; true }
+            mp.setOnErrorListener { p, what, extra -> debugLog { "${world.name} error on ${ids[i]}: $what/$extra" }; runCatching { p.release() }; if (i == prepared.size - 1) main.post { finish() }; true }
         }
         main.post {
             if (mine != token) {
-                Log.d(TAG, "${world.name} superseded before start: ${ids.first()}")
+                debugLog { "${world.name} superseded before start: ${ids.first()}" }
                 prepared.forEach { runCatching { it.release() } }
                 return@post
             }
@@ -215,8 +218,8 @@ internal class AssetClipVoice(context: Context) : WorldClipPlayer {
             focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
                 .setAudioAttributes(attrs).setOnAudioFocusChangeListener { }.build()
             val granted = focus?.let { audio.requestAudioFocus(it) }
-            Log.d(TAG, "${world.name} starting ${ids.first()} (${prepared.first().duration} ms) focus=$granted volume=${audio.getStreamVolume(AudioManager.STREAM_MUSIC)}")
-            runCatching { prepared.first().start() }.onFailure { Log.d(TAG, "start failed: $it"); releasePlayers(); finish(); onFailure() }
+            debugLog { "${world.name} starting ${ids.first()} (${prepared.first().duration} ms) focus=$granted volume=${audio.getStreamVolume(AudioManager.STREAM_MUSIC)}" }
+            runCatching { prepared.first().start() }.onFailure { debugLog { "start failed: $it" }; releasePlayers(); finish(); onFailure() }
         }
     }
 
@@ -241,7 +244,7 @@ internal class AssetClipVoice(context: Context) : WorldClipPlayer {
         // Judge at run time, not call time: Ferrostar's stop is queued just before the arrival line is requested, so it
         // runs after that request and must not cancel it.
         main.post {
-            if (android.os.SystemClock.elapsedRealtime() - lastArriveAt < 8_000L) { Log.d(TAG, "stop ignored, arrival line is playing"); return@post }
+            if (android.os.SystemClock.elapsedRealtime() - lastArriveAt < 8_000L) { debugLog { "stop ignored, arrival line is playing" }; return@post }
             stopNow()
         }
     }

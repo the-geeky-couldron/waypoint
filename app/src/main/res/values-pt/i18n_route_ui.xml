@@ -15,8 +15,6 @@
     <string name="route_checking_position">Verificando sua posição para uma nova rota</string>
     <string name="route_end">Encerrar</string>
     <string name="route_end_description">Encerrar navegação</string>
-    <string name="route_arrival">Chegada às %1$s</string>
-    <string name="route_remaining">Faltam %1$s</string>
     <string name="route_title">Sua rota</string>
     <string name="route_retry">Tentar a rota de novo</string>
     <string name="route_gps">Ative o GPS para receber instruções</string>

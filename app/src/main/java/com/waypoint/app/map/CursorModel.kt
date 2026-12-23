@@ -100,6 +100,7 @@ internal fun CursorModelSettings(state: NavState, controller: NavigationControll
     var turn by remember(preview) { mutableIntStateOf(preview?.let(controller::cursorTurn) ?: 0) }
     var ready by remember(preview,turn) { mutableStateOf(false) }
     var error by remember(preview,turn) { mutableStateOf<String?>(null) }
+    val unusable=stringResource(R.string.cursor_error_model)
     var importing by remember { mutableStateOf(false) }
     var importError by remember { mutableStateOf<Int?>(null) }
     // File managers disagree on the type of a GLB file, so offer everything and check the content.
@@ -147,7 +148,7 @@ internal fun CursorModelSettings(state: NavState, controller: NavigationControll
                         val unreadable=stringResource(R.string.cursor_error_type)
                         CursorPicture(model,turn,frame,onReady={ready=true},onError={error=unreadable;ready=false})
                     } else CursorModelView(model,frame,tilt=42f,azimuth=CURSOR_MODEL_SETTINGS_PREVIEW_AZIMUTH,turn=turn,
-                        onReady={ready=true},onError={error=it;ready=false})
+                        onReady={ready=true},onError={error=unusable;ready=false})
                 }
             }
         }

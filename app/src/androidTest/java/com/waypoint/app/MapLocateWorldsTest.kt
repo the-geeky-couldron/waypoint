@@ -53,7 +53,7 @@ class MapLocateWorldsTest {
                 val field=NavigationController::class.java.getDeclaredField("_state").apply{isAccessible=true}
                 @Suppress("UNCHECKED_CAST")
                 stateFlow=field.get(controller) as MutableStateFlow<NavState>
-                stateFlow.value=NavState(world=World.LOS_SANTOS,fix=start,gpsReady=true,accuracy=5f,gpsStatus="GPS connected")
+                stateFlow.value=NavState(world=World.LOS_SANTOS,fix=start,gpsReady=true,accuracy=5f,gpsStatus = R.string.gps_connected)
                 val mapView=findMapView(activity.window.decorView)
                 assertNotNull("MapView is missing",mapView)
                 mapView!!.getMapAsync { map=it }

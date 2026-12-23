@@ -14,7 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
@@ -53,8 +53,8 @@ fun ReleaseNotesContent(notes: String, modifier: Modifier = Modifier) {
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun WhatsNewDialog(notes: String, onDismiss: () -> Unit) {
-    val uri = LocalUriHandler.current
-    fun open(url: String) { runCatching { uri.openUri(url) } }
+    val context = LocalContext.current
+    fun open(url: String) { context.openWebPage(url) }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Panel,

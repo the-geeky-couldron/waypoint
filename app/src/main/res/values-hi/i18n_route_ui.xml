@@ -15,8 +15,6 @@
     <string name="route_checking_position">नए रास्ते के लिए आपकी जगह जाँची जा रही है</string>
     <string name="route_end">समाप्त</string>
     <string name="route_end_description">नेविगेशन समाप्त करें</string>
-    <string name="route_arrival">%1$s बजे पहुँचेंगे</string>
-    <string name="route_remaining">%1$s बाकी</string>
     <string name="route_title">आपका रास्ता</string>
     <string name="route_retry">रास्ता फिर से खोजें</string>
     <string name="route_gps">दिशा-निर्देशों के लिए GPS चालू करें</string>

@@ -17,12 +17,12 @@ class QuestRepository(val database: QuestDatabase, private val time: QuestTimeSo
     val dao = database.quests()
 
     suspend fun save(draft: QuestRecord): QuestRecord = database.withTransaction {
-        val title = validQuestTitle(draft.title) ?: error("Give your quest a title of up to 160 characters.")
-        require(draft.notes.length <= 4000) { "Keep notes under 4,000 characters." }
-        require(draft.characterName.length <= 60) { "Keep the character name under 60 characters." }
-        require(draft.focusMinutes in 1..180) { "Choose a timer from 1 to 180 minutes." }
-        require(draft.latitude == null && draft.longitude == null || draft.place() != null) { "Choose a valid place for this quest." }
-        require(draft.imageName == null || QuestImages.isImageName(draft.imageName)) { "Choose the photo again." }
+        val title = validQuestTitle(draft.title) ?: throw QuestProblem(R.string.quest_title_error)
+        questCheck(draft.notes.length <= 4000, R.string.quest_error_notes)
+        questCheck(draft.characterName.length <= 60, R.string.quest_error_name)
+        questCheck(draft.focusMinutes in 1..180, R.string.quest_timer_error)
+        questCheck(draft.latitude == null && draft.longitude == null || draft.place() != null, R.string.quest_error_place)
+        questCheck(draft.imageName == null || QuestImages.isImageName(draft.imageName), R.string.quest_error_photo)
         val existing = dao.quest(draft.id)
         val saved = draft.copy(title = title, notes = draft.notes.trim(), characterName = draft.characterName.trim(),
             completedAt = existing?.completedAt, focusQualified = existing?.focusQualified ?: false,
@@ -59,11 +59,11 @@ class QuestRepository(val database: QuestDatabase, private val time: QuestTimeSo
     }
 
     suspend fun startFocus(id: String, alerts: Boolean): FocusRecord = database.withTransaction {
-        val quest = dao.quest(id) ?: error("This quest is no longer available.")
-        check(quest.completedAt == null) { "Reopen this quest to start a timer." }
+        val quest = dao.quest(id) ?: throw QuestProblem(R.string.quest_error_gone)
+        questCheck(quest.completedAt == null, R.string.quest_error_reopen)
         reconcileFocusInTransaction()
         val previous = dao.focus()
-        check(previous == null || previous.status !in listOf("RUNNING", "PAUSED")) { "Finish your current focus session before starting another." }
+        questCheck(previous == null || previous.status !in listOf("RUNNING", "PAUSED"), R.string.quest_error_focus_busy)
         val now = time.now()
         val duration = quest.focusMinutes * 60_000L
         FocusRecord(questId = id, durationMs = duration, remainingMs = duration, startedElapsedMs = now.elapsed,
@@ -126,3 +126,8 @@ class QuestRepository(val database: QuestDatabase, private val time: QuestTimeSo
         dao.saveProfile(change(dao.profile() ?: QuestProfile()))
     }
 }
+
+/** A quest change that cannot be made, with the reason to show. */
+internal class QuestProblem(override val textId: Int) : IllegalStateException("Quest change refused"), UserFacing
+
+private fun questCheck(valid: Boolean, @androidx.annotation.StringRes problem: Int) { if (!valid) throw QuestProblem(problem) }

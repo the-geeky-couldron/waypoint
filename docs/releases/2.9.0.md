@@ -29,9 +29,17 @@ This update fixes routing on Android 8 and 9, lets you use your own picture or 3
 
 - **Directions size:** Choose Standard, Large or Extra large for the turn panel Waypoint draws on the car map, from your phone or the car's map settings. The car's own turn card keeps the size set by the car.
 
+## Easier to use
+
+- **Back asks first:** Pressing Back during navigation asks before ending your trip. The End button still stops it straight away.
+- **Tidier Settings:** Options are grouped under clear headings, and you can tap anywhere on a row to switch it. Back from Offline maps or Feedback returns to Settings.
+- **Undo:** Removed a saved place by mistake? Tap **Undo** to put it back.
+- **Fixes:** Nearby-place pins open the right place, offline search suggestions stay steady while you move, Google place photos are found more often, and one damaged saved place no longer hides the rest.
+- **More private:** Spoken directions are no longer written to the phone's log, and web data from optional Google place photos is cleared after use.
+
 ## Six more languages
 
-- Choose **Italian, Spanish, German, Portuguese (Brazil), Hindi or Chinese (Simplified)** in Settings → **Language**, alongside English and French. Turn instructions and world voices are still spoken in English, and some messages stay in English.
+- Choose **Italian, Spanish, German, Portuguese (Brazil), Hindi or Chinese (Simplified)** in Settings → **Language**, alongside English and French. Turn instructions and world voices are still spoken in English, and a few messages stay in English.
 - These translations are new. If something reads wrong in your language, please [open an issue](https://github.com/the-geeky-couldron/waypoint/issues).
 
 ## Credits

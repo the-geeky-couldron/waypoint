@@ -16,7 +16,7 @@ fun headingDelta(from:Float,to:Float):Float = ((to-from+540f)%360f)-180f
 fun smoothHeading(from:Float,to:Float,weight:Float=0.22f):Float = (from+headingDelta(from,to)*weight+360f)%360f
 
 /** Android's rotation vector fuses gyroscope, accelerometer and magnetic north. */
-class HeadingSensor(context:Context,private val onHeading:(Float,Boolean,String)->Unit):SensorEventListener {
+class HeadingSensor(context:Context,private val onHeading:(Float,Boolean,Int)->Unit):SensorEventListener {
     private val manager=context.getSystemService(SensorManager::class.java)
     private val rotation=manager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
         ?: manager.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR)
@@ -35,11 +35,11 @@ class HeadingSensor(context:Context,private val onHeading:(Float,Boolean,String)
     private var declinationFix:Coordinate?=null
     var displayRotation:Int=Surface.ROTATION_0
         set(value){if(field!=value){field=value;smoothed=null}}
-    val description:String get()=when {
-        rotation?.type==Sensor.TYPE_ROTATION_VECTOR->"Gyroscope + accelerometer + compass"
-        rotation!=null->"Accelerometer + compass"
-        accelerometer!=null && magnetometer!=null->"Accelerometer + compass"
-        else->"Compass unavailable · GPS course only"
+    val description:Int get()=when {
+        rotation?.type==Sensor.TYPE_ROTATION_VECTOR->R.string.sensors_gyroscope
+        rotation!=null->R.string.sensors_accelerometer
+        accelerometer!=null && magnetometer!=null->R.string.sensors_accelerometer
+        else->R.string.heading_gps_only
     }
     fun updateLocation(location:Location) {
         val fix=Coordinate(location.latitude,location.longitude)
@@ -60,7 +60,7 @@ class HeadingSensor(context:Context,private val onHeading:(Float,Boolean,String)
             if(!a || !m)manager.unregisterListener(this)
             a && m
         } else false
-        if(!running)onHeading(0f,false,"Compass unavailable · GPS course only")
+        if(!running)onHeading(0f,false,R.string.heading_gps_only)
     }
     fun stop() { manager.unregisterListener(this);running=false;gravity=null;magnetic=null }
     override fun onAccuracyChanged(sensor:Sensor?,value:Int) {
@@ -92,6 +92,6 @@ class HeadingSensor(context:Context,private val onHeading:(Float,Boolean,String)
         lastEmit=now
         val reliable=projected!=null && accuracy>=SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM &&
             (headingErrorRadians==null || headingErrorRadians!!<=Math.toRadians(45.0))
-        onHeading(smoothed!!,reliable,if(reliable)if(declinationFix==null)"Compass · magnetic north" else "Compass · true north" else "Compass needs calibration · move away from magnets")
+        onHeading(smoothed!!,reliable,if(reliable)if(declinationFix==null)R.string.heading_magnetic else R.string.heading_true else R.string.heading_calibrate)
     }
 }

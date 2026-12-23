@@ -41,19 +41,20 @@ class AndroidAutoSettingsUiTest {
                     if(node.isScrollable && node.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD))return true
                     return (0 until node.childCount).any { scrollNode(node.getChild(it)) }
                 }
+                val voiceRow=By.checkable(true).hasDescendant(By.text("World voice style"))
                 var voiceScrolls=0
-                while(!device.hasObject(By.desc("World voice style")) && voiceScrolls++ < 12) {
+                while(!device.hasObject(voiceRow) && voiceScrolls++ < 12) {
                     scrollNode(inst.uiAutomation.rootInActiveWindow)
                     SystemClock.sleep(400)
                     if(android.os.Build.VERSION.SDK_INT>=33)inst.uiAutomation.clearCache()
                 }
-                val gameVoice=device.wait(Until.findObject(By.desc("World voice style")),3000)
+                val gameVoice=device.wait(Until.findObject(voiceRow),3000)
                 assertNotNull("Labelled game-style voice switch in $name",gameVoice)
                 if(name=="phone-settings") {
                     val before=app.navigation.state.value.gameVoice
                     try {
                         gameVoice!!.click()
-                        assertTrue(device.wait(Until.hasObject(By.desc("World voice style").checked(!before)),3000))
+                        assertTrue(device.wait(Until.hasObject(By.checkable(true).checked(!before).hasDescendant(By.text("World voice style"))),3000))
                         assertEquals(!before,app.navigation.state.value.gameVoice)
                         assertEquals(!before,context.getSharedPreferences("waypoint",0).getBoolean("gameVoice",before))
                     } finally {

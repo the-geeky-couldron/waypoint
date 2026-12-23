@@ -48,13 +48,13 @@ internal class WaypointCarOverlay(private val context: Context) {
         canvas.drawRect(left,top,right,top+4f*scale,paint)
         paint.typeface=face(state.world.readingTypeface().bold)
         paint.textSize=maxOf(14f,16f*scale)
-        canvas.drawText(state.progress?.let { formatDistance(it.toTurn,state.imperial) } ?: "Ahead",
+        canvas.drawText(state.progress?.let { formatDistance(it.toTurn,state.imperial) } ?: context.getString(R.string.car_ahead),
             left+70f*scale,top+30f*scale,paint)
         val maneuver=state.route?.steps?.getOrNull(state.progress?.nextStep ?: 0)
         drawTurnArrow(canvas,maneuver,left+31f*scale,top+59f*scale,scale,palette.accent.toArgb())
         val cue=when {
-            !state.gpsReady -> state.gpsStatus
-            state.offRoute -> "Finding a new route"
+            !state.gpsReady -> context.getString(state.gpsStatus)
+            state.offRoute -> context.getString(R.string.car_finding_route)
             else -> routeGuidance(state.route,state.progress).instruction
         }
         cuePaint.color=palette.foreground.toArgb()

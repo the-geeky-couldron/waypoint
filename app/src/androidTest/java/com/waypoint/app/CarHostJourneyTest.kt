@@ -55,7 +55,7 @@ class CarHostJourneyTest {
                     latitude=start.lat;longitude=start.lon;accuracy=3f;time=System.currentTimeMillis();elapsedRealtimeNanos=SystemClock.elapsedRealtimeNanos()
                 })
                 state.value=state.value.copy(world=World.DIVISION,mode=TravelMode.CAR,fix=start,accuracy=3f,gpsReady=true,
-                    city="London · simulation",gpsStatus="Simulated drive",selected=Place("host-journey","Buckingham Palace","London · simulation",end),
+                    city="London · simulation",gpsStatus = R.string.gps_simulated,selected=Place("host-journey","Buckingham Palace","London · simulation",end),
                     route=route,progress=null,navigating=false,routing=false,routeError=null,voice=false)
                 controller.enableAutoDrive()
             }

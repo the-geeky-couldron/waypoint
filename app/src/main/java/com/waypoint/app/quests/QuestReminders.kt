@@ -20,8 +20,8 @@ class QuestReminders(private val context: Context, private val repository: Quest
     private var scheduled = emptySet<String>()
     init {
         notifications.createNotificationChannels(listOf(
-            NotificationChannel("quest_reminders", "Quest reminders", NotificationManager.IMPORTANCE_DEFAULT),
-            NotificationChannel("focus_alerts", "Focus alerts", NotificationManager.IMPORTANCE_DEFAULT)
+            NotificationChannel("quest_reminders", context.appText(R.string.alert_quest_reminders), NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel("focus_alerts", context.appText(R.string.alert_focus), NotificationManager.IMPORTANCE_DEFAULT)
         ))
     }
     fun canNotify() = NotificationManagerCompat.from(context).areNotificationsEnabled() &&
@@ -76,16 +76,16 @@ class QuestReminders(private val context: Context, private val repository: Quest
             .setContentTitle(quest.title).setContentText(text).setContentIntent(open(quest.id))
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setAutoCancel(true).setSilent(quiet).setOnlyAlertOnce(true)
-            .addAction(0, "Open quest", open(quest.id))
-            .addAction(0, "Complete", action(quest, "COMPLETE"))
-            .addAction(0, "Snooze 10 min", action(quest, "SNOOZE")).build()
+            .addAction(0, context.appText(R.string.alert_quest_open), open(quest.id))
+            .addAction(0, context.appText(R.string.alert_quest_complete), action(quest, "COMPLETE"))
+            .addAction(0, context.appText(R.string.alert_quest_snooze), action(quest, "SNOOZE")).build()
     }
     suspend fun showReminder(quest: QuestRecord) = notificationGate.withLock {
         if (!canNotify()) return@withLock
         val current = repository.dao.quest(quest.id)?.takeIf {
             it.revision == quest.revision && it.completedAt == null && it.reminderAt == null
         } ?: return@withLock
-        try { notifications.notify("quest:${current.id}", 31, notification(current, "quest_reminders", "A little reminder for your quest.")) } catch (_: SecurityException) { }
+        try { notifications.notify("quest:${current.id}", 31, notification(current, "quest_reminders", context.appText(R.string.alert_quest_reminder))) } catch (_: SecurityException) { }
     }
     suspend fun showFocus(focus: FocusRecord) = notificationGate.withLock {
         if (!focus.alerts || !canNotify()) return@withLock
@@ -94,7 +94,7 @@ class QuestReminders(private val context: Context, private val repository: Quest
                 it.status == focus.status && it.status in setOf("FINISHED", "NEEDS_CONFIRMATION")
         } ?: return@withLock
         val quest = repository.dao.quest(currentFocus.questId)?.takeIf { it.completedAt == null } ?: return@withLock
-        try { notifications.notify("focus:${quest.id}", 32, notification(quest, "focus_alerts", "Your focus time is finished. Ready to complete this quest?")) } catch (_: SecurityException) { }
+        try { notifications.notify("focus:${quest.id}", 32, notification(quest, "focus_alerts", context.appText(R.string.alert_focus_finished))) } catch (_: SecurityException) { }
     }
 }
 

@@ -101,6 +101,7 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
     val currentActive by rememberUpdatedState(active)
     val currentLabelScale by rememberUpdatedState(labelScale)
     val currentPin by rememberUpdatedState(onPin)
+    val currentNearbyPlaces by rememberUpdatedState(nearbyPlaces)
     val currentNearbyPlaceClick by rememberUpdatedState(onNearbyPlaceClick)
     val currentError by rememberUpdatedState(onMapError)
     val currentBearing by rememberUpdatedState(onBearing)
@@ -234,7 +235,7 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
     }
     Box(modifier.onGloballyPositioned { mapBoundsOnScreen=it.boundsInRoot() }) {
     AndroidView(factory={mapView.apply {
-        addOnDidFailLoadingMapListener { currentError("Map couldn't load. Check your internet connection.") }
+        addOnDidFailLoadingMapListener { currentError(context.appText(R.string.map_load_failed)) }
         getMapAsync { m ->
             map=m; m.uiSettings.apply {
                 isCompassEnabled=false; isLogoEnabled=false; isAttributionEnabled=false
@@ -258,7 +259,7 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
                 reportVisibleMapArea(m)
             }
             m.addOnMapLongClickListener { point ->
-                if(!currentState.navigating) currentPin(Place("pin:${point.latitude},${point.longitude}","Dropped pin","%.5f, %.5f".format(point.latitude,point.longitude),Coordinate(point.latitude,point.longitude)))
+                if(!currentState.navigating) currentPin(Place("pin:${point.latitude},${point.longitude}",context.appText(R.string.map_dropped_pin),coordinateText(Coordinate(point.latitude,point.longitude)),Coordinate(point.latitude,point.longitude)))
                 true
             }
             m.addOnMapClickListener { point ->
@@ -289,7 +290,7 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
                 }.minByOrNull { it.first }?.second
                 if (nearby != null && !currentState.navigating) {
                     val id = runCatching { nearby.getStringProperty("nearby_id") }.getOrNull()
-                    val selected = nearbyPlaces.firstOrNull { it.id == id }
+                    val selected = currentNearbyPlaces.firstOrNull { it.id == id }
                     if (selected != null) {
                         currentNearbyPlaceClick(selected)
                         return@addOnMapClickListener true
@@ -306,7 +307,7 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
                         else -> null
                     }
                     val kind=safeMapFeatureText(rawKind,48) ?: "place"
-                    currentPin(Place("map:${p.latitude()},${p.longitude()}",name,"Selected on map",Coordinate(p.latitude(),p.longitude()),kind))
+                    currentPin(Place("map:${p.latitude()},${p.longitude()}",name,MAP_SELECTED_ADDRESS,Coordinate(p.latitude(),p.longitude()),kind))
                     true
                 } else false
             }
