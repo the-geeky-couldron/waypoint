@@ -1,25 +1,39 @@
-# Waypoint for iOS 0.3.0
+# Waypoint for iOS 0.4.0
 
-This preview follows upstream Android 2.0.1 and expands the port to 38 worlds.
+This preview is based on Waypoint 2.9.0 for Android.
 
-- Eleven added phone HUDs, with shared typography, vector emblems and world artwork. Vehicle markers follow the selected travel mode and world's livery.
-- Bicycle routing through Valhalla, a retained travel mode, saved-place renaming and automatic camera-follow recovery after gestures during navigation.
-- Search ranking, typo matching, local saved/recent matches, a memory cache and Apple's address fallback when Photon finds no strong result.
-- Quests on every idle HUD, with local tasks, linked places, explicit completion, Undo, XP and a focus timer. Arrival never completes a task. Photos, quest alerts and the full Android reward presentation are still absent.
-- Confirmed coordinate/address imports and supported Google Maps links, bounded short-link resolution, destination sharing and a Google Maps handoff.
-- Themed speech and generated prompts in the selected units, plus guidance thresholds aligned with Android's active Ferrostar configuration.
-- What's New after an update, upstream update/feedback destinations and scrollable route content with the primary action kept visible.
+## Maps
+
+- Day and night maps, panels and place icons in every world except Machine Atlas, which stays light. **Settings → Map appearance** offers Automatic, Light and Dark.
+- Each world uses its own map textures, route line, destination marker, map key and the full set of 49 place icons.
+- Save map areas to use without a connection.
+- Explore nearby places and see them as pins on the map.
+- Use an included 3D vehicle, or import your own picture or 3D model, as the position cursor.
+- Choose the size and side of the map controls.
+
+## Navigation
+
+- Choose between several routes, or look up buses, trams and trains.
+- Spoken directions play with the ring switch off or the screen locked, and lower other audio while they speak. Worlds with recorded clips and voice effects use them.
+- The posted speed limit appears while you drive, with one spoken warning if you go over it. Limits come from OpenStreetMap and can be missing or out of date. You can turn this off in Settings.
+- Car routes try a second server if the first cannot be reached, and connection messages say what to try.
+
+## Quests and places
+
+- Quests have reminders, focus alerts, a character with a photo, frames and story chapters.
+- Open quests with a place appear on the map. Tap a pin to open its quest.
+- Removing a saved place offers Undo, and one damaged entry no longer hides the others.
+
+## Languages
+
+English, French, Italian, Spanish, German, Brazilian Portuguese, Hindi and Simplified Chinese. Directions are spoken in English.
 
 ## Install or update
 
-Requires iOS 17 or later. Download Waypoint-iOS-unsigned.ipa and import it through the same LiveContainer container, SideStore or AltStore Classic installation. Keep the existing identity/container to retain saved places and settings. Check the download against SHA256SUMS-iOS.
+Requires iOS 17 or later. Download Waypoint-iOS-unsigned.ipa and import it through the same LiveContainer container, SideStore or AltStore Classic installation. Keep the existing identity or container to retain saved places and settings. Check the download against SHA256SUMS-iOS.
 
-The app checks the upstream repository's ios-v* releases. Contribution previews on the fork are separate downloads and do not become upstream updates.
+## Not included
 
-## Validation and remaining work
+CarPlay, a share extension, Android's optional Google lookups and its holiday theme. See the [feature comparison](https://github.com/the-geeky-couldron/waypoint/blob/main/ios/PARITY.md).
 
-Core tests cover search, routing profiles, imports, heading/follow policies, speech, preferences and quest rewards/timers. Catalogue and font staging checks cover every world. The unsigned device build and local macOS layout renders do not establish physical-device behavior.
-
-Native parser/resource and simulator UI results are recorded in [iOS validation](VALIDATION.md). Controlled iPhone checks for speech, wrong-turn recovery, arrival, permission changes, locked/background use and update persistence remain required before merge. The screenshots and reported navigation result in the README come from the earlier 0.2.0 preview.
-
-See the [feature comparison](PARITY.md) for implementation status and deliberate platform differences.
+This build was tested in the iPhone simulator. Speech, wrong-turn recovery, arrival, permission changes, locked-screen use and updates still need checks on a real iPhone. See the [validation record](https://github.com/the-geeky-couldron/waypoint/blob/main/ios/VALIDATION.md).

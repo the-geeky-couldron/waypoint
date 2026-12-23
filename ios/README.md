@@ -1,20 +1,18 @@
 # Waypoint for iOS
 
-A native SwiftUI port for iPhone and iPad on iOS 17 or later. The 0.3.0 branch follows upstream Android 2.0.1 and its 38 worlds. Development and Android parity checks are ongoing. The app shares Android's MapLibre styles, map fonts, patterns and online providers, with Ferrostar 0.59.0 for guidance.
+A native SwiftUI app for iPhone and iPad on iOS 17 or later, started by a community contributor in [pull request #13](https://github.com/the-geeky-couldron/waypoint/pull/13). Preview 0.4.0 is based on Waypoint 2.9.0 for Android and its 38 worlds. The app shares Android's MapLibre styles, map fonts, patterns and online providers, with Ferrostar 0.59.0 for guidance.
 
-[Upstream issue #12](https://github.com/the-geeky-couldron/waypoint/issues/12) tracks the port and remaining work.
+It has the phone features of Waypoint 2.9.0 for Android, including offline maps, transit, nearby places, imported cursors, Quests and eight languages. Read the [feature comparison](PARITY.md) for the few differences. The [validation record](VALIDATION.md) lists completed checks and tests that still need to run.
 
-The source includes themed phone HUDs, POI layers, onboarding, search, route controls, saved places and preferences. Read the [feature comparison](PARITY.md) for partial implementations and missing Android behaviours. The [validation record](VALIDATION.md) lists completed checks and tests that still need to run.
-
-This is an experimental preview. Navigation was reported working through LiveContainer on 0.2.0, and [device screenshots](../docs/images/ios/README.md) show the Night City and Los Santos phone UI. GPS edge cases, speech and background guidance still need repeatable device checks. CarPlay, Android's APK installer and satellite counts are outside this port. The GitHub README's promotional artwork shows Android; its iOS section contains the device screenshots.
+This is an experimental preview. Navigation was reported working through LiveContainer on 0.2.0, and [device screenshots](../docs/images/ios/README.md) show the Night City and Los Santos phone UI. Speech, background guidance and GPS edge cases in 0.4.0 still need checks on a real iPhone. CarPlay, Android's APK installer and satellite counts are outside this port. The GitHub README's promotional artwork shows Android; its iOS section contains the device screenshots.
 
 ## Install through SideStore or AltStore Classic
 
 1. Set up [SideStore](https://docs.sidestore.io/docs/installation/install) or [AltStore Classic](https://faq.altstore.io/altstore-classic/your-altstore) using its official instructions. Enable Developer Mode on the device if the installer requests it.
-2. Open [upstream Releases](https://github.com/the-geeky-couldron/waypoint/releases) and look for an `ios-v*` preview containing **Waypoint-iOS-unsigned.ipa**. Before an upstream iOS release is published, [contribution previews on the fork](https://github.com/sanskarjaiswal2001/waypoint/releases) are separate downloads for testing; they have not been merged or released upstream.
+2. Open [upstream Releases](https://github.com/the-geeky-couldron/waypoint/releases) and look for an `ios-v*` preview containing **Waypoint-iOS-unsigned.ipa**. None has been published yet. Until then, the IPA is attached to each passing run of the [iOS workflow](https://github.com/the-geeky-couldron/waypoint/actions/workflows/ios.yml) for 14 days; downloading it needs a GitHub account.
 3. In SideStore or AltStore Classic, open **My Apps**, tap **+**, and choose the downloaded IPA. The installer signs it with your account and installs it.
 4. Open Waypoint, choose a world and tap **Open map**. Tap **Locate**, allow location access with **Precise Location** enabled, then search for a destination or hold the map to drop a pin.
-5. Choose Car, Motorcycle or Walk, tap **Preview route**, and review it before starting navigation.
+5. Choose Car, Motorcycle, Bicycle or Walk, tap **Preview route**, and review it before starting navigation.
 
 An existing installation opens directly into the new themed HUD. Use **Settings → Replay introduction** to see the expanded onboarding. Each world arranges Search, Worlds, Saved, Settings, Locate and map tilt differently. The introduction supports multiple favourite games and keeps those preferences on the device.
 
@@ -72,6 +70,13 @@ bash scripts/build_ios.sh
 
 The output is `ios/build/release/Waypoint-iOS-unsigned.ipa`. The packaging script verifies its arm64 architecture and iOS device Mach-O platform, strips embedded signature resources and provisioning profiles, checks ZIP integrity and writes its SHA-256 checksum. Apple credentials are not required to compile this unsigned build.
 
+The shared data can be staged and tested on any computer, without the artwork that needs macOS:
+
+```sh
+python3 scripts/prepare_ios.py --data-only
+python3 -m unittest discover -s scripts -p 'test_ios_*.py'
+```
+
 For development in Xcode:
 
 ```sh
@@ -84,7 +89,7 @@ Generated projects, staged resources, package build caches and IPAs are ignored.
 
 ## CI and releases
 
-The iOS workflow is configured to run core tests, compile a Release device build and run the native parser/UI suites on a macOS runner. Branch builds upload the IPA as a workflow artifact. An `ios-v*` tag publishes an iOS prerelease after the build job passes. This tag prefix keeps iOS releases separate from the Android stable update channel. Check the actual run status before treating CI as validation; the workflow file alone is not a test result.
+The iOS workflow has two parallel macOS jobs. One runs the core and staging tests, then builds and checks the unsigned device IPA. The other runs the native and UI tests in the iPhone simulator, including a made-up trip. Branch builds upload the IPA as a workflow artifact. An `ios-v*` tag publishes an iOS prerelease after both jobs pass. This tag prefix keeps iOS releases separate from the Android stable update channel. Check the actual run status before treating CI as validation; the workflow file alone is not a test result.
 
 Before tagging, update `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `ios/project.yml` and review `ios/RELEASE_NOTES.md`. Commit the resolved Swift package file when dependencies change; the build stages it into the generated project before resolving packages.
 
@@ -92,17 +97,22 @@ Before tagging, update `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `ios
 
 - Map tiles and labels: OpenFreeMap / OpenStreetMap; terrain: Mapzen.
 - Place search: Photon, with Apple's address geocoder as fallback. The query and optional nearby position go to the selected provider. Saved/recent matches and the bounded cache stay on the device.
-- Car routes: OSRM. Motorcycle, Bicycle and Walk: Valhalla using distinct costing profiles.
+- Car routes: OSRM, with Valhalla if OSRM cannot be reached. Motorcycle, Bicycle and Walk: Valhalla using distinct costing profiles.
+- Speed limits: Overpass / OpenStreetMap. While driving with guidance and **Speed limit warning** on, the current position is sent now and then.
+- Nearby places and pins: open place files on GitHub. Saved map areas: OpenFreeMap. Optional place photos, off until you turn them on: Wikimedia Commons, which receives each place's position.
+- Bus and transit: Transitous, which receives your position and the destination when you plan a trip.
+- Satellite imagery in some worlds: Esri, which is asked for the area on screen.
+- Route, search and speed limit requests are not cached on disk and keep no cookies.
 - Guidance: Ferrostar on-device, with iOS text-to-speech and Core Location.
 - Saved places, recent destinations and selected world: local app preferences. No account or analytics service.
 - City label: Core Location reverse geocoding. Release checks and feedback: the upstream GitHub repository, without location data. Update links are restricted to its `ios-v*` releases.
 
-Quests stores its task/focus/reward data in private app storage. Completion is explicit and supports Undo; arrival never completes a task. The current iOS flow omits photos, quest notifications and some Android reward presentation. See [Quests on iOS](QUESTS.md) and the [feature comparison](PARITY.md).
+Quests stores its task/focus/reward data in private app storage. Completion is explicit and supports Undo; arrival never completes a task. Reminders are kept and delivered by the phone. See [Quests on iOS](QUESTS.md) and the [feature comparison](PARITY.md).
 
 Paste a supported Google Maps link, coordinates or address to propose a destination. Short links are resolved only after confirmation and only through allowed HTTPS Google Maps hosts. Share destination and Open in Google Maps send the selected destination when tapped. The destination card keeps Preview route or Start navigation visible while longer content scrolls.
 
-Location is requested only after **Locate** or an explicit route preview. Background location is enabled only while navigating. Ending a trip releases background location and the screen-awake state. The map can be browsed without granting location. Search needs no GPS fix, while route preview and navigation require a recent position with adequate accuracy. Online providers can be unavailable or rate-limited. There is no offline routing, live traffic or lane guidance.
+Location is requested only after **Locate** or an explicit route preview. Background location is enabled only while navigating. Ending a trip releases background location and the screen-awake state. The map can be browsed without granting location. Search needs no GPS fix, while route preview and navigation require a recent position with adequate accuracy. Online providers can be unavailable or rate-limited. Saved areas keep map streets and place names, not routes. There is no offline routing, live traffic or lane guidance.
 
 Core tests cover provider selection, coordinate order, malformed responses, bounded geometry, upcoming-turn prompts, font transport, GPS recovery, destination imports and release selection. A compiled IPA does not establish real-road safety or installation compatibility. Before expanding the release beyond a preview, validate on a physical device: the themed layouts and map gestures, installation and refresh, permission denial/revocation, reduced accuracy, background/locked-screen voice, arrival, wrong-turn rerouting, lost connectivity, and saved-place persistence across updates.
 
-Code is MIT licensed. Bundled font and style notices are staged into the app's **Settings → Licences and map attribution** screen. See the repository's [font notices](../docs/licenses/) and [privacy guide](../docs/guide.md#location-and-privacy).
+The code is licensed under [GPL-3.0](../LICENSE), like the rest of Waypoint. Bundled font and style notices are staged into the app's **Settings → Licences and map attribution** screen. See the repository's [font notices](../docs/licenses/) and [privacy guide](../docs/guide.md#location-and-privacy).
