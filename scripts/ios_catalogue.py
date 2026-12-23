@@ -255,6 +255,21 @@ def number(value):
     return float(value.rstrip("f"))
 
 
+def voice_effects(root):
+    """The effect preset of every world, with the values each preset leaves at their defaults."""
+    source = kotlin(root, "VoiceFx.kt")
+    fields = r'(\w+)(?:: \w+)? = ([0-9.]+)f?'
+    defaults = dict(re.findall(r'val ' + fields, source.split("data class VoiceFxPreset(", 1)[1].split("\n)", 1)[0]))
+    effects = {}
+    for names, values in re.findall(r'((?:World\.\w+,?\s*)+)->\s*VoiceFxPreset\(([^)]*)\)', source):
+        chosen = dict(re.findall(fields, values))
+        if not chosen or set(chosen) - set(defaults): raise ValueError("Review the voice effects of " + names)
+        for name in re.findall(r'World\.(\w+)', names):
+            effects[name] = {key: number(chosen.get(key, value)) for key, value in defaults.items()}
+            for key in ("bitDepth", "holdSamples", "echoMs"): effects[name][key] = int(effects[name][key])
+    return effects
+
+
 def treatments(root, worlds):
     """Map framing, route line, vehicle and voice for each world."""
     cartography = kotlin(root, "Cartography.kt")
@@ -280,12 +295,14 @@ def treatments(root, worlds):
         lines = re.findall(r'"([^"]*)"', body)
         if name not in voices or len(lines) != 6: raise ValueError("Review voice lines for " + name)
         for index, key in enumerate(("openings", "cues", "arrivals")): voices[name][key] += lines[index * 2:index * 2 + 2]
+    effects = voice_effects(root)
     for world in worlds:
         name = world["enum"]
-        for label, values in (("map", art), ("vehicle", livery), ("voice", voices)):
+        for label, values in (("map", art), ("vehicle", livery), ("voice", voices), ("voice effect", effects)):
             if name not in values: raise ValueError(f"Missing {label} treatment for {name}")
         if any(len(voices[name][key]) != 3 for key in ("openings", "cues", "arrivals")):
             raise ValueError("Missing voice lines for " + name)
+        voices[name]["effect"] = effects[name]
         world.update(mapArt=art[name], vehicle=livery[name], voice=voices[name], routeDash=dashes[grammar.get(name, "SOLID")])
 
 

@@ -24,6 +24,7 @@ class CatalogueTests(unittest.TestCase):
     def test_every_world_has_a_map_vehicle_and_three_of_each_voice_line(self):
         for world in self.worlds:
             for key in ("openings", "cues", "arrivals"): self.assertEqual(3, len(set(world["voice"][key])), world["id"])
+            self.assertEqual(14, len(world["voice"]["effect"]), world["id"])
             self.assertRegex(world["voice"]["locale"], r"^[a-z]{2}-[A-Z]{2}$")
             self.assertTrue(0.5 <= world["voice"]["pitch"] <= 2 and 0.5 <= world["voice"]["rate"] <= 2, world["id"])
             self.assertIn(len(world["routeDash"]), (2, 4))
@@ -67,7 +68,7 @@ class CatalogueTests(unittest.TestCase):
         def root_with(directory, **changed):
             package = Path(directory) / "app/src/main/java/com/waypoint/app/anywhere"
             package.mkdir(parents=True)
-            for name in ("GameHud", "WaypointColors", "Cartography", "VehicleMarkers", "WorldVoice", "WorldVoiceLines"):
+            for name in ("GameHud", "WaypointColors", "Cartography", "VehicleMarkers", "WorldVoice", "WorldVoiceLines", "VoiceFx"):
                 (package / f"{name}.kt").write_text(changed.get(name, kotlin(ROOT, f"{name}.kt")))
             return directory
         world = [{"enum": "LOS_SANTOS", "id": "los_santos"}]
@@ -77,6 +78,9 @@ class CatalogueTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaisesRegex(ValueError, "voice treatment for LOS_SANTOS"):
                 treatments(root_with(directory, WorldVoice="", WorldVoiceLines=""), world)
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ValueError, "voice effect treatment for LOS_SANTOS"):
+                treatments(root_with(directory, VoiceFx=kotlin(ROOT, "VoiceFx.kt").replace("World.LOS_SANTOS, ", "")), world)
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaisesRegex(ValueError, "found 0"): kotlin(directory, "World.kt")
 

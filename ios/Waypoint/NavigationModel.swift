@@ -513,7 +513,7 @@ final class NavigationModel: NSObject {
             guard let self, self.navigating else { return }
             self.navigation = state
             if case .complete = state?.tripState {
-                self.stop()
+                self.stop(arrived: true)
                 self.message = "You have arrived at your destination."
             }
         }.store(in: &coreSubscriptions)
@@ -649,16 +649,18 @@ final class NavigationModel: NSObject {
         }
     }
 
-    func stop() {
+    func stop(arrived: Bool = false) {
         cancelImport()
         cancelRoute()
         navigating = false
         alternativesTask?.cancel(); alternativesTask = nil
         switchTask?.cancel(); switchTask = nil
         coreSubscriptions.removeAll()
+        // The arrival line is still being spoken, so its speaker stays until something else ends it.
+        speaker?.finishing = arrived
         core?.stopNavigation()
         core = nil
-        speaker = nil
+        if !arrived { speaker?.stopSpeaking(at: .immediate); speaker = nil }
         clearSpeedLimit()
         location.navigating = false
         navigation = nil

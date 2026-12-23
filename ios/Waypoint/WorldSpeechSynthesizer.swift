@@ -17,17 +17,26 @@ final class WorldSpeechSynthesizer: NSObject, SpeechSynthesizer, AVSpeechSynthes
     private var narrator = WorldVoiceNarrator()
     private let context: @MainActor () -> SpeechContext
     private let clips: ClipPlayer
-    private var waiting: AVSpeechUtterance?
+    private let effects: EffectVoice
+    /// A prompt that starts when the current direction ends.
+    @MainActor private var waiting: (() -> Void)?
+    /// Set on arrival: guidance ends at the moment the last line starts, and that line is allowed to finish.
+    @MainActor var finishing = false
     private let lock = NSLock()
     private var generation = 0
     @MainActor init(context: @escaping @MainActor () -> SpeechContext) {
         self.context = context
         clips = ClipPlayer()
+        effects = EffectVoice()
         super.init()
         synthesizer.delegate = self
-        clips.onFinish = { [weak self] in self?.clipsFinished() }
+        clips.onFinish = { [weak self] in self?.finished() }
+        effects.onFinish = { [weak self] in self?.finished() }
     }
-    var isSpeaking: Bool { Thread.isMainThread ? synthesizer.isSpeaking : DispatchQueue.main.sync { synthesizer.isSpeaking } }
+    var isSpeaking: Bool { onMain { self.synthesizer.isSpeaking || self.clips.isPlaying || self.effects.isBusy } }
+    private func onMain<T>(_ work: @MainActor () -> T) -> T {
+        Thread.isMainThread ? MainActor.assumeIsolated(work) : DispatchQueue.main.sync { MainActor.assumeIsolated(work) }
+    }
     func speak(_ utterance: AVSpeechUtterance) { say(utterance.speechString, decorated: true, fallback: utterance.voice) }
     /// A plain prompt from Waypoint, such as a speed warning, without a themed line added to it.
     func announce(_ text: String) { say(text, decorated: false, fallback: nil) }
@@ -46,30 +55,42 @@ final class WorldSpeechSynthesizer: NSObject, SpeechSynthesizer, AVSpeechSynthes
             if themed && decorated && self.clips.play(instruction, world: world.id, distance: now.distance, imperial: now.imperial, volume: volume) {
                 // A direction matters more than the warning it may interrupt.
                 self.synthesizer.stopSpeaking(at: .immediate)
+                self.effects.stop()
                 return
             }
-            let spoken = AVSpeechUtterance(string: themed && decorated
+            let words = themed && decorated
                 ? self.narrator.decorate(instruction, distance: now.distance, world: world.id, voice: world.voice, at: ElapsedClock.now)
-                : instruction)
-            spoken.voice = (themed ? AVSpeechSynthesisVoice(language: world.voice.locale) : nil) ?? fallback ?? AVSpeechSynthesisVoice(language: "en-US")
-            spoken.rate = AVSpeechUtteranceDefaultSpeechRate * Float(themed ? world.voice.rate : 1)
-            spoken.pitchMultiplier = Float(themed ? world.voice.pitch : 1)
-            spoken.volume = volume
-            if self.clips.isPlaying { self.waiting = spoken } else { self.synthesizer.speak(spoken) }
+                : instruction
+            // Each attempt needs its own utterance, because one cannot be used twice.
+            func utterance(_ volume: Float) -> AVSpeechUtterance {
+                let spoken = AVSpeechUtterance(string: words)
+                spoken.voice = (themed ? AVSpeechSynthesisVoice(language: world.voice.locale) : nil) ?? fallback ?? AVSpeechSynthesisVoice(language: "en-US")
+                spoken.rate = AVSpeechUtteranceDefaultSpeechRate * Float(themed ? world.voice.rate : 1)
+                spoken.pitchMultiplier = Float(themed ? world.voice.pitch : 1)
+                spoken.volume = volume
+                return spoken
+            }
+            let speak: () -> Void = { [weak self] in
+                guard let self else { return }
+                guard themed, let effect = world.voice.effect else { return self.synthesizer.speak(utterance(volume)) }
+                self.effects.speak(utterance(1), effect: effect, volume: now.volume) { self.synthesizer.speak(utterance(volume)) }
+            }
+            if self.clips.isPlaying || !decorated && self.effects.isBusy { self.waiting = speak } else { speak() }
         }
     }
-    @MainActor private func clipsFinished() {
-        if let next = waiting { waiting = nil; synthesizer.speak(next) } else { releaseAudio(synthesizer) }
+    @MainActor private func finished() {
+        if let next = waiting { waiting = nil; next() } else { releaseAudio(synthesizer) }
     }
     @discardableResult func stopSpeaking(at boundary: AVSpeechBoundary) -> Bool {
-        lock.withLock { generation += 1 }
-        let stop = { @MainActor in
+        onMain {
+            guard !self.finishing else { return false }
+            self.lock.withLock { self.generation += 1 }
             self.narrator.reset()
             self.waiting = nil
             self.clips.stop()
+            self.effects.stop()
             return self.synthesizer.stopSpeaking(at: boundary)
         }
-        return Thread.isMainThread ? MainActor.assumeIsolated(stop) : DispatchQueue.main.sync { MainActor.assumeIsolated(stop) }
     }
 
     /// Without a playback session, iOS silences directions when the ring switch is off or the screen is locked.
@@ -81,7 +102,7 @@ final class WorldSpeechSynthesizer: NSObject, SpeechSynthesizer, AVSpeechSynthes
     }
     private func releaseAudio(_ synthesizer: AVSpeechSynthesizer) {
         DispatchQueue.main.async {
-            guard !synthesizer.isSpeaking, !self.clips.isPlaying else { return }
+            guard !self.isSpeaking else { return }
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
     }

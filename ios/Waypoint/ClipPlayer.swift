@@ -5,7 +5,6 @@ import WaypointKit
 @MainActor final class ClipPlayer: NSObject, AVAudioPlayerDelegate {
     private var libraries: [String: ClipLibrary] = [:]
     private var players: [AVAudioPlayer] = []
-    private var arrivalStarted: TimeInterval?
     var onFinish: () -> Void = {}
     var isPlaying: Bool { !players.isEmpty }
 
@@ -19,7 +18,7 @@ import WaypointKit
         case .play(let clips):
             let ready = clips.compactMap { Self.url($0, world: world) }.compactMap { try? AVAudioPlayer(contentsOf: $0) }
             guard ready.count == clips.count else { return false }
-            silence()
+            stop()
             // Starting each clip at a set moment leaves no gap between them.
             var start = ready[0].deviceCurrentTime + 0.05
             for player in ready {
@@ -29,18 +28,11 @@ import WaypointKit
                 start += player.duration
             }
             players = ready
-            if clips[0].hasPrefix("evt_arrive") { arrivalStarted = ElapsedClock.now }
             return true
         }
     }
 
-    /// Guidance ends as the arrival line starts, so that line is allowed to finish.
     func stop() {
-        if let arrivalStarted, ElapsedClock.now - arrivalStarted < 8 { return }
-        silence()
-    }
-
-    private func silence() {
         players.forEach { $0.delegate = nil; $0.stop() }
         players = []
     }

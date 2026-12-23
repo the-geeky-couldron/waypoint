@@ -15,8 +15,9 @@ public struct WorldVoice: Codable, Hashable, Sendable {
     public let rate: Double
     public let pitch: Double
     public let locale: String
-    public init(openings: [String], cues: [String], arrivals: [String], rate: Double = 1, pitch: Double = 1, locale: String = "en-US") {
-        self.openings = openings; self.cues = cues; self.arrivals = arrivals; self.rate = rate; self.pitch = pitch; self.locale = locale
+    public let effect: VoiceEffect?
+    public init(openings: [String], cues: [String], arrivals: [String], rate: Double = 1, pitch: Double = 1, locale: String = "en-US", effect: VoiceEffect? = nil) {
+        self.openings = openings; self.cues = cues; self.arrivals = arrivals; self.rate = rate; self.pitch = pitch; self.locale = locale; self.effect = effect
     }
 }
 
