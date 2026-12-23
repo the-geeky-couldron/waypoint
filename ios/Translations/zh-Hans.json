@@ -156,5 +156,6 @@
   "Waypoint follows your phone’s language in English, French, Italian, Spanish, German, Portuguese, Hindi and Chinese. Spoken directions stay in English.": "Waypoint 跟随手机语言，支持英语、法语、意大利语、西班牙语、德语、葡萄牙语、印地语和中文。语音指引仍为英语。",
   "Speech, rerouting, arrival and locked-screen use still need checks on real iPhones. CarPlay is not included.": "语音、重新规划路线、到达和锁屏使用仍需在真实 iPhone 上检查。不包含 CarPlay。",
   "The update check failed. Try again later or open iOS releases.": "检查更新失败。请稍后重试，或打开 iOS 版本页面。",
-  "Version %@ is available.": "版本 %@ 已可用。"
+  "Version %@ is available.": "版本 %@ 已可用。",
+  "%lld saved area · %@": "已保存 %1$lld 个区域 · %2$@"
 }

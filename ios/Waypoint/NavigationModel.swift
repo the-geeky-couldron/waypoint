@@ -140,6 +140,9 @@ final class NavigationModel: NSObject {
     let quests = QuestModel()
     var availableUpdate: IOSRelease?
     var updateStatus: String?
+    static let arrival = "You have arrived at your destination."
+    /// Where the destination card starts on the screen, so that a route is framed above it.
+    @ObservationIgnored var cardTop: CGFloat?
     var checkingUpdates = false
     @ObservationIgnored private var lastUpdateCheck = UserDefaults.standard.object(forKey: "lastUpdateCheck") as? Date
     var headingDegrees: Double?
@@ -513,6 +516,7 @@ final class NavigationModel: NSObject {
                           themed: self?.themedVoice ?? false, imperial: self?.imperial ?? false, volume: self?.voiceVolume ?? 100)
         }
         self.speaker = speaker
+        if voiceEnabled { speaker.prepare() }
         let engine = FerrostarCore(routeProvider: .customProvider(provider), locationProvider: location,
                                   navigationControllerConfig: config, networkSession: URLSession.shared,
                                   spokenInstructionObserver: SpokenInstructionObserver(synthesizer: speaker, isMuted: !voiceEnabled))
@@ -526,7 +530,7 @@ final class NavigationModel: NSObject {
             self.navigation = state
             if case .complete = state?.tripState {
                 self.stop(arrived: true)
-                self.message = "You have arrived at your destination."
+                self.message = Self.arrival
             }
         }.store(in: &coreSubscriptions)
         engine.$route.receive(on: DispatchQueue.main).sink { [weak self] route in

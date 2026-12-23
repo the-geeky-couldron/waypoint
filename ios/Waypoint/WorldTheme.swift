@@ -44,6 +44,8 @@ enum SharedArt {
 
 extension World {
     var theme: WorldTheme { night ? nightPalette : hudPalette }
+    /// Text on a button filled with the accent, which is pale in many worlds.
+    var buttonInk: Color { Color(hex: theme.panelHex) }
     var titleFontFile: String { titleTypeface }
     var hudFontFile: String { readingTypeface }
     func font(_ size: CGFloat, title: Bool = false) -> Font { SharedArt.font(title ? titleFontFile : hudFontFile, size) }

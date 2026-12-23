@@ -7,6 +7,10 @@ final class SpeechTests: XCTestCase {
     @MainActor func testADirectionIsRenderedWithItsWorldsEffect() async throws {
         let world = try XCTUnwrap(World.all.first { $0.id == "skyrim" }), effect = try XCTUnwrap(world.voice.effect)
         let voice = EffectVoice(), finished = expectation(description: "finished")
+        let ready = expectation(description: "ready")
+        voice.prepare(utterance("Ready")) { ready.fulfill() }
+        XCTAssertFalse(voice.isBusy, "waking the voice is not speech")
+        await fulfillment(of: [ready], timeout: 60)
         voice.onFinish = { finished.fulfill() }
         voice.speak(utterance("Turn left"), effect: effect, volume: 100) { XCTFail("spoken plainly instead"); finished.fulfill() }
         XCTAssertTrue(voice.isBusy)

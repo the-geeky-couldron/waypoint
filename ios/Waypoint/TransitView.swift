@@ -79,10 +79,8 @@ private struct TripSection: View {
                 Group {
                     if leg.liveTimes { Text("From \(leg.from) at \(clock(leg.departs)) (live)") } else { Text("From \(leg.from) at \(clock(leg.departs))") }
                 }.font(.subheadline)
-                HStack(spacing: 4) {
-                    Text("Get off at \(leg.to) at \(clock(leg.arrives))")
-                    if let stops = leg.stops { Text(verbatim: "·"); Text("\(stops) stops") }
-                }.font(.subheadline).foregroundStyle(.secondary)
+                Text("Get off at \(leg.to) at \(clock(leg.arrives))").font(.subheadline).foregroundStyle(.secondary)
+                if let stops = leg.stops { Group { if stops == 1 { Text("\(1) stop") } else { Text("\(stops) stops") } }.font(.footnote).foregroundStyle(.secondary) }
             }
         } icon: { Image(systemName: leg.kind.symbol) }
     }

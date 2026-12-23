@@ -303,7 +303,8 @@ struct WorldMap: UIViewRepresentable {
             return NSExpression(mglJSONObject: steps)
         }
         private static func routeWidth(_ base: Double, extra: Double) -> NSExpression {
-            byZoom([(10, base + extra), (14, base * 1.4 + extra), (18, base * 2 + 8 + extra), (20, base * 2.4 + 12 + extra)])
+            let near: Double = base * 2 + 8, nearest: Double = base * 2.4 + 12
+            return byZoom([(10, base + extra), (14, base * 1.4 + extra), (18, near + extra), (20, nearest + extra)])
         }
         private static func casingColor(_ world: World) -> UIColor {
             if world.night { return UIColor(hex: "071018") }
@@ -346,20 +347,31 @@ struct WorldMap: UIViewRepresentable {
             let key = zip(others, labels).map { $0.id.uuidString + $1 }
             guard otherRoutes != key else { return }
             otherRoutes = key
-            (style.source(withIdentifier: "ios-route-alt") as? MLNShapeSource)?.shape = MLNShapeCollectionFeature(shapes: others.map { other in
-                var points = other.option.points.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
-                let line = MLNPolylineFeature(coordinates: &points, count: UInt(points.count))
-                line.attributes = ["route_id": other.id.uuidString]
-                return line
-            })
-            (style.source(withIdentifier: "ios-route-alt-labels") as? MLNShapeSource)?.shape = MLNShapeCollectionFeature(shapes: others.enumerated().map { rank, other in
+            var lines = [MLNPolylineFeature](), names = [MLNPointFeature]()
+            for (rank, other) in others.enumerated() {
+                let points = other.option.points, id = other.id.uuidString
+                var corners = points.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
+                let line = MLNPolylineFeature(coordinates: &corners, count: UInt(corners.count))
+                line.attributes = ["route_id": id]
+                lines.append(line)
                 // Spread the labels along their own routes so they never sit on top of each other.
-                let points = other.option.points, middle = points[min(points.count - 1, Int(Double(points.count) * (0.35 + 0.2 * Double(rank))))]
-                let label = MLNPointFeature()
-                label.coordinate = CLLocationCoordinate2D(latitude: middle.latitude, longitude: middle.longitude)
-                label.attributes = ["route_id": other.id.uuidString, "label": labels[rank]]
-                return label
-            })
+                let share: Double = 0.35 + 0.2 * Double(rank)
+                let middle = Int(Double(points.count) * share)
+                names.append(Self.point(points[min(points.count - 1, middle)], ["route_id": id, "label": labels[rank]]))
+            }
+            Self.show(lines, as: "ios-route-alt", in: style)
+            Self.show(names, as: "ios-route-alt-labels", in: style)
+        }
+        // Small steps with written types: the compiler gives up on these as single expressions.
+        private static func point(_ place: Coordinate, _ attributes: [String: Any]) -> MLNPointFeature {
+            let point = MLNPointFeature()
+            point.coordinate = CLLocationCoordinate2D(latitude: place.latitude, longitude: place.longitude)
+            point.attributes = attributes
+            return point
+        }
+        private static func show(_ features: [any MLNShape & MLNFeature], as source: String, in style: MLNStyle) {
+            let target = style.source(withIdentifier: source) as? MLNShapeSource
+            target?.shape = MLNShapeCollectionFeature(shapes: features)
         }
         private func addQuestLayer(to style: MLNStyle) {
             let source = MLNShapeSource(identifier: "ios-quests", shape: nil, options: nil)
@@ -385,12 +397,7 @@ struct WorldMap: UIViewRepresentable {
             let pins = model.navigating ? [] : model.quests.book.mapPins
             guard questPins != pins else { return }
             questPins = pins
-            (style.source(withIdentifier: "ios-quests") as? MLNShapeSource)?.shape = MLNShapeCollectionFeature(shapes: pins.map { pin in
-                let point = MLNPointFeature()
-                point.coordinate = CLLocationCoordinate2D(latitude: pin.coordinate.latitude, longitude: pin.coordinate.longitude)
-                point.attributes = ["quest_id": pin.id.uuidString, "title": pin.title]
-                return point
-            })
+            Self.show(pins.map { Self.point($0.coordinate, ["quest_id": $0.id.uuidString, "title": $0.title]) }, as: "ios-quests", in: style)
         }
 
         private func addPlaceLayer(to style: MLNStyle) {
@@ -415,12 +422,7 @@ struct WorldMap: UIViewRepresentable {
             let pins = model.placePins
             guard placePins != pins else { return }
             placePins = pins
-            (style.source(withIdentifier: "ios-places") as? MLNShapeSource)?.shape = MLNShapeCollectionFeature(shapes: pins.map { place in
-                let point = MLNPointFeature()
-                point.coordinate = CLLocationCoordinate2D(latitude: place.coordinate.latitude, longitude: place.coordinate.longitude)
-                point.attributes = ["place_id": place.id, "name": place.name, "icon": "poi-" + place.mapIcon]
-                return point
-            })
+            Self.show(pins.map { Self.point($0.coordinate, ["place_id": $0.id, "name": $0.name, "icon": "poi-" + $0.mapIcon]) }, as: "ios-places", in: style)
         }
 
         func mapViewDidFinishLoadingMap(_ mapView: MLNMapView) {
@@ -504,9 +506,11 @@ struct WorldMap: UIViewRepresentable {
             if !model.followLocation, let route = model.route, route.geometry.count > 1 {
                 var coordinates = route.geometry.map(\.clLocationCoordinate2D)
                 let landscape = map.bounds.width > map.bounds.height
+                let height = map.bounds.height
+                let covered = min(max(height - (model.cardTop ?? height), height * 0.4), height * 0.62) + 16
                 let insets = landscape
                     ? UIEdgeInsets(top: min(130, map.bounds.height * 0.35), left: 24, bottom: 40, right: min(370, map.bounds.width * 0.46))
-                    : UIEdgeInsets(top: min(150, map.bounds.height * 0.2), left: 30, bottom: min(330, map.bounds.height * 0.45), right: 30)
+                    : UIEdgeInsets(top: min(170, height * 0.2), left: 30, bottom: covered, right: 30)
                 map.setVisibleCoordinates(&coordinates, count: UInt(coordinates.count),
                                           edgePadding: insets, animated: true)
             } else if !model.followLocation, let place = model.destination {

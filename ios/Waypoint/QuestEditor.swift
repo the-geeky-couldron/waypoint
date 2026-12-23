@@ -37,6 +37,7 @@ struct QuestEditor: View {
             Form {
                 Section {
                     TextField("Quest title", text: limited($quest.title, Quest.titleLimit), prompt: Text(tr(draft.example)))
+                        .accessibilityLabel("Quest title")
                 } header: { Text("What would you like to do?") } footer: { Text("A title is all you need.") }
                 if details { place; reminder; timer; character }
                 else { Button { details = true } label: { Label("Add details", systemImage: "chevron.down") } }

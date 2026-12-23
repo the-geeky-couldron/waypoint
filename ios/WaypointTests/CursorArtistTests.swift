@@ -18,6 +18,12 @@ final class CursorArtistTests: XCTestCase {
             context.draw(source, in: CGRect(x: 0, y: 0, width: width, height: height))
             self.bytes = bytes
         }
+        /// The first and last rows with something solid in them, from 0 at the top to 1 at the bottom.
+        var extent: (top: Double, bottom: Double)? {
+            let solid = (0..<height).filter { row in (0..<width).contains { bytes[(row * width + $0) * 4 + 3] > 200 } }
+            guard let first = solid.first, let last = solid.last else { return nil }
+            return (Double(first) / Double(height), Double(last + 1) / Double(height))
+        }
         func at(_ x: Double, _ y: Double) -> (red: Int, green: Int, blue: Int, alpha: Int) {
             let start = (min(Int(y * Double(height)), height - 1) * width + min(Int(x * Double(width)), width - 1)) * 4
             return (Int(bytes[start]), Int(bytes[start + 1]), Int(bytes[start + 2]), Int(bytes[start + 3]))
@@ -32,8 +38,9 @@ final class CursorArtistTests: XCTestCase {
                 add(attachment(image, "\(name) at \(Int(tilt))"))
                 XCTAssertEqual(image.size, CGSize(width: 128, height: 128))
                 XCTAssertEqual(pixels.at(0, 0).alpha, 0, "clear around the model")
-                XCTAssertGreaterThan(pixels.at(0.5, 0.42).alpha, 200, "the model starts at the position")
-                XCTAssertEqual(pixels.at(0.5, 0.75).alpha, 0, "nothing is behind it")
+                let model = try XCTUnwrap(pixels.extent)
+                XCTAssertEqual(model.bottom, 0.5, accuracy: 0.04, "\(name) starts at the position")
+                XCTAssertLessThan(model.top, 0.33, "\(name) reaches ahead of it")
             }
             add(attachment(try XCTUnwrap(CursorArtist.preview(name, turns: 0)), "\(name) preview"))
         }

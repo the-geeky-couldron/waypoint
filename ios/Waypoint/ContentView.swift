@@ -43,7 +43,9 @@ struct ContentView: View {
                                     notices
                                     Spacer(minLength: 24)
                                     routeControls
-                                    if !model.navigating, let destination = model.destination { destinationDetails(destination) }
+                                    if !model.navigating, let destination = model.destination {
+                                        destinationDetails(destination).onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { model.cardTop = $0 }
+                                    }
                                 }.frame(minHeight: max(0, size.size.height - 220), alignment: .top)
                             }
                             destinationActions.fixedSize(horizontal: false, vertical: true)
@@ -158,7 +160,7 @@ struct ContentView: View {
             }
             if let problem = model.locationProblem ?? (model.gpsStale ? "GPS position is stale. Waiting for a fresh location." : nil) ?? model.message {
                 HStack(alignment: .top) {
-                    Image(systemName: "exclamationmark.triangle.fill"); Text(tr(problem)).font(.footnote); Spacer(minLength: 0)
+                    Image(systemName: problem == NavigationModel.arrival ? "flag.checkered" : "exclamationmark.triangle.fill"); Text(tr(problem)).font(.footnote); Spacer(minLength: 0)
                     if model.locationProblem == nil && !model.gpsStale { Button { model.message = nil } label: { Image(systemName: "xmark").frame(minWidth: 32, minHeight: 32) }.accessibilityLabel("Dismiss") }
                 }.padding(12).atlasPanel(model.world)
             }
@@ -255,7 +257,7 @@ struct ContentView: View {
     }
     private func control(_ title: String, _ icon: String, _ perform: @escaping () -> Void) -> some View {
         let side: CGFloat = model.controlSize == .compact ? 48 : model.controlSize == .large ? 66 : 56
-        return Button(action: perform) { VStack(spacing: 4) { Image(systemName: icon).font(.system(size: side * 0.36)); Text(tr(title)).font(SharedArt.font("roboto_condensed", 12)) }.frame(minWidth: side, minHeight: side) }.buttonStyle(.plain).atlasPanel(model.world).accessibilityLabel(title)
+        return Button(action: perform) { VStack(spacing: 4) { Image(systemName: icon).font(.system(size: side * 0.36)); Text(tr(title)).font(SharedArt.font("roboto_condensed", 12)) }.frame(minWidth: side, minHeight: side) }.buttonStyle(.plain).atlasPanel(model.world).accessibilityLabel(tr(title))
     }
 }
 

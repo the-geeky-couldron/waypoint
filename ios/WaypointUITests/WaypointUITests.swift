@@ -338,11 +338,14 @@ final class WaypointUITests: XCTestCase {
         app.buttons["Explore nearby places"].tap()
         func row(_ name: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ",")).firstMatch }
         XCTAssertTrue(row("Example Coffee House").waitForExistence(timeout: 10), app.debugDescription)
-        XCTAssertFalse(app.switches.firstMatch.value as? String == "1", "photos stay off until someone asks")
         keepScreenshot(app, "Nearby places")
         app.buttons["Parks"].tap()
         XCTAssertTrue(row("Example Gardens").waitForExistence(timeout: 5))
         XCTAssertFalse(row("Example Coffee House").exists)
+        // The shorter list leaves room for the photo setting.
+        let photos = app.switches.firstMatch
+        XCTAssertTrue(photos.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(photos.value as? String, "0", "photos stay off until someone asks")
         app.buttons["Coffee"].tap()
         XCTAssertTrue(row("Example Coffee House").waitForExistence(timeout: 5))
         row("Example Coffee House").tap()
@@ -372,7 +375,7 @@ final class WaypointUITests: XCTestCase {
         place(at: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.12), course: 0, speed: 0)
 
         app.buttons["Settings"].firstMatch.tap()
-        reveal(app, app.buttons["Position cursor"]).tap()
+        reveal(app, app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Position cursor'")).firstMatch).tap()
         app.buttons["Car"].tap()
         let use = app.buttons["Use this model"]
         expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: use)

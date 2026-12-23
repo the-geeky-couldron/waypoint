@@ -156,5 +156,6 @@
   "Waypoint follows your phone’s language in English, French, Italian, Spanish, German, Portuguese, Hindi and Chinese. Spoken directions stay in English.": "O Waypoint segue o idioma do seu celular em inglês, francês, italiano, espanhol, alemão, português, hindi e chinês. As instruções de voz continuam em inglês.",
   "Speech, rerouting, arrival and locked-screen use still need checks on real iPhones. CarPlay is not included.": "Voz, recálculo, chegada e uso com a tela bloqueada ainda precisam ser verificados em iPhones reais. O CarPlay não está incluído.",
   "The update check failed. Try again later or open iOS releases.": "Não foi possível verificar atualizações. Tente mais tarde ou abra as versões para iOS.",
-  "Version %@ is available.": "A versão %@ está disponível."
+  "Version %@ is available.": "A versão %@ está disponível.",
+  "%lld saved area · %@": "%1$lld área salva · %2$@"
 }

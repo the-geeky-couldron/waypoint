@@ -33,7 +33,7 @@ struct OfflineMapsView: View {
             } header: { Text("Your saved areas") } footer: {
                 if !maps.regions.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("\(maps.regions.count) saved areas · \(size(maps.totalBytes))")
+                        if maps.regions.count == 1 { Text("\(1) saved area · \(size(maps.totalBytes))") } else { Text("\(maps.regions.count) saved areas · \(size(maps.totalBytes))") }
                         Text("Map downloads are limited to 3,000 tiles or 50 MB per area. Place snapshots use up to 10 MB per area and 250 MB total. Routes, photos and live business details still need internet.")
                     }
                 }

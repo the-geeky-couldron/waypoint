@@ -37,6 +37,14 @@ final class WorldSpeechSynthesizer: NSObject, SpeechSynthesizer, AVSpeechSynthes
     private func onMain<T>(_ work: @MainActor () -> T) -> T {
         Thread.isMainThread ? MainActor.assumeIsolated(work) : DispatchQueue.main.sync { MainActor.assumeIsolated(work) }
     }
+    /// Wakes the voice that this world's effect needs, while the route is still loading.
+    @MainActor func prepare() {
+        let now = context()
+        guard now.themed, now.volume > 0, now.world.voice.effect != nil else { return }
+        let word = AVSpeechUtterance(string: "Ready")
+        word.voice = AVSpeechSynthesisVoice(language: now.world.voice.locale)
+        effects.prepare(word)
+    }
     func speak(_ utterance: AVSpeechUtterance) { say(utterance.speechString, decorated: true, fallback: utterance.voice) }
     /// A plain prompt from Waypoint, such as a speed warning, without a themed line added to it.
     func announce(_ text: String) { say(text, decorated: false, fallback: nil) }

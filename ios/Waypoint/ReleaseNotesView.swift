@@ -26,7 +26,7 @@ struct ReleaseNotesView: View {
                     Text("Speech, rerouting, arrival and locked-screen use still need checks on real iPhones. CarPlay is not included.")
                 }
                 Link("iOS releases", destination: URL(string: "https://github.com/the-geeky-couldron/waypoint/releases")!)
-                Button("Explore map") { model.markReleaseNotesSeen(); dismiss() }.buttonStyle(.borderedProminent)
+                Button { model.markReleaseNotesSeen(); dismiss() } label: { Text("Explore map").foregroundStyle(model.world.buttonInk) }.buttonStyle(.borderedProminent)
             }.frame(maxWidth: .infinity, alignment: .leading).padding(24)
         }
         .navigationTitle("What's new")

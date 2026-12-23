@@ -35,7 +35,7 @@ struct QuestsView: View {
                 case .journey: QuestProfileView(quests: quests)
                 case .quest(let id):
                     if let quest = quests.quest(id) {
-                        QuestDetail(quest: quest, quests: quests, edit: { draft = QuestDraft(quest: quest, isNew: false) },
+                        QuestDetail(quest: quest, quests: quests, buttonInk: model.world.buttonInk, edit: { draft = QuestDraft(quest: quest, isNew: false) },
                                     navigate: { model.select($0); dismiss() }, close: { path = [] })
                     } else { ContentUnavailableView("This quest is no longer available.", systemImage: "checklist") }
                 }
@@ -47,7 +47,7 @@ struct QuestsView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
             .safeAreaInset(edge: .bottom) {
-                Button { add() } label: { Label("Add a quest", systemImage: "plus").frame(maxWidth: .infinity, minHeight: 36) }
+                Button { add() } label: { Label("Add a quest", systemImage: "plus").frame(maxWidth: .infinity, minHeight: 36).foregroundStyle(model.world.buttonInk) }
                     .buttonStyle(.borderedProminent).padding(.horizontal, 20).padding(.vertical, 8).background(.bar)
             }
         }
@@ -102,7 +102,7 @@ private struct QuestRow: View {
 }
 
 private struct QuestDetail: View {
-    let quest: Quest, quests: QuestModel
+    let quest: Quest, quests: QuestModel, buttonInk: Color
     let edit: () -> Void, navigate: (Place) -> Void, close: () -> Void
     @State private var alerts = false
     @State private var confirmDelete = false
@@ -132,7 +132,7 @@ private struct QuestDetail: View {
                     Button("Reopen quest") { quests.undo(quest.id) }
                     Text("Reopening removes this quest’s XP and achievement credit until you complete it again.").font(.footnote).foregroundStyle(.secondary)
                 } else {
-                    Button { quests.complete(quest.id); close() } label: { Text("Complete quest").frame(maxWidth: .infinity, minHeight: 36) }.buttonStyle(.borderedProminent)
+                    Button { quests.complete(quest.id); close() } label: { Text("Complete quest").frame(maxWidth: .infinity, minHeight: 36).foregroundStyle(buttonInk) }.buttonStyle(.borderedProminent)
                 }
             }
             Section { Button("Delete quest", role: .destructive) { confirmDelete = true } }

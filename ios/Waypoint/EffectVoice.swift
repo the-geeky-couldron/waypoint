@@ -24,12 +24,25 @@ import WaypointKit
     /// A direction that takes longer than this to prepare is spoken plainly instead.
     private static let patience = Duration.seconds(4)
     private var renderer: AVSpeechSynthesizer?
+    private var warmer: AVSpeechSynthesizer?
     private var player: AVAudioPlayer?
     private var timeout: Task<Void, Never>?
     private var ticket = 0
     var onFinish: () -> Void = {}
     var isBusy: Bool { renderer != nil || player != nil }
 
+    /// The system's speech service can take seconds to start, so it is woken before the first direction. Nothing is heard.
+    func prepare(_ utterance: AVSpeechUtterance, ready: @escaping @MainActor () -> Void = {}) {
+        let recording = Recording(), warmer = AVSpeechSynthesizer()
+        self.warmer = warmer
+        warmer.write(utterance) { [weak self] buffer in
+            guard recording.add(buffer) != nil else { return }
+            Task { @MainActor [weak self] in
+                self?.warmer = nil
+                ready()
+            }
+        }
+    }
     /// Replaces whatever is being said. `otherwise` runs when the phrase cannot be rendered or played.
     func speak(_ utterance: AVSpeechUtterance, effect: VoiceEffect, volume: Int, otherwise: @escaping @MainActor () -> Void) {
         stop()

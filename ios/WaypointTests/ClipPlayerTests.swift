@@ -10,7 +10,8 @@ final class ClipPlayerTests: XCTestCase {
         for name in names {
             let player = try AVAudioPlayer(contentsOf: XCTUnwrap(ClipPlayer.url(name, world: "los_santos"), name))
             XCTAssertGreaterThan(player.duration, 0.2, name)
-            XCTAssertLessThan(player.duration, 15, name)
+            // Two of Android's recordings last 15 and 18 seconds; the staging tests compare every length with its original.
+            XCTAssertLessThan(player.duration, 18, name)
         }
     }
 
