@@ -91,7 +91,7 @@ def stage_strings(root, destination):
 
 
 # Calls whose first argument is shown to people, and values that reach the screen later through `tr`.
-SHOWN = re.compile(r"\b(?:Text|Button|Label|Toggle|Picker|Section|LabeledContent|TextField|Link|ShareLink|Stepper|NavigationLink|Menu|DisclosureGroup|ProgressView|ContentUnavailableView|navigationTitle|"
+SHOWN = re.compile(r"\b(?:Text|Button|Label|Toggle|Picker|Section|LabeledContent|TextField|DatePicker|PhotosPicker|Link|ShareLink|Stepper|NavigationLink|Menu|DisclosureGroup|ProgressView|ContentUnavailableView|navigationTitle|"
                    r"accessibilityLabel|accessibilityHint|alert|confirmationDialog|tr|tool|action|find|nearby|pixelSlot|control|bar)\(|"
                    r"\b(?:prompt|localized): |LabeledContent\(\"[^\"]*\", value: |\bbecause: |\b(?:message|[pP]roblem|placesProblem|error|city|notice) = |\bLocalized\w+\W+(?:switch self )?")
 CORE = re.compile(r'(?:return |note = |\? |: )(?=")')

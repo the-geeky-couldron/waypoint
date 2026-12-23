@@ -73,12 +73,14 @@ final class WaypointUITests: XCTestCase {
         let title = app.textFields["Quest title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         title.tap(); title.typeText("Example task")
-        app.buttons["Save quest"].tap()
+        app.buttons["Add quest"].tap()
         XCTAssertTrue(app.buttons["Complete quest"].waitForExistence(timeout: 5))
         app.buttons["Complete quest"].tap()
         XCTAssertTrue(app.buttons["Undo"].waitForExistence(timeout: 5))
+        keepScreenshot(app, "Quest reward")
+        XCTAssertFalse(quest(app, "Example task").exists, "completed quests leave the active list")
         app.buttons["Undo"].tap()
-        XCTAssertTrue(app.staticTexts["Example task"].exists)
+        XCTAssertTrue(quest(app, "Example task").waitForExistence(timeout: 5))
         app.buttons["Done"].tap()
         app.buttons["Saved"].tap()
         let place = app.buttons["place-public-museum"]
@@ -99,8 +101,56 @@ final class WaypointUITests: XCTestCase {
         XCTAssertTrue(renamed.label.contains("Example work"))
         app.buttons["Done"].tap()
         app.buttons["Quests"].tap()
-        XCTAssertTrue(app.staticTexts["Example task"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Complete quest"].exists)
+        XCTAssertTrue(quest(app, "Example task").waitForExistence(timeout: 5))
+        quest(app, "Example task").tap()
+        XCTAssertTrue(app.buttons["Complete quest"].waitForExistence(timeout: 5))
+    }
+    private func quest(_ app: XCUIApplication, _ title: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+    }
+    func testAFocusSessionAlertsAndEarnsItsReward() {
+        continueAfterFailure = false
+        let app = XCUIApplication(), springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Quests"].waitForExistence(timeout: 10))
+        app.buttons["Quests"].tap()
+        app.buttons["Focus session"].tap()
+        let title = app.textFields["Quest title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        title.tap(); title.typeText("Short read\n")
+        let fewer = reveal(app, app.steppers.buttons["Decrement"].firstMatch)
+        reveal(app, app.buttons["15 min"]).tap()
+        for _ in 0..<14 { fewer.tap() }
+        XCTAssertTrue(app.staticTexts["Focus: 1 minutes"].exists, app.debugDescription)
+        reveal(app, app.buttons["Companion"]).tap()
+        keepScreenshot(app, "Quest editor")
+        app.buttons["Add quest"].tap()
+        XCTAssertTrue(app.staticTexts["01:00"].waitForExistence(timeout: 5))
+        app.switches["Alert me when time is up"].switches.firstMatch.tap()
+        // The question appears only while nobody has answered it on this simulator.
+        let ask = app.buttons["Allow notifications"]
+        if ask.waitForExistence(timeout: 3) {
+            ask.tap()
+            let allow = springboard.buttons["Allow"]
+            XCTAssertTrue(allow.waitForExistence(timeout: 10))
+            allow.tap()
+        }
+        XCTAssertTrue(app.staticTexts["Alerts are ready. Your phone’s sound and Do Not Disturb settings still apply."].waitForExistence(timeout: 5))
+        reveal(app, app.buttons["Start focus"]).tap()
+        XCTAssertTrue(app.buttons["Finish early"].waitForExistence(timeout: 5))
+        keepScreenshot(app, "Focus session")
+        // The alert has to come from the phone, not from the open app.
+        XCUIDevice.shared.press(.home)
+        let alert = springboard.otherElements.matching(NSPredicate(format: "label CONTAINS 'Short read'")).firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 90), springboard.debugDescription)
+        keepScreenshot(springboard, "Focus alert")
+        alert.tap()
+        XCTAssertTrue(app.staticTexts["Time well spent"].waitForExistence(timeout: 15))
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Your rewards and quest settings"].tap()
+        XCTAssertTrue(app.staticTexts["Complete your first quest to earn First step."].waitForExistence(timeout: 5))
+        keepScreenshot(app, "Quest journey")
     }
     func testUpgradeNotesAppearOnceAndStayDismissedAfterRelaunch() {
         let app = XCUIApplication()
@@ -137,7 +187,7 @@ final class WaypointUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Quests"].waitForExistence(timeout: 10))
         // The map starts centred on the fixture, so the pin's tip is in the middle of the screen.
         let pin = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: 0, dy: -14))
-        let selected = app.staticTexts["Selected on map"]
+        let selected = app.navigationBars["Your quest"]
         for _ in 0..<6 where !selected.exists {
             pin.tap()
             _ = selected.waitForExistence(timeout: 3)

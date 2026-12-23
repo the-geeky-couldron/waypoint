@@ -10,6 +10,7 @@ resources:
   - Generated/poi
   - Generated/markers
   - Generated/cursors
+  - Generated/quest-sounds
   - Generated/voice
   - Generated/strings/en.lproj
   - Generated/strings/en-GB.lproj

@@ -59,7 +59,12 @@ concurrency:
 jobs:
   build:
     name: Test and build unsigned IPA
-    runs-on: ${{ inputs.runner || 'macos-26' }}
+    # Temporary: both kinds of Mac while GitHub is short of Apple silicon ones.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ${{ fromJSON(inputs.runner && format('["{0}"]', inputs.runner) || github.ref == 'refs/heads/claude/adoring-edison-z71003' && '["macos-26","macos-15-intel"]' || '["macos-26"]') }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -89,7 +94,7 @@ jobs:
       - name: Save unsigned IPA
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Waypoint-iOS-unsigned
+          name: Waypoint-iOS-unsigned${{ matrix.runner != 'macos-26' && '-intel' || '' }}
           path: |
             ios/build/release/Waypoint-iOS-unsigned.ipa
             ios/build/release/SHA256SUMS-iOS
@@ -99,14 +104,19 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: iOS-package-resolution
+          name: iOS-package-resolution${{ matrix.runner != 'macos-26' && '-intel' || '' }}
           path: ios/Waypoint.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
           if-no-files-found: ignore
 
   simulator:
     name: Test in the iPhone simulator
-    runs-on: ${{ inputs.runner || 'macos-26' }}
-    timeout-minutes: 60
+    # Temporary: both kinds of Mac while GitHub is short of Apple silicon ones.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ${{ fromJSON(inputs.runner && format('["{0}"]', inputs.runner) || github.ref == 'refs/heads/claude/adoring-edison-z71003' && '["macos-26","macos-15-intel"]' || '["macos-26"]') }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -163,7 +173,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: iOS-simulator-tests
+          name: iOS-simulator-tests${{ matrix.runner != 'macos-26' && '-intel' || '' }}
           path: ios/build/UITests.xcresult
           if-no-files-found: ignore
 

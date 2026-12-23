@@ -74,7 +74,7 @@ final class NavigationModel: NSObject {
     @ObservationIgnored private var alternativesTask: Task<Void, Never>?
     @ObservationIgnored private var switchTask: Task<Void, Never>?
     var navigation: NavigationState?
-    var navigating = false
+    var navigating = false { didSet { quests.quiet = navigating } }
     var routing = false
     var message: String?
     var fix: CLLocation?
@@ -242,6 +242,7 @@ final class NavigationModel: NSObject {
         mode = AppPreferences.travelMode(in: defaults)
         cursors = Cursors()
         super.init()
+        quests.open = { [weak self] in self?.openQuests($0) }
         refreshAppearance()
         location.mode = mode
         #if DEBUG

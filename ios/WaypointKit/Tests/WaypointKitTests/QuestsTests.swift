@@ -27,7 +27,8 @@ final class QuestsTests: XCTestCase {
         XCTAssertEqual(QuestBook.title(" Example "), "Example")
         var book = QuestBook()
         XCTAssertThrowsError(try book.save(Quest(title: "Example", focusMinutes: 0)))
-        XCTAssertThrowsError(try book.save(Quest(title: "Example", notes: String(repeating: "a", count: 2001))))
+        XCTAssertThrowsError(try book.save(Quest(title: "Example", notes: String(repeating: "a", count: 4001))))
+        XCTAssertNoThrow(try book.save(Quest(title: "Example", notes: String(repeating: "a", count: 4000))))
         XCTAssertThrowsError(try book.save(Quest(title: "Example", place: Place(id: "invalid", name: "Invalid", address: "", coordinate: Coordinate(latitude: 91, longitude: 0)))))
     }
     func testTimerUsesMonotonicTimeAndNeverCompletesTaskAutomatically() throws {
@@ -82,6 +83,74 @@ final class QuestsTests: XCTestCase {
         XCTAssertFalse(restored.quests[0].focusFinished); XCTAssertEqual(restored.xp, 0)
         restored.finishFocus(confirm: true, uptime: 10, now: now.addingTimeInterval(1000), bootID: "after")
         XCTAssertTrue(restored.quests[0].focusFinished); XCTAssertNil(restored.quests[0].completedAt)
+    }
+    func testTimerThatRunsOutCountsUnlessThePhoneRestarted() throws {
+        var book = QuestBook(); let quest = Quest(title: "Read", focusMinutes: 10)
+        try book.save(quest)
+        XCTAssertTrue(book.startFocus(quest.id, alerts: true, uptime: 100, now: now, bootID: "boot"))
+        XCTAssertEqual(book.focus?.alerts, true)
+        var restarted = book
+        book.settleFocus(uptime: 699, now: now, bootID: "boot")
+        XCTAssertEqual(book.focus?.status, .running)
+        book.settleFocus(uptime: 700, now: now, bootID: "boot")
+        XCTAssertEqual(book.focus?.status, .finished)
+        XCTAssertTrue(book.quests[0].focusFinished); XCTAssertNil(book.quests[0].completedAt)
+        restarted.settleFocus(uptime: 5, now: now.addingTimeInterval(601), bootID: "next")
+        XCTAssertEqual(restarted.focus?.status, .needsConfirmation)
+        XCTAssertFalse(restarted.quests[0].focusFinished)
+        restarted.finishFocus(confirm: true, uptime: 5, now: now, bootID: "next")
+        XCTAssertTrue(restarted.quests[0].focusFinished)
+    }
+    func testRemindersEndWithTheQuestAndCanBeSnoozed() throws {
+        var book = QuestBook(), quest = Quest(title: "Call home")
+        quest.reminder = now
+        try book.save(quest)
+        book.snooze(quest.id, at: now)
+        XCTAssertEqual(book.quests[0].reminder, now.addingTimeInterval(600))
+        book.complete(quest.id)
+        XCTAssertNil(book.quests[0].reminder)
+        book.snooze(quest.id, at: now)
+        XCTAssertNil(book.quests[0].reminder)
+    }
+    func testCharactersAndPhotosAreValidated() throws {
+        var book = QuestBook(), quest = Quest(title: "Example")
+        quest.characterName = "  Robin "; quest.portrait = .guide; quest.photo = UUID().uuidString + ".jpg"
+        try book.save(quest)
+        XCTAssertEqual(book.quests[0].characterName, "Robin")
+        for photo in ["../../secret.jpg", "photo.jpg", UUID().uuidString, UUID().uuidString + ".png"] {
+            quest.photo = photo
+            XCTAssertThrowsError(try book.save(quest), photo)
+        }
+        quest.photo = nil; quest.characterName = String(repeating: "a", count: 61)
+        XCTAssertThrowsError(try book.save(quest))
+    }
+    func testLevelsOpenFramesAndRewardsAreShownOnce() throws {
+        var book = QuestBook()
+        XCTAssertEqual(book.questsToNextLevel, 5); XCTAssertEqual(book.frames, [.simple])
+        let quests = (0..<5).map { Quest(title: "Quest \($0)") }
+        for quest in quests { try book.save(quest); book.complete(quest.id) }
+        XCTAssertEqual(book.level, 2); XCTAssertEqual(book.frames, [.simple, .scout]); XCTAssertEqual(book.levelProgress, 0)
+        book.frame = .scout
+        XCTAssertEqual(book.frame, .scout)
+        XCTAssertEqual(book.newRewards.count, 5)
+        book.markPresented(Set(quests.map(\.id)))
+        XCTAssertEqual(book.newRewards.count, 0)
+        book.reopen(quests[0].id)
+        XCTAssertEqual(book.frame, .simple, "the level is gone, so its frame is too")
+        XCTAssertEqual(book.questsToNextLevel, 1)
+        book.complete(quests[0].id)
+        XCTAssertEqual(book.newRewards.map(\.questID), [quests[0].id])
+        book.frame = .wayfinder
+        XCTAssertEqual(book.frame, .simple)
+    }
+    func testQuestsFromEarlierVersionsStillOpen() throws {
+        let saved = """
+        {"quests":[{"id":"6B1F4B9E-0C5B-4C5E-9B0A-2F6D1C3E4A5B","title":"Old quest","notes":"","focusMinutes":25,"focusFinished":false}],
+         "rewards":[{"questID":"7B1F4B9E-0C5B-4C5E-9B0A-2F6D1C3E4A5B","focused":true}],"showProgress":true}
+        """
+        let book = try QuestBook.restore(Data(saved.utf8))
+        XCTAssertTrue(book.quests[0].hasFocus); XCTAssertTrue(book.sound); XCTAssertEqual(book.frame, .simple)
+        XCTAssertEqual(book.xp, 30); XCTAssertEqual(book.newRewards, [])
     }
     func testSavedPlaceRenamePreservesIdentityAndCoordinates() throws {
         let place = Place(id: "example", name: "Original", address: "Example town", coordinate: Coordinate(latitude: 51.5, longitude: 0), kind: "station", source: "Example provider")

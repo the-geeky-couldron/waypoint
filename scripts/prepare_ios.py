@@ -72,6 +72,7 @@ def stage_data(root, destination):
     stage_strings(root, fresh(destination / "strings"))
     stage_clips(root, fresh(destination / "voice"))
     shutil.copytree(assets / "cursor-models", fresh(destination / "cursors"), dirs_exist_ok=True)
+    shutil.copytree(assets / "quest-sounds", fresh(destination / "quest-sounds"), dirs_exist_ok=True)
     motion = fresh(destination / "motion")
     for name in MOTION: shutil.copyfile(root / "app/src/main/res/raw" / name, motion / name)
     return worlds

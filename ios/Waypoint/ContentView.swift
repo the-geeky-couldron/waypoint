@@ -52,6 +52,9 @@ struct ContentView: View {
                 }
             }
         }
+        .overlay(alignment: .top) {
+            if panel == nil && !model.showWelcome { QuestCelebration(quests: model.quests, world: model.world.id) { selectedQuest = nil; panel = .quests }.padding(12) }
+        }
         .safeAreaInset(edge: .bottom, spacing: 0) { attribution }
         .tint(model.world.theme.accent)
         // Controls follow the world's panels, and the status bar follows the map behind it.
@@ -79,8 +82,10 @@ struct ContentView: View {
         .fullScreenCover(isPresented: $model.showWelcome, onDismiss: { introPresented = false; if model.pendingImport != nil { showImportConfirmation = true } }) { WelcomeView(model: model).onAppear { introPresented = true } }
         .onOpenURL { model.offerImport($0.absoluteString) }
         .onChange(of: model.navigating) { _, navigating in if navigating && panel == .quests { panel = nil } }
-        .onChange(of: model.questRequest) { _, request in
-            guard let request, panel == nil, !model.navigating else { return }
+        // An alert can open a quest from anywhere in the app, or start it.
+        .onChange(of: model.questRequest, initial: true) { _, request in
+            guard let request, !model.navigating else { return }
+            model.questRequest = nil
             selectedQuest = request.quest
             panel = .quests
         }
