@@ -142,7 +142,7 @@ public struct MapService: Sendable {
         try await load(Self.request(url, timeout: timeout), limit)
     }
 
-    private static func request(_ url: URL, timeout: TimeInterval) -> URLRequest {
+    static func request(_ url: URL, timeout: TimeInterval) -> URLRequest {
         var request = URLRequest(url: url, timeoutInterval: timeout)
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
         request.setValue("WaypointiOS/\(version) (https://github.com/the-geeky-couldron/waypoint)", forHTTPHeaderField: "User-Agent")
@@ -153,7 +153,9 @@ public struct MapService: Sendable {
         do {
             let (bytes, response) = try await session.bytes(for: request)
             guard let response = response as? HTTPURLResponse else { throw ServiceError.invalidResponse }
-            guard response.statusCode == 200 else { throw ServiceError.http(response.statusCode) }
+            // A server that ignores the range would send the whole file.
+            let expected = request.value(forHTTPHeaderField: "Range") == nil ? 200 : 206
+            guard response.statusCode == expected else { throw ServiceError.http(response.statusCode) }
             guard response.expectedContentLength <= limit else { throw ServiceError.tooLarge }
             var data = Data()
             for try await byte in bytes {
