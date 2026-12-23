@@ -36,7 +36,7 @@ final class WaypointUITests: XCTestCase {
         XCTAssertTrue(app.switches["Spoken directions"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.switches["Speed limit warning"].exists)
         let version = app.descendants(matching: .any).matching(identifier: "app-version").firstMatch
-        reveal(app, version)
+        reveal(app, version, toTap: false)
         XCTAssertTrue(version.waitForExistence(timeout: 5))
         XCTAssertTrue(version.label.contains("0.4.0"))
         reveal(app, app.buttons["Replay introduction"], up: true).tap()
@@ -409,12 +409,27 @@ final class WaypointUITests: XCTestCase {
     }
     /// Scrolls a little at a time and stops after each drag, so that no row is passed without being seen.
     @discardableResult
-    private func reveal(_ app: XCUIApplication, _ element: XCUIElement, up: Bool = false) -> XCUIElement {
+    private func reveal(_ app: XCUIApplication, _ element: XCUIElement, up: Bool = false, toTap: Bool = true) -> XCUIElement {
         let high = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.42)), low = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.78))
-        for _ in 0..<24 where !(element.exists && element.isHittable) {
+        for _ in 0..<24 where !isShown(app, element, toTap: toTap) {
             (up ? high : low).press(forDuration: 0.05, thenDragTo: up ? low : high, withVelocity: .fast, thenHoldForDuration: 0.1)
         }
         return element
+    }
+    /// Xcode fails a test that asks whether a row can be tapped before iOS has placed it, so its position comes first.
+    private func isShown(_ app: XCUIApplication, _ element: XCUIElement, toTap: Bool) -> Bool {
+        for _ in 0..<5 {
+            guard element.exists else { return false }
+            let frame = element.frame
+            if !frame.isEmpty, frame.midX.isFinite, frame.midY.isFinite {
+                let screen = app.frame
+                // Clear of the title bar and the bottom edge, where a row is only partly visible.
+                guard frame.midY > screen.height * 0.13, frame.midY < screen.height * 0.95 else { return false }
+                return !toTap || element.isHittable
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        return false
     }
     /// Adds what was on the screen to the first failure of a test.
     override func record(_ issue: XCTIssue) {
