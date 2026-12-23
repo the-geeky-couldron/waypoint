@@ -19,7 +19,7 @@ distance, speed, spoken instructions, off-route recalculation, and arrival.
 - **Worlds:** 38 game-inspired styles, with search, Favourites and New filters. Preview before applying. All included.
 - **Saved:** bookmark a destination; navigate to it again later.
 - **Settings:** language (eight, including English), voice guidance, voice volume (0%–100%),
-  world voice style, metric/imperial, speed limit warning, 2D/3D, position cursor (included 3D models or your own picture or GLB model),
+  world voice style, metric/imperial, speed limit warning, 2D/3D, map appearance (Automatic, Light or Dark), position cursor (included 3D models or your own picture or GLB model),
   Compact/Standard/Large map controls, Left/Right control placement, updates,
   permissions, and clearing saved places/history.
 - The phone map shows a live scale bar below the controls. Long world names scroll in

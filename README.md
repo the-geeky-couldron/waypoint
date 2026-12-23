@@ -36,6 +36,8 @@
 - **Import your own cursor:** use a PNG, JPEG or WebP picture, or a GLB 3D model, as the phone map's position cursor.
 - **Quest pins:** active quests with a place appear on the phone map; tap a pin to open its quest.
 - **Directions size on Android Auto:** choose Standard, Large or Extra large for the turn panel Waypoint draws.
+- **Light or dark maps:** choose Automatic, Light or Dark in Settings for the phone and Android Auto.
+- **Louder navigation voice:** processed spoken directions are louder without distorting.
 - **Six more languages:** Italian, Spanish, German, Portuguese (Brazil), Hindi and Chinese (Simplified) join English and French.
 
 [Full release notes →](docs/releases/current.html)

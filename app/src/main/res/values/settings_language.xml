@@ -40,6 +40,11 @@
     <string name="settings_open_location">Open device location settings</string>
     <string name="settings_location_permissions">Manage location permissions</string>
     <string name="settings_clear_history">Clear saved places and history</string>
+    <string name="settings_map_theme">Map appearance</string>
+    <string name="settings_map_theme_summary">Automatic turns maps dark from 19:00 to 06:00. Applies to the phone and Android Auto. Machine Atlas always stays light.</string>
+    <string name="settings_map_theme_automatic">Automatic</string>
+    <string name="settings_map_theme_light">Light</string>
+    <string name="settings_map_theme_dark">Dark</string>
     <string name="cursor_title">Position cursor</string>
     <string name="cursor_summary">Choose an included model or import your own. Phone map only; Android Auto keeps its standard marker.</string>
     <string name="cursor_replace">Replace the position cursor</string>

@@ -1,6 +1,7 @@
 package com.waypoint.app
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
@@ -15,13 +16,29 @@ import java.time.LocalTime
 /** Shared local-time phase for the map's colors, patterns and HUD surfaces. */
 internal val LocalNightMapTheme = compositionLocalOf { false }
 
-/** The device's local clock drives a quiet switch at 06:00 and 19:00. */
+/** Automatic follows the clock; Light and Dark keep one map appearance at every hour, on the phone and in the car. */
+enum class MapThemeMode(@param:StringRes val label: Int) {
+    AUTOMATIC(R.string.settings_map_theme_automatic),
+    LIGHT(R.string.settings_map_theme_light),
+    DARK(R.string.settings_map_theme_dark),
+}
+
+internal fun mapThemeModeFromPreference(value: String?): MapThemeMode =
+    MapThemeMode.entries.firstOrNull { it.name == value } ?: MapThemeMode.AUTOMATIC
+
+internal fun isMapNight(mode: MapThemeMode, time: LocalTime = LocalTime.now()): Boolean = when (mode) {
+    MapThemeMode.AUTOMATIC -> isNightAtLocalTime(time)
+    MapThemeMode.LIGHT -> false
+    MapThemeMode.DARK -> true
+}
+
+/** In Automatic, the device's local clock drives a quiet switch at 06:00 and 19:00. */
 @Composable
-internal fun MapThemeClock(content: @Composable () -> Unit) {
-    var isNight by remember { mutableStateOf(isNightAtLocalTime()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            isNight = isNightAtLocalTime()
+internal fun MapThemeClock(mode: MapThemeMode, content: @Composable () -> Unit) {
+    var isNight by remember(mode) { mutableStateOf(isMapNight(mode)) }
+    LaunchedEffect(mode) {
+        while (mode == MapThemeMode.AUTOMATIC) {
+            isNight = isMapNight(mode)
             delay(60_000L)
         }
     }

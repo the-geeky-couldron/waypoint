@@ -40,6 +40,11 @@
     <string name="settings_open_location">डिवाइस की लोकेशन सेटिंग खोलें</string>
     <string name="settings_location_permissions">लोकेशन की अनुमतियाँ मैनेज करें</string>
     <string name="settings_clear_history">सेव की गई जगहें और इतिहास मिटाएँ</string>
+    <string name="settings_map_theme">मैप का रूप</string>
+    <string name="settings_map_theme_summary">ऑटोमैटिक में मैप 19:00 से 06:00 तक गहरे रंग में दिखते हैं। यह फ़ोन और Android Auto दोनों पर लागू है। Machine Atlas हमेशा हल्का रहता है।</string>
+    <string name="settings_map_theme_automatic">ऑटोमैटिक</string>
+    <string name="settings_map_theme_light">हल्का</string>
+    <string name="settings_map_theme_dark">गहरा</string>
     <string name="cursor_title">लोकेशन कर्सर</string>
     <string name="cursor_summary">शामिल मॉडल चुनें या अपना कर्सर इंपोर्ट करें। सिर्फ़ फ़ोन के मैप पर; Android Auto अपना सामान्य मार्कर रखता है।</string>
     <string name="cursor_replace">लोकेशन कर्सर बदलें</string>

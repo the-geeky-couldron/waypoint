@@ -16,6 +16,19 @@ class MapThemeClockTest {
         assertTrue(isNightAtLocalTime(LocalTime.of(23,59)))
     }
 
+    @Test fun chosenAppearanceOverridesTheClock() {
+        assertFalse(isMapNight(MapThemeMode.LIGHT,LocalTime.of(23,0)))
+        assertTrue(isMapNight(MapThemeMode.DARK,LocalTime.NOON))
+        assertTrue(isMapNight(MapThemeMode.AUTOMATIC,LocalTime.of(23,0)))
+        assertFalse(isMapNight(MapThemeMode.AUTOMATIC,LocalTime.NOON))
+    }
+
+    @Test fun unknownSavedAppearanceFollowsTheClock() {
+        assertEquals(MapThemeMode.DARK,mapThemeModeFromPreference("DARK"))
+        assertEquals(MapThemeMode.AUTOMATIC,mapThemeModeFromPreference(null))
+        assertEquals(MapThemeMode.AUTOMATIC,mapThemeModeFromPreference("SEPIA"))
+    }
+
     @Test fun eachWorldSelectsItsDayAndNightStyle() {
         World.entries.filterNot { it == World.DIVISION || it == World.NIER }.forEach { world ->
             assertEquals(world.file,mapThemeStyleFile(world,false,false))

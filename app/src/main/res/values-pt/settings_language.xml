@@ -40,6 +40,11 @@
     <string name="settings_open_location">Abrir as configurações de localização do aparelho</string>
     <string name="settings_location_permissions">Gerenciar permissões de localização</string>
     <string name="settings_clear_history">Limpar lugares salvos e histórico</string>
+    <string name="settings_map_theme">Aparência do mapa</string>
+    <string name="settings_map_theme_summary">Automático escurece os mapas das 19:00 às 06:00. Vale para o celular e o Android Auto. Machine Atlas fica sempre claro.</string>
+    <string name="settings_map_theme_automatic">Automático</string>
+    <string name="settings_map_theme_light">Claro</string>
+    <string name="settings_map_theme_dark">Escuro</string>
     <string name="cursor_title">Cursor de posição</string>
     <string name="cursor_summary">Escolha um modelo incluído ou importe o seu. Somente no mapa do celular; o Android Auto mantém o marcador padrão.</string>
     <string name="cursor_replace">Substituir o cursor de posição</string>

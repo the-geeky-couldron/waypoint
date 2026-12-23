@@ -1,6 +1,6 @@
 # Waypoint 2.9.0
 
-This update fixes routing on Android 8 and 9, lets you use your own picture or 3D model as the map cursor, shows your quests as pins on the map, adds six interface languages, and makes Waypoint's Android Auto directions easier to read.
+This update fixes routing on Android 8 and 9, lets you use your own picture or 3D model as the map cursor, shows your quests as pins on the map, adds a light or dark map setting and six interface languages, and makes Waypoint's Android Auto directions easier to read and hear.
 
 ## Routing works again on Android 8 and 9
 
@@ -17,6 +17,14 @@ This update fixes routing on Android 8 and 9, lets you use your own picture or 3
 
 - **Quest pins:** Active quests with a place now appear as pins on the phone map. Tap a pin to open its quest; overlapping pins open the quest list. Pins are hidden while navigating.
 
+## Choose light or dark maps
+
+- **Map appearance:** In Settings, choose Automatic, Light or Dark for the phone and Android Auto. Automatic keeps the switch at 19:00 and 06:00. Machine Atlas always stays light.
+
+## Louder navigation voice
+
+- Processed spoken directions are louder at the same volume setting, with peaks smoothed so they don't distort. Recorded Los Santos clips keep their level.
+
 ## Bigger directions on Android Auto
 
 - **Directions size:** Choose Standard, Large or Extra large for the turn panel Waypoint draws on the car map, from your phone or the car's map settings. The car's own turn card keeps the size set by the car.
@@ -28,6 +36,7 @@ This update fixes routing on Android 8 and 9, lets you use your own picture or 3
 
 ## Credits
 
+- **Suussonic** — contributed the louder navigation voice in [PR #126](https://github.com/the-geeky-couldron/waypoint/pull/126).
 - **darkresuction-dotcom** — asked for Italian in [issue #112](https://github.com/the-geeky-couldron/waypoint/issues/112).
 - **matthewhalbritter-rgb** — suggested quest pins in [issue #117](https://github.com/the-geeky-couldron/waypoint/issues/117).
 - Thank you to the Waypoint Discord members who reported the routing failure ([#83](https://github.com/the-geeky-couldron/waypoint/issues/83)) and small car directions ([#107](https://github.com/the-geeky-couldron/waypoint/issues/107)), and asked for custom cursors ([#103](https://github.com/the-geeky-couldron/waypoint/issues/103)).
