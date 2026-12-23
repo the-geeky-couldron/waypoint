@@ -3,7 +3,7 @@ import XCTest
 
 final class NavigationImportTests: XCTestCase {
     func testGeoPointAndLabelPreserveCoordinateOrder() {
-        XCTAssertEqual(NavigationImport.parse("geo:50,10"), .point(Coordinate(latitude: 50, longitude: 10), label: "Location at 50.00000, 10.00000"))
+        XCTAssertEqual(NavigationImport.parse("geo:50,10"), .point(Coordinate(latitude: 50, longitude: 10), label: "Dropped pin"))
         XCTAssertEqual(NavigationImport.parse("geo:0,0?q=50.1%2C10.2%28Example%20Museum%29"), .point(Coordinate(latitude: 50.1, longitude: 10.2), label: "Example Museum"))
     }
     func testQueryIsDecodedOnceAfterSeparatingParameters() {

@@ -137,7 +137,7 @@ final class WaypointUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Quests"].waitForExistence(timeout: 10))
         // The map starts centred on the fixture, so the pin's tip is in the middle of the screen.
         let pin = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: 0, dy: -14))
-        let selected = app.staticTexts["Selected on the map"]
+        let selected = app.staticTexts["Selected on map"]
         for _ in 0..<6 where !selected.exists {
             pin.tap()
             _ = selected.waitForExistence(timeout: 3)
@@ -217,6 +217,28 @@ final class WaypointUITests: XCTestCase {
     }
 
     /// Opens the made-up trip, allows location and waits for its route.
+    func testAppFollowsTheChosenLanguage() {
+        continueAfterFailure = false
+        // The words to look for: Skip introduction, Settings, Spoken directions.
+        for (language, words) in [("de", ["Einführung überspringen", "Einstellungen", "Gesprochene Anweisungen"]),
+                                  ("hi", ["परिचय छोड़ें", "सेटिंग", "बोले गए निर्देश"]),
+                                  ("zh-Hans", ["跳过介绍", "设置", "语音指引"])] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-waypoint-ui-testing", "-AppleLanguages", "(\(language))"]
+            app.launch()
+            XCTAssertTrue(app.buttons[words[0]].waitForExistence(timeout: 15), language)
+            keepScreenshot(app, "Welcome \(language)")
+            app.terminate()
+            app.launchArguments = ["-waypoint-ui-testing", "-waypoint-route-layout-fixture", "-AppleLanguages", "(\(language))"]
+            app.launch()
+            XCTAssertTrue(app.buttons[words[1]].firstMatch.waitForExistence(timeout: 15), language)
+            keepScreenshot(app, "Destination \(language)")
+            app.buttons[words[1]].firstMatch.tap()
+            XCTAssertTrue(app.switches[words[2]].waitForExistence(timeout: 5), language)
+            keepScreenshot(app, "Settings \(language)")
+            app.terminate()
+        }
+    }
     private func previewTrip(from start: CLLocationCoordinate2D) -> XCUIApplication {
         place(at: start, course: 0, speed: 0)
         let app = XCUIApplication()

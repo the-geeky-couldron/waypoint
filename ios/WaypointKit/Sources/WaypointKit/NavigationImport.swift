@@ -33,7 +33,7 @@ public enum NavigationImport: Equatable, Sendable {
             let point = Coordinate(latitude: lat, longitude: lon)
             guard point.isValid else { return nil }
             let label = Range(match.range(at: 3), in: text).map { String(text[$0]).trimmingCharacters(in: .whitespacesAndNewlines) } ?? ""
-            return .point(point, label: label.isEmpty ? String(format: "Location at %.5f, %.5f", locale: Locale(identifier: "en_US_POSIX"), lat, lon) : label)
+            return .point(point, label: label.isEmpty ? "Dropped pin" : label)
         }
         guard text.range(of: #"^[+\-0-9.]+\s*,"#, options: .regularExpression) == nil else { return nil }
         return .search(text)

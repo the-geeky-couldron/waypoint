@@ -15,7 +15,7 @@ struct QuestsView: View {
     var body: some View {
         NavigationStack {
             List {
-                if let problem = model.quests.problem { Text(problem).foregroundStyle(.secondary) }
+                if let problem = model.quests.problem { Text(tr(problem)).foregroundStyle(.secondary) }
                 Section {
                     Text("Tasks stay on this device. You decide when each quest is complete. Arrival and focus timers never complete a quest for you.").font(.footnote)
                     Button("Add a quest") { draft = Quest(title: "", place: model.questPlaceDraft) }
@@ -25,7 +25,7 @@ struct QuestsView: View {
                 ForEach(shown) { quest in
                     Section {
                         VStack(alignment: .leading, spacing: 8) {
-                            if quest.id == selected { Label("Selected on the map", systemImage: "mappin.and.ellipse").font(.caption).foregroundStyle(model.world.theme.accent) }
+                            if quest.id == selected { Label("Selected on map", systemImage: "mappin.and.ellipse").font(.caption).foregroundStyle(model.world.theme.accent) }
                             Text(quest.title).font(.headline)
                             if !quest.notes.isEmpty { Text(quest.notes) }
                             if let place = quest.place {
@@ -43,11 +43,11 @@ struct QuestsView: View {
                                     Text("Focus: \(model.quests.focusSeconds / 60):\(String(format: "%02d", model.quests.focusSeconds % 60))").monospacedDigit()
                                     if model.quests.focusSeconds == 0 && clock.status != .finished {
                                         Text("Did you finish your focus time?")
-                                        HStack { Button("Yes, finished") { model.quests.finishFocus(true) }; Button("Finish without bonus") { model.quests.finishFocus(false) } }
+                                        HStack { Button("Yes, I finished") { model.quests.finishFocus(true) }; Button("Finish without bonus") { model.quests.finishFocus(false) } }
                                     } else if clock.status == .running {
                                         HStack { Button("Pause") { model.quests.pauseFocus() }; Button("Finish early") { model.quests.finishFocus(false) } }
-                                    } else if clock.status == .paused { Button("Resume focus") { model.quests.resumeFocus() } }
-                                    else { Text("Focus finished. Complete the quest when you're ready.").font(.footnote) }
+                                    } else if clock.status == .paused { Button("Resume") { model.quests.resumeFocus() } }
+                                    else { Text("Your timer is finished. Complete the quest when you’re ready.").font(.footnote) }
                                 } else {
                                     Button("Start \(quest.focusMinutes)-minute focus") { model.quests.startFocus(quest.id) }
                                         .disabled(model.quests.book.focus != nil && model.quests.book.focus?.status != .finished)
@@ -65,7 +65,7 @@ struct QuestsView: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .safeAreaInset(edge: .bottom) {
                 if let id = model.quests.lastCompleted, !model.navigating {
-                    HStack { Text(model.quests.book.showProgress ? "Quest completed · \(model.quests.book.rewards.first(where: { $0.questID == id })?.xp ?? 20) XP" : "Quest completed"); Spacer(); Button("Undo") { model.quests.undo(id) } }.padding().background(.regularMaterial)
+                    HStack { Text(tr("Quest completed") + (model.quests.book.showProgress ? " · \(model.quests.book.rewards.first(where: { $0.questID == id })?.xp ?? 20) XP" : "")); Spacer(); Button("Undo") { model.quests.undo(id) } }.padding().background(.regularMaterial)
                 }
             }
             .sheet(item: $draft) { quest in QuestEditor(quest: quest, model: model) }

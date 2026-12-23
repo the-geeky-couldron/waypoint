@@ -58,6 +58,15 @@ public struct Place: Codable, Hashable, Identifiable, Sendable {
 public enum TravelMode: String, CaseIterable, Codable, Sendable {
     case car, motorcycle, bicycle, walk
 
+    /// Shown while a route is being planned, worded whole because languages order it differently.
+    public var findingRoute: String {
+        switch self {
+        case .car: return "Finding a driving route…"
+        case .motorcycle: return "Finding a motorcycle route…"
+        case .bicycle: return "Finding a cycling route…"
+        case .walk: return "Finding a walking route…"
+        }
+    }
     public var title: String {
         switch self {
         case .car: return "Car"
@@ -112,9 +121,9 @@ public enum ServiceError: LocalizedError {
         case .invalidResponse: return "The map service returned an invalid response. Please try again."
         case .invalidCoordinate: return "A valid location is needed. Tap Locate and try again."
         case .invalidQuery: return "Use a place name or address of up to 256 characters."
-        case .noRoute: return "No route found for this travel mode. Try another destination."
-        case .tooLarge: return "The response is too large. Try a shorter route or search."
-        case .http(429): return "The map service is busy. Please try again shortly."
+        case .noRoute: return "No route found. Choose another destination."
+        case .tooLarge: return "The map response is too large. Try a shorter route."
+        case .http(429): return "Service is busy. Try again shortly."
         case .http: return "The map service is unavailable. Check your connection and try again."
         case .connection(let problem): return problem.message
         }

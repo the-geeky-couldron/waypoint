@@ -9,6 +9,15 @@ resources:
   - Generated/patterns
   - Generated/poi
   - Generated/markers
+  - Generated/strings/en.lproj
+  - Generated/strings/en-GB.lproj
+  - Generated/strings/fr.lproj
+  - Generated/strings/it.lproj
+  - Generated/strings/es.lproj
+  - Generated/strings/de.lproj
+  - Generated/strings/pt.lproj
+  - Generated/strings/hi.lproj
+  - Generated/strings/zh-Hans.lproj
   - Generated/worlds.json
   - Generated/notices.txt
   - Generated/WaypointMark.png

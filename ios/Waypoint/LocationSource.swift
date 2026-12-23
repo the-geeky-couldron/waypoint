@@ -49,7 +49,7 @@ final class LocationSource: NSObject, LocationProviding, CLLocationManagerDelega
         case .authorizedAlways, .authorizedWhenInUse:
             stopUpdating()
             startUpdating()
-        case .denied, .restricted: problem = "Location access is disabled. " + permissionHelp
+        case .denied, .restricted: problem = tr("Location access is disabled.") + " " + tr(permissionHelp)
         @unknown default: problem = "Location is unavailable. Check Settings."
         }
     }
@@ -59,7 +59,7 @@ final class LocationSource: NSObject, LocationProviding, CLLocationManagerDelega
         guard authorizationStatus == .authorizedAlways || authorizationStatus == .authorizedWhenInUse else { return }
         guard foreground || navigating else { return }
         problem = manager.accuracyAuthorization == .reducedAccuracy
-            ? "Precise Location is off. " + permissionHelp : nil
+            ? tr("Precise Location is off.") + " " + tr(permissionHelp) : nil
         guard !updating else { return }
         updating = true
         watchdog.started()
@@ -99,7 +99,7 @@ final class LocationSource: NSObject, LocationProviding, CLLocationManagerDelega
         case .denied, .restricted:
             fix = nil
             stopUpdating()
-            problem = "Location access is disabled. " + permissionHelp
+            problem = tr("Location access is disabled.") + " " + tr(permissionHelp)
         default: break
         }
     }
@@ -120,7 +120,7 @@ final class LocationSource: NSObject, LocationProviding, CLLocationManagerDelega
             mode: mode, at: ElapsedClock.now - max(0, Date().timeIntervalSince(latest.timestamp)))
         refreshHeading()
         problem = manager.accuracyAuthorization == .reducedAccuracy
-            ? "Precise Location is off. " + permissionHelp
+            ? tr("Precise Location is off.") + " " + tr(permissionHelp)
             : (latest.horizontalAccuracy > 65 ? "GPS accuracy is low. Waiting for a clearer position." : nil)
         delegate?.locationManager(self, didUpdateLocations: fresh.map(\.userLocation))
     }
@@ -147,7 +147,7 @@ final class LocationSource: NSObject, LocationProviding, CLLocationManagerDelega
         if (error as? CLError)?.code == .denied {
             stopUpdating()
             fix = nil
-            problem = "Location is unavailable. " + permissionHelp
+            problem = tr("Location is unavailable.") + " " + tr(permissionHelp)
         } else {
             problem = "Waiting for GPS. Move to a clear view of the sky or tap Locate to retry."
         }

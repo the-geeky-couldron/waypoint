@@ -150,7 +150,7 @@ struct AtlasChrome: View {
         }
     }
     private func text(_ value: String, _ size: CGFloat = 18, color: Color? = nil, title: Bool = false) -> some View {
-        Text(value).font(w.font(size, title: title)).foregroundStyle(color ?? p.foreground).lineLimit(1).minimumScaleFactor(0.7)
+        Text(tr(value)).font(w.font(size, title: title)).foregroundStyle(color ?? p.foreground).lineLimit(1).minimumScaleFactor(0.7)
     }
     private var city: some View { text(model.city, 20).padding(.horizontal, 12).padding(.vertical, 7).atlasPanel(w) }
     private var fix: some View { text(model.fixLabel, 12).padding(7).atlasPanel(w).accessibilityLabel(model.fixLabel) }
@@ -162,10 +162,10 @@ struct AtlasChrome: View {
                     .background(light ? p.foreground : p.panel)
                     .clipShape(round ? AnyAtlasShape.circle : AnyAtlasShape.panel(w))
                     .overlay((round ? AnyAtlasShape.circle : AnyAtlasShape.panel(w)).stroke(round ? p.foreground : (w.hudBorder ?? .clear), lineWidth: 1))
-                Text(title).font(SharedArt.font("roboto_condensed", 12)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(tr(title)).font(SharedArt.font("roboto_condensed", 12)).lineLimit(1).minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity).padding(.vertical, 2).atlasPanel(w)
             }.frame(width: 58).foregroundStyle(p.foreground)
-        }.buttonStyle(.plain).accessibilityLabel(title == "Search" ? "Search places" : title)
+        }.buttonStyle(.plain).accessibilityLabel(tr(title == "Search" ? "Search places" : title))
     }
     private var locate: some View { tool("Locate", "location.viewfinder", round: ["old_west","rivia","lands_between"].contains(w.id), action: model.locate) }
     private var search: some View { tool("Search", "magnifyingglass", action: { actions.search("") }) }
@@ -176,7 +176,7 @@ struct AtlasChrome: View {
     private func action(_ title: String, _ perform: @escaping () -> Void) -> some View {
         Button(action: perform) { text(title, 16).padding(.horizontal, 14).frame(minHeight: 46) }
             .buttonStyle(.plain).atlasPanel(w)
-            .accessibilityLabel(title == "Search places" || title == "Set a destination" || title == "FIND LOCATION" ? "Search places" : title)
+            .accessibilityLabel(tr(title == "Search places" || title == "Set a destination" || title == "FIND LOCATION" ? "Search places" : title))
     }
     private func find(_ title: String = "Search places") -> some View {
         Button { actions.search("") } label: {
@@ -230,9 +230,9 @@ struct AtlasChrome: View {
     }
     private func bar(_ label: String, ready: Bool, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(label).font(.system(size: 9)).foregroundStyle(p.muted)
+            Text(tr(label)).font(.system(size: 9)).foregroundStyle(p.muted)
             Rectangle().fill(color.opacity(ready ? 1 : 0.25)).frame(height: 4)
-        }.accessibilityElement(children: .ignore).accessibilityLabel("\(label): \(ready ? "ready" : "inactive")")
+        }.accessibilityElement(children: .ignore).accessibilityLabel("\(tr(label)): \(tr(ready ? "ready" : "inactive"))")
     }
     private var losSantos: some View {
         ZStack {
@@ -242,12 +242,12 @@ struct AtlasChrome: View {
         }
     }
     private func nearby(_ title: String, _ icon: String) -> some View {
-        Button { actions.search(title) } label: { HStack { Text(title).font(.system(size: 12)); Image(systemName: icon) }.padding(12).frame(minHeight: 44) }
-            .buttonStyle(.plain).atlasPanel(w).accessibilityLabel("Find \(title.lowercased())")
+        Button { actions.search(title) } label: { HStack { Text(tr(title)).font(.system(size: 12)); Image(systemName: icon) }.padding(12).frame(minHeight: 44) }
+            .buttonStyle(.plain).atlasPanel(w).accessibilityLabel("Find \(tr(title).lowercased())")
     }
     private var western: some View {
         ZStack {
-            VStack(spacing: 2) { text(model.city.uppercased(), 21).padding(.horizontal, 20).padding(.vertical, 10).atlasPanel(w); Rectangle().fill(p.accent).frame(width: 120, height: 2) }.placed(.top)
+            VStack(spacing: 2) { text(tr(model.city).uppercased(), 21).padding(.horizontal, 20).padding(.vertical, 10).atlasPanel(w); Rectangle().fill(p.accent).frame(width: 120, height: 2) }.placed(.top)
             tool("Search", "magnifyingglass", round: true, action: { actions.search("") }).padding(.top, 70).placed(.topTrailing)
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) { locate; tool("Saved", "bookmark", round: true, action: actions.saved); tool("Worlds", "square.3.layers.3d", round: true, action: actions.worlds) }
@@ -258,7 +258,7 @@ struct AtlasChrome: View {
     private var nightCity: some View {
         ZStack {
             frame
-            VStack(alignment: .leading, spacing: 4) { HStack { text("MAP", 32, color: Color(hex: "FF656A")); Spacer(); search; settings }; Rectangle().fill(Color(hex: "CC3D49")).frame(height: 1); text(model.city.uppercased(), 18) }.padding(5).placed(.top)
+            VStack(alignment: .leading, spacing: 4) { HStack { text("MAP", 32, color: Color(hex: "FF656A")); Spacer(); search; settings }; Rectangle().fill(Color(hex: "CC3D49")).frame(height: 1); text(tr(model.city).uppercased(), 18) }.padding(5).placed(.top)
             VStack(alignment: .trailing, spacing: 7) { text("DESTINATIONS", 12, color: p.accent); action("FIND LOCATION", { actions.search("") }); action("SAVED PLACES", actions.saved) }.placed(.trailing)
             VStack(alignment: .leading) { fix; HStack { action("Worlds", actions.worlds); Spacer(); action("RECENTER", model.locate); tilt } }.placed(.bottom)
         }
@@ -275,13 +275,13 @@ struct AtlasChrome: View {
         Button(action: perform) { VStack(spacing: 3) {
             Group { if let image = SharedArt.image(asset) { Image(uiImage: image).resizable().interpolation(.none).scaledToFit() } else { Image(systemName: "square") } }
                 .frame(width: 28, height: 28).padding(10).background(Color(hex: "565653")).border(Color(hex: "B5B5AC"), width: 2)
-            Text(title).font(SharedArt.font("roboto_condensed", 12)).foregroundStyle(.white)
-        }.frame(width: 54) }.buttonStyle(.plain).accessibilityLabel(title == "Search" ? "Search places" : title)
+            Text(tr(title)).font(SharedArt.font("roboto_condensed", 12)).foregroundStyle(.white)
+        }.frame(width: 54) }.buttonStyle(.plain).accessibilityLabel(tr(title == "Search" ? "Search places" : title))
     }
     private var terminal: some View {
         ZStack {
             VStack(alignment: .leading) { tabs; Divider().overlay(p.accent); HStack { text("LOCAL MAP", 20); Spacer(); search } }.placed(.top)
-            VStack(alignment: .leading) { HStack { text(model.city.uppercased(), 18); Spacer(); locate }; Divider().overlay(p.accent); fix }.placed(.bottom)
+            VStack(alignment: .leading) { HStack { text(tr(model.city).uppercased(), 18); Spacer(); locate }; Divider().overlay(p.accent); fix }.placed(.bottom)
         }
     }
     private var sanAndreas: some View {
@@ -337,7 +337,7 @@ struct AtlasChrome: View {
     private var skyrim: some View {
         ZStack { HStack(spacing: 22) { text("LOCAL", 15); text("│", 22); text("MAP", 24) }.padding(12).atlasPanel(w).placed(.top)
             compass.padding(.top, 90).placed(.topTrailing)
-            VStack(alignment: .leading) { text(model.city.uppercased(), 19); Divider().overlay(p.accent); allTools }.padding(8).atlasPanel(w).placed(.bottom) }
+            VStack(alignment: .leading) { text(tr(model.city).uppercased(), 19); Divider().overlay(p.accent); allTools }.padding(8).atlasPanel(w).placed(.bottom) }
     }
     private var elden: some View {
         ZStack { frame; VStack(alignment: .leading) { text("Map", 30, color: ink("302C20"), title: true); city }.padding(8).placed(.topLeading)
@@ -370,7 +370,7 @@ struct AtlasChrome: View {
             VStack { nearby("Fuel", "fuelpump"); nearby("Food", "fork.knife"); tilt }.placed(.trailing); HStack { find(); locate }.placed(.bottom) }
     }
     private var bridges: some View {
-        ZStack { frame; VStack(alignment: .leading) { text("Map / INFORMATION", 24); text(model.city.uppercased(), 15); fix }.placed(.topLeading)
+        ZStack { frame; VStack(alignment: .leading) { text("Map / INFORMATION", 24); text(tr(model.city).uppercased(), 15); fix }.placed(.topLeading)
             VStack { search; worlds; saved; settings }.placed(.leading); HStack { action("SET ROUTE", { actions.search("") }); locate; tilt }.placed(.bottomTrailing) }
     }
     private var spider: some View {
@@ -386,7 +386,7 @@ struct AtlasChrome: View {
             VStack { action("LOCATIONS", { actions.search("") }); action("SAVED", actions.saved) }.placed(.leading); HStack { find(); locate }.padding(8).atlasPanel(w).placed(.bottom) }
     }
     private var medici: some View {
-        ZStack { frame; VStack(alignment: .leading) { tabs; text(model.city.uppercased(), 26).padding(.top, 10) }.placed(.top)
+        ZStack { frame; VStack(alignment: .leading) { tabs; text(tr(model.city).uppercased(), 26).padding(.top, 10) }.placed(.top)
             VStack(alignment: .trailing) { action("PLACE WAYPOINT", { actions.search("") }); HStack { fix; locate } }.placed(.bottomTrailing) }
     }
     private var mafia: some View {
@@ -421,7 +421,7 @@ struct AtlasCompass: View {
                 dial
                 directionLabel
             }.frame(width: ornate ? 96 : 72, height: ornate ? 96 : 72)
-        }.buttonStyle(.plain).accessibilityLabel(bearing.map { "Heading \(Int($0)) degrees. Recenter" } ?? "Heading unavailable. Recenter")
+        }.buttonStyle(.plain).accessibilityLabel(bearing.map { Text("Heading \(Int($0)) degrees; tap to recenter") } ?? Text("Heading unavailable; tap to recenter"))
     }
     private var dial: some View {
         Canvas { context, size in drawDial(context: &context, size: size) }

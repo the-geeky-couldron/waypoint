@@ -107,11 +107,11 @@ struct ContentView: View {
         model.releaseNotesPending && !model.showWelcome && !introPresented && !showImportConfirmation && !model.navigating && model.destination == nil && model.pendingImport == nil && panel == nil
     }
     private var importDescription: String {
-        var value = model.pendingImport?.title ?? ""
+        var value = tr(model.pendingImport?.title ?? "")
         if case .point(let coordinate, _) = model.pendingImport {
             value += "\n" + String(format: "%.5f, %.5f", locale: Locale(identifier: "en_US_POSIX"), coordinate.latitude, coordinate.longitude)
         }
-        return value + "\nWaypoint will look up this place or preview a route after you continue."
+        return value + "\n" + tr("Waypoint will look up this place or preview a route after you continue.")
     }
     private var routeControls: some View {
         HStack(alignment: .bottom) {
@@ -129,15 +129,15 @@ struct ContentView: View {
     @ViewBuilder private var notices: some View {
         VStack(spacing: 6) {
             if let update = model.availableUpdate, !model.navigating, model.destination == nil, !model.showWelcome {
-                HStack { Text("Waypoint iOS \(update.version) is available.").font(.footnote); Spacer(); Link("View update", destination: update.url); Button { model.availableUpdate = nil } label: { Image(systemName: "xmark").frame(width: 32, height: 32) }.accessibilityLabel("Later") }.padding(12).atlasPanel(model.world)
+                HStack { Text("Waypoint \(update.version) is available").font(.footnote); Spacer(); Link("View update", destination: update.url); Button { model.availableUpdate = nil } label: { Image(systemName: "xmark").frame(width: 32, height: 32) }.accessibilityLabel("Later") }.padding(12).atlasPanel(model.world)
             }
             if let problem = model.mapError {
-                HStack(alignment: .top) { Image(systemName: "map.fill"); Text(problem).font(.footnote); Spacer(minLength: 0); Button("Retry map") { model.retryMap() }.font(.footnote.bold()) }.padding(12).atlasPanel(model.world)
+                HStack(alignment: .top) { Image(systemName: "map.fill"); Text(tr(problem)).font(.footnote); Spacer(minLength: 0); Button("Retry map") { model.retryMap() }.font(.footnote.bold()) }.padding(12).atlasPanel(model.world)
             }
             if let problem = model.locationProblem ?? (model.gpsStale ? "GPS position is stale. Waiting for a fresh location." : nil) ?? model.message {
                 HStack(alignment: .top) {
-                    Image(systemName: "exclamationmark.triangle.fill"); Text(problem).font(.footnote); Spacer(minLength: 0)
-                    if model.locationProblem == nil && !model.gpsStale { Button { model.message = nil } label: { Image(systemName: "xmark").frame(minWidth: 32, minHeight: 32) }.accessibilityLabel("Dismiss message") }
+                    Image(systemName: "exclamationmark.triangle.fill"); Text(tr(problem)).font(.footnote); Spacer(minLength: 0)
+                    if model.locationProblem == nil && !model.gpsStale { Button { model.message = nil } label: { Image(systemName: "xmark").frame(minWidth: 32, minHeight: 32) }.accessibilityLabel("Dismiss") }
                 }.padding(12).atlasPanel(model.world)
             }
         }
@@ -160,8 +160,8 @@ struct ContentView: View {
             HStack(alignment: .center, spacing: 14) {
                 Image(systemName: maneuverSymbol(model.instruction)).font(.largeTitle).foregroundStyle(model.world.theme.accent)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(!model.hasFreshFix ? "Finding GPS" : model.navigation?.isCalculatingNewRoute == true ? "Rerouting…" : model.distanceText(model.navigation?.currentProgress?.distanceToNextManeuver ?? 0)).font(model.world.font(32)).foregroundStyle(model.world.theme.accent)
-                    Text(model.hasFreshFix ? model.instruction : "Waiting for a fresh, accurate location").font(.system(size: 16)).multilineTextAlignment(.leading).lineLimit(3)
+                    Text(!model.hasFreshFix ? tr("Finding GPS") : model.navigation?.isCalculatingNewRoute == true ? tr("Rerouting…") : model.distanceText(model.navigation?.currentProgress?.distanceToNextManeuver ?? 0)).font(model.world.font(32)).foregroundStyle(model.world.theme.accent)
+                    Text(model.hasFreshFix ? model.instruction : tr("Waiting for a fresh, accurate location")).font(.system(size: 16)).multilineTextAlignment(.leading).lineLimit(3)
                     if let road = model.navigation?.currentRoadName { Text(road).font(.caption).foregroundStyle(model.world.theme.muted) }
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.down")
@@ -177,7 +177,7 @@ struct ContentView: View {
                     Button { model.toggleSaved(place) } label: { Image(systemName: model.saved.contains(where: { $0.id == place.id }) ? "bookmark.fill" : "bookmark").frame(width: 44, height: 44) }.accessibilityLabel("Save destination")
                     Button { model.clearDestination() } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }.accessibilityLabel("Clear destination")
                 }
-                Picker("Travel mode", selection: Binding(get: { model.mode }, set: model.changeMode)) { ForEach(TravelMode.allCases, id: \.self) { Text($0.title).tag($0) } }.pickerStyle(.menu)
+                Picker("Travel mode", selection: Binding(get: { model.mode }, set: model.changeMode)) { ForEach(TravelMode.allCases, id: \.self) { Text(tr($0.title)).tag($0) } }.pickerStyle(.menu)
                 Button { panel = .transit } label: { Label("Bus & transit", systemImage: "bus") }
                 Button("Add a quest here") { model.questPlaceDraft = place; selectedQuest = nil; panel = .quests }
                 ShareLink("Share destination", item: NavigationSharing.mapURL(for: place, mode: model.mode))
@@ -200,7 +200,7 @@ struct ContentView: View {
                 }
             }
             if !model.navigating {
-                if model.routing { HStack { ProgressView(); Text("Finding a \(model.mode.title.lowercased()) route…") }.frame(maxWidth: .infinity).padding(8) }
+                if model.routing { HStack { ProgressView(); Text(tr(model.mode.findingRoute)) }.frame(maxWidth: .infinity).padding(8) }
                 else {
                     Button(model.route == nil ? "Preview route" : "Start navigation") { if model.route == nil { model.preview() } else { model.start() } }
                         .font(model.world.font(21)).frame(maxWidth: .infinity, minHeight: 50).foregroundStyle(Color(hex: model.world.theme.panelHex)).background(model.world.theme.accent).clipShape(AtlasShape(cut: model.world.id == "night_city" ? 10 : 0))
@@ -216,7 +216,7 @@ struct ContentView: View {
         }.font(.system(size: 10)).padding(6).atlasPanel(model.world).frame(maxWidth: .infinity).padding(.bottom, 2)
     }
     private func control(_ title: String, _ icon: String, _ perform: @escaping () -> Void) -> some View {
-        Button(action: perform) { VStack(spacing: 4) { Image(systemName: icon).font(.system(size: 20)); Text(title).font(SharedArt.font("roboto_condensed", 12)) }.frame(minWidth: 56, minHeight: 56) }.buttonStyle(.plain).atlasPanel(model.world).accessibilityLabel(title)
+        Button(action: perform) { VStack(spacing: 4) { Image(systemName: icon).font(.system(size: 20)); Text(tr(title)).font(SharedArt.font("roboto_condensed", 12)) }.frame(minWidth: 56, minHeight: 56) }.buttonStyle(.plain).atlasPanel(model.world).accessibilityLabel(title)
     }
 }
 

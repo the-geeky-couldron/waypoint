@@ -245,16 +245,16 @@ final class NavigationModel: NSObject {
 
     var bearing: Double? { headingSource == .course ? headingDegrees : routeBearing ?? headingDegrees }
     var fixLabel: String {
-        if let fix, hasFreshFix { return "GPS ±\(Int(fix.horizontalAccuracy.rounded())) m · \(mode.title)" }
-        return fix == nil ? "Map preview · \(mode.title)" : "Finding GPS · \(mode.title)"
+        if let fix, hasFreshFix { return "GPS ±\(Int(fix.horizontalAccuracy.rounded())) m · \(tr(mode.title))" }
+        return tr(fix == nil ? "Map preview" : "Finding GPS") + " · " + tr(mode.title)
     }
     var speedText: String {
         guard hasFreshFix, let fix, fix.speed >= 0 else { return "—" }
         return "\(Int((fix.speed * (imperial ? 2.23694 : 3.6)).rounded()))"
     }
     func distanceText(_ metres: Double) -> String {
-        if imperial { return metres < 1609.344 ? "\(Int((metres * 3.28084).rounded())) ft" : String(format: "%.1f mi", metres / 1609.344) }
-        return metres < 1000 ? "\(Int(metres.rounded())) m" : String(format: "%.1f km", metres / 1000)
+        if imperial { return metres < 1609.344 ? "\(Int((metres * 3.28084).rounded())) ft" : String(format: "%.1f mi", locale: .current, metres / 1609.344) }
+        return metres < 1000 ? "\(Int(metres.rounded())) m" : String(format: "%.1f km", locale: .current, metres / 1000)
     }
     func clearPlaces() { saved = []; recent = []; removedPlace = nil }
     func toggleFavorite(_ world: World) {
@@ -277,10 +277,10 @@ final class NavigationModel: NSObject {
     var duration: Double { navigation?.currentProgress?.durationRemaining ?? route?.steps.reduce(0) { $0 + $1.duration } ?? 0 }
     var distance: Double { navigation?.currentProgress?.distanceRemaining ?? route?.distance ?? 0 }
     var instruction: String {
-        if navigation?.isCalculatingNewRoute == true { return "Finding a new route…" }
-        if case .deviation = navigation?.currentDeviation { return "Checking your position for a new route" }
+        if navigation?.isCalculatingNewRoute == true { return tr("Finding a new route") }
+        if case .deviation = navigation?.currentDeviation { return tr("Checking your position for a new route") }
         return navigation?.currentVisualInstruction?.primaryContent.text
-            ?? navigation?.currentStep?.instruction ?? "Follow the route"
+            ?? navigation?.currentStep?.instruction ?? tr("Follow the route")
     }
 
     func finishWelcome() {
@@ -314,7 +314,7 @@ final class NavigationModel: NSObject {
 
     func offerImport(_ value: String) {
         cancelImport()
-        guard !navigating else { message = "End the current trip before opening another destination."; return }
+        guard !navigating else { message = "End your current navigation before opening a shared destination."; return }
         guard let proposal = NavigationSharing.parseText(value) else { message = "This destination link is invalid or unsupported. Paste the address instead."; return }
         pendingImport = proposal
     }

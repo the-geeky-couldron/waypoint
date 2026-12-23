@@ -112,6 +112,13 @@ public actor PlaceSearch {
         self.primary = primary; self.fallback = fallback; self.aliases = aliases; self.timeout = timeout
     }
 
+    private static func searchingFor(_ query: String) -> String {
+        #if canImport(Darwin)
+        String(localized: "Searching for \(query)", bundle: .main)
+        #else
+        "Searching for \(query)"
+        #endif
+    }
     public func search(_ query: String, near: Coordinate?, local: [Place] = [], expanded: Bool = false) async throws -> PlaceSearchResult {
         guard query.count <= 256 else { throw ServiceError.invalidQuery }
         guard near?.isValid != false else { throw ServiceError.invalidCoordinate }
@@ -119,7 +126,7 @@ public actor PlaceSearch {
         guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return PlaceSearchResult(places: [], note: nil) }
         let effective = aliases.resolve(query)
         let variants = PlaceMatcher.variants(effective)
-        let aliasNote = effective != query ? "Searching for \(effective)" : nil
+        let aliasNote = effective != query ? Self.searchingFor(effective) : nil
         let area = near.map { "\(($0.latitude * 100).rounded()):\(($0.longitude * 100).rounded())" } ?? "global"
         let key = "\(PlaceMatcher.normalize(query)):\(area):\(expanded)"
         if let cached = cache[key] {

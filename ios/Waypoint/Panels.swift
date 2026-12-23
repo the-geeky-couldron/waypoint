@@ -15,15 +15,15 @@ struct SearchView: View {
     var body: some View {
         NavigationStack {
             List {
-                Picker("Travel mode", selection: Binding(get: { model.mode }, set: model.changeMode)) { ForEach(TravelMode.allCases, id: \.self) { Text($0.title).tag($0) } }.pickerStyle(.menu)
+                Picker("Travel mode", selection: Binding(get: { model.mode }, set: model.changeMode)) { ForEach(TravelMode.allCases, id: \.self) { Text(tr($0.title)).tag($0) } }.pickerStyle(.menu)
                 if query.isEmpty {
                     Section("Nearby") { HStack { ForEach(["Coffee","Food","Fuel","Parking"], id: \.self) { value in Button(value) { query = value }.buttonStyle(.bordered) } } }
                 }
                 if NavigationSharing.isDestinationInput(query), NavigationSharing.parseText(query) != nil {
-                    Button("Open shared destination") { model.offerImport(query); dismiss() }
+                    Button("Open destination") { model.offerImport(query); dismiss() }
                 }
                 if loading { HStack { ProgressView(); Text("Searching…") } }
-                if let error { Text(error).foregroundStyle(.secondary) }
+                if let error { Text(tr(error)).foregroundStyle(.secondary) }
                 ForEach(results) { place in
                     Button { model.select(place); dismiss() } label: {
                         HStack { Image(systemName: "mappin.and.ellipse").foregroundStyle(model.world.theme.accent)
@@ -84,7 +84,7 @@ struct WorldsView: View {
                     }
                 }.padding(16)
                 if worlds.isEmpty { ContentUnavailableView("No worlds", systemImage: "globe", description: Text("Try another game name or turn off the favourites filter.")) }
-            }.navigationTitle("Choose your world").searchable(text: $query, prompt: "World or game")
+            }.navigationTitle("Choose a world").searchable(text: $query, prompt: "Find a world or game")
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
     }
@@ -135,7 +135,7 @@ struct PlacesView: View {
                     TextField("Place name", text: $name)
                     Button("Save name") { if let place = renaming { _ = model.renameSaved(place.id, name: name) }; renaming = nil }.disabled(renaming?.renamed(name) == nil)
                     Button("Cancel", role: .cancel) { renaming = nil }
-                } message: { Text("Choose a name of up to 80 characters. The location stays the same.") }
+                } message: { Text("Only the name changes. The location stays the same.") }
         }
     }
     private func row(_ place: Place) -> some View {
@@ -177,21 +177,27 @@ struct SettingsView: View {
                     Toggle("Speed limit warning", isOn: $model.speedWarning)
                     Text("Shows the road's posted limit while you drive, and says so once if you go over it. Limits come from OpenStreetMap and can be missing or out of date.").font(.footnote).foregroundStyle(.secondary)
                     Toggle("Miles and feet", isOn: $model.imperial)
-                    Picker("Travel mode", selection: Binding(get: { model.mode }, set: model.changeMode)) { ForEach(TravelMode.allCases, id: \.self) { Text($0.title).tag($0) } }.disabled(model.navigating)
+                    Picker("Travel mode", selection: Binding(get: { model.mode }, set: model.changeMode)) { ForEach(TravelMode.allCases, id: \.self) { Text(tr($0.title)).tag($0) } }.disabled(model.navigating)
                     Text("Background location and the screen-awake state are used only during active navigation.").font(.footnote).foregroundStyle(.secondary)
                 }
                 Section("Map") {
-                    Picker("Map appearance", selection: $model.mapAppearance) { ForEach(MapAppearance.allCases, id: \.self) { Text($0.title).tag($0) } }
+                    Picker("Map appearance", selection: $model.mapAppearance) { ForEach(MapAppearance.allCases, id: \.self) { Text(tr($0.title)).tag($0) } }
                     Text("Automatic uses dark maps from 19:00 to 06:00. Machine Atlas always stays light.").font(.footnote).foregroundStyle(.secondary)
                     Toggle("3D perspective", isOn: $model.tilted)
                 }
+                Section("Language") {
+                    Link(destination: URL(string: UIApplication.openSettingsURLString)!) {
+                        LabeledContent("Language", value: Locale.current.localizedString(forIdentifier: Bundle.main.preferredLocalizations.first ?? "en") ?? "English")
+                    }.accessibilityIdentifier("app-language")
+                    Text("Change the language in iOS Settings. Spoken directions stay in English.").font(.footnote).foregroundStyle(.secondary)
+                }
                 Section("Location") {
                     LabeledContent("Status", value: model.fixLabel)
-                    if let fix = model.fix { LabeledContent("Accuracy", value: "±\(Int(fix.horizontalAccuracy.rounded())) m"); LabeledContent("Last reading", value: "\(max(0, Int(-fix.timestamp.timeIntervalSinceNow))) seconds ago") }
-                    LabeledContent("Heading", value: model.bearing.map { "\(Int($0.rounded()))°" } ?? "Unavailable")
-                    LabeledContent("Heading source", value: model.headingSource == .course ? "GPS course" : model.headingSource == .compass ? "Compass" : "Waiting for sensors")
+                    if let fix = model.fix { LabeledContent("Accuracy", value: "±\(Int(fix.horizontalAccuracy.rounded())) m"); LabeledContent("Last reading", value: String(localized: "\(max(0, Int(-fix.timestamp.timeIntervalSinceNow))) seconds ago")) }
+                    LabeledContent("Heading", value: model.bearing.map { "\(Int($0.rounded()))°" } ?? tr("Unavailable"))
+                    LabeledContent("Heading source", value: tr(model.headingSource == .course ? "GPS course" : model.headingSource == .compass ? "Compass" : "Waiting for sensors"))
                     LabeledContent("Provider", value: "Core Location")
-                    if let problem = model.locationProblem { Text(problem).font(.footnote) }
+                    if let problem = model.locationProblem { Text(tr(problem)).font(.footnote) }
                     Button("Find my location", action: model.locate)
                     Link("Open location settings", destination: URL(string: UIApplication.openSettingsURLString)!)
                 }
@@ -223,7 +229,7 @@ struct SettingsView: View {
                     Text("Waypoint is independent and is not affiliated with the games or their publishers.").font(.footnote).foregroundStyle(.secondary)
                 }
             }.navigationTitle("Settings").toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
-                .confirmationDialog("Clear your places?", isPresented: $clearConfirm, titleVisibility: .visible) { Button("Clear places", role: .destructive) { model.clearPlaces() } } message: { Text("This removes saved destinations and recent navigation history from this device.") }
+                .confirmationDialog("Clear your places?", isPresented: $clearConfirm, titleVisibility: .visible) { Button("Clear places", role: .destructive) { model.clearPlaces() } } message: { Text("This removes your saved destinations and recent navigation history from this phone.") }
         }
     }
 }
@@ -247,7 +253,7 @@ struct FeedbackView: View {
             TextField("Title", text: $title)
             Section("Details") { TextEditor(text: $details).frame(minHeight: 180) }
             Text("This opens a draft GitHub issue with your feedback, selected world and app version. Review it in your browser before submitting. No location or route is attached.").font(.footnote).foregroundStyle(.secondary)
-            Button("Review on GitHub") { if let url = issueURL { openURL(url) } }.disabled(issueURL == nil)
+            Button("Review issue on GitHub") { if let url = issueURL { openURL(url) } }.disabled(issueURL == nil)
         }.navigationTitle("Send feedback")
     }
 }
@@ -309,14 +315,14 @@ struct WelcomeView: View {
     private var referralPage: some View {
         ScrollView { VStack(alignment: .leading, spacing: 16) {
             Text("How did you find\nWaypoint?").font(SharedArt.font("barlow_condensed_bold", 39))
-            ForEach(referrals, id: \.self) { value in Button { referral = value } label: { HStack { Text(value); Spacer(); Image(systemName: referral == value ? "checkmark.circle.fill" : "circle") }.padding(18).background(.white.opacity(referral == value ? 0.22 : 0.08), in: Capsule()) }.buttonStyle(.plain) }
+            ForEach(referrals, id: \.self) { value in Button { referral = value } label: { HStack { Text(tr(value)); Spacer(); Image(systemName: referral == value ? "checkmark.circle.fill" : "circle") }.padding(18).background(.white.opacity(referral == value ? 0.22 : 0.08), in: Capsule()) }.buttonStyle(.plain) }
             Text("Optional. Your choice is stored on this device.").font(.footnote).foregroundStyle(.white.opacity(0.7))
         }.padding(.horizontal, 24).padding(.top, 60).padding(.bottom, 130) }
     }
     private var favoritesPage: some View {
         ScrollView { VStack(alignment: .leading, spacing: 12) {
             Text("Your favourite\ngames").font(SharedArt.font("barlow_condensed_bold", 39))
-            Text("Choose as many as you like.").foregroundStyle(.white.opacity(0.7))
+            Text("Choose as many as you like").foregroundStyle(.white.opacity(0.7))
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 145))], spacing: 10) {
                 ForEach(World.all) { world in Button { model.toggleFavorite(world) } label: {
                     HStack { if let image = SharedArt.image("world_emblem_\(world.id)") { Image(uiImage: image).resizable().scaledToFit().frame(width: 28, height: 28) }; Text(world.inspiration).font(.system(size: 13)).lineLimit(2); Spacer(minLength: 0); if model.favoriteWorlds.contains(world.id) { Image(systemName: "checkmark") } }.padding(12).frame(minHeight: 60).background(.white.opacity(model.favoriteWorlds.contains(world.id) ? 0.22 : 0.08), in: Capsule())
@@ -326,7 +332,7 @@ struct WelcomeView: View {
     }
     private var worldPage: some View {
         VStack(spacing: 14) {
-            Text("Choose your world").font(SharedArt.font("barlow_condensed_bold", 36)).padding(.top, 60)
+            Text("Choose a world").font(SharedArt.font("barlow_condensed_bold", 36)).padding(.top, 60)
             Text("Swipe to preview every world.").foregroundStyle(.white.opacity(0.7))
             TabView(selection: Binding(get: { model.world.id }, set: { id in if let world = World.all.first(where: { $0.id == id }) { model.world = world } })) {
                 ForEach(World.all.sorted { model.favoriteWorlds.contains($0.id) && !model.favoriteWorlds.contains($1.id) }) { world in WorldCard(world: world, selected: model.world.id == world.id).atlasPanel(world).padding(.horizontal, 24).tag(world.id) }
@@ -341,7 +347,7 @@ struct WelcomeView: View {
             Text("Find your way").font(SharedArt.font("barlow_condensed_bold", 39))
             Text("Allow precise location to find your position and guide you. You can also browse the map first and tap Locate later.").multilineTextAlignment(.center).foregroundStyle(.white.opacity(0.75))
             Button("Enable precise location") { model.locate() }.buttonStyle(.borderedProminent).controlSize(.large)
-            if let problem = model.locationProblem { Text(problem).font(.footnote).multilineTextAlignment(.center) }
+            if let problem = model.locationProblem { Text(tr(problem)).font(.footnote).multilineTextAlignment(.center) }
             Spacer(); Spacer(minLength: 100)
         }.padding(.horizontal, 30)
     }
