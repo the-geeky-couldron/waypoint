@@ -118,6 +118,10 @@ final class NavigationModel: NSObject {
     var themedVoice = UserDefaults.standard.object(forKey: "themedVoice") as? Bool ?? true {
         didSet { UserDefaults.standard.set(themedVoice, forKey: "themedVoice") }
     }
+    /// From 0 to 100, on top of the iPhone's own volume.
+    var voiceVolume = UserDefaults.standard.object(forKey: "voiceVolume") as? Int ?? 100 {
+        didSet { UserDefaults.standard.set(voiceVolume, forKey: "voiceVolume") }
+    }
     var speedWarning = UserDefaults.standard.object(forKey: "speedWarning") as? Bool ?? true {
         didSet { UserDefaults.standard.set(speedWarning, forKey: "speedWarning"); if !speedWarning { clearSpeedLimit() } }
     }
@@ -152,7 +156,7 @@ final class NavigationModel: NSObject {
         return MapService()
     }()
     private static let preferenceKeys = ["world", "onboarded", "saved", "recent", "mode", "releaseNotesSeen", "favoriteWorlds", "voice", "themedVoice",
-                                         "imperial", "tilted", "referral", "searchAliases", "lastUpdateCheck", "mapAppearance", "speedWarning"]
+                                         "imperial", "tilted", "referral", "searchAliases", "lastUpdateCheck", "mapAppearance", "speedWarning", "voiceVolume"]
 
     static var releaseID: String {
         AppPreferences.releaseID(version: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0",
@@ -415,7 +419,8 @@ final class NavigationModel: NSObject {
             snappedLocationCourseFiltering: .snapToRoute
         )
         let speaker = WorldSpeechSynthesizer { @MainActor [weak self] in
-            (self?.world ?? World.all[0], self?.navigation?.currentProgress?.distanceToNextManeuver ?? 0, self?.themedVoice ?? false, self?.imperial ?? false)
+            SpeechContext(world: self?.world ?? World.all[0], distance: self?.navigation?.currentProgress?.distanceToNextManeuver ?? 0,
+                          themed: self?.themedVoice ?? false, imperial: self?.imperial ?? false, volume: self?.voiceVolume ?? 100)
         }
         self.speaker = speaker
         let engine = FerrostarCore(routeProvider: .customProvider(provider), locationProvider: location,

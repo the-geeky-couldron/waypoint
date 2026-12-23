@@ -57,6 +57,9 @@ targets:
       - path: Generated/poi
         type: folder
         buildPhase: resources
+      - path: Generated/voice
+        type: folder
+        buildPhase: resources
       - path: Generated/strings
         type: group
         buildPhase: resources

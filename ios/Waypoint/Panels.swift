@@ -174,6 +174,10 @@ struct SettingsView: View {
                 Section("Navigation") {
                     Toggle("Spoken directions", isOn: $model.voiceEnabled)
                     Toggle("World-themed voice", isOn: $model.themedVoice)
+                    if model.voiceEnabled {
+                        LabeledContent("Voice volume") { Text("\(model.voiceVolume)%") }
+                        Slider(value: Binding(get: { Double(model.voiceVolume) }, set: { model.voiceVolume = Int($0.rounded()) }), in: 0...100, step: 5) { Text("Voice volume") }
+                    }
                     Toggle("Speed limit warning", isOn: $model.speedWarning)
                     Text("Shows the road's posted limit while you drive, and says so once if you go over it. Limits come from OpenStreetMap and can be missing or out of date.").font(.footnote).foregroundStyle(.secondary)
                     Toggle("Miles and feet", isOn: $model.imperial)

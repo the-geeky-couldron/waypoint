@@ -5,6 +5,7 @@ import re
 import sys
 import zipfile
 from pathlib import Path
+from ios_strings import LANGUAGES
 from ios_catalogue import load_worlds, style_names
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,9 +40,16 @@ def verify(path):
         for world in bundled:
             for role in ("titleTypeface", "readingTypeface"):
                 if world.get(role) not in fonts: raise ValueError("Missing world font: " + world["id"])
+        for language in LANGUAGES:
+            if prefix + f"{language}.lproj/Localizable.strings" not in names: raise ValueError("Missing translation: " + language)
+        clips = 0
+        for folder in (ROOT / "app/src/main/assets/voice").iterdir():
+            for clip in json.loads((folder / "manifest.json").read_text()):
+                if prefix + f"voice/{folder.name.lower()}/{clip}.caf" not in names: raise ValueError("Missing recording: " + clip)
+                clips += 1
         if any("_CodeSignature/" in name or name.endswith("embedded.mobileprovision") for name in names): raise ValueError("Unexpected signing material")
         if prefix + "Frameworks/MapLibre.framework/MapLibre" not in names: raise ValueError("Missing MapLibre")
-        print(f"Verified iOS {version} ({build}): {len(worlds)} worlds by day and night, {len(fonts)} fonts, artwork, voices, vehicles and ZIP integrity")
+        print(f"Verified iOS {version} ({build}): {len(worlds)} worlds by day and night, {len(fonts)} fonts, {len(LANGUAGES)} translations, {clips} recordings, artwork, vehicles and ZIP integrity")
 
 
 if __name__ == "__main__": verify(Path(sys.argv[1]))

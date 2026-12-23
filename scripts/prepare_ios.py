@@ -14,6 +14,7 @@ import subprocess
 import sys
 from ios_cartography import map_font, prepare_style
 from ios_catalogue import atlas_grid, liberty_icons, load_worlds, pattern_images, poi_categories, strings, style_names
+from ios_clips import stage_clips
 from ios_fonts import normalize_stratum
 from ios_strings import stage_strings
 
@@ -69,6 +70,7 @@ def stage_data(root, destination):
     shutil.copytree(root / "app/src/main/res/font", fresh(fonts), dirs_exist_ok=True)
     for name in ("stratum2_regular.ttf", "stratum2_bold.ttf"): normalize_stratum(fonts / name)
     stage_strings(root, fresh(destination / "strings"))
+    stage_clips(root, fresh(destination / "voice"))
     motion = fresh(destination / "motion")
     for name in MOTION: shutil.copyfile(root / "app/src/main/res/raw" / name, motion / name)
     return worlds
