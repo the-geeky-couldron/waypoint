@@ -45,19 +45,19 @@ on:
         description: macOS build runner
         type: choice
         options: [macos-26, macos-15-intel]
-        default: macos-15-intel
+        default: macos-26
 
 permissions:
   contents: read
 
 concurrency:
-  group: ios-${{ github.ref }}-${{ inputs.runner || 'macos-15-intel' }}-${{ github.event_name }}
+  group: ios-${{ github.ref }}-${{ inputs.runner || 'macos-26' }}-${{ github.event_name }}
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
   build:
     name: Test and build unsigned IPA
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -103,7 +103,7 @@ jobs:
 
   simulator:
     name: Test in the iPhone simulator
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
