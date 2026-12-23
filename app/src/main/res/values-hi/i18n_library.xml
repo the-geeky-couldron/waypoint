@@ -1,0 +1,40 @@
+<resources>
+    <string name="world_preview_title">दुनिया की झलक</string>
+    <string name="world_back">दुनियाओं पर वापस जाएँ</string>
+    <string name="world_use">यह दुनिया इस्तेमाल करें</string>
+    <string name="world_preview_place">%1$s की झलक</string>
+    <string name="world_keep_progress">आपकी जगहें, क्वेस्ट और तरक्की आपके साथ रहती हैं।</string>
+    <string name="world_find_title">अपनी अगली दुनिया खोजें</string>
+    <plurals name="world_count_description">
+        <item quantity="one">%1$d दुनिया। सबके लिए शामिल। झलक देखें, फिर इसे अपना बनाएँ।</item>
+        <item quantity="other">%1$d दुनियाएँ। सभी शामिल। किसी दुनिया की झलक देखें, फिर उसे अपना बनाएँ।</item>
+    </plurals>
+    <string name="world_find_hint">कोई दुनिया या गेम खोजें</string>
+    <string name="world_filter_all">सभी</string>
+    <string name="world_filter_favourites">पसंदीदा</string>
+    <string name="world_filter_new">नई</string>
+    <string name="world_favourites_empty_title">अपनी पसंद को पास रखें</string>
+    <string name="world_empty_title">कोई दुनिया नहीं मिली</string>
+    <string name="world_favourites_empty">किसी भी दुनिया के दिल पर टैप करें, वह यहाँ मिलेगी।</string>
+    <string name="world_empty">कोई और नाम आज़माएँ या सभी दुनियाएँ देखें।</string>
+    <string name="world_browse_all">सभी दुनियाएँ देखें</string>
+    <string name="world_preview_accessibility">%1$s थीम की झलक</string>
+    <string name="world_current">मौजूदा दुनिया</string>
+    <string name="world_preview_action">दुनिया की झलक देखें</string>
+    <string name="world_remove_favourite">%1$s को पसंदीदा से हटाएँ</string>
+    <string name="world_add_favourite">%1$s को पसंदीदा में जोड़ें</string>
+    <string name="saved_intro">आपकी पसंदीदा मंज़िलें, आपके चुने हुए नामों के साथ।</string>
+    <string name="saved_empty_title">अभी कोई जगह सेव नहीं है</string>
+    <string name="saved_empty">कोई मंज़िल खोजें, फिर उसे यहाँ रखने के लिए बुकमार्क पर टैप करें।</string>
+    <string name="saved_find">जगह खोजें</string>
+    <string name="saved_options">%1$s के विकल्प</string>
+    <string name="saved_rename">नाम बदलें</string>
+    <string name="saved_remove">सेव की गई जगहों से हटाएँ</string>
+    <string name="saved_name_title">इस जगह को नाम दें</string>
+    <string name="saved_name">जगह का नाम</string>
+    <string name="saved_name_example">जैसे, ऑफ़िस</string>
+    <string name="saved_name_error">इस जगह के लिए नाम डालें।</string>
+    <string name="saved_name_help">सिर्फ़ नाम बदलता है। लोकेशन वही रहती है।</string>
+    <string name="saved_save_name">नाम सेव करें</string>
+    <string name="action_cancel">रद्द करें</string>
+</resources>

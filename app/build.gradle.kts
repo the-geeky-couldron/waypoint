@@ -90,6 +90,8 @@ dependencies {
     implementation("com.google.android.filament:filament-utils-android:1.81.0")
     implementation("com.stadiamaps.ferrostar:core:0.60.0")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
+    // TLS 1.3 for Android 8 and 9, which the public routing servers require.
+    implementation("org.conscrypt:conscrypt-android:2.10.0")
     implementation("com.google.android.gms:play-services-location:21.4.0")
     implementation("androidx.car.app:app:1.9.0-alpha03")
     implementation("androidx.car.app:app-projected:1.9.0-alpha03")

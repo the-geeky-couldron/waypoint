@@ -1,5 +1,6 @@
 package com.waypoint.app
 
+import androidx.annotation.StringRes
 import android.Manifest
 import android.app.Application
 import android.content.Context
@@ -42,14 +43,14 @@ data class NavState(
     val accuracy: Float = 0f,
     val bearing: Float = 0f,
     val speed: Float = 0f,
-    val headingStatus: String = "Waiting for heading",
+    @param:StringRes val headingStatus: Int = R.string.heading_waiting,
     val headingReliable: Boolean = false,
     val headingSource: HeadingSource = HeadingSource.NONE,
-    val sensorDescription: String = "Checking phone sensors",
-    val locationProvider: String = "Not connected",
+    @param:StringRes val sensorDescription: Int = R.string.sensors_checking,
+    @param:StringRes val locationProvider: Int = R.string.location_none,
     val satellitesUsed: Int? = null,
     val satellitesVisible: Int? = null,
-    val gpsStatus: String = "GPS not connected",
+    @param:StringRes val gpsStatus: Int = R.string.gps_not_connected,
     val gpsReady: Boolean = false,
     val city: String = "Kolkata · map preview",
     val selected: Place? = null,
@@ -74,6 +75,8 @@ data class NavState(
     val gameVoice: Boolean = true,
     val imperial: Boolean = false,
     val hudSize: HudSize = HudSize.STANDARD,
+    val carDirectionsSize: CarDirectionsSize = CarDirectionsSize.STANDARD,
+    val mapTheme: MapThemeMode = MapThemeMode.AUTOMATIC,
     val adaptiveNameSize: Boolean = false,
     val adaptiveNameStrength: Int = DEFAULT_ADAPTIVE_NAME_STRENGTH,
     /** Null preserves the current world-specific placement. */
@@ -102,6 +105,9 @@ data class NavState(
     val overSpeedLimit: Boolean = false,
     val cursorModel: String? = null,
     val cursorModelEnabled: Boolean = false,
+    /** Clockwise quarter turns for an imported cursor that does not face forward. */
+    val cursorTurn: Int = 0,
+    val customCursors: List<String> = emptyList(),
 )
 
 class WaypointApplication : Application() {
@@ -109,6 +115,7 @@ class WaypointApplication : Application() {
     private val appPrefs by lazy { getSharedPreferences("waypoint", Context.MODE_PRIVATE) }
     override fun onCreate() {
         super.onCreate()
+        ModernTls.install()
         // An empty preference store means a fresh install; updates retain the previous store.
         if (appPrefs.all.isEmpty()) appPrefs.edit().putInt("whatsNewShownVersion", BuildConfig.VERSION_CODE).apply()
         MapGlyphs.install(this)
@@ -127,7 +134,10 @@ class WaypointApplication : Application() {
     val quests by lazy { QuestController(this) }
 }
 
+private const val GNSS_STATUS_DELAY_MS=1_500L
+
 class NavigationController(private val app: Application, private val repository: NavigationRepository = MapRepository(), preferencesName: String = "waypoint", fallbackSearch: PlaceSearchProvider? = AndroidPlaceSearch(app), private val speedLimits: SpeedLimitSource = OverpassSpeedLimitSource()) {
+    private fun text(@StringRes id: Int,vararg args: Any): String = app.appText(id,*args)
     private val prefs = app.getSharedPreferences(preferencesName,Context.MODE_PRIVATE)
     private val createPlaceSearch = {
         PlaceSearch(
@@ -148,7 +158,8 @@ class NavigationController(private val app: Application, private val repository:
     private val scope = CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
     private val initialWorld=World.entries.find{it.name==prefs.getString("world",null)} ?: World.LOS_SANTOS
     val cursorModels = bundledCursorModels(app.assets)
-    private val initialCursorModel=prefs.getString("cursorModel",null)?.takeIf { it in cursorModels }
+    private val initialCustomCursors=CustomCursors.list(app)
+    private val initialCursorModel=prefs.getString("cursorModel",null)?.takeIf { it in cursorModels || it in initialCustomCursors }
     private val _state = MutableStateFlow(NavState(
         world = initialWorld,
         mode = TravelMode.entries.find{it.name==prefs.getString("mode",null)} ?: TravelMode.CAR,
@@ -156,21 +167,42 @@ class NavigationController(private val app: Application, private val repository:
         voiceVolumePercent = prefs.getInt("voiceVolumePercent",VOICE_VOLUME_DEFAULT_PERCENT)
             .coerceIn(VOICE_VOLUME_MIN_PERCENT,VOICE_VOLUME_MAX_PERCENT),
         hudSize = hudSizeFromPreference(prefs.getString("hudSize",null)),
+        carDirectionsSize = carDirectionsSizeFromPreference(prefs.getString("carDirectionsSize",null)),
+        mapTheme = mapThemeModeFromPreference(prefs.getString("mapTheme",null)),
         adaptiveNameSize = prefs.getBoolean("adaptiveNameSize",false),
         adaptiveNameStrength = prefs.getInt("adaptiveNameStrength",DEFAULT_ADAPTIVE_NAME_STRENGTH).coerceIn(0,100),
         hudSide = hudSideFromPreference(prefs.getString("hudSide",null)),
+        city = text(R.string.city_preview),
         saved = readPlaces("saved"), recent = readPlaces("recent"),
         tilted = prefs.getBoolean("tilted",initialWorld.mapArt().tilt>0.0),
         keepMapNorthUp = prefs.getBoolean("keepMapNorthUp",false),
         speedWarning = prefs.getBoolean("speedWarning",true),
         cursorModel = initialCursorModel,
-        cursorModelEnabled = initialCursorModel!=null && prefs.getBoolean("cursorModelEnabled",false)
+        cursorModelEnabled = initialCursorModel!=null && prefs.getBoolean("cursorModelEnabled",false),
+        cursorTurn = initialCursorModel?.let(::cursorTurn) ?: 0,
+        customCursors = initialCustomCursors,
     ))
     val state = _state.asStateFlow()
     fun setCursorModel(model: String) {
-        require(model in cursorModels) { "Choose a bundled cursor model." }
+        require(model in cursorModels || model in _state.value.customCursors) { "Choose an available cursor." }
         prefs.edit().putString("cursorModel",model).putBoolean("cursorModelEnabled",true).apply()
-        _state.update { it.copy(cursorModel=model,cursorModelEnabled=true) }
+        _state.update { it.copy(cursorModel=model,cursorModelEnabled=true,cursorTurn=cursorTurn(model)) }
+    }
+    fun cursorTurn(model: String): Int = prefs.getInt("cursorTurn.$model",0).mod(4)
+    fun turnCursor(model: String) {
+        val turn=(cursorTurn(model)+1).mod(4)
+        prefs.edit().putInt("cursorTurn.$model",turn).apply()
+        _state.update { if(it.cursorModel==model)it.copy(cursorTurn=turn) else it }
+    }
+    fun refreshCustomCursors() { _state.update { it.copy(customCursors=CustomCursors.list(app)) } }
+    fun removeCustomCursor(model: String) {
+        CustomCursors.delete(app,model)
+        val selected=_state.value.cursorModel==model
+        prefs.edit().remove("cursorTurn.$model").apply { if(selected)remove("cursorModel").putBoolean("cursorModelEnabled",false) }.apply()
+        _state.update {
+            val kept=it.copy(customCursors=CustomCursors.list(app))
+            if(selected)kept.copy(cursorModel=null,cursorModelEnabled=false,cursorTurn=0) else kept
+        }
     }
     fun toggleCursorModel() {
         val enabled=_state.value.cursorModel!=null && !_state.value.cursorModelEnabled
@@ -206,7 +238,14 @@ class NavigationController(private val app: Application, private val repository:
     private val fusedCallback=object:LocationCallback() {
         override fun onLocationResult(result:LocationResult) { if(listening) result.locations.sortedBy { it.elapsedRealtimeNanos }.forEach(::receiveLocation) }
     }
-    private val gnssCallback=object:GnssStatus.Callback() {
+    private val gnssHandler=Handler(app.mainLooper)
+    // Android can lock up its location service, and restart the phone's system, if this listener changes
+    // while GPS is starting or stopping. So it joins after GPS has started and leaves before GPS stops.
+    @android.annotation.SuppressLint("MissingPermission")
+    private val registerGnss=Runnable {
+        if(listening && hasLocationPermission()) try { manager.registerGnssStatusCallback(gnssCallback,gnssHandler) } catch(_:SecurityException) {}
+    }
+    private val gnssCallback:GnssStatus.Callback=object:GnssStatus.Callback() {
         override fun onSatelliteStatusChanged(status:GnssStatus) {
             _state.update{it.copy(satellitesUsed=(0 until status.satelliteCount).count{index->status.usedInFix(index)},satellitesVisible=status.satelliteCount)}
         }
@@ -241,8 +280,8 @@ class NavigationController(private val app: Application, private val repository:
     private var simulationSpeed = 0f
     private val locationListener = object : LocationListener {
         override fun onLocationChanged(location: Location) = receiveLocation(location)
-        override fun onProviderDisabled(provider: String) { if(provider == LocationManager.GPS_PROVIDER) _state.update{it.copy(gpsReady=false,gpsStatus="Turn on device location")} }
-        override fun onProviderEnabled(provider: String) { _state.update{it.copy(gpsStatus="Finding GPS…")} }
+        override fun onProviderDisabled(provider: String) { if(provider == LocationManager.GPS_PROVIDER) _state.update{it.copy(gpsReady=false,gpsStatus=R.string.gps_turn_on)} }
+        override fun onProviderEnabled(provider: String) { _state.update{it.copy(gpsStatus=R.string.gps_finding)} }
         @Deprecated("Deprecated in Android") override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
     }
     init {
@@ -253,7 +292,7 @@ class NavigationController(private val app: Application, private val repository:
                 // Recover a silent/coarse-only fused stream instead of freezing forever.
                 if(listening && !platformListening && SystemClock.elapsedRealtime()-maxOf(trackingStarted,lastPreciseFixElapsed)>8000) startPlatformLocation()
                 if(listening && !guidance.isAutoDriving() && lastFixElapsed>0 && SystemClock.elapsedRealtime()-lastFixElapsed>15000) {
-                    _state.update{it.copy(gpsReady=false,gpsStatus="GPS signal lost · waiting for a fix",speed=0f,headingReliable=false)}
+                    _state.update{it.copy(gpsReady=false,gpsStatus=R.string.gps_lost,speed=0f,headingReliable=false)}
                 }
             }
         }
@@ -284,13 +323,13 @@ class NavigationController(private val app: Application, private val repository:
     fun enableAutoDrive() {
         lastSimulationSampleAt=0L;lastSimulationTraveled=0.0;simulationSpeed=0f
         guidance.enableAutoDrive(_state.value.route)
-        _state.update { it.copy(message="Android Auto test drive is simulating this route.") }
+        _state.update { it.copy(message=text(R.string.message_test_drive)) }
     }
     fun leaveCarSession() { guidance.leaveCarSession();lastSimulationSampleAt=0L;simulationSpeed=0f }
     fun handleNavigationIntent(intent: Intent?): Boolean {
         val sharedAction = intent?.action == Intent.ACTION_SEND || intent?.action == Intent.ACTION_PROCESS_TEXT
         if (sharedAction && _state.value.navigating) {
-            _state.update { it.copy(message="End your current navigation before opening a shared destination.") }
+            _state.update { it.copy(message=text(R.string.message_end_first)) }
             return false
         }
         // A different app owns these extras. Reject a malformed parcel without letting its
@@ -332,13 +371,13 @@ class NavigationController(private val app: Application, private val repository:
         return offerNavigationImport(proposal)
     }
     private fun sharedImportFailed() {
-        _state.update { it.copy(sharedImportError = true, resolvingSharedDestination = false, message = "Couldn't read this place. Paste an address or search for it below.") }
+        _state.update { it.copy(sharedImportError = true, resolvingSharedDestination = false, message = text(R.string.message_shared_unreadable)) }
     }
     fun dismissSharedImportError() { _state.update { it.copy(sharedImportError = false) } }
     private fun offerNavigationImport(proposal: NavigationImport): Boolean {
         val id = importConsent.offer(proposal, _state.value.navigating)
         if (id == null) {
-            _state.update { it.copy(message="End your current navigation before opening a shared destination.") }
+            _state.update { it.copy(message=text(R.string.message_end_first)) }
             return false
         }
         _state.update { it.copy(pendingSharedDestination=when (proposal) {
@@ -370,8 +409,8 @@ class NavigationController(private val app: Application, private val repository:
                     val chosenName=if(genericLabel)
                         resolved?.name ?: proposal.label else proposal.label
                     select(Place("shared:${proposal.coordinate.lat},${proposal.coordinate.lon}",chosenName,
-                        resolved?.address?.ifBlank { "Coordinates: ${proposal.coordinate.lat}, ${proposal.coordinate.lon}" }
-                            ?: "Coordinates: ${proposal.coordinate.lat}, ${proposal.coordinate.lon}",proposal.coordinate,
+                        resolved?.address?.ifBlank { text(R.string.route_coordinates,"${proposal.coordinate.lat}, ${proposal.coordinate.lon}") }
+                            ?: text(R.string.route_coordinates,"${proposal.coordinate.lat}, ${proposal.coordinate.lon}"),proposal.coordinate,
                         source=resolved?.source.orEmpty()))
                 }
             }
@@ -384,11 +423,11 @@ class NavigationController(private val app: Application, private val repository:
                         if (!importGate.canApply(ticket, _state.value.navigating)) return@launch
                         importJob = null
                         if (place != null) select(place)
-                        else _state.update { it.copy(message="Couldn't find the shared destination. Search by address.") }
+                        else _state.update { it.copy(message=text(R.string.message_shared_missing)) }
                     } catch (e: CancellationException) { throw e }
                     catch (_: Exception) {
                         ensureActive()
-                        if (importGate.canApply(ticket, _state.value.navigating)) _state.update { it.copy(message="Couldn't find the shared destination. Search by address.") }
+                        if (importGate.canApply(ticket, _state.value.navigating)) _state.update { it.copy(message=text(R.string.message_shared_missing)) }
                     }
                 }
             }
@@ -411,19 +450,19 @@ class NavigationController(private val app: Application, private val repository:
         prefs.edit().remove("recent").remove("saved").apply()
     }
     fun setVisible(value: Boolean) { visible=value; updateTracking() }
-    fun enableLocation() { enabled=true; prefs.edit().putBoolean("locationEnabled",true).apply(); _state.update{val next=it.cameraRequest+1;it.copy(gpsStatus="Finding GPS…",cameraRequest=next,passiveCameraRequest=next)}; updateTracking() }
+    fun enableLocation() { enabled=true; prefs.edit().putBoolean("locationEnabled",true).apply(); _state.update{val next=it.cameraRequest+1;it.copy(gpsStatus=R.string.gps_finding,cameraRequest=next,passiveCameraRequest=next)}; updateTracking() }
     private fun updateTracking() {
         val should = hasLocationPermission() && enabled && (visible || carVisible || _state.value.navigating)
         if(should && !listening) {
             try {
                 listening=true
                 trackingStarted=SystemClock.elapsedRealtime()
-                _state.update{it.copy(gpsStatus="Finding GPS…",sensorDescription=heading.description)}
+                _state.update{it.copy(gpsStatus=R.string.gps_finding,sensorDescription=heading.description)}
                 headingArbiter.reset()
                 heading.start()
-                manager.registerGnssStatusCallback(gnssCallback,Handler(app.mainLooper))
+                gnssHandler.postDelayed(registerGnss,GNSS_STATUS_DELAY_MS)
                 if(GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(app)==ConnectionResult.SUCCESS) {
-                    _state.update{it.copy(locationProvider="Fused location · GNSS / Wi-Fi / cell")}
+                    _state.update{it.copy(locationProvider=R.string.location_fused)}
                     val request=LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY,1000L)
                         .setMinUpdateIntervalMillis(500L).setMaxUpdateDelayMillis(0L)
                         .setWaitForAccurateLocation(true).build()
@@ -431,7 +470,7 @@ class NavigationController(private val app: Application, private val repository:
                         .addOnSuccessListener{if(!listening)fused.removeLocationUpdates(fusedCallback)}
                         .addOnFailureListener{if(listening)startPlatformLocation()}
                 } else startPlatformLocation()
-                if(!androidx.core.location.LocationManagerCompat.isLocationEnabled(manager)) _state.update{it.copy(gpsReady=false,gpsStatus="Turn on device location")}
+                if(!androidx.core.location.LocationManagerCompat.isLocationEnabled(manager)) _state.update{it.copy(gpsReady=false,gpsStatus=R.string.gps_turn_on)}
             } catch (_: SecurityException) { stopTracking();permissionDenied() }
         } else if(!should && listening) {
             stopTracking()
@@ -448,18 +487,20 @@ class NavigationController(private val app: Application, private val repository:
             for(provider in listOf(LocationManager.GPS_PROVIDER,LocationManager.NETWORK_PROVIDER)) {
                 if(manager.allProviders.contains(provider)) manager.requestLocationUpdates(provider,1000L,1f,locationListener,app.mainLooper)
             }
-            _state.update{it.copy(locationProvider="Android GNSS + network fallback")}
+            _state.update{it.copy(locationProvider=R.string.location_gnss)}
         } catch(_:SecurityException){stopTracking();permissionDenied()}
     }
     private fun stopTracking() {
         listening=false
         platformListening=false
+        gnssHandler.removeCallbacks(registerGnss)
+        manager.unregisterGnssStatusCallback(gnssCallback)
+        _state.update{it.copy(satellitesUsed=null,satellitesVisible=null)}
         manager.removeUpdates(locationListener)
         fused.removeLocationUpdates(fusedCallback)
-        manager.unregisterGnssStatusCallback(gnssCallback)
         heading.stop()
     }
-    fun permissionDenied() { userFocusPending=false;_state.update{it.copy(gpsReady=false,gpsStatus="Precise location required",message="Allow precise location in Android settings to navigate.")} }
+    fun permissionDenied() { userFocusPending=false;_state.update{it.copy(gpsReady=false,gpsStatus=R.string.gps_precise_required,message=text(R.string.message_allow_precise))} }
     private fun onFerrostarState(state: NavigationState) {
         val active=state.tripState
         if(active is TripState.Complete && _state.value.navigating) {
@@ -521,7 +562,7 @@ class NavigationController(private val app: Application, private val repository:
         _state.update { if(it.navigating)it.copy(progress=progress,offRoute=offRoute,routing=state.isCalculatingNewRoute,
             fix=if(guidance.isAutoDriving()) snapped else it.fix,
             gpsReady=if(guidance.isAutoDriving()) true else it.gpsReady,
-            gpsStatus=if(guidance.isAutoDriving()) "Simulated drive" else it.gpsStatus,
+            gpsStatus=if(guidance.isAutoDriving()) R.string.gps_simulated else it.gpsStatus,
             speed=if(guidance.isAutoDriving()) simulationSpeed else it.speed) else it }
     }
     private fun onFerrostarAlternateRoute(route: RoadRoute, destination: Coordinate) {
@@ -571,9 +612,9 @@ class NavigationController(private val app: Application, private val repository:
         _state.update{
             val nextCameraRequest=it.cameraRequest+if(first || focusUserNow) 1 else 0
             it.copy(fix=fix,accuracy=location.accuracy,gpsReady=reliable,
-            gpsStatus=if(reliable) "GPS connected" else "Improving GPS accuracy…",
+            gpsStatus=if(reliable) R.string.gps_connected else R.string.gps_improving,
             speed=speed,
-            city=if(first)"Current area" else it.city,
+            city=if(first)text(R.string.city_current) else it.city,
             cameraRequest=nextCameraRequest,
             focusUserCameraRequest=if(focusUserNow) nextCameraRequest else it.focusUserCameraRequest,
             passiveCameraRequest=if(first && !focusUserNow) nextCameraRequest else it.passiveCameraRequest)
@@ -586,9 +627,9 @@ class NavigationController(private val app: Application, private val repository:
             fixReliable=reliable,mode=_state.value.mode,now=now))
         if(reliable && _state.value.pendingSharedDestination==null && !cityLookupPending && now-lastCityAttempt>=60000 && (cityPoint==null || distance(cityPoint!!,fix)>5000)) {
             cityLookupPending=true;lastCityAttempt=now
-            _state.update{it.copy(city="Current area")}
+            _state.update{it.copy(city=text(R.string.city_current))}
             scope.launch {
-                try { val label=repository.reverse(fix);cityPoint=fix;_state.update{it.copy(city=label.ifBlank{"Current area"})} }
+                try { val label=repository.reverse(fix);cityPoint=fix;_state.update{it.copy(city=label.ifBlank{text(R.string.city_current)})} }
                 catch(_: Exception) { /* Keep the geographic-neutral label; a later fix retries. */ }
                 finally { cityLookupPending=false }
             }
@@ -644,7 +685,7 @@ class NavigationController(private val app: Application, private val repository:
     }
     fun select(place: Place) {
         invalidateImport()
-        if (!place.point.isValid()) { _state.update { it.copy(message="That destination has invalid coordinates. Choose another place.") }; return }
+        if (!place.point.isValid()) { _state.update { it.copy(message=text(R.string.message_bad_coordinates)) }; return }
         destinationActionVersion++
         stopNavigation(clear=false)
         _state.update{it.copy(selected=place,route=null,routeOptions=emptyList(),progress=null,routeError=null,arrived=false,cameraRequest=it.cameraRequest+1)}
@@ -654,7 +695,7 @@ class NavigationController(private val app: Application, private val repository:
     fun requestRoute(reroute: Boolean = false) {
         val s = _state.value; val origin = s.fix ?: return; val target = s.selected ?: return
         if(s.pendingSharedDestination!=null)return
-        if(!s.gpsReady) { _state.update{it.copy(message="Waiting for an accurate GPS fix.")}; return }
+        if(!s.gpsReady) { _state.update{it.copy(message=text(R.string.message_waiting_gps))}; return }
         routeJob?.cancel()
         val generation=++routeGeneration
         // A preview route belongs to the origin where it was calculated. If the
@@ -668,7 +709,7 @@ class NavigationController(private val app: Application, private val repository:
         routeJob = scope.launch {
             try {
                 val routes = repository.routeOptions(origin,target.point,s.mode)
-                val route = routes.firstOrNull() ?: error("No ${s.mode.routeDescription} route found. Choose another destination.")
+                val route = routes.firstOrNull() ?: throw MapServiceException(R.string.route_error_none,"No ${s.mode.routeDescription} route found.")
                 ensureActive()
                 if(generation!=routeGeneration || _state.value.selected?.id!=target.id || _state.value.mode!=s.mode)return@launch
                 val latestFix=_state.value.fix ?: origin
@@ -680,7 +721,7 @@ class NavigationController(private val app: Application, private val repository:
                 routeOrigin=origin
                 _state.update{it.copy(route=route,routeOptions=routes,progress=null,routing=false,offRoute=false,routeError=null,cameraRequest=it.cameraRequest+if(reroute) 0 else 1)}
             } catch(e: CancellationException) { throw e }
-            catch(e: Exception) { ensureActive(); _state.update{it.copy(routing=false,routeError=e.message ?: "Couldn't load the route. Check your connection.")} }
+            catch(e: Exception) { ensureActive(); _state.update{it.copy(routing=false,routeError=e.userText(app,R.string.message_route_failed))} }
         }
     }
     private var driveAltJob: Job? = null
@@ -718,26 +759,26 @@ class NavigationController(private val app: Application, private val repository:
         val destination = s.selected?.point ?: return
         if (!s.navigating || s.routing) return
         switchJob?.cancel()
-        _state.update { it.copy(routing = true, message = "Switching route…") }
+        _state.update { it.copy(routing = true, message = text(R.string.message_switching)) }
         switchJob = scope.launch {
             try {
-                val fix = _state.value.fix ?: error("Waiting for your position.")
+                val fix = _state.value.fix ?: error(text(R.string.message_waiting_gps))
                 // The picked line started at an older position. Ask again from here and take the route that
                 // follows it most closely, so guidance begins at the car and not behind it.
                 val fresh = repository.routeAlternativesNearby(fix, destination, s.mode)
                 val best = fresh.maxByOrNull { routeOverlapShare(picked.points, it.points) }
                 val chosen = best?.takeIf { routeOverlapShare(picked.points, it.points) >= 0.6 }
                     ?: picked.takeIf { distance(it.points.first(), fix) <= 150.0 }
-                    ?: error("That route isn't available any more.")
+                    ?: error(text(R.string.message_route_gone))
                 ensureActive()
                 val now = _state.value
                 if (!now.navigating || now.selected?.point?.let { distance(it, destination) > 5.0 } != false) return@launch
-                requireNotNull(chosen.ferrostarRoute) { "Couldn't read that route." }
+                requireNotNull(chosen.ferrostarRoute) { text(R.string.message_route_unreadable) }
                 routeOrigin = fix
-                _state.update { it.copy(route = chosen, driveAlternatives = emptyList(), progress = null, offRoute = false, routing = false, routeError = null, message = "Route changed.") }
+                _state.update { it.copy(route = chosen, driveAlternatives = emptyList(), progress = null, offRoute = false, routing = false, routeError = null, message = text(R.string.message_route_changed)) }
                 guidance.start(chosen, lastAcceptedLocation, _state.value.voice, destination)
             } catch (e: CancellationException) { throw e }
-            catch (e: Exception) { _state.update { it.copy(routing = false, message = e.message ?: "Couldn't switch routes.") } }
+            catch (e: Exception) { _state.update { it.copy(routing = false, message = e.userText(app,R.string.message_switch_failed)) } }
         }
     }
     fun selectRouteOption(index:Int) {
@@ -753,24 +794,24 @@ class NavigationController(private val app: Application, private val repository:
     fun startNavigation() {
         invalidateImport()
         val s = _state.value
-        if(!s.gpsReady || s.fix==null || !hasLocationPermission()) { _state.update{it.copy(message="Enable precise GPS and wait for a location fix.")}; return }
+        if(!s.gpsReady || s.fix==null || !hasLocationPermission()) { _state.update{it.copy(message=text(R.string.message_enable_gps))}; return }
         if(s.route==null || s.routing || s.route.mode!=s.mode) return
-        if((routeOrigin?.let{distance(it,s.fix)} ?: 0.0)>100.0) { requestRoute(); _state.update{it.copy(message="Updating the route from your current position. Start when it's ready.")}; return }
+        if((routeOrigin?.let{distance(it,s.fix)} ?: 0.0)>100.0) { requestRoute(); _state.update{it.copy(message=text(R.string.message_updating_route))}; return }
         if(s.routeError!=null) { requestRoute(); return }
-        if(s.route.ferrostarRoute==null) { _state.update{it.copy(message="Ferrostar could not read this route. Try another destination.")};return }
+        if(s.route.ferrostarRoute==null) { _state.update{it.copy(message=text(R.string.message_route_unreadable))};return }
         val destination=s.selected?.point ?: return
         navigationSessions.begin()
         _state.update{it.copy(navigating=true,routeOptions=emptyList(),arrived=false,offRoute=false,progress=null,cameraRequest=it.cameraRequest+1,
             // Guidance is tilted like Google Maps unless the user has chosen flat in the 3D control.
             tilted=if(prefs.contains("tilted"))it.tilted else true)}
         try { ContextCompat.startForegroundService(app,Intent(app,NavigationService::class.java)) }
-        catch(error: Exception) { navigationSessions.end();android.util.Log.e("WaypointNav","Foreground service failed",error);_state.update{it.copy(navigating=false,message="Android couldn't start navigation. Keep the app open and try again.")}; return }
+        catch(error: Exception) { navigationSessions.end();android.util.Log.e("WaypointNav","Foreground service failed: ${error.javaClass.simpleName}");_state.update{it.copy(navigating=false,message=text(R.string.message_start_failed))}; return }
         try { guidance.start(s.route,lastAcceptedLocation,s.voice,destination) }
         catch(error: Exception) {
             navigationSessions.end()
             runCatching { guidance.stop() }
-            android.util.Log.e("WaypointNav","Ferrostar guidance failed",error)
-            _state.update{it.copy(navigating=false,message="Couldn't start guidance. Try this route again.")}
+            android.util.Log.e("WaypointNav","Ferrostar guidance failed: ${error.javaClass.simpleName}")
+            _state.update{it.copy(navigating=false,message=text(R.string.message_guidance_failed))}
             app.stopService(Intent(app,NavigationService::class.java));return
         }
         s.selected.let { place ->
@@ -807,14 +848,14 @@ class NavigationController(private val app: Application, private val repository:
         if(_state.value.navigating) {
             guidance.stop()
             driveAltJob?.cancel(); driveAltJob=null; switchJob?.cancel(); switchJob=null
-            _state.update{it.copy(navigating=false,driveAlternatives=emptyList(),message="Navigation stopped.")}
+            _state.update{it.copy(navigating=false,driveAlternatives=emptyList(),message=text(R.string.message_stopped))}
             updateTracking()
         }
     }
     fun search(query: String) {
         if (query.trim().startsWith("https:") || query.trim().startsWith("geo:")) {
             searchJob?.cancel()
-            _state.update { it.copy(query=query.take(4096), searching=false, searchResults=emptyList(), searchError=null, searchNote="Tap Search places to open this shared location.") }
+            _state.update { it.copy(query=query.take(4096), searching=false, searchResults=emptyList(), searchError=null, searchNote=text(R.string.message_shared_tap)) }
         } else searchPlaces(query,false)
     }
     /** Update the search field without contacting the normal geocoder while optional live autocomplete is active. */
@@ -823,7 +864,7 @@ class NavigationController(private val app: Application, private val repository:
         val value=query.take(4096)
         val link=value.trim().startsWith("https:") || value.trim().startsWith("geo:")
         _state.update { it.copy(query=value, searching=false, searchResults=emptyList(), searchError=null,
-            searchNote=if(link) "Tap Search places to open this shared location." else null) }
+            searchNote=if(link) text(R.string.message_shared_tap) else null) }
     }
     fun submitSearch() {
         val query = _state.value.query.trim()
@@ -846,7 +887,7 @@ class NavigationController(private val app: Application, private val repository:
                     },searchNote=result.note,searching=false)
                 }
             } catch(e: CancellationException) { throw e }
-            catch(e: Exception) { ensureActive(); _state.update{it.copy(searching=false,searchError=e.message ?: "Search unavailable. Try again.")} }
+            catch(e: Exception) { ensureActive(); _state.update{it.copy(searching=false,searchError=e.userText(app,R.string.message_search_failed))} }
         }
     }
     fun changeMode(mode:TravelMode) {
@@ -893,6 +934,14 @@ class NavigationController(private val app: Application, private val repository:
         _state.update { it.copy(hudSize = size) }
         prefs.edit().putString("hudSize", size.name).apply()
     }
+    fun setMapTheme(mode: MapThemeMode) {
+        prefs.edit().putString("mapTheme",mode.name).apply()
+        _state.update { it.copy(mapTheme=mode) }
+    }
+    fun setCarDirectionsSize(size: CarDirectionsSize) {
+        prefs.edit().putString("carDirectionsSize",size.name).apply()
+        _state.update { it.copy(carDirectionsSize=size) }
+    }
     fun setAdaptiveNameSize(enabled: Boolean) {
         prefs.edit().putBoolean("adaptiveNameSize",enabled).apply()
         _state.update { it.copy(adaptiveNameSize=enabled) }
@@ -927,6 +976,16 @@ class NavigationController(private val app: Application, private val repository:
         val next=if(existing.any{it.id==place.id}) existing.filter{it.id!=place.id} else existing+place
         _state.update{it.copy(saved=next)}; writePlaces("saved",next)
     }
+    /** Removes a saved place and returns the position [restoreSaved] needs to undo it. */
+    fun removeSaved(place: Place): Int {
+        val index=_state.value.saved.indexOfFirst { it.id==place.id }
+        if(index>=0) toggleSaved(place)
+        return index
+    }
+    fun restoreSaved(place: Place,index: Int) {
+        val next=_state.value.saved.restoring(place,index)
+        _state.update { it.copy(saved=next) }; writePlaces("saved",next)
+    }
     /** A personal label changes only the name; coordinates, address and provenance stay intact. */
     fun renameSaved(id: String, label: String): Boolean {
         val name = savedPlaceName(label) ?: return false
@@ -941,11 +1000,7 @@ class NavigationController(private val app: Application, private val repository:
         writePlaces("recent", _state.value.recent)
         return true
     }
-    private fun readPlaces(key: String): List<Place> = runCatching {
-        val a=JSONArray(prefs.getString(key,"[]")); (0 until a.length()).map {
-            val p=a.getJSONObject(it); Place(p.getString("id"),p.getString("name"),p.getString("address"),Coordinate(p.getDouble("lat"),p.getDouble("lon")),p.optString("kind","place"),p.optString("source"))
-        }
-    }.getOrDefault(emptyList())
+    private fun readPlaces(key: String): List<Place> = parseStoredPlaces(prefs.getString(key,null))
     private fun writePlaces(key: String, places: List<Place>) {
         val a=JSONArray(); places.forEach { a.put(JSONObject().put("id",it.id).put("name",it.name).put("address",it.address).put("lat",it.point.lat).put("lon",it.point.lon).put("kind",it.kind).put("source",it.source)) }
         prefs.edit().putString(key,a.toString()).apply()

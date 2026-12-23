@@ -16,7 +16,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -29,7 +28,6 @@ fun UpdatePanel(updater: AppUpdater, navigating: Boolean) {
     val status by updater.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
-    val uri = LocalUriHandler.current
     var installMessage by remember { mutableStateOf<String?>(null) }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -119,7 +117,7 @@ fun UpdatePanel(updater: AppUpdater, navigating: Boolean) {
             }
         }
         UpdateAlertStatus((context.applicationContext as WaypointApplication).updateAlerts)
-        TextButton(onClick = { uri.openUri(ReleaseUpdate.PAGE) }, modifier = Modifier.heightIn(min = 48.dp)) {
+        TextButton(onClick = { context.openWebPage(ReleaseUpdate.PAGE) }, modifier = Modifier.heightIn(min = 48.dp)) {
             Text(stringResource(R.string.update_release_notes))
         }
     }

@@ -3,6 +3,13 @@
     <string name="language_title">Language</string>
     <string name="language_english">English</string>
     <string name="language_french">Français</string>
+    <string name="language_italian">Italiano</string>
+    <string name="language_spanish">Español</string>
+    <string name="language_german">Deutsch</string>
+    <string name="language_portuguese">Português (Brasil)</string>
+    <string name="language_hindi">हिन्दी</string>
+    <string name="language_chinese">简体中文</string>
+    <string name="language_tag">en</string>
     <string name="favorite_game">Favourite Game</string>
     <string name="intro_find_game">Find your favourite game and quickly apply its style to your real life map!</string>
     <string name="intro_real_streets">Make real streets feel like the maps from your favourite games.</string>

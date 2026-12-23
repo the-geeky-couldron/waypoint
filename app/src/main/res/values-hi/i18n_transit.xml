@@ -1,0 +1,31 @@
+<resources>
+    <string name="transit_title">बस और सार्वजनिक परिवहन</string>
+    <string name="transit_to">%1$s तक</string>
+    <string name="transit_waiting">आपकी लोकेशन का इंतज़ार है। बस या ट्रेन की यात्रा की योजना बनाने के लिए GPS चालू करें।</string>
+    <string name="transit_unavailable">सार्वजनिक परिवहन अभी उपलब्ध नहीं है। फिर कोशिश करें।</string>
+    <string name="transit_loading">अगली बसें, ट्राम और ट्रेनें खोजी जा रही हैं…</string>
+    <string name="transit_retry">फिर कोशिश करें</string>
+    <string name="transit_empty">इस यात्रा के लिए सार्वजनिक परिवहन नहीं मिला। समय-सारणी ओपन डेटा से आती है और हर शहर में अलग होती है, इसलिए कुछ इलाकों में अभी उपलब्ध नहीं है।</string>
+    <string name="transit_walk_only">यह इतना पास है कि पैदल जा सकते हैं। लगभग %1$d मिनट पैदल।</string>
+    <string name="transit_attribution">समय-सारणी: Transitous, ओपन ट्रांज़िट डेटा से। जहाँ ऑपरेटर देता है, वहाँ लाइव समय दिखता है। यात्रा की योजना बनाने पर आपकी जगह और यह मंज़िल api.transitous.org को भेजी जाती है।</string>
+    <string name="transit_trip_description">%1$s पर रवाना, %2$s पर पहुँच, %3$d मिनट</string>
+    <string name="transit_minutes">%1$d min</string>
+    <string name="transit_walk_to">%2$s तक %1$d मिनट पैदल चलें</string>
+    <string name="transit_walk_distance">%3$s तक %1$d मिनट (%2$d मी) पैदल चलें</string>
+    <string name="transit_take">%1$s लें</string>
+    <string name="transit_take_toward">%2$s की ओर %1$s लें</string>
+    <string name="transit_from">%1$s से %2$s बजे</string>
+    <string name="transit_from_live">%1$s से %2$s बजे (लाइव)</string>
+    <string name="transit_get_off">%1$s पर %2$s बजे उतरें</string>
+    <plurals name="transit_stops">
+        <item quantity="one">%1$d स्टॉप</item>
+        <item quantity="other">%1$d स्टॉप</item>
+    </plurals>
+    <string name="transit_bus">बस</string>
+    <string name="transit_tram">ट्राम</string>
+    <string name="transit_metro">मेट्रो</string>
+    <string name="transit_train">ट्रेन</string>
+    <string name="transit_ferry">फ़ेरी</string>
+    <string name="transit_flight">उड़ान</string>
+    <string name="transit_other">सार्वजनिक परिवहन</string>
+</resources>

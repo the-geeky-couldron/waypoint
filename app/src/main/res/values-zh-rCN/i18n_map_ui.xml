@@ -1,0 +1,55 @@
+<resources>
+    <string name="about_made_in">印度制造 · 面向世界</string>
+    <string name="about_open_source">开源。包含所有世界。无广告，无订阅。</string>
+    <string name="about_services">驾车路线由 OpenStreetMap 与 OSRM 计算；摩托车、自行车和步行路线由 Valhalla 计算。Ferrostar 负责导航、重新规划和剩余时间。附近搜索使用 Vela 的地点档案，数据来自 Overture、AllThePlaces 和 OpenStreetMap。可选的 Wikimedia Commons 照片默认关闭，启用后会显示来源和许可。可选的 Google 建议、详情和照片启用后使用未公开文档的无密钥网络接口；您输入时，Google 会收到搜索文字和大致位置，打开详情时会收到所选地点的名称和坐标。不使用 Places API 密钥或计费。已保存的地点仅保存在此手机上。</string>
+    <string name="about_satellite">Elden Ring、Zelda 和 Hogwarts 地图上的卫星影像：Esri、Maxar、Earthstar Geographics 和 GIS User Community。这些地图会向 Esri 请求屏幕所示区域的影像。</string>
+    <string name="map_data_credits">地图数据与致谢</string>
+    <string name="map_close">关闭</string>
+    <string name="map_osm">© OpenStreetMap 贡献者</string>
+    <string name="map_tiles">地图图块 · OpenFreeMap</string>
+    <string name="map_terrain">地形 · Mapzen 及数据提供方</string>
+    <string name="about_unaffiliated">受游戏启发的原创地图样式。与游戏发行商无任何关联。</string>
+    <string name="map_information">地图信息</string>
+    <string name="map_info">地图信息</string>
+    <string name="map_information_world">地图信息 · %1$s</string>
+    <string name="map_key">图例</string>
+    <string name="place_food">餐饮</string>
+    <string name="place_cafe">咖啡馆</string>
+    <string name="place_drinks">酒吧</string>
+    <string name="place_stay">住宿</string>
+    <string name="place_fuel">加油</string>
+    <string name="place_parking">停车</string>
+    <string name="place_shop">商店</string>
+    <string name="place_explore">探索</string>
+    <string name="place_health">医疗</string>
+    <string name="place_park">公园</string>
+    <string name="place_atm">自动取款机</string>
+    <string name="place_generic">地点</string>
+    <string name="place_selected_map">%1$s · 在地图上选择</string>
+    <string name="search_google_suggestion">Google 地图地点建议</string>
+    <string name="search_fill_place">将%1$s填入搜索框</string>
+    <string name="search_use_place">使用%1$s作为搜索文字</string>
+    <string name="map_north_up">北方朝上</string>
+    <string name="map_heading_up">行进方向朝上</string>
+    <string name="map_follow_heading">跟随朝向和行进方向</string>
+    <string name="map_keep_north">保持北方朝上</string>
+    <string name="map_heading_description">方位 %1$d 度。%2$s。点按即可%3$s。</string>
+    <string name="map_heading_unavailable">%1$s地图。方位不可用。点按即可%2$s。</string>
+    <string name="map_change_world">切换世界，%1$s</string>
+    <string name="map_close_preview">关闭路线预览</string>
+    <string name="map_compass_calibrating">正在校准指南针</string>
+    <string name="map_find_fuel">查找加油站</string>
+    <string name="map_find_food">查找餐饮</string>
+    <string name="map_back">返回</string>
+    <string name="map_mute">静音</string>
+    <string name="map_sound_on">开启声音</string>
+    <string name="map_mode_car">汽车</string>
+    <string name="map_mode_motorcycle">摩托车</string>
+    <string name="map_mode_bicycle">自行车</string>
+    <string name="map_mode_walk">步行</string>
+    <string name="map_fix_mode">GPS ±%1$d 米 · %2$s</string>
+    <string-array name="map_compass_points">
+        <item>北</item><item>东北</item><item>东</item><item>东南</item>
+        <item>南</item><item>西南</item><item>西</item><item>西北</item>
+    </string-array>
+</resources>

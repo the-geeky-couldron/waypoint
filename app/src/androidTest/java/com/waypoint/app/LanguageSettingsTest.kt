@@ -93,6 +93,19 @@ class LanguageSettingsTest {
         }
     }
 
+    @Test fun everyOfferedLanguageLoadsItsOwnTexts() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val maps = mapOf("en" to "Map", "fr" to "Carte", "it" to "Mappa", "es" to "Mapa", "de" to "Karte",
+            "pt" to "Mapa", "hi" to "मैप", "zh-CN" to "地图")
+        for ((tag, map) in maps) {
+            val configuration = android.content.res.Configuration(context.resources.configuration)
+            configuration.setLocale(java.util.Locale.forLanguageTag(tag))
+            val localized = context.createConfigurationContext(configuration)
+            assertEquals(tag, localized.getString(R.string.language_tag))
+            assertEquals(tag, map, localized.getString(R.string.nav_map))
+        }
+    }
+
     @Test fun journeyPageDisplaysFrenchIncludingUnlockedRewards() {
         val inst = InstrumentationRegistry.getInstrumentation()
         val context = inst.targetContext

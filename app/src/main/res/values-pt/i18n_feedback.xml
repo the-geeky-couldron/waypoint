@@ -1,0 +1,20 @@
+<resources>
+    <string name="community_discord">Entre no Discord do Waypoint</string>
+    <string name="community_discord_summary">Um canal para cada mundo, notas de versão e relatos de bugs</string>
+    <string name="community_support">Apoie o Waypoint no Ko-fi</string>
+    <string name="community_support_summary">Gorjeta opcional · abre o Ko-fi no navegador</string>
+    <string name="feedback_title">Enviar feedback</string>
+    <string name="feedback_summary">Abra uma issue no GitHub com suas palavras</string>
+    <string name="feedback_back">Voltar às configurações</string>
+    <string name="feedback_intro">Conte o que aconteceu ou o que você gostaria de ver. Sua issue abre no GitHub para você revisar e enviar.</string>
+    <string name="feedback_bug">Relatar um bug</string>
+    <string name="feedback_feature">Sugerir um recurso</string>
+    <string name="feedback_other">Outro</string>
+    <string name="feedback_issue_title">Título da issue</string>
+    <string name="feedback_details">Sua experiência ou ideia</string>
+    <string name="feedback_privacy">Só são adicionados o seu texto, o mundo selecionado e a versão do app. Sua localização e suas rotas não são anexadas.</string>
+    <string name="feedback_too_long">O texto é longo demais para um link do GitHub. Encurte e tente de novo.</string>
+    <string name="feedback_browser_error">Nenhum app consegue abrir o GitHub. Instale um navegador e tente de novo.</string>
+    <string name="feedback_review">Revisar a issue no GitHub</string>
+    <string name="feedback_browse">Ver issues existentes</string>
+</resources>

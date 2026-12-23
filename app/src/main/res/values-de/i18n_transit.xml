@@ -1,0 +1,31 @@
+<resources>
+    <string name="transit_title">Bus &amp; Bahn</string>
+    <string name="transit_to">Nach %1$s</string>
+    <string name="transit_waiting">Warten auf deinen Standort. Aktiviere GPS, um eine Fahrt mit Bus oder Bahn zu planen.</string>
+    <string name="transit_unavailable">Der Nahverkehr ist gerade nicht verfügbar. Versuche es erneut.</string>
+    <string name="transit_loading">Die nächsten Busse, Straßenbahnen und Züge werden gesucht…</string>
+    <string name="transit_retry">Erneut versuchen</string>
+    <string name="transit_empty">Für diese Fahrt wurde kein Nahverkehr gefunden. Die Fahrpläne stammen aus offenen Daten und sind je nach Stadt unterschiedlich vollständig; für manche Gebiete gibt es noch keine.</string>
+    <string name="transit_walk_only">Das ist nah genug zum Laufen. Etwa %1$d Min. zu Fuß.</string>
+    <string name="transit_attribution">Fahrpläne: Transitous, auf Basis offener Nahverkehrsdaten. Live-Zeiten erscheinen, wo der Betreiber sie bereitstellt. Beim Planen einer Fahrt werden deine Position und dieses Ziel an api.transitous.org gesendet.</string>
+    <string name="transit_trip_description">Abfahrt %1$s, Ankunft %2$s, %3$d Minuten</string>
+    <string name="transit_minutes">%1$d min</string>
+    <string name="transit_walk_to">%1$d Min. zu Fuß bis %2$s</string>
+    <string name="transit_walk_distance">%1$d Min. (%2$d m) zu Fuß bis %3$s</string>
+    <string name="transit_take">Nimm %1$s</string>
+    <string name="transit_take_toward">Nimm %1$s Richtung %2$s</string>
+    <string name="transit_from">Ab %1$s um %2$s</string>
+    <string name="transit_from_live">Ab %1$s um %2$s (live)</string>
+    <string name="transit_get_off">Aussteigen: %1$s um %2$s</string>
+    <plurals name="transit_stops">
+        <item quantity="one">%1$d Halt</item>
+        <item quantity="other">%1$d Halte</item>
+    </plurals>
+    <string name="transit_bus">Bus</string>
+    <string name="transit_tram">Straßenbahn</string>
+    <string name="transit_metro">U-Bahn</string>
+    <string name="transit_train">Zug</string>
+    <string name="transit_ferry">Fähre</string>
+    <string name="transit_flight">Flug</string>
+    <string name="transit_other">Nahverkehr</string>
+</resources>

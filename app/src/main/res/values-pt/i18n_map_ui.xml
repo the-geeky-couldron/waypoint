@@ -1,0 +1,55 @@
+<resources>
+    <string name="about_made_in">Feito na Índia · Aberto ao mundo</string>
+    <string name="about_open_source">Código aberto. Todos os mundos incluídos. Sem anúncios nem assinaturas.</string>
+    <string name="about_services">O OpenStreetMap com OSRM calcula as rotas de carro; o Valhalla, as de moto, bicicleta e a pé. O Ferrostar cuida da orientação, do recálculo e do tempo restante. A busca por perto usa o arquivo de lugares do Vela, com dados da Overture, do AllThePlaces e do OpenStreetMap. As fotos opcionais do Wikimedia Commons ficam desativadas até você ativá-las e aparecem com fonte e licença. As sugestões, os detalhes e as fotos opcionais do Google usam, quando ativados, endpoints web não documentados e sem chave; o Google recebe o texto da busca e uma localização aproximada enquanto você digita e, depois, o nome e as coordenadas do lugar quando você abre os detalhes. Nenhuma chave nem cobrança da API Places é usada. Os lugares salvos ficam neste celular.</string>
+    <string name="about_satellite">Imagens de satélite nos mapas de Elden Ring, Zelda e Hogwarts: Esri, Maxar, Earthstar Geographics e a comunidade de usuários de SIG. Esses mapas solicitam à Esri imagens da área na tela.</string>
+    <string name="map_data_credits">Dados do mapa e créditos</string>
+    <string name="map_close">Fechar</string>
+    <string name="map_osm">© Colaboradores do OpenStreetMap</string>
+    <string name="map_tiles">Blocos do mapa · OpenFreeMap</string>
+    <string name="map_terrain">Relevo · Mapzen e provedores de dados</string>
+    <string name="about_unaffiliated">Estilos de mapa originais inspirados em jogos. Sem afiliação com as editoras dos jogos.</string>
+    <string name="map_information">Informações do mapa</string>
+    <string name="map_info">Info do mapa</string>
+    <string name="map_information_world">Informações do mapa · %1$s</string>
+    <string name="map_key">Legenda do mapa</string>
+    <string name="place_food">Comida</string>
+    <string name="place_cafe">Café</string>
+    <string name="place_drinks">Bares e pubs</string>
+    <string name="place_stay">Hospedagem</string>
+    <string name="place_fuel">Combustível</string>
+    <string name="place_parking">Estacionamento</string>
+    <string name="place_shop">Lojas</string>
+    <string name="place_explore">Explorar</string>
+    <string name="place_health">Saúde</string>
+    <string name="place_park">Parque</string>
+    <string name="place_atm">Caixa eletrônico</string>
+    <string name="place_generic">Lugar</string>
+    <string name="place_selected_map">%1$s · Selecionado no mapa</string>
+    <string name="search_google_suggestion">Sugestão de lugar do Google Maps</string>
+    <string name="search_fill_place">Colocar %1$s no campo de busca</string>
+    <string name="search_use_place">Usar %1$s como texto da busca</string>
+    <string name="map_north_up">Norte para cima</string>
+    <string name="map_heading_up">Direção para cima</string>
+    <string name="map_follow_heading">seguir a orientação e a direção do trajeto</string>
+    <string name="map_keep_north">manter o norte para cima</string>
+    <string name="map_heading_description">Direção %1$d graus. %2$s. Toque para %3$s.</string>
+    <string name="map_heading_unavailable">Mapa de %1$s. Direção indisponível. Toque para %2$s.</string>
+    <string name="map_change_world">Mudar de mundo, %1$s</string>
+    <string name="map_close_preview">Fechar a prévia da rota</string>
+    <string name="map_compass_calibrating">Calibrando a bússola</string>
+    <string name="map_find_fuel">Encontrar combustível</string>
+    <string name="map_find_food">Encontrar comida</string>
+    <string name="map_back">Voltar</string>
+    <string name="map_mute">Silenciar</string>
+    <string name="map_sound_on">Ativar som</string>
+    <string name="map_mode_car">Carro</string>
+    <string name="map_mode_motorcycle">Moto</string>
+    <string name="map_mode_bicycle">Bicicleta</string>
+    <string name="map_mode_walk">A pé</string>
+    <string name="map_fix_mode">GPS ±%1$d m · %2$s</string>
+    <string-array name="map_compass_points">
+        <item>N</item><item>NE</item><item>L</item><item>SE</item>
+        <item>S</item><item>SO</item><item>O</item><item>NO</item>
+    </string-array>
+</resources>

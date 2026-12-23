@@ -132,7 +132,7 @@ internal class WaypointCarLiveMap(
         nightWatcher=scope.launch {
             var previousNight: Boolean?=null
             while(isActive && !destroyed) {
-                val night=effectiveNightMapTheme(state.world,isNightAtLocalTime())
+                val night=effectiveNightMapTheme(state.world,isMapNight(state.mapTheme))
                 if(night!=previousNight) {
                     previousNight=night
                     val styleFile=resolveMapThemeStyleFile(state.world,night,state.tilted,availableStyles)
@@ -153,7 +153,7 @@ internal class WaypointCarLiveMap(
         following=follow
         hud.postInvalidateOnAnimation()
         if(map==null)return
-        val night=effectiveNightMapTheme(newState.world,isNightAtLocalTime())
+        val night=effectiveNightMapTheme(newState.world,isMapNight(newState.mapTheme))
         val styleFile=resolveMapThemeStyleFile(newState.world,night,newState.tilted,availableStyles)
         if(styleFile!=loadedStyleFile && styleFile!=requestedStyleFile) {
             requestStyle(newState.world,night,styleFile)
@@ -167,7 +167,7 @@ internal class WaypointCarLiveMap(
         syncMotion()
     }
 
-    private fun requestStyle(world: World,night:Boolean=effectiveNightMapTheme(world,isNightAtLocalTime()),styleFile:String=resolveMapThemeStyleFile(world,night,state.tilted,availableStyles)) {
+    private fun requestStyle(world: World,night:Boolean=effectiveNightMapTheme(world,isMapNight(state.mapTheme)),styleFile:String=resolveMapThemeStyleFile(world,night,state.tilted,availableStyles)) {
         val m=map ?: return
         if(requestedStyleFile==styleFile)return
         val effectiveNight=effectiveNightMapTheme(world,night)

@@ -1,0 +1,11 @@
+<resources>
+    <string name="world_division_description">नारंगी रास्ता संकेत, झुका हुआ शहर एटलस और छोटा टैक्टिकल कंट्रोल पैनल।</string>
+    <string name="world_sea_chart_description">स्याही की सड़कों, दिशा-चक्र और लाल रास्ते वाला कागज़ी समुद्री चार्ट।</string>
+    <string name="world_dos_atlas_description">एम्बर अक्षर, टर्मिनल फ़्रेम और साफ़ सड़क मैप। कोई कमांड सीखने की ज़रूरत नहीं।</string>
+    <string name="world_aincrad_description">हल्के क्वेस्ट पैनल, गर्म एटलस रंग और आपके अगले अध्याय के लिए शांत इंटरफ़ेस।</string>
+    <string name="world_counter_strike_description">पास का सपाट रडार दृश्य, इमारतों की साफ़ रेखाओं और स्पष्ट दिशा संकेतों के साथ।</string>
+    <string name="world_defcon_description">नीली रेखाओं और सटीक, साफ़ नेविगेशन वाला शांत वेक्टर मैप।</string>
+    <string name="world_field_ops_description">हल्की ज़मीन, कंपास पट्टी और काम के कंट्रोल वाला फ़ील्ड ब्रीफ़िंग मैप।</string>
+    <string name="world_retro_quest_description">पिक्सेल अक्षरों और असली सड़कों वाला रंगीन 16-बिट एडवेंचर एटलस।</string>
+    <string name="world_home_console_description">चमकीले पैनल, गोल बटन और कंसोल जैसा दोस्ताना मैप।</string>
+</resources>

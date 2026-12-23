@@ -30,11 +30,17 @@
 
 ---
 
-## What's new in 2.8.3
+## What's new in 2.9.0
 
-- **Adaptive map name size:** enable **Adaptive name size** in Settings (English and French) with a saved **Size adjustment** slider (0%–100%, default 30%) to scale road, place and POI labels to phone and Android Auto displays without reloading styles.
-- **Wider Android Auto routes and in-app sideload guide:** selected Android Auto routes now scale with zoom and use each world’s contrasting day/night casing across all 38 worlds, and Settings → **Android Auto** adds a collapsible **KingInstaller + Shizuku** sideloading guide when not connected.
-- **Updated toolchain and dependencies:** upgraded Gradle 9.9.3, AGP 9.5.3, Kotlin Compose 2.5.0, Android SDK Platform 37.2, Compose BOM 2026.12.00, MapLibre 13.8.0, Filament 1.81.0, Ferrostar 0.60.0, style/motion tooling and pinned GitHub Actions.
+- **Routing fixed on Android 8 and 9:** routes no longer fail with "Handshake failed", car routes have a backup server, and connection errors explain what to try.
+- **Import your own cursor:** use a PNG, JPEG or WebP picture, or a GLB 3D model, as the phone map's position cursor.
+- **Quest pins:** active quests with a place appear on the phone map; tap a pin to open its quest.
+- **Directions size on Android Auto:** choose Standard, Large or Extra large for the turn panel Waypoint draws.
+- **Light or dark maps:** choose Automatic, Light or Dark in Settings for the phone and Android Auto.
+- **Louder navigation voice:** processed spoken directions are louder without distorting.
+- **Six more languages:** Italian, Spanish, German, Portuguese (Brazil), Hindi and Chinese (Simplified) join English and French.
+- **Easier to use:** Settings is grouped under clear headings, Back asks before ending a trip, and removing a saved place offers **Undo**.
+- **More private:** spoken directions stay out of the phone's log, and web data from optional Google place photos is cleared after use.
 
 [Full release notes →](docs/releases/current.html)
 
@@ -53,6 +59,8 @@ Choose a bundled **Car**, **Motorcycle** or **Bicycle** for the phone map. The m
 
 <p><sub>Live previews from the app. Available in Waypoint 2.7.5.</sub></p>
 
+You can also **import your own cursor** in Settings (Waypoint 2.9.0 and later): a PNG, JPEG or WebP picture pointing up, or a GLB 3D model, up to 10 MB. If it faces the wrong way, tap **Turn 90°**.
+
 ## Waypoint’s release journey
 
 Waypoint began with 27 game-inspired map worlds and has grown to 38, alongside navigation, quests and community-requested improvements.
@@ -68,6 +76,7 @@ Waypoint began with 27 game-inspired map worlds and has grown to 38, alongside n
 | [2.8.1](https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.8.1) | English and French localization and in-app navigation voice volume |
 | [2.8.2](https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.8.2) | Auto-expiring Christmas & New Year 2027 theme and faster CI |
 | [2.8.3](https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.8.3) | Adaptive map label sizing, wider Android Auto routes and KingInstaller setup guide |
+| [2.9.0](https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.9.0) | Routing fix for Android 8 and 9, imported cursors, quest pins and six more languages |
 
 **[Follow every release and see APK download growth →](docs/milestones.html)** Counts on the journey page are GitHub download events, not unique people or active installs.
 
@@ -202,7 +211,7 @@ Android Auto keeps Google Maps available in the launcher. Open Waypoint there to
 - **Pick up where you left off.** Save places, revisit recent destinations and switch worlds during a trip. Shared `geo:` and `google.navigation:` links ask for confirmation before Waypoint looks up or previews the imported destination.
 - **Stay under the limit.** While you drive, the phone HUD shows the posted speed limit beside your speed, turns your speed red when you pass it and speaks one gentle alert. Limits come from OpenStreetMap `maxspeed` tags, so they appear only where mappers have recorded one. Switch it off in Settings.
 - **Hear the directions.** Adjust Waypoint's processed voice guidance and recorded clips from 0% to 100% in Settings without changing music or device volume. The setting is saved on the device.
-- **Switch languages.** Choose English or French in Settings using Android's per-app language support. The choice stays saved across restarts and compatible in-place updates.
+- **Switch languages.** Choose English, French, Italian, Spanish, German, Brazilian Portuguese, Hindi or Simplified Chinese in Settings using Android's per-app language support. The choice stays saved across restarts and compatible in-place updates.
 - **See which bus to take.** Choose a destination, then **Bus & transit** to list the next buses, trams, metro and trains with the line, direction, boarding stop and live times where operators share them. Coverage depends on open timetable data and this first version is a trip list, not stop-by-stop guidance.
 - **Join the community.** The [Waypoint Discord](https://discord.gg/TQ9cEx6rsu) has a private channel for each of the 38 worlds, release notes and bug reports; Settings and What's New link to it.
 - **Support the project if you choose.** The [Waypoint Ko-fi page](https://ko-fi.com/thegeekycouldron) accepts optional tips. Payments are handled by Ko-fi, not the app.
@@ -223,7 +232,7 @@ Android Auto keeps Google Maps available in the launcher. Open Waypoint there to
 
 Installed versions check for a newer stable GitHub release on foreground entry, at most once every 30 minutes; you can check manually in Settings at any time. If an update is available, an in-app prompt appears when the idle map is visible. Review the release notes, choose **Download update**, and confirm installation in Android.
 
-The APK is checked against its checksum, package, version and installed signing identity. Waypoint shows What’s New once after a compatible update and keeps saved places and settings. If you installed Waypoint via **KingInstaller** for Android Auto launcher visibility, install updates through KingInstaller too so Android preserves the install record. This source tree is **Waypoint 2.8.3**; see the [release notes](docs/releases/current.html) and [changelog](CHANGELOG.md).
+The APK is checked against its checksum, package, version and installed signing identity. Waypoint shows What’s New once after a compatible update and keeps saved places and settings. If you installed Waypoint via **KingInstaller** for Android Auto launcher visibility, install updates through KingInstaller too so Android preserves the install record. This source tree is **Waypoint 2.9.0**; see the [release notes](docs/releases/current.html) and [changelog](CHANGELOG.md).
 
 ## Build from source
 
@@ -238,11 +247,11 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 The Android build uses Kotlin, Jetpack Compose and MapLibre Native. The checked-in app does not need a map API key or the optional artwork-generation tools.
 
-The Language control in Settings selects English or French using Android's per-app language support. The choice is retained across restarts and in-place app updates (same package and signing identity); uninstalling or clearing app data resets it. Android stores the choice on Android 13 and later, while AndroidX persists it on older versions.
+The Language control in Settings selects English, French, Italian, Spanish, German, Brazilian Portuguese, Hindi or Simplified Chinese using Android's per-app language support. The choice is retained across restarts and in-place app updates (same package and signing identity); uninstalling or clearing app data resets it. Android stores the choice on Android 13 and later, while AndroidX persists it on older versions.
 
-Interface translations use Android XML resources in `app/src/main/res/values` and `values-fr`, including formatted strings, plurals and compass directions. Matching `values-en-rGB` resources keep British English coverage consistent. Compose resolves resources using the activity's current locale; no translation service or runtime text replacement is used. Keep persisted identifiers, artwork lookup keys, user-entered text, place names and provider data separate from translated display labels.
+Interface translations use Android XML resources in `app/src/main/res/values`, `values-fr`, `values-it`, `values-es`, `values-de`, `values-pt`, `values-hi` and `values-zh-rCN`, including formatted strings, plurals and compass directions. Matching `values-en-rGB` resources keep British English coverage consistent. Compose resolves resources using the activity's current locale; no translation service or runtime text replacement is used. Keep persisted identifiers, artwork lookup keys, user-entered text, place names and provider data separate from translated display labels.
 
-French coverage includes the world catalogue, saved places, quest editor, details, journey and completion rewards, key settings, onboarding, feedback/community links, offline-map management, nearby discovery and privacy controls, transit planning, route previews, map controls, navigation status and update dialogs. Coverage is not yet exhaustive: some sensor/download/error messages, themed map legends, notifications, release-note content and provider-supplied navigation instructions can still appear in English. Provider names, hours, addresses and user-entered text are displayed as received rather than automatically translated.
+Coverage in every translation includes the world catalogue, saved places, quest editor, details, journey and completion rewards, key settings, onboarding, feedback/community links, offline-map management, nearby discovery and privacy controls, transit planning, route previews, map controls, navigation status and update dialogs. Coverage is not yet exhaustive: some sensor/download/error messages, themed map legends, notifications, release-note content and provider-supplied navigation instructions can still appear in English. Provider names, hours, addresses and user-entered text are displayed as received rather than automatically translated.
 
 Local release builds stay unsigned unless you supply distribution signing credentials; see the [release guide](docs/releasing.md).
 
@@ -258,7 +267,7 @@ The optional Ko-fi link opens Ko-fi in your browser. Waypoint does not process o
 | --- | --- |
 | Map tiles and labels | OpenFreeMap using OpenStreetMap data |
 | Search and reverse geocoding | Photon; Android Geocoder when available |
-| Car routes | OSRM |
+| Car routes | OSRM, with Valhalla if OSRM cannot be reached |
 | Motorcycle, bicycle and walking routes | Valhalla |
 | Posted speed limits (car guidance, can be switched off) | Overpass API using OpenStreetMap `maxspeed` tags; sends your position about once a minute while guiding |
 | Bus and transit trips (only when you open Bus & transit) | Transitous (MOTIS); sends your position and the destination |

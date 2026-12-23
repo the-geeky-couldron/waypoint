@@ -1,0 +1,31 @@
+<resources>
+    <string name="journey_title">您的旅程</string>
+    <string name="journey_heading">每天进步一点点</string>
+    <string name="journey_intro">您的任务和奖励都保存在此手机上。所有世界和导航功能从一开始就可使用。</string>
+    <string name="journey_show_progress">显示等级和奖励</string>
+    <string name="journey_sounds">应用内完成音效</string>
+    <string name="journey_level_xp">等级 %1$d · %2$d XP</string>
+    <string name="journey_badges">您的徽章</string>
+    <string name="journey_first_badge">完成第一个任务即可获得“第一步”。</string>
+    <string name="journey_frame">头像框</string>
+    <string name="journey_frame_unlocks">新头像框在 2、5 和 10 级解锁。</string>
+    <string name="journey_story">您的故事</string>
+    <string name="journey_chapter_locked">完成 %1$d 个任务后开启。目前已完成 %2$d 个。</string>
+    <string name="journey_rewards_help">每个任务可得 20 XP。完成其至少 10 分钟的专注计时可一次性额外获得 10 XP。无需保持连续记录，慢慢来也不会扣分。</string>
+    <string name="journey_local_title">在此手机上</string>
+    <string name="journey_local_help">应用更新会保留您的任务，卸载 Waypoint 会将其删除。没有账号，也没有云端备份。</string>
+    <string name="journey_badge_first">第一步</string>
+    <string name="journey_badge_rhythm">找到节奏</string>
+    <string name="journey_badge_adventurer">老练冒险者</string>
+    <string name="journey_badge_focus">不负时光</string>
+    <string name="journey_frame_simple">简约</string>
+    <string name="journey_frame_scout">侦察者</string>
+    <string name="journey_frame_explorer">探索者</string>
+    <string name="journey_frame_wayfinder">寻路人</string>
+    <string name="journey_chapter_begin_title">启程之地</string>
+    <string name="journey_chapter_begin_text">五个小小的承诺，都已兑现。地图没有改变，但您在其中的位置变了。每段旅程都始于一件您决定去做的平凡小事。</string>
+    <string name="journey_chapter_way_title">自己的路</string>
+    <string name="journey_chapter_way_text">熟悉的小路如今讲述着不同的故事：您完成的事、您挤出的时间、您选择的人和地方。您正在绘制属于自己的路线。</string>
+    <string name="journey_chapter_road_title">前方的路</string>
+    <string name="journey_chapter_road_text">五十个任务已在身后，没有必须追赶的终点。花点时间回头看看。下一章可以小如一个安静的午后，也可以宽如一片新的地平线。</string>
+</resources>

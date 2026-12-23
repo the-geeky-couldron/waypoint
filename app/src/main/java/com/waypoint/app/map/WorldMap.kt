@@ -13,6 +13,7 @@ import android.graphics.PointF
 import android.content.res.Configuration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -56,7 +57,7 @@ import org.maplibre.android.style.expressions.Expression.*
 data class MapViewportInsets(val left:Int,val top:Int,val right:Int,val bottom:Int)
 
 @Composable
-internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String?)->Unit, modifier: Modifier=Modifier,active:Boolean=true,routeInsets:MapViewportInsets?=null,onBearing:(Float)->Unit={},cameraZoomOverride:Double?=null,cameraTiltOverride:Double?=null,styleFileOverride:String?=null,cameraCenterOverride:Coordinate?=null,onAwayFromUser:(Boolean)->Unit={},onSelectRoute:(Int)->Unit={},showScaleBar:Boolean=false,scaleBarInsets:MapViewportInsets?=null,nearbyPlaces:List<NearbyPlace> = emptyList(),onVisibleMapArea:(OfflineMapArea?)->Unit={},onBrowseMapCamera:(Coordinate,Double)->Unit={_,_->},onNearbyPlaceClick:(NearbyPlace)->Unit={place->onPin(place.asWaypointPlace())}) {
+internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String?)->Unit, modifier: Modifier=Modifier,active:Boolean=true,routeInsets:MapViewportInsets?=null,onBearing:(Float)->Unit={},cameraZoomOverride:Double?=null,cameraTiltOverride:Double?=null,styleFileOverride:String?=null,cameraCenterOverride:Coordinate?=null,onAwayFromUser:(Boolean)->Unit={},onSelectRoute:(Int)->Unit={},showScaleBar:Boolean=false,scaleBarInsets:MapViewportInsets?=null,nearbyPlaces:List<NearbyPlace> = emptyList(),questPins:List<QuestMapPin> = emptyList(),onQuestPins:(List<String>)->Unit={},onVisibleMapArea:(OfflineMapArea?)->Unit={},onBrowseMapCamera:(Coordinate,Double)->Unit={_,_->},onNearbyPlaceClick:(NearbyPlace)->Unit={place->onPin(place.asWaypointPlace())}) {
     val context=LocalContext.current
     val density=LocalDensity.current
     val motionFrameIntervalMillis=remember(context) { mapMotionFrameIntervalMillis(context) }
@@ -89,6 +90,7 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
     }
     val displayPosition=filteredDisplayPosition ?: rawDisplayPosition
     val selectRoute by rememberUpdatedState(onSelectRoute)
+    val openQuestPins by rememberUpdatedState(onQuestPins)
     val owner=LocalLifecycleOwner.current
     val lifecycleState by owner.lifecycle.currentStateAsState()
     val nightTheme=LocalNightMapTheme.current
@@ -99,6 +101,7 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
     val currentActive by rememberUpdatedState(active)
     val currentLabelScale by rememberUpdatedState(labelScale)
     val currentPin by rememberUpdatedState(onPin)
+    val currentNearbyPlaces by rememberUpdatedState(nearbyPlaces)
     val currentNearbyPlaceClick by rememberUpdatedState(onNearbyPlaceClick)
     val currentError by rememberUpdatedState(onMapError)
     val currentBearing by rememberUpdatedState(onBearing)
@@ -175,10 +178,10 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
     val effectKeysSeen=remember{arrayOfNulls<Any>(1)}
     val styleEpoch=remember{intArrayOf(0)}
     val renderLifecycle=remember(mapView){MapRenderLifecycle(mapView)}
-    var modelBitmap by remember(state.cursorModel) { mutableStateOf<Bitmap?>(null) }
-    var modelFailed by remember(state.cursorModel) { mutableStateOf(false) }
+    var modelBitmap by remember(state.cursorModel,state.cursorTurn) { mutableStateOf<Bitmap?>(null) }
+    var modelFailed by remember(state.cursorModel,state.cursorTurn) { mutableStateOf(false) }
     var modelTilt by remember { mutableFloatStateOf(45f) }
-    var modelSnapshotTilt by remember(state.cursorModel) { mutableStateOf<Float?>(null) }
+    var modelSnapshotTilt by remember(state.cursorModel,state.cursorTurn) { mutableStateOf<Float?>(null) }
     val showModel=active && cameraZoomOverride==null && state.cursorModelEnabled &&
         state.cursorModel!=null && state.fix!=null && state.headingReliable && !modelFailed
     val useModel=showModel && modelBitmap!=null
@@ -232,7 +235,7 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
     }
     Box(modifier.onGloballyPositioned { mapBoundsOnScreen=it.boundsInRoot() }) {
     AndroidView(factory={mapView.apply {
-        addOnDidFailLoadingMapListener { currentError("Map couldn't load. Check your internet connection.") }
+        addOnDidFailLoadingMapListener { currentError(context.appText(R.string.map_load_failed)) }
         getMapAsync { m ->
             map=m; m.uiSettings.apply {
                 isCompassEnabled=false; isLogoEnabled=false; isAttributionEnabled=false
@@ -256,7 +259,7 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
                 reportVisibleMapArea(m)
             }
             m.addOnMapLongClickListener { point ->
-                if(!currentState.navigating) currentPin(Place("pin:${point.latitude},${point.longitude}","Dropped pin","%.5f, %.5f".format(point.latitude,point.longitude),Coordinate(point.latitude,point.longitude)))
+                if(!currentState.navigating) currentPin(Place("pin:${point.latitude},${point.longitude}",context.appText(R.string.map_dropped_pin),coordinateText(Coordinate(point.latitude,point.longitude)),Coordinate(point.latitude,point.longitude)))
                 true
             }
             m.addOnMapClickListener { point ->
@@ -267,6 +270,12 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
                     if(alternate!=null) { selectRoute(alternate);return@addOnMapClickListener true }
                 }
                 val screen = m.projection.toScreenLocation(point)
+                if(!currentState.navigating) {
+                    val reach=12f*density.density
+                    val quests=m.queryRenderedFeatures(android.graphics.RectF(screen.x-reach,screen.y-reach,screen.x+reach,screen.y+reach),"quest-pin")
+                        .mapNotNull { f -> runCatching { f.getStringProperty("quest_id") }.getOrNull() }.distinct()
+                    if(quests.isNotEmpty()) { openQuestPins(quests);return@addOnMapClickListener true }
+                }
                 val hitRadius = 44f
                 val nearby = m.queryRenderedFeatures(
                     android.graphics.RectF(screen.x-hitRadius,screen.y-hitRadius,screen.x+hitRadius,screen.y+hitRadius),
@@ -281,7 +290,7 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
                 }.minByOrNull { it.first }?.second
                 if (nearby != null && !currentState.navigating) {
                     val id = runCatching { nearby.getStringProperty("nearby_id") }.getOrNull()
-                    val selected = nearbyPlaces.firstOrNull { it.id == id }
+                    val selected = currentNearbyPlaces.firstOrNull { it.id == id }
                     if (selected != null) {
                         currentNearbyPlaceClick(selected)
                         return@addOnMapClickListener true
@@ -298,7 +307,7 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
                         else -> null
                     }
                     val kind=safeMapFeatureText(rawKind,48) ?: "place"
-                    currentPin(Place("map:${p.latitude()},${p.longitude()}",name,"Selected on map",Coordinate(p.latitude(),p.longitude()),kind))
+                    currentPin(Place("map:${p.latitude()},${p.longitude()}",name,MAP_SELECTED_ADDRESS,Coordinate(p.latitude(),p.longitude()),kind))
                     true
                 } else false
             }
@@ -322,11 +331,18 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
             onLineBounds={scaleLineBounds=it})
     }
     // The offscreen renderer only lives until the snapshot for the current tilt exists.
-    if(showModel && modelSnapshotTilt!=modelTilt)key(state.cursorModel) {
+    val pictureCursor=state.cursorModel?.takeIf(::isPictureCursor)
+    if(showModel && pictureCursor!=null && modelBitmap==null)LaunchedEffect(pictureCursor,state.cursorTurn) {
+        val side=(48*context.resources.displayMetrics.density).roundToInt()
+        val picture=CustomCursors.loadPicture(context,pictureCursor,state.cursorTurn,side)
+        if(picture==null)modelFailed=true
+        else { picture.density=context.resources.displayMetrics.densityDpi;modelBitmap=picture }
+    }
+    if(showModel && pictureCursor==null && modelSnapshotTilt!=modelTilt)key(state.cursorModel,state.cursorTurn) {
         val tilt=modelTilt
         // MapLibre owns the visible cursor so it cannot drift from the streets during gestures.
         CursorModelView(requireNotNull(state.cursorModel),Modifier.size(128.dp).graphicsLayer { alpha=0f },
-            tilt=tilt,onSnapshot={bitmap ->
+            tilt=tilt,turn=state.cursorTurn,onSnapshot={bitmap ->
                 bitmap.density=context.resources.displayMetrics.densityDpi
                 modelBitmap=bitmap;modelSnapshotTilt=tilt
             },onError={message -> modelFailed=true;currentError(message)})
@@ -366,6 +382,7 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
                 put("vehicle-bicycle",mapVehicle(requestedWorld,TravelMode.BICYCLE))
                 put("position-uncertain",mapUnknownPosition(requestedWorld))
                 put("destination-marker",mapDestination(context,requestedWorld,requestedNight))
+                put("quest-marker",mapQuestMarker(requestedWorld))
                 poiCategories.forEach { category ->
                     put("poi-${category.id}",mapPoi(context,category.id,requestedWorld,requestedNight))
                 }
@@ -454,6 +471,13 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
             style.addSource(GeoJsonSource("route-alt-labels",FeatureCollection.fromFeatures(emptyArray<Feature>())))
             style.addLayer(SymbolLayer("route-alt-label","route-alt-labels").withProperties(textField(get("label")),textFont(arrayOf(world.mapFontName())),textSize(13f),
                 textColor(if(art.lightLabels)"#EEEEDF" else "#282E26"),textHaloColor(if(art.lightLabels)"#18201C" else "#E3DABF"),textHaloWidth(2f),textAllowOverlap(true),textIgnorePlacement(true)))
+            style.addSource(GeoJsonSource("quests",FeatureCollection.fromFeatures(emptyArray<Feature>())))
+            style.addLayer(SymbolLayer("quest-pin","quests").withProperties(
+                iconImage("quest-marker"),iconSize(.6f),iconAnchor(Property.ICON_ANCHOR_BOTTOM),iconAllowOverlap(true),iconIgnorePlacement(true),
+                textField(get("title")),textFont(arrayOf(world.mapFontName())),textSize(mapLabelSize(NEARBY_LABEL_SIZE_STOPS,initialLabelScale)),textOptional(true),
+                textAnchor(Property.TEXT_ANCHOR_TOP),textOffset(arrayOf(0f,.25f)),textColor(if(art.lightLabels)"#EEEEDF" else "#282E26"),
+                textHaloColor(if(art.lightLabels)"#18201C" else "#E3DABF"),textHaloWidth(1.5f),
+            ))
             style.addSource(GeoJsonSource("destination",FeatureCollection.fromFeatures(emptyArray<Feature>())))
             style.addLayer(SymbolLayer("destination-dot","destination").withProperties(iconImage("destination-marker"),iconSize(.65f),iconAllowOverlap(true),iconIgnorePlacement(true)))
             style.addSource(GeoJsonSource("nearby-results",FeatureCollection.fromFeatures(emptyArray<Feature>())))
@@ -483,8 +507,9 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
             "waypoint-community-places","waypoint-support-places","waypoint-social-places","waypoint-essential-places").forEach {
             style.getLayerAs<SymbolLayer>(it)?.setProperties(textSize(poi))
         }
-        style.getLayerAs<SymbolLayer>("nearby-place-marker")?.setProperties(
-            textSize(mapLabelSize(NEARBY_LABEL_SIZE_STOPS,labelScale)))
+        listOf("nearby-place-marker","quest-pin").forEach {
+            style.getLayerAs<SymbolLayer>(it)?.setProperties(textSize(mapLabelSize(NEARBY_LABEL_SIZE_STOPS,labelScale)))
+        }
         lastLabelScale=labelScale
     }
     LaunchedEffect(active,styleReady,state.mode,state.navigating,state.offRoute,state.routing,mapNight) {
@@ -528,6 +553,16 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
         val style=map?.style ?: return@LaunchedEffect
         style.getSourceAs<GeoJsonSource>("route")?.setFeature(state.route?.let{Feature.fromGeometry(LineString.fromLngLats((if(state.navigating)it.remainingPoints(state.progress).let{ahead->state.progress?.snapped?.let{at->trimAhead(ahead,at)} ?: ahead} else it.points).map{p->Point.fromLngLat(p.lon,p.lat)}))})
         style.getSourceAs<GeoJsonSource>("destination")?.setFeature(state.selected?.let{Feature.fromGeometry(Point.fromLngLat(it.point.lon,it.point.lat))})
+    }
+    // Quests are unavailable while guiding, so their pins leave the driving map clear.
+    LaunchedEffect(active,styleReady,questPins,state.navigating) {
+        if(!active || styleReady==0)return@LaunchedEffect
+        val source=map?.style?.getSourceAs<GeoJsonSource>("quests") ?: return@LaunchedEffect
+        source.setGeoJson(FeatureCollection.fromFeatures((if(state.navigating)emptyList() else questPins).map { quest ->
+            Feature.fromGeometry(Point.fromLngLat(quest.point.lon,quest.point.lat)).also {
+                it.addStringProperty("quest_id",quest.id);it.addStringProperty("title",quest.title)
+            }
+        }))
     }
     LaunchedEffect(active,styleReady,nearbyPlaces,state.navigating) {
         if (!active || styleReady == 0) return@LaunchedEffect

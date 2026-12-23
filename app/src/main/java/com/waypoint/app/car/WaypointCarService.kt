@@ -241,7 +241,7 @@ internal class WaypointCarScreen(context: CarContext): Screen(context), SurfaceC
      */
     private fun settingsAction(onClick: () -> Unit) = Action.Builder()
         .setIcon(CarIcon.Builder(IconCompat.createWithResource(carContext,R.drawable.ic_car_settings)).build())
-        .setTitle("Settings")
+        .setTitle(carContext.getString(R.string.nav_settings))
         .setOnClickListener { if(screenActive())onClick() }.build()
     private fun adjustedCamera(s: NavState,viewport: Rect=mapViewport()): CameraPosition {
         val camera=carCamera(s,width,height,CarMapViewport(viewport.left,viewport.top,
@@ -270,9 +270,9 @@ internal class WaypointCarScreen(context: CarContext): Screen(context), SurfaceC
     private fun header(title: CharSequence): Header = Header.Builder()
         .setTitle(title).setStartHeaderAction(Action.APP_ICON).build()
     private fun carCue(s: NavState): String = when {
-        !s.gpsReady -> s.gpsStatus
-        s.offRoute && s.routeError!=null -> "Route unavailable · keep moving"
-        s.offRoute -> "Off route · finding a new route"
+        !s.gpsReady -> carContext.getString(s.gpsStatus)
+        s.offRoute && s.routeError!=null -> carContext.getString(R.string.car_keep_moving)
+        s.offRoute -> carContext.getString(R.string.alert_off_route)
         else -> routeGuidance(s.route,s.progress).instruction
     }
     private fun carStep(maneuver: Maneuver?,cue: String): Step = Step.Builder(cue)
@@ -291,7 +291,7 @@ internal class WaypointCarScreen(context: CarContext): Screen(context), SurfaceC
         val toTurnSeconds=if(progress.remaining>0) (progress.seconds*progress.toTurn/progress.remaining)
             .coerceAtLeast(0.0).toLong() else 0L
         val trip=Trip.Builder()
-            .addDestination(Destination.Builder().setName(s.selected?.name ?: "Destination").build(),
+            .addDestination(Destination.Builder().setName(s.selected?.name ?: carContext.getString(R.string.car_destination)).build(),
                 carEstimate(progress.remaining,remaining))
             .addStep(carStep(maneuver,carCue(s)),carEstimate(progress.toTurn,toTurnSeconds))
             .apply { maneuver?.road?.takeIf { it.isNotBlank() }?.let(::setCurrentRoad) }.build()
@@ -318,14 +318,14 @@ internal class WaypointCarScreen(context: CarContext): Screen(context), SurfaceC
             .build()
         if(s.pendingSharedDestination!=null) {
             val id=s.pendingSharedDestinationId
-            return MessageTemplate.Builder("Open ${s.pendingSharedDestination} as your destination?")
-                .setHeader(header("New destination"))
-                .addAction(Action.Builder().setTitle("Open").setOnClickListener{if(screenActive())controller.acceptPendingNavigationImport(id)}.build())
-                .addAction(Action.Builder().setTitle("Dismiss").setOnClickListener{if(screenActive())controller.dismissPendingNavigationImport(id)}.build())
+            return MessageTemplate.Builder(carContext.getString(R.string.car_open_shared,s.pendingSharedDestination))
+                .setHeader(header(carContext.getString(R.string.car_new_destination)))
+                .addAction(Action.Builder().setTitle(carContext.getString(R.string.car_open)).setOnClickListener{if(screenActive())controller.acceptPendingNavigationImport(id)}.build())
+                .addAction(Action.Builder().setTitle(carContext.getString(R.string.car_dismiss)).setOnClickListener{if(screenActive())controller.dismissPendingNavigationImport(id)}.build())
                 .build()
         }
-        if(s.resolvingSharedDestination) return MessageTemplate.Builder("Finding the place name…")
-            .setHeader(header("Destination")).setLoading(true).build()
+        if(s.resolvingSharedDestination) return MessageTemplate.Builder(carContext.getString(R.string.car_finding_place))
+            .setHeader(header(carContext.getString(R.string.car_destination))).setLoading(true).build()
         if(s.navigating) {
             val tripId=controller.navigationSessionId
             val maneuver=s.route?.steps?.getOrNull(s.progress?.nextStep ?: 0)
@@ -343,10 +343,10 @@ internal class WaypointCarScreen(context: CarContext): Screen(context), SurfaceC
                 .setMapActionStrip(mapActionStrip())
                 .setPanModeListener { }
                 .setActionStrip(ActionStrip.Builder()
-                    .addAction(Action.Builder().setTitle("End").setOnClickListener {
+                    .addAction(Action.Builder().setTitle(carContext.getString(R.string.route_end)).setOnClickListener {
                         if(screenActive() && controller.acceptsNavigationSession(tripId))controller.stopNavigation()
                     }.build())
-                    .addAction(Action.Builder().setTitle(if(s.voice)"Mute" else "Voice")
+                    .addAction(Action.Builder().setTitle(if(s.voice)carContext.getString(R.string.map_mute) else carContext.getString(R.string.car_voice))
                         .setOnClickListener { if(screenActive() && controller.acceptsNavigationSession(tripId))controller.toggleVoice() }.build())
                     .addAction(settingsAction {
                         if(controller.acceptsNavigationSession(tripId))screenManager.push(WaypointCarSettingsScreen(carContext))
@@ -373,11 +373,11 @@ internal class WaypointCarScreen(context: CarContext): Screen(context), SurfaceC
                 return screenActive() && controller.destinationActionVersion==destinationVersion &&
                     !current.navigating && current.selected?.id==selectedId && current.route===previewRoute
             }
-            val text=when { s.arrived->"You have arrived at ${s.selected.name}";s.routing->"Finding a ${s.mode.label.lowercase()} route…";s.routeError!=null->s.routeError;!s.gpsReady->s.gpsStatus;s.route!=null->"${kotlin.math.ceil(s.route.seconds/60).toInt()} min · ${formatDistance(s.route.meters,s.imperial)}";else->"Waiting for your route" }
+            val text=when { s.arrived->carContext.getString(R.string.car_arrived,s.selected.name);s.routing->carContext.getString(routeFindingLabel(s.mode));s.routeError!=null->s.routeError;!s.gpsReady->carContext.getString(s.gpsStatus);s.route!=null->"${carContext.getString(R.string.transit_minutes,kotlin.math.ceil(s.route.seconds/60).toInt())} · ${formatDistance(s.route.meters,s.imperial)}";else->carContext.getString(R.string.car_waiting_route) }
             val actions=ActionStrip.Builder()
             if(s.routeOptions.size>1 && s.route!=null && !s.routing && !s.arrived) {
                 val destinationId=s.selected.id
-                actions.addAction(Action.Builder().setTitle("Routes").setOnClickListener {
+                actions.addAction(Action.Builder().setTitle(carContext.getString(R.string.car_routes)).setOnClickListener {
                     val current=controller.state.value
                     if(screenActive() && !current.navigating && !current.routing &&
                         current.selected?.id==destinationId && current.routeOptions.size>1)
@@ -385,13 +385,13 @@ internal class WaypointCarScreen(context: CarContext): Screen(context), SurfaceC
                 }.build())
             }
             if(s.route!=null && s.gpsReady && !s.routing && !s.arrived)
-                actions.addAction(Action.Builder().setTitle("Start").setOnClickListener{if(previewCurrent() && !controller.state.value.arrived)controller.startNavigation()}.build())
+                actions.addAction(Action.Builder().setTitle(carContext.getString(R.string.car_start)).setOnClickListener{if(previewCurrent() && !controller.state.value.arrived)controller.startNavigation()}.build())
             if(s.routeError!=null)
-                actions.addAction(Action.Builder().setTitle("Retry").setOnClickListener{
+                actions.addAction(Action.Builder().setTitle(carContext.getString(R.string.car_retry)).setOnClickListener{
                     if(previewCurrent() && !controller.state.value.routing && controller.state.value.routeError!=null)
                         controller.requestRoute()
                 }.build())
-            actions.addAction(Action.Builder().setTitle("Cancel").setOnClickListener{if(previewCurrent())controller.clearDestination()}.build())
+            actions.addAction(Action.Builder().setTitle(carContext.getString(R.string.action_cancel)).setOnClickListener{if(previewCurrent())controller.clearDestination()}.build())
             return NavigationTemplate.Builder()
                 .setNavigationInfo(MessageInfo.Builder(s.selected.name).setText(text).build())
                 .setMapActionStrip(mapActionStrip())
@@ -402,10 +402,10 @@ internal class WaypointCarScreen(context: CarContext): Screen(context), SurfaceC
             .setMapActionStrip(mapActionStrip())
             .setPanModeListener { }
             .setActionStrip(ActionStrip.Builder()
-                .addAction(Action.Builder().setTitle("Search")
+                .addAction(Action.Builder().setTitle(carContext.getString(R.string.nav_search))
                     .setFlags(Action.FLAG_IS_PERSISTENT)
                     .setOnClickListener{if(screenActive() && controller.state.value.selected==null)screenManager.push(WaypointCarSearchScreen(carContext))}.build())
-                .addAction(Action.Builder().setTitle("Places")
+                .addAction(Action.Builder().setTitle(carContext.getString(R.string.car_places))
                     .setOnClickListener{if(screenActive() && controller.state.value.selected==null)screenManager.push(WaypointCarDestinationsScreen(carContext))}.build())
                 .addAction(settingsAction { screenManager.push(WaypointCarSettingsScreen(carContext)) })
                 .build()).build()
@@ -512,7 +512,8 @@ internal fun carCamera(s: NavState, width: Int, height: Int,
         mapHeightPx=mapHeight,
         density=density,
         // The turn card sits over the upper part of the projected map.
-        chromeBottomPx=mapHeight*.30,
+        chromeBottomPx=if(s.carDirectionsSize==CarDirectionsSize.STANDARD)mapHeight*.30 else maxOf(mapHeight*.30,
+            ((CAR_GUIDANCE_MARGIN+CAR_GUIDANCE_TALL_HEIGHT)*carGuidanceScale(s.carDirectionsSize,mapWidth,mapHeight)).toDouble()),
         wantedTilt=wantedTilt,
         headingOverride=travelBearing,
     ) else null

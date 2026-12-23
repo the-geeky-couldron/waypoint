@@ -31,7 +31,7 @@ class QuestController(private val context: Context) {
         scope.launch {
             combine(repository.dao.observeQuests(), repository.dao.observeRewards(), repository.dao.observeFocus(), repository.dao.observeProfile()) { quests, rewards, focus, profile ->
                 QuestSnapshot(quests, rewards, focus, profile ?: QuestProfile(), loading = false)
-            }.catch { _state.update { it.copy(loading = false, error = "Your quests could not be opened. Close and reopen Waypoint to try again.") } }
+            }.catch { _state.update { it.copy(loading = false, error = context.appText(R.string.quest_error_open)) } }
                 .collect { snapshot ->
                     _state.value = snapshot.copy(error = _state.value.error)
                     reminders.sync(snapshot.quests, snapshot.focus)
@@ -46,9 +46,15 @@ class QuestController(private val context: Context) {
             _busy.value = true
             try { block() }
             catch (cancelled: CancellationException) { throw cancelled }
-            catch (error: IllegalArgumentException) { _state.update { it.copy(error = error.message ?: "Check the quest details and try again.") } }
-            catch (error: IllegalStateException) { _state.update { it.copy(error = error.message ?: "This quest changed. Open it again to continue.") } }
-            catch (_: Exception) { _state.update { it.copy(error = "That change could not be saved. Check available storage and try again.") } }
+            catch (error: Exception) {
+                val problem = when (error) {
+                    is QuestProblem -> error.textId
+                    is IllegalArgumentException -> R.string.quest_error_details
+                    is IllegalStateException -> R.string.quest_error_changed
+                    else -> R.string.quest_error_storage
+                }
+                _state.update { it.copy(error = context.appText(problem)) }
+            }
             finally { _busy.value = false }
         }
     } }

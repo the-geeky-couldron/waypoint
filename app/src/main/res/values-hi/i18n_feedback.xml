@@ -1,0 +1,20 @@
+<resources>
+    <string name="community_discord">Waypoint के Discord से जुड़ें</string>
+    <string name="community_discord_summary">हर दुनिया के लिए चैनल, रिलीज़ नोट्स और बग रिपोर्ट</string>
+    <string name="community_support">Ko-fi पर Waypoint का साथ दें</string>
+    <string name="community_support_summary">अपनी इच्छा से टिप · ब्राउज़र में Ko-fi खुलता है</string>
+    <string name="feedback_title">फ़ीडबैक भेजें</string>
+    <string name="feedback_summary">अपने शब्दों में GitHub इशू खोलें</string>
+    <string name="feedback_back">सेटिंग पर वापस जाएँ</string>
+    <string name="feedback_intro">हमें बताएँ कि क्या हुआ या आप क्या देखना चाहेंगे। आपका इशू GitHub पर खुलेगा, जहाँ आप उसे देखकर सबमिट कर सकते हैं।</string>
+    <string name="feedback_bug">बग की रिपोर्ट करें</string>
+    <string name="feedback_feature">कोई सुविधा सुझाएँ</string>
+    <string name="feedback_other">कुछ और</string>
+    <string name="feedback_issue_title">इशू का शीर्षक</string>
+    <string name="feedback_details">आपका अनुभव या सुझाव</string>
+    <string name="feedback_privacy">सिर्फ़ आपके शब्द, चुनी गई दुनिया और ऐप का वर्शन जोड़ा जाता है। आपकी लोकेशन और रास्ते नहीं जोड़े जाते।</string>
+    <string name="feedback_too_long">यह GitHub लिंक के लिए बहुत लंबा है। इसे छोटा करके फिर कोशिश करें।</string>
+    <string name="feedback_browser_error">कोई ऐप GitHub नहीं खोल सका। ब्राउज़र इंस्टॉल करके फिर कोशिश करें।</string>
+    <string name="feedback_review">GitHub पर इशू देखें</string>
+    <string name="feedback_browse">मौजूदा इशू देखें</string>
+</resources>

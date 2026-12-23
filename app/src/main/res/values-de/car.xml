@@ -1,0 +1,55 @@
+<resources>
+    <string name="car_location_explanation">Erlaube im Stand den genauen Standort auf deinem Telefon, um deine Position zu sehen und zu navigieren. Falls du ihn zuvor abgelehnt hast, öffne die App-Einstellungen von Waypoint → Berechtigungen → Standort und prüfe es erneut.</string>
+    <string name="car_allow_location">Standort erlauben</string>
+    <string name="car_check_permission">Erneut prüfen</string>
+    <string name="car_destinations">Ziele</string>
+    <string name="car_destination">Ziel</string>
+    <string name="car_saved">Gespeicherte Orte</string>
+    <string name="car_recent">Letzte Ziele</string>
+    <string name="car_search">Orte suchen</string>
+    <string name="car_no_destinations">Suche hier nach einem Ziel oder speichere einen Ort auf deinem Telefon. Deine Orte bleiben synchron.</string>
+    <string name="car_places_removed">Diese Orte sind nicht mehr gespeichert. Gehe zurück, um ein anderes Ziel zu wählen.</string>
+    <string name="car_through_place">Durch %1$s</string>
+    <plurals name="car_places"><item quantity="one">%d Ort</item><item quantity="other">%d Orte</item></plurals>
+    <string name="car_search_empty">Nach einem Ort oder einer Adresse suchen</string>
+    <string name="car_search_no_results">Keine Orte gefunden. Versuche es mit einer Stadt in der Nähe oder einer genaueren Adresse.</string>
+    <string name="car_search_error">Suche nicht verfügbar. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="car_imperial">Meilen und Fuß</string>
+    <string name="car_map_world">Kartenwelt</string>
+    <string name="car_current_world">Aktuelle Welt · mit deinem Telefon geteilt</string>
+    <string name="car_world_cities">Stadtstraßen</string>
+    <string name="car_world_roads">Freie Straßen</string>
+    <string name="car_world_fantasy">Fantasiewelten</string>
+    <string name="car_world_future">Zukunftswelten</string>
+    <string name="car_world_tactical">Taktische Karten</string>
+    <string name="car_world_classic">Klassisch &amp; verspielt</string>
+    <string name="car_settings_title">Android Auto</string>
+    <string name="car_connected">Mit deinem Auto verbunden</string>
+    <string name="car_ready_to_connect">Öffne Waypoint in deinem Auto</string>
+    <string name="car_sync_explanation">Deine Welt, gespeicherte Orte, Entfernungseinheiten und die Zielführung bleiben mit deinem Telefon synchron.</string>
+    <string name="car_connect_explanation">Verbinde dein Telefon und wähle dann Waypoint im App-Menü von Android Auto.</string>
+    <string name="car_location_ready">Genauer Standort erlaubt</string>
+    <string name="car_location_ready_detail">Waypoint kann deine Position für die Karte und die Abbiegehinweise nutzen.</string>
+    <string name="car_location_needed">Genauer Standort erforderlich</string>
+    <string name="car_location_needed_detail">Erlaube den Standort im Stand, bevor du die Navigation startest.</string>
+    <string name="car_distribution_explanation">Fehlt Waypoint im App-Menü? Für die Nutzung in einem echten Auto ist eine vertrauenswürdige Installation nötig, zum Beispiel über einen Testkanal bei Google Play. Entwicklermodus und unbekannte Quellen allein schalten Waypoint nicht frei.</string>
+    <string name="car_sideload_guide_title">Sideload-Einrichtung (KingInstaller)</string>
+    <string name="car_sideload_guide_expanded">Ausgeklappt</string>
+    <string name="car_sideload_guide_collapsed">Eingeklappt</string>
+    <string name="car_sideload_guide_intro">Auf Standard-Android ohne Google-Play-Vertrieb kann KingInstaller mit Shizuku die Play-Store-Installationsquelle eintragen, die Android Auto erwartet (auf den meisten Geräten ist kein Root nötig):</string>
+    <string name="car_sideload_step_1">Deinstalliere zuerst jede manuell installierte Kopie von Waypoint, damit Android einen neuen Installationseintrag anlegt.</string>
+    <string name="car_sideload_step_2">Installiere und starte Shizuku über Entwickleroptionen → Debugging über WLAN (unter Android 10–13 kann der Modus Classic ohne Shizuku funktionieren).</string>
+    <string name="car_sideload_step_3">Wechsle in KingInstaller zum Shizuku-Modus (auf Pixel und Android 14–17 erforderlich), erteile die Shizuku-Berechtigung und installiere Waypoint.apk.</string>
+    <string name="car_sideload_step_4">Beende Android Auto erzwungen, öffne die Einstellungen von Android Auto → App-Menü anpassen und aktiviere Waypoint.</string>
+    <string name="car_sideload_guide_note">Inoffizielle Lösung eines Drittanbieters: Installiere auch künftige Updates über KingInstaller, da der Updater in Waypoint den Installationseintrag zurücksetzt. Ob es funktioniert, hängt von deinem Telefon und den Android-Auto-Updates ab.</string>
+    <string name="car_sideload_guide_link">Vollständige Anleitung nach Gerät öffnen</string>
+    <string name="car_open_settings">Android-Auto-Einstellungen</string>
+    <string name="car_location_settings">Standortberechtigung verwalten</string>
+    <string name="car_settings_unavailable">Die Einstellungen von Android Auto sind nicht verfügbar. Prüfe, ob Android Auto auf diesem Telefon installiert und aktiviert ist.</string>
+    <string name="car_group_current">Aktuell: %1$s</string>
+    <string name="car_group_examples">%1$s, %2$s und mehr</string>
+    <plurals name="car_world_count"><item quantity="one">%d Welt</item><item quantity="other">%d Welten</item></plurals>
+    <string name="car_directions_size">Größe der Hinweise</string>
+    <string name="car_directions_size_summary">Vergrößert die Abbiegeanzeige, die Waypoint auf der Autokarte zeichnet. Die Größe der eigenen Abbiegekarte legt dein Auto fest.</string>
+    <string name="car_directions_size_extra_large">Sehr groß</string>
+</resources>

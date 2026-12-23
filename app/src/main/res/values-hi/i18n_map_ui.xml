@@ -1,0 +1,55 @@
+<resources>
+    <string name="about_made_in">भारत में बना · दुनिया के लिए खुला</string>
+    <string name="about_open_source">ओपन सोर्स। हर दुनिया शामिल। कोई विज्ञापन या सब्सक्रिप्शन नहीं।</string>
+    <string name="about_services">OpenStreetMap के साथ OSRM कार के रास्ते बनाता है; Valhalla मोटरसाइकल, साइकल और पैदल के रास्ते बनाता है। Ferrostar गाइडेंस, नया रास्ता और बचा हुआ समय संभालता है। आस-पास की खोज Vela के जगहों के आर्काइव का इस्तेमाल करती है, जिसमें Overture, AllThePlaces और OpenStreetMap का डेटा है। Wikimedia Commons की वैकल्पिक फ़ोटो तब तक बंद रहती हैं जब तक आप चालू न करें, और स्रोत व लाइसेंस के साथ दिखती हैं। Google के वैकल्पिक सुझाव, जानकारी और फ़ोटो चालू होने पर बिना की वाले, अप्रलेखित वेब एंडपॉइंट इस्तेमाल करते हैं; टाइप करते समय Google को खोज का टेक्स्ट और अनुमानित लोकेशन मिलती है, और जानकारी खोलने पर चुनी गई जगह का नाम और निर्देशांक। Places API की कोई की या बिलिंग इस्तेमाल नहीं होती। सेव की गई जगहें इसी फ़ोन पर रहती हैं।</string>
+    <string name="about_satellite">Elden Ring, Zelda और Hogwarts के मैप पर सैटेलाइट तस्वीरें: Esri, Maxar, Earthstar Geographics और GIS User Community। ये मैप स्क्रीन पर दिख रहे इलाके की तस्वीरें Esri से मँगाते हैं।</string>
+    <string name="map_data_credits">मैप डेटा और क्रेडिट</string>
+    <string name="map_close">बंद करें</string>
+    <string name="map_osm">© OpenStreetMap के योगदानकर्ता</string>
+    <string name="map_tiles">मैप टाइलें · OpenFreeMap</string>
+    <string name="map_terrain">भू-आकृति · Mapzen और डेटा देने वाले</string>
+    <string name="about_unaffiliated">गेम से प्रेरित मौलिक मैप स्टाइल। गेम प्रकाशकों से कोई संबंध नहीं।</string>
+    <string name="map_information">मैप की जानकारी</string>
+    <string name="map_info">मैप जानकारी</string>
+    <string name="map_information_world">मैप की जानकारी · %1$s</string>
+    <string name="map_key">मैप के चिह्न</string>
+    <string name="place_food">खाना</string>
+    <string name="place_cafe">कैफ़े</string>
+    <string name="place_drinks">बार और पब</string>
+    <string name="place_stay">ठहरना</string>
+    <string name="place_fuel">ईंधन</string>
+    <string name="place_parking">पार्किंग</string>
+    <string name="place_shop">दुकानें</string>
+    <string name="place_explore">घूमें</string>
+    <string name="place_health">स्वास्थ्य</string>
+    <string name="place_park">पार्क</string>
+    <string name="place_atm">एटीएम</string>
+    <string name="place_generic">जगह</string>
+    <string name="place_selected_map">%1$s · मैप पर चुनी गई</string>
+    <string name="search_google_suggestion">Google Maps का सुझाव</string>
+    <string name="search_fill_place">%1$s को खोज बॉक्स में भरें</string>
+    <string name="search_use_place">%1$s को खोज टेक्स्ट बनाएँ</string>
+    <string name="map_north_up">उत्तर ऊपर</string>
+    <string name="map_heading_up">दिशा ऊपर</string>
+    <string name="map_follow_heading">दिशा के साथ घुमाना</string>
+    <string name="map_keep_north">उत्तर को ऊपर रखना</string>
+    <string name="map_heading_description">दिशा %1$d डिग्री। %2$s। टैप करें: %3$s।</string>
+    <string name="map_heading_unavailable">%1$s मैप। दिशा उपलब्ध नहीं। टैप करें: %2$s।</string>
+    <string name="map_change_world">दुनिया बदलें, %1$s</string>
+    <string name="map_close_preview">रास्ते की झलक बंद करें</string>
+    <string name="map_compass_calibrating">कंपास कैलिब्रेट हो रहा है</string>
+    <string name="map_find_fuel">ईंधन खोजें</string>
+    <string name="map_find_food">खाना खोजें</string>
+    <string name="map_back">वापस</string>
+    <string name="map_mute">म्यूट</string>
+    <string name="map_sound_on">आवाज़ चालू</string>
+    <string name="map_mode_car">कार</string>
+    <string name="map_mode_motorcycle">मोटरसाइकल</string>
+    <string name="map_mode_bicycle">साइकल</string>
+    <string name="map_mode_walk">पैदल</string>
+    <string name="map_fix_mode">GPS ±%1$d मी · %2$s</string>
+    <string-array name="map_compass_points">
+        <item>उ</item><item>उपू</item><item>पू</item><item>दपू</item>
+        <item>द</item><item>दप</item><item>प</item><item>उप</item>
+    </string-array>
+</resources>

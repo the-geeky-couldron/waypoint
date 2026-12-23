@@ -128,13 +128,13 @@ internal class WaypointCarSearchScreen(context: CarContext) : Screen(context) {
                 controller.submitSearch()
             }
         }).setHeaderAction(Action.BACK)
-            .setSearchHint("Search places")
+            .setSearchHint(carContext.getString(R.string.car_search))
             .setShowKeyboardByDefault(false)
         if (state.searching) return builder.setLoading(true).build()
         val list = ItemList.Builder()
         state.searchResults.take(carContext.listLimit()).forEach { place ->
             list.addItem(Row.Builder().setTitle(place.name)
-                .addText(place.address.ifBlank { "Place" })
+                .addText(place.address.ifBlank { carContext.getString(R.string.place_generic) })
                 .setOnClickListener {
                     val current=controller.state.value
                     if(!acceptsCarInput() || current.navigating || current.query!=state.query ||
@@ -160,17 +160,17 @@ internal class WaypointCarRouteOptionsScreen(context: CarContext) : Screen(conte
         val destination=state.selected
         val routes=state.routeOptions
         if(destination==null || state.navigating || routes.size<2)
-            return MessageTemplate.Builder("Route choices are no longer available.")
-                .setHeader(carHeader("Routes")).build()
+            return MessageTemplate.Builder(carContext.getString(R.string.car_routes_gone))
+                .setHeader(carHeader(carContext.getString(R.string.car_routes))).build()
 
         val items=ItemList.Builder()
         routes.take(carContext.listLimit()).forEachIndexed { index,route ->
-            val duration="${ceil(route.seconds/60).toInt().coerceAtLeast(1)} min"
+            val duration=carContext.getString(R.string.transit_minutes,ceil(route.seconds/60).toInt().coerceAtLeast(1))
             val distance=formatDistance(route.meters,state.imperial)
             val road=route.steps.firstOrNull { it.road.isNotBlank() }?.road
             items.addItem(Row.Builder().setTitle("$duration · $distance")
-                .addText(road ?: "Route ${index+1}")
-                .apply { if(route===state.route)addText("Selected") }
+                .addText(road ?: carContext.getString(R.string.route_option,index+1))
+                .apply { if(route===state.route)addText(carContext.getString(R.string.game_selected)) }
                 .setOnClickListener {
                     val current=controller.state.value
                     if(!acceptsCarInput() || current.navigating || current.routing ||
@@ -181,7 +181,7 @@ internal class WaypointCarRouteOptionsScreen(context: CarContext) : Screen(conte
                 }.build())
         }
         val content=ListTemplate.Builder()
-            .setHeader(carHeader("Routes to ${destination.name}"))
+            .setHeader(carHeader(carContext.getString(R.string.car_routes_to,destination.name)))
             .setSingleList(items.build()).build()
         return MapWithContentTemplate.Builder().setContentTemplate(content).build()
     }
@@ -197,17 +197,17 @@ internal class WaypointCarDriveAlternativesScreen(context: CarContext) : Screen(
         val state=controller.state.value
         val routes=state.driveAlternatives
         if(!state.navigating || routes.isEmpty())
-            return MessageTemplate.Builder("No other routes are available right now.")
-                .setHeader(carHeader("Other routes")).build()
+            return MessageTemplate.Builder(carContext.getString(R.string.car_no_other_routes))
+                .setHeader(carHeader(carContext.getString(R.string.car_other_routes))).build()
 
         val base=carAlternateBaseSeconds(state)
         val items=ItemList.Builder()
         routes.take(carContext.listLimit()).forEachIndexed { index,route ->
-            val duration="${ceil(route.seconds/60).toInt().coerceAtLeast(1)} min"
+            val duration=carContext.getString(R.string.transit_minutes,ceil(route.seconds/60).toInt().coerceAtLeast(1))
             val road=route.steps.firstOrNull { it.road.isNotBlank() }?.road
             items.addItem(Row.Builder()
                 .setTitle("$duration · ${formatDistance(route.meters,state.imperial)}")
-                .addText(carAlternateGapLabel(route.seconds,base)+(road?.let { " · via $it" } ?: ""))
+                .addText(carAlternateGapLabel(route.seconds,base)+(road?.let { " · ${carContext.getString(R.string.route_via,it)}" } ?: ""))
                 .setOnClickListener {
                     val current=controller.state.value
                     if(!acceptsCarInput() || !current.navigating || current.routing ||
@@ -218,7 +218,7 @@ internal class WaypointCarDriveAlternativesScreen(context: CarContext) : Screen(
                 }.build())
         }
         val content=ListTemplate.Builder()
-            .setHeader(carHeader("Other routes to ${state.selected?.name ?: "your destination"}"))
+            .setHeader(carHeader(carContext.getString(R.string.car_other_routes_to,state.selected?.name ?: carContext.getString(R.string.car_destination))))
             .setSingleList(items.build()).build()
         return MapWithContentTemplate.Builder().setContentTemplate(content).build()
     }
@@ -226,37 +226,40 @@ internal class WaypointCarDriveAlternativesScreen(context: CarContext) : Screen(
 
 internal class WaypointCarSettingsScreen(context: CarContext) : Screen(context) {
     private val controller = (context.applicationContext as WaypointApplication).navigation
-    init { observeCarState { Triple(it.world,it.voice,it.imperial) } }
+    init { observeCarState { listOf(it.world,it.voice,it.imperial,it.carDirectionsSize) } }
 
     override fun onGetTemplate(): Template {
         val state = controller.state.value
         val list = ItemList.Builder()
-            .addItem(Row.Builder().setTitle("Map world")
-                .addText("${state.world.title} · shared with your phone")
+            .addItem(Row.Builder().setTitle(carContext.getString(R.string.car_map_world))
+                .addText(carContext.getString(R.string.car_shared_world,state.world.title))
                 .setOnClickListener { if(acceptsCarInput())screenManager.push(WaypointCarWorldScreen(carContext)) }
                 .build())
-            .addItem(Row.Builder().setTitle("Voice guidance")
-                .addText(if (state.voice) "On" else "Muted")
+            .addItem(Row.Builder().setTitle(carContext.getString(R.string.car_voice_guidance))
+                .addText(if (state.voice) carContext.getString(R.string.car_voice_on) else carContext.getString(R.string.car_voice_muted))
                 .setToggle(Toggle.Builder { checked -> if(acceptsCarInput() && checked != controller.state.value.voice)controller.toggleVoice() }.setChecked(state.voice).build())
                 .build())
             .addItem(Row.Builder().setTitle(carContext.getString(R.string.car_imperial))
-                .addText(if (state.imperial) "Miles and feet" else carContext.getString(R.string.metric_units))
+                .addText(if (state.imperial) carContext.getString(R.string.car_imperial) else carContext.getString(R.string.metric_units))
                 .setToggle(Toggle.Builder { checked -> if(acceptsCarInput() && checked != controller.state.value.imperial)controller.toggleUnits() }.setChecked(state.imperial).build())
+                .build())
+            .addItem(Row.Builder().setTitle(carContext.getString(R.string.car_directions_size))
+                .addText(carContext.getString(state.carDirectionsSize.label))
+                .setOnClickListener { if(acceptsCarInput())controller.setCarDirectionsSize(controller.state.value.carDirectionsSize.next()) }
                 .build())
             .addItem(Row.Builder().setTitle(carContext.getString(R.string.map_data_licenses))
                 .addText(carContext.getString(R.string.license_sources))
                 .setOnClickListener { if(acceptsCarInput())screenManager.push(WaypointCarCreditsScreen(carContext)) }
                 .build())
             .build()
-        return ListTemplate.Builder().setHeader(carHeader("Map settings"))
+        return ListTemplate.Builder().setHeader(carHeader(carContext.getString(R.string.car_map_settings)))
             .setSingleList(list).build()
     }
 }
 
 internal class WaypointCarCreditsScreen(context: CarContext) : Screen(context) {
     override fun onGetTemplate(): Template = MessageTemplate.Builder(
-        "Map data: OpenStreetMap contributors (ODbL). Tiles: OpenFreeMap. " +
-            carContext.getString(R.string.map_credits)
+        carContext.getString(R.string.car_map_sources,carContext.getString(R.string.map_credits))
     ).setHeader(carHeader(carContext.getString(R.string.map_data_licenses))).build()
 }
 

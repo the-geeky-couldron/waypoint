@@ -7,6 +7,9 @@ import android.view.Choreographer
 import android.view.TextureView
 import android.view.View
 import android.widget.FrameLayout
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,6 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -35,6 +39,7 @@ import com.google.android.filament.utils.Float3
 import com.google.android.filament.utils.ModelViewer
 import com.google.android.filament.utils.Utils
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONException
 import org.json.JSONObject
@@ -60,11 +65,11 @@ internal fun bundledCursorModels(assets: AssetManager): List<String> =
 
 internal fun cursorModelDisplayName(model: String): String = when (model) {
     "Waypoint.glb" -> "Car"
-    else -> model.substringBeforeLast('.')
+    else -> model.substringBeforeLast('.').let { if(isCustomCursor(model))it.substringAfter('~') else it }
 }
 
 internal fun validateCursorGlb(bytes: ByteArray) {
-    require(bytes.size in 20..MAX_CURSOR_MODEL_BYTES) { "The bundled GLB model must be at most 10 MB." }
+    require(bytes.size in 20..MAX_CURSOR_MODEL_BYTES) { "The GLB model must be at most 10 MB." }
     val buffer=ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
     require(buffer.int==0x46546c67 && buffer.int==2 && buffer.int==bytes.size) { "Invalid GLB 2.0 file." }
     val size=buffer.int
@@ -85,12 +90,33 @@ internal fun validateCursorGlb(bytes: ByteArray) {
     require(buffer.int==0x004e4942 && binarySize>0 && binarySize==buffer.remaining() && binarySize%4==0) { "Invalid GLB binary chunk." }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CursorModelSettings(state: NavState, controller: NavigationController) {
-    val models=controller.cursorModels
+    val context=LocalContext.current
+    val scope=rememberCoroutineScope()
+    val models=controller.cursorModels+state.customCursors
     var preview by remember { mutableStateOf(state.cursorModel ?: models.firstOrNull()) }
-    var ready by remember(preview) { mutableStateOf(false) }
-    var error by remember(preview) { mutableStateOf<String?>(null) }
+    var turn by remember(preview) { mutableIntStateOf(preview?.let(controller::cursorTurn) ?: 0) }
+    var ready by remember(preview,turn) { mutableStateOf(false) }
+    var error by remember(preview,turn) { mutableStateOf<String?>(null) }
+    val unusable=stringResource(R.string.cursor_error_model)
+    var importing by remember { mutableStateOf(false) }
+    var importError by remember { mutableStateOf<Int?>(null) }
+    // File managers disagree on the type of a GLB file, so offer everything and check the content.
+    val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if(uri!=null)scope.launch {
+            importing=true;importError=null
+            try {
+                val imported=CustomCursors.import(context,uri)
+                controller.refreshCustomCursors()
+                preview=imported
+            } catch(cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+            catch(problem: CursorImportException) { importError=problem.reason }
+            catch(problem: Exception) { importError=R.string.cursor_error_type }
+            finally { importing=false }
+        }
+    }
     val replaceLabel=stringResource(R.string.cursor_replace)
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.cursor_title),style=MaterialTheme.typography.titleMedium)
@@ -113,31 +139,62 @@ internal fun CursorModelSettings(state: NavState, controller: NavigationControll
                 }
             }
             preview?.let { model ->
-                key(model) {
+                key(model,turn) {
                     val previewDescription=stringResource(R.string.cursor_preview,cursorModelDisplayName(model))
-                    CursorModelView(model,Modifier.size(144.dp).clip(RoundedCornerShape(16.dp))
+                    val frame=Modifier.size(144.dp).clip(RoundedCornerShape(16.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .semantics { contentDescription = previewDescription },
-                        tilt=42f,azimuth=CURSOR_MODEL_SETTINGS_PREVIEW_AZIMUTH,onReady={ready=true},onError={error=it;ready=false})
+                        .semantics { contentDescription = previewDescription }
+                    if(isPictureCursor(model)) {
+                        val unreadable=stringResource(R.string.cursor_error_type)
+                        CursorPicture(model,turn,frame,onReady={ready=true},onError={error=unreadable;ready=false})
+                    } else CursorModelView(model,frame,tilt=42f,azimuth=CURSOR_MODEL_SETTINGS_PREVIEW_AZIMUTH,turn=turn,
+                        onReady={ready=true},onError={error=unusable;ready=false})
                 }
             }
         }
         preview?.let { model ->
             if(!ready && error==null)LinearProgressIndicator(Modifier.fillMaxWidth())
-            Button(onClick={controller.setCursorModel(model)},enabled=ready) {
-                Text(stringResource(if(state.cursorModel==model && state.cursorModelEnabled)R.string.cursor_selected else R.string.cursor_use))
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                Button(onClick={controller.setCursorModel(model)},enabled=ready) {
+                    Text(stringResource(if(state.cursorModel==model && state.cursorModelEnabled)R.string.cursor_selected else R.string.cursor_use))
+                }
+                if(isCustomCursor(model)) {
+                    OutlinedButton(onClick={controller.turnCursor(model);turn=controller.cursorTurn(model)}) { Text(stringResource(R.string.cursor_turn)) }
+                    TextButton(onClick={
+                        controller.removeCustomCursor(model)
+                        preview=controller.state.value.cursorModel ?: controller.cursorModels.firstOrNull()
+                    }) { Text(stringResource(R.string.cursor_remove)) }
+                }
             }
         }
         error?.let { Text(it,color=MaterialTheme.colorScheme.error) }
+        OutlinedButton(onClick={picker.launch(arrayOf("*/*"))},enabled=!importing) {
+            Text(stringResource(if(importing)R.string.cursor_importing else R.string.cursor_import))
+        }
+        Text(stringResource(R.string.cursor_import_help),style=MaterialTheme.typography.bodySmall)
+        importError?.let { Text(stringResource(it),color=MaterialTheme.colorScheme.error) }
     }
+}
+
+@Composable
+private fun CursorPicture(model: String, turn: Int, modifier: Modifier, onReady: ()->Unit, onError: ()->Unit) {
+    val context=LocalContext.current
+    val side=with(LocalDensity.current) { 96.dp.roundToPx() }
+    var picture by remember { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(Unit) {
+        picture=CustomCursors.loadPicture(context,model,turn,side)
+        if(picture==null)onError() else onReady()
+    }
+    Box(modifier,contentAlignment=Alignment.Center) { picture?.let { Image(it.asImageBitmap(),null) } }
 }
 
 /** Preview is live 3D; map snapshots are rendered once and placed by MapLibre itself. */
 @Composable
 internal fun CursorModelView(model: String, modifier: Modifier, autoRotate: Boolean=false,
-    tilt: Float=45f, azimuth: Float=0f, onSnapshot: ((Bitmap)->Unit)?=null,
+    tilt: Float=45f, azimuth: Float=0f, turn: Int=0, onSnapshot: ((Bitmap)->Unit)?=null,
     onReady: ()->Unit={}, onError: (String)->Unit={}) {
-    val assets=LocalContext.current.assets
+    val context=LocalContext.current
+    val assets=context.assets
     val owner=LocalLifecycleOwner.current
     val lifecycle by owner.lifecycle.currentStateAsState()
     val error by rememberUpdatedState(onError)
@@ -153,13 +210,18 @@ internal fun CursorModelView(model: String, modifier: Modifier, autoRotate: Bool
     LaunchedEffect(model,assets) {
         try {
             buffer=withContext(Dispatchers.IO) {
-                require(model in bundledCursorModels(assets)) { "This model is not included in this version." }
-                val bytes=assets.open("$CURSOR_MODEL_ASSET_DIRECTORY/$model").use { input ->
+                val source=if(isCustomCursor(model)) {
+                    requireNotNull(CustomCursors.file(context,model)) { "This cursor is no longer available." }.inputStream()
+                } else {
+                    require(model in bundledCursorModels(assets)) { "This model is not included in this version." }
+                    assets.open("$CURSOR_MODEL_ASSET_DIRECTORY/$model")
+                }
+                val bytes=source.use { input ->
                     val output=java.io.ByteArrayOutputStream()
                     val chunk=ByteArray(8192)
                     var count=input.read(chunk)
                     while(count!=-1) {
-                        require(output.size()+count<=MAX_CURSOR_MODEL_BYTES) { "The bundled GLB model exceeds 10 MB." }
+                        require(output.size()+count<=MAX_CURSOR_MODEL_BYTES) { "The GLB model exceeds 10 MB." }
                         output.write(chunk,0,count)
                         count=input.read(chunk)
                     }
@@ -168,7 +230,7 @@ internal fun CursorModelView(model: String, modifier: Modifier, autoRotate: Bool
                 validateCursorGlb(bytes)
                 ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).apply { put(bytes);flip() }
             }
-        } catch(problem: IOException) { error("Cannot read the bundled 3D model.") }
+        } catch(problem: IOException) { error("Cannot read this 3D model.") }
         catch(problem: IllegalArgumentException) { error(problem.message ?: "Invalid GLB model.") }
         catch(problem: JSONException) { error("Invalid glTF data in this file.") }
     }
@@ -227,9 +289,11 @@ internal fun CursorModelView(model: String, modifier: Modifier, autoRotate: Bool
         }
         renderer.transformToUnitCube(Float3(0f,0f,0f))
         val tm=renderer.engine.transformManager
-        normalization[0]=tm.getTransform(tm.getInstance(asset.root),FloatArray(16)).apply {
-            if(onSnapshot!=null)this[13]+=extent[1]/extent.maxOrNull()!!
-        }
+        val unit=tm.getTransform(tm.getInstance(asset.root),FloatArray(16))
+        val custom=isCustomCursor(model)
+        val oriented=if(custom)FloatArray(16).also { Matrix.multiplyMM(it,0,importedCursorAxes(turn),0,unit,0) } else unit
+        val forward=if(!custom)extent[1] else if(turn%2==0)extent[2] else extent[0]
+        normalization[0]=oriented.apply { if(onSnapshot!=null)this[13]+=forward/extent.maxOrNull()!! }
     }
     DisposableEffect(viewer,lifecycle,if(onSnapshot!=null)tilt else null) {
         val renderer=viewer
@@ -283,7 +347,7 @@ internal fun CursorModelView(model: String, modifier: Modifier, autoRotate: Bool
     }
 }
 
-private fun Bitmap.hasVisiblePixels(): Boolean {
+internal fun Bitmap.hasVisiblePixels(): Boolean {
     val row=IntArray(width)
     for(y in 0 until height) {
         getPixels(row,0,width,0,y,width,1)

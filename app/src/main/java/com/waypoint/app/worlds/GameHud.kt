@@ -190,100 +190,6 @@ fun World.inspiration()=when(this) {
     World.MAFIA->"Mafia: Definitive Edition"
 }
 
-@Composable fun HudHeader(state:NavState,onWorld:()->Unit,onSettings:()->Unit) {
-    val world=state.world;val p=hudPalette(world)
-    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-        Surface(onClick=onWorld,modifier=Modifier.weight(1f),color=p.panel,contentColor=p.foreground,shape=hudShape(world),border=hudBorder(world)) {
-            Row(Modifier.padding(horizontal=12.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,
-                horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                Image(painterResource(worldEmblemFor(world)),null,Modifier.size(36.dp),contentScale=ContentScale.Fit)
-                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                    Text(if(world==World.VICE_COAST)"Vice Coast" else world.title,fontFamily=worldFont(world),fontSize=when {
-                        world.title.length>=13 -> 20.sp
-                        world==World.PIXEL -> 22.sp
-                        worldFont(world) in listOf(WesternFont,AtlasFont) -> 21.sp
-                        else -> 27.sp
-                    },lineHeight=30.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                    Text(world.inspiration(),fontSize=TypeScale.Caption,lineHeight=16.sp,color=if(world==World.NIGHT_CITY)Color(0xFFFF8B8B) else p.muted,maxLines=1,overflow=TextOverflow.Ellipsis)
-                }
-                Icon(Icons.Default.ExpandMore,"Change HUD theme",Modifier.size(22.dp),tint=p.accent)
-            }
-        }
-        HudControl(world,Icons.Default.Tune,"Settings",onSettings)
-    }
-}
-
-@Composable fun HudSearch(world:World,onSearch:()->Unit) {
-    val p=hudPalette(world)
-    Surface(onClick=onSearch,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp),color=p.panel,contentColor=p.foreground,shape=hudShape(world),border=hudBorder(world)) {
-        Row(Modifier.padding(horizontal=14.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-            Icon(Icons.Default.Search,null,Modifier.size(22.dp),tint=p.accent)
-            Text(if(world==World.GREEN_TERMINAL)"SEARCH DESTINATION" else "Set a destination",fontFamily=if(world in listOf(World.GREEN_TERMINAL,World.PIXEL))PixelFont else FontFamily.Default,fontSize=if(world in listOf(World.GREEN_TERMINAL,World.PIXEL))21.sp else 15.sp,lineHeight=24.sp,modifier=Modifier.weight(1f))
-            Icon(Icons.AutoMirrored.Filled.ArrowForward,null,Modifier.size(18.dp),tint=p.muted)
-        }
-    }
-}
-
-@Composable fun HudQuickPlaces(world:World,onSearch:(String)->Unit) {
-    val p=hudPalette(world)
-    Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-        listOf("Coffee" to Icons.Default.LocalCafe,"Fuel" to Icons.Default.LocalGasStation,"Parking" to Icons.Default.LocalParking).forEach{(label,icon)->
-            Surface(onClick={onSearch(label)},color=p.panel,contentColor=p.foreground,shape=hudShape(world),border=hudBorder(world),modifier=Modifier.heightIn(min=48.dp)) {
-                Row(Modifier.padding(horizontal=12.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                    Icon(icon,null,Modifier.size(17.dp));Text(label,fontSize=12.sp,lineHeight=16.sp)
-                }
-            }
-        }
-    }
-}
-
-@Composable fun HudControl(world:World,icon:ImageVector,label:String,onClick:()->Unit,active:Boolean=false) {
-    val p=hudPalette(world)
-    val western=world in listOf(World.OLD_WEST,World.RIVIA,World.LANDS_BETWEEN)
-    val shape=if(western)CircleShape else hudShape(world)
-    val border=if(western)BorderStroke(if(active)3.dp else 2.dp,if(active)WaypointColors.accent else p.foreground) else hudBorder(world)
-    Surface(onClick=onClick,shape=shape,color=if(active) p.accent else p.panel,
-        contentColor=if(active)questInk(WaypointColors.page,p.accent) else p.foreground,border=border,
-        modifier=Modifier.size(52.dp).semantics{contentDescription=label}) {
-        Box(contentAlignment=Alignment.Center) { Icon(icon,null,Modifier.size(24.dp)) }
-    }
-}
-
-@Composable fun HudLocationReadout(state:NavState,modifier:Modifier=Modifier) {
-    val p=hudPalette(state.world)
-    Column(modifier.padding(end=16.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-        if(state.navigating) Surface(color=p.panel,contentColor=p.foreground,shape=if(state.world==World.OLD_WEST)CircleShape else hudShape(state.world),border=hudBorder(state.world)) {
-            Row(Modifier.padding(horizontal=14.dp,vertical=8.dp),verticalAlignment=Alignment.Bottom,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                Text(if(state.gpsReady)(state.speed*if(state.imperial)2.23694 else 3.6).roundToInt().toString() else "—",fontFamily=hudFont(state.world),fontSize=36.sp,lineHeight=41.sp,fontWeight=FontWeight.Bold)
-                Text(if(state.imperial)"MPH" else "KM/H",fontSize=TypeScale.Caption,lineHeight=16.sp,modifier=Modifier.padding(bottom=8.dp))
-            }
-        }
-        Surface(color=p.panel,contentColor=p.foreground,shape=hudShape(state.world)) {
-            Row(Modifier.padding(horizontal=10.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                Icon(if(state.gpsReady)Icons.Default.GpsFixed else Icons.Default.GpsNotFixed,null,Modifier.size(13.dp),tint=p.accent)
-                Text(state.city,fontFamily=if(state.world==World.OLD_WEST)WesternFont else FontFamily.Default,fontSize=TypeScale.Caption,lineHeight=16.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
-            }
-        }
-    }
-}
-
-@Composable fun HudIdlePanel(state:NavState,onLocate:()->Unit,onSearch:()->Unit) {
-    val p=hudPalette(state.world)
-    Surface(color=p.panel,contentColor=p.foreground,shape=hudShape(state.world),border=hudBorder(state.world),modifier=Modifier.fillMaxWidth()) {
-        Column {
-            Row(Modifier.padding(start=14.dp,end=6.dp,top=8.dp,bottom=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                    Text(if(state.gpsReady)"READY TO NAVIGATE" else state.gpsStatus.uppercase(),fontFamily=hudFont(state.world),fontSize=18.sp,lineHeight=24.sp,color=p.accent,maxLines=2)
-                    Text(when {state.gpsReady->"Accuracy ±${state.accuracy.roundToInt()} m · ${state.mode.label}";state.fix!=null->"Accuracy ±${state.accuracy.roundToInt()} m · Move near a window";else->"Use precise location for directions"},fontSize=TypeScale.Caption,lineHeight=16.sp,color=p.muted)
-                }
-                IconButton(onClick=if(state.gpsReady)onSearch else onLocate) { Icon(if(state.gpsReady)Icons.AutoMirrored.Filled.ArrowForward else Icons.Default.MyLocation,if(state.gpsReady)"Set a destination" else "Connect GPS",tint=p.accent) }
-            }
-            if(state.world in listOf(World.LOS_SANTOS,World.SAN_ANDREAS)) HudStatusBars(state)
-            if(state.world==World.PIXEL) Box(Modifier.fillMaxWidth().height(4.dp).background(Color(0xFF101A0D))) { Box(Modifier.fillMaxWidth(if(state.gpsReady)1f else 0f).height(4.dp).background(p.accent)) }
-        }
-    }
-}
-
 @Composable internal fun HudStatusBars(state:NavState) {
     val progress=state.progress?.let{1f-(it.remaining/(state.route?.meters ?: 1.0)).toFloat()} ?: 0f
     Row(Modifier.padding(horizontal=10.dp,vertical=6.dp),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
@@ -292,51 +198,6 @@ fun World.inspiration()=when(this) {
                 Text(label,fontSize=TypeScale.Caption,lineHeight=16.sp,color=Color(0xFFC0C5BF),letterSpacing=0.5.sp)
                 Box(Modifier.fillMaxWidth().height(4.dp).background(color.copy(alpha=0.22f))) { Box(Modifier.fillMaxWidth(fraction.coerceIn(0f,1f)).fillMaxHeight().background(color)) }
             }
-        }
-    }
-}
-
-@Composable fun HudManeuver(state:NavState,onClick:()->Unit) {
-    val p=hudPalette(state.world)
-    val guidance=routeGuidance(state.route,state.progress)
-    val distanceText=when { !state.gpsReady -> "Finding GPS"; state.routing -> "Rerouting…"; state.offRoute -> "Off route"; else -> formatDistance(state.progress?.toTurn ?: 0.0,state.imperial) }
-    val instructionText=when { !state.gpsReady -> "Waiting for a fresh, accurate location"; state.routing -> "Updating the route from your position"; state.offRoute -> if(state.routeError!=null)"Route unavailable · check connection and keep moving" else "Checking your position for a new route"; else -> guidance.instruction }
-    Surface(onClick=onClick,color=p.panel,contentColor=p.foreground,shape=hudShape(state.world),border=hudBorder(state.world),
-        modifier=Modifier.fillMaxWidth().semantics {
-            contentDescription="$distanceText. $instructionText. Show route steps"
-            liveRegion=LiveRegionMode.Polite
-        }) {
-        Column {
-            Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(16.dp)) {
-                Icon(if(guidance.continuingToArrival)Icons.Default.Straight else maneuverIcon(guidance.maneuver),null,Modifier.size(44.dp),tint=p.accent)
-                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                    Text(distanceText,fontFamily=hudFont(state.world),fontWeight=FontWeight.Bold,fontSize=34.sp,lineHeight=39.sp,color=p.accent)
-                    Text(instructionText,fontSize=16.sp,lineHeight=22.sp,maxLines=3,overflow=TextOverflow.Ellipsis)
-                }
-                Icon(Icons.Default.ExpandMore,"Show route steps",Modifier.size(20.dp),tint=p.muted)
-            }
-            Box(Modifier.fillMaxWidth().height(3.dp).background(Color(android.graphics.Color.parseColor(state.world.routeColor))))
-        }
-    }
-}
-
-@Composable fun HudRouteFooter(state:NavState,onSteps:()->Unit,onStop:()->Unit) {
-    val p=hudPalette(state.world)
-    val seconds=state.progress?.seconds ?: state.route?.seconds ?: 0.0
-    Surface(color=p.panel,contentColor=p.foreground,shape=hudShape(state.world),border=hudBorder(state.world),modifier=Modifier.fillMaxWidth()) {
-        Column {
-            Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                TextButton(onClick=onStop,contentPadding=PaddingValues(2.dp),modifier=Modifier.width(64.dp).heightIn(min=64.dp).semantics{contentDescription="End navigation"}) { Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)){Icon(Icons.Default.Close,null,tint=p.foreground);Text("End trip",color=p.foreground,fontFamily=PipBoyFont,fontSize=12.sp,lineHeight=16.sp,letterSpacing=0.sp,maxLines=1,softWrap=false)} }
-                Column(Modifier.weight(1f).clickable(role=Role.Button,onClick=onSteps).heightIn(min=48.dp),verticalArrangement=Arrangement.Center) {
-                    Row(verticalAlignment=Alignment.Bottom,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        Text("${ceil(seconds/60).toInt().coerceAtLeast(1)} min",fontFamily=hudFont(state.world),fontSize=29.sp,lineHeight=33.sp,color=p.accent)
-                        Text(formatDistance(state.progress?.remaining ?: state.route?.meters ?: 0.0,state.imperial),fontSize=TypeScale.Label,lineHeight=18.sp,modifier=Modifier.padding(bottom=4.dp))
-                    }
-                    Text("${formatArrivalTime(LocalContext.current,seconds)} arrival · ${if(state.gpsReady) (state.speed * if(state.imperial)2.23694 else 3.6).roundToInt().toString() else "—"} ${if(state.imperial)"mph" else "km/h"}",fontSize=12.sp,lineHeight=16.sp,color=p.muted)
-                }
-                TextButton(onClick=onSteps,contentPadding=PaddingValues(2.dp),modifier=Modifier.width(64.dp).heightIn(min=64.dp).semantics{contentDescription="Route steps"}) { Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)){Icon(Icons.AutoMirrored.Filled.FormatListBulleted,null,tint=p.foreground);Text("Steps",color=p.foreground,fontFamily=PipBoyFont,fontSize=12.sp,lineHeight=16.sp,letterSpacing=0.sp,maxLines=1,softWrap=false)} }
-            }
-            if(state.world in listOf(World.LOS_SANTOS,World.SAN_ANDREAS)) HudStatusBars(state)
         }
     }
 }
@@ -416,8 +277,8 @@ fun modeIcon(mode:TravelMode)=when(mode){TravelMode.CAR->Icons.Default.Direction
                     row.forEach { mode ->
                         val active=selected==mode
                         Column(Modifier.weight(1f).selectable(selected=active,role=Role.RadioButton,onClick={onSelect(mode)}).heightIn(min=52.dp).padding(vertical=7.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                            Icon(modeIcon(mode),mode.label,Modifier.size(20.dp),tint=if(active)palette.accent else palette.muted)
-                            Text(mode.label,fontSize=TypeScale.Caption,lineHeight=16.sp,color=if(active)palette.accent else palette.muted,fontWeight=if(active)FontWeight.Bold else FontWeight.Normal)
+                            Icon(modeIcon(mode),travelModeLabel(mode),Modifier.size(20.dp),tint=if(active)palette.accent else palette.muted)
+                            Text(travelModeLabel(mode),fontSize=TypeScale.Caption,lineHeight=16.sp,color=if(active)palette.accent else palette.muted,fontWeight=if(active)FontWeight.Bold else FontWeight.Normal)
                             Box(Modifier.width(24.dp).height(2.dp).background(if(active)palette.accent else Color.Transparent))
                         }
                     }

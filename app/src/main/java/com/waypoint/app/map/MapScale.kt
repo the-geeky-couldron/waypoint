@@ -1,5 +1,6 @@
 package com.waypoint.app
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -66,11 +67,12 @@ internal fun MapScaleBar(
     onLineBounds: (Rect) -> Unit,
 ) {
     val palette = hudPalette(world)
+    val description = stringResource(R.string.map_scale_description, tick?.label.orEmpty())
     val density = LocalDensity.current
     val outline = palette.panel.copy(alpha = .96f)
     Column(
         modifier.graphicsLayer { alpha = if (tick == null) 0f else 1f }
-            .semantics { if (tick != null) contentDescription = "Map scale: ${tick.label}" },
+            .semantics { if (tick != null) contentDescription = description },
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(1.dp),
     ) {
         Text(tick?.label ?: "Scale", color = palette.foreground, fontFamily = hudFont(world),
