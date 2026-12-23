@@ -133,16 +133,19 @@ class MainScreenBehaviourTest {
         var opened: NearbyPlace? = null
         var map: MapLibreMap? = null
         var view: MapView? = null
+        var replaced: MapView? = null
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 app.navigation.setVisible(false)
+                // The main screen's own map stays attached for a moment and never loads once it is replaced.
+                replaced = findMap(activity.window.decorView)
                 activity.setContent {
                     WorldMap(NavState(), {}, {}, Modifier.fillMaxSize(), cameraCenterOverride = center, cameraZoomOverride = 17.0,
                         cameraTiltOverride = 0.0, nearbyPlaces = places.value, onNearbyPlaceClick = { opened = it })
                 }
             }
             assertTrue("Map was not composed", waitUntil(10_000) {
-                scenario.onActivity { view = findMap(it.window.decorView) }
+                scenario.onActivity { view = findMap(it.window.decorView)?.takeIf { found -> found !== replaced } }
                 view != null
             })
             scenario.onActivity { view!!.getMapAsync { map = it } }
