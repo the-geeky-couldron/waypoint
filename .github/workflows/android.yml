@@ -356,6 +356,9 @@ jobs:
           script: >-
             ./gradlew --no-daemon :app:connectedDebugAndroidTest
             -Pandroid.testInstrumentationRunnerArguments.class=com.waypoint.app.SecurityConfigurationTest,com.waypoint.app.QuestRepositoryTest,com.waypoint.app.CarSessionTest,com.waypoint.app.CursorModelRenderingTest,com.waypoint.app.CustomCursorsDeviceTest,com.waypoint.app.MapOrientationTest,com.waypoint.app.places.OfflinePlacesStoreTest,com.waypoint.app.SearchAliasStorageTest,com.waypoint.app.MainScreenBehaviourTest
+      - name: Name the failed device tests
+        if: failure()
+        run: python3 scripts/print_device_test_failures.py app/build/outputs/androidTest-results/connected
       - name: Save device-test reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
