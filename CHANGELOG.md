@@ -2,6 +2,11 @@
 
 For the full notes and community acknowledgements, see the [Waypoint release page](docs/releases/current.html) or [Markdown release notes](docs/releases/current.md). Published releases are available on [GitHub Releases](https://github.com/the-geeky-couldron/waypoint/releases).
 
+## Unreleased
+
+- Removed two faulty Los Santos recordings that ran for 15 and 18 seconds: "In 150 meters, slight right" and "In 500 feet, roundabout, fourth exit". Each direction keeps its other recording.
+- Updated Gradle (`9.9.4`), Filament (`1.82.0`), Ferrostar (`0.61.0`), `@maplibre/maplibre-gl-style-spec` (`27.4.0`), and the ESLint, Prettier and type packages used for the motion source.
+
 ## 2.9.0
 
 - Fixed routing on Android 8 and 9, where every route failed with "Handshake failed". The public routing servers now require TLS 1.3, so Waypoint bundles the Conscrypt TLS library for those versions ([#83](https://github.com/the-geeky-couldron/waypoint/issues/83)).

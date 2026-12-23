@@ -298,7 +298,7 @@ The optional Ko-fi link opens Ko-fi in your browser. Waypoint does not process o
 | Google Maps link import and destination handoff | Google Maps, only when you choose either action |
 | New-release checks | GitHub Releases, automatically in the background and when checking in Settings; no location data |
 | Voice | Android text-to-speech, with pre-recorded Trevor navigation clips for Los Santos; no voice service receives audio or location data |
-| Guidance progress and rerouting | Ferrostar 0.59.0 using OSRM and Valhalla routes |
+| Guidance progress and rerouting | Ferrostar 0.61.0 (0.59.0 on iPhone) using OSRM and Valhalla routes |
 | Live traffic and traffic-adjusted ETA | Not configured; remaining ETA is based on the selected OSRM or Valhalla route through Ferrostar |
 
 ### Practical limits

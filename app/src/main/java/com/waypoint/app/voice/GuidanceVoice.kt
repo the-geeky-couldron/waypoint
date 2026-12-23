@@ -124,7 +124,7 @@ internal fun androidGuidanceVoice(context: Context, world: () -> World? = { null
     }, fxVoice = fxVoice, clips = clipVoice, voiceVolumePercent = voiceVolumePercent)
     val main = Handler(Looper.getMainLooper())
     return GuidanceVoice(speaker, initialize = { report ->
-        // Ferrostar 0.59.0 does not start TTS in its constructor. Release failed
+        // Ferrostar does not start TTS in its constructor. Release failed
         // instances before retrying; install the listener before explicitly starting.
         delegate.statusObserver = null
         delegate.shutdown()
