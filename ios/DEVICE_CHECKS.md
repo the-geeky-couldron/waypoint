@@ -1,8 +1,8 @@
-# iPhone checks for the 0.4.0 preview
+# iPhone checks for the 3.0.0 preview
 
 Record the IPA version/build, source revision, iPhone model, iOS version and installation method. The earlier LiveContainer navigation report covers 0.2.0. Leave each result pending until it has been checked on the new build.
 
-Reported test device: iPhone 18 Pro, iOS 27.0.1, LiveContainer. The host version remains to be recorded. These environment details do not mark any 0.4.0 check as passed.
+Reported test device: iPhone 18 Pro, iOS 27.0.1, LiveContainer. The host version remains to be recorded. These environment details do not mark any 3.0.0 check as passed.
 
 Keep personal locations and routes private. A short outcome and any non-location error text are enough for the public record.
 

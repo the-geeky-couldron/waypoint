@@ -1,15 +1,15 @@
 # Waypoint for iOS
 
-A native SwiftUI app for iPhone and iPad on iOS 17 or later, started by a community contributor in [pull request #13](https://github.com/the-geeky-couldron/waypoint/pull/13). Preview 0.4.0 is based on Waypoint 2.9.0 for Android and its 38 worlds. The app shares Android's MapLibre styles, map fonts, patterns and online providers, with Ferrostar 0.59.0 for guidance.
+A native SwiftUI app for iPhone and iPad on iOS 17 or later, started by a community contributor in [pull request #13](https://github.com/the-geeky-couldron/waypoint/pull/13). It has the same version number as the Android app and shares its MapLibre styles, map fonts, patterns and online providers, with Ferrostar 0.59.0 for guidance.
 
-It has the phone features of Waypoint 2.9.0 for Android, including offline maps, transit, nearby places, imported cursors, Quests and eight languages. Read the [feature comparison](PARITY.md) for the few differences. The [validation record](VALIDATION.md) lists completed checks and tests that still need to run.
+It has the phone features of Waypoint for Android, including offline maps, transit, nearby places, imported cursors, Quests and eight languages. Read the [feature comparison](PARITY.md) for the few differences. The [validation record](VALIDATION.md) lists completed checks and tests that still need to run.
 
-This is an experimental preview. Navigation was reported working through LiveContainer on 0.2.0, and [device screenshots](../docs/images/ios/README.md) show the Night City and Los Santos phone UI. Speech, background guidance and GPS edge cases in 0.4.0 still need checks on a real iPhone. CarPlay, Android's APK installer and satellite counts are outside this port. The GitHub README's promotional artwork shows Android; its iOS section contains the device screenshots.
+This is an experimental preview. Navigation was reported working through LiveContainer on 0.2.0, and [device screenshots](../docs/images/ios/README.md) show the Night City and Los Santos phone UI. Speech, background guidance and GPS edge cases still need checks on a real iPhone. CarPlay, Android's APK installer and satellite counts are outside this port. The GitHub README's promotional artwork shows Android; its iOS section contains the device screenshots.
 
 ## Install through SideStore or AltStore Classic
 
 1. Set up [SideStore](https://docs.sidestore.io/docs/installation/install) or [AltStore Classic](https://faq.altstore.io/altstore-classic/your-altstore) using its official instructions. Enable Developer Mode on the device if the installer requests it.
-2. Open [upstream Releases](https://github.com/the-geeky-couldron/waypoint/releases) and look for an `ios-v*` preview containing **Waypoint-iOS-unsigned.ipa**. None has been published yet. Until then, the IPA is attached to each passing run of the [iOS workflow](https://github.com/the-geeky-couldron/waypoint/actions/workflows/ios.yml) for 14 days; downloading it needs a GitHub account.
+2. Open [upstream Releases](https://github.com/the-geeky-couldron/waypoint/releases) and look for an `ios-v*` preview containing **Waypoint-iOS-unsigned.ipa**. Newer test builds are attached to each passing run of the [iOS workflow](https://github.com/the-geeky-couldron/waypoint/actions/workflows/ios.yml) for 14 days; downloading it needs a GitHub account.
 3. In SideStore or AltStore Classic, open **My Apps**, tap **+**, and choose the downloaded IPA. The installer signs it with your account and installs it.
 4. Open Waypoint, choose a world and tap **Open map**. Tap **Locate**, allow location access with **Precise Location** enabled, then search for a destination or hold the map to drop a pin.
 5. Choose Car, Motorcycle, Bicycle or Walk, tap **Preview route**, and review it before starting navigation.
@@ -89,9 +89,9 @@ Generated projects, staged resources, package build caches and IPAs are ignored.
 
 ## CI and releases
 
-The iOS workflow has two parallel macOS jobs. One runs the core and staging tests, then builds and checks the unsigned device IPA. The other runs the native and UI tests in the iPhone simulator, including a made-up trip. Branch builds upload the IPA as a workflow artifact. An `ios-v*` tag publishes an iOS prerelease after both jobs pass. This tag prefix keeps iOS releases separate from the Android stable update channel. Check the actual run status before treating CI as validation; the workflow file alone is not a test result.
+The iOS workflow has two parallel macOS jobs. One runs the core and staging tests, then builds and checks the unsigned device IPA. The other runs the native and UI tests in the iPhone simulator, including a made-up trip. Branch builds upload the IPA as a workflow artifact. A push to `main` then goes through the same gates as an Android release: build attestation, a version and release-notes check, and the owner's approval in the protected `release` environment. After approval, the workflow creates the `ios-v*` tag, publishes the tested IPA as a prerelease and announces it in Discord. The tag prefix and the prerelease mark keep iOS releases out of the Android update channel. Check the actual run status before treating CI as validation; the workflow file alone is not a test result.
 
-Before tagging, update `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `ios/project.yml` and review `ios/RELEASE_NOTES.md`. Commit the resolved Swift package file when dependencies change; the build stages it into the generated project before resolving packages.
+Both apps use the version in `version.properties`. For each release, set the same `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `ios/project.yml`, write `ios/releases/<version>.md` and add an **iPhone** part to the newest section of `CHANGELOG.md`. `scripts/check_version.py` rejects a release where any of these is missing. Commit the resolved Swift package file when dependencies change; the build stages it into the generated project before resolving packages.
 
 ## Privacy, services and validation
 

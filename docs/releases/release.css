@@ -105,3 +105,11 @@
 .release-v290 .credits-grid{grid-template-columns:1fr}
 @media(prefers-reduced-motion:no-preference){.release-v290 .map-route{animation:waypoint-release-route 1.1s cubic-bezier(.16,1,.3,1) 120ms both}}
 @media(prefers-reduced-motion:reduce){.release-v290 .map-route{animation:none;stroke-dashoffset:0}}
+
+/* Waypoint 3.0.0: the first iPhone preview and voice fixes. */
+.release-v300 .release-nav nav a{display:inline-flex;min-height:2.75rem;align-items:center}
+.release-v300 .release-footer a{display:inline-flex;min-height:2.75rem;align-items:center}
+.release-v300 p{text-wrap:pretty}
+.release-v300 .credits-grid{grid-template-columns:1fr}
+@media(prefers-reduced-motion:no-preference){.release-v300 .map-route{animation:waypoint-release-route 1.1s cubic-bezier(.16,1,.3,1) 120ms both}}
+@media(prefers-reduced-motion:reduce){.release-v300 .map-route{animation:none;stroke-dashoffset:0}}

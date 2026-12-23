@@ -1,8 +1,8 @@
 # iOS port status
 
-This comparison uses Android **2.9.0** and iOS preview **0.4.0**. The iPhone app has the phone features of that Android version, apart from the differences listed below. What the code does and what has been checked on a real iPhone are listed separately.
+This comparison uses version **3.0.0** of both apps. The iPhone app has the phone features of the Android app, apart from the differences listed below. What the code does and what has been checked on a real iPhone are listed separately.
 
-The [README screenshots](../README.md#ios-port-work-in-progress) and the reported LiveContainer navigation result are from the earlier 0.2.0 preview. They do not verify 0.4.0.
+The [README screenshots](../README.md#ios-port-work-in-progress) and the reported LiveContainer navigation result are from the earlier 0.2.0 preview. They do not verify 3.0.0.
 
 ## Phone features
 

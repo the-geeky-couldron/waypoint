@@ -38,7 +38,7 @@ final class WaypointUITests: XCTestCase {
         let version = app.descendants(matching: .any).matching(identifier: "app-version").firstMatch
         reveal(app, version, toTap: false)
         XCTAssertTrue(version.waitForExistence(timeout: 5))
-        XCTAssertTrue(version.label.contains("0.4.0"))
+        XCTAssertEqual(version.label, "Version " + (Bundle(for: Self.self).infoDictionary?["CFBundleShortVersionString"] as? String ?? "is missing"))
         reveal(app, app.buttons["Replay introduction"], up: true).tap()
         XCTAssertTrue(app.buttons["Skip introduction"].waitForExistence(timeout: 5))
         app.buttons["Skip introduction"].tap()
