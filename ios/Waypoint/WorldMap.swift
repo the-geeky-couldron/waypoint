@@ -295,7 +295,12 @@ struct WorldMap: UIViewRepresentable {
             labelScale = scale
         }
         private static func byZoom(_ stops: [(Double, Double)]) -> NSExpression {
-            NSExpression(mglJSONObject: ["interpolate", ["linear"], ["zoom"]] + stops.flatMap { [$0.0, $0.1] } as [Any])
+            var steps: [Any] = ["interpolate", ["linear"], ["zoom"]]
+            for (zoom, value) in stops {
+                steps.append(zoom)
+                steps.append(value)
+            }
+            return NSExpression(mglJSONObject: steps)
         }
         private static func routeWidth(_ base: Double, extra: Double) -> NSExpression {
             byZoom([(10, base + extra), (14, base * 1.4 + extra), (18, base * 2 + 8 + extra), (20, base * 2.4 + 12 + extra)])

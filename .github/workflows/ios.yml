@@ -81,6 +81,8 @@ jobs:
           swift --version
       - name: Check repository hygiene
         run: python3 scripts/check_repo_hygiene.py
+      - name: Stage the shared data that core tests read
+        run: python3 scripts/prepare_ios.py --data-only
       - name: Test search and routing adapters
         run: swift test --package-path ios/WaypointKit
       - name: Check iOS catalogue contract
