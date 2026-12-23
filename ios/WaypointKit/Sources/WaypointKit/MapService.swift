@@ -41,6 +41,43 @@ public struct MapService: Sendable {
         }
     }
 
+    /// Up to three different ways to go. `secondProvider` also asks Valhalla for car routes when OSRM offers few,
+    /// and is off for the checks that repeat while driving because that server limits requests.
+    public func routeOptions(from: Coordinate, to: Coordinate, mode: TravelMode, imperial: Bool = false, secondProvider: Bool = true) async throws -> [RouteOption] {
+        func options(_ url: URL) async throws -> [RouteOption] {
+            try RoutePreparation.options(await fetch(url, limit: 8 * 1024 * 1024), expectedOrigin: from, expectedDestination: to, imperial: imperial)
+        }
+        let valhalla = try Self.valhallaURL(from: from, to: to, mode: mode, alternates: 2)
+        guard mode == .car else { return RouteChoice.worthOffering(try await options(valhalla)) }
+        var found: [RouteOption]
+        do { found = try await options(Self.routeURL(from: from, to: to, mode: mode, alternatives: true)) } catch let primary as ServiceError {
+            guard case .connection = primary, secondProvider else { throw primary }
+            do { return RouteChoice.worthOffering(try await options(valhalla)) } catch ServiceError.connection { throw primary }
+        }
+        if secondProvider, found.count < RouteChoice.limit {
+            do {
+                for extra in try await options(valhalla) where found.count < RouteChoice.limit {
+                    if !found.contains(where: { RouteChoice.sameWay($0.points, extra.points) }) { found.append(extra) }
+                }
+            } catch is CancellationError { throw CancellationError() } catch {}
+        }
+        return RouteChoice.worthOffering(found)
+    }
+
+    /// Public-transport trips from Transitous, which merges open timetable feeds. Asked for only when the sheet is opened.
+    public func transit(from: Coordinate, to: Coordinate) async throws -> [TransitTrip] {
+        try TransitTrip.decode(await fetch(Self.transitURL(from: from, to: to), limit: 4 * 1024 * 1024, timeout: 30))
+    }
+
+    public static func transitURL(from: Coordinate, to: Coordinate) throws -> URL {
+        guard from.isValid, to.isValid else { throw ServiceError.invalidCoordinate }
+        var components = URLComponents(string: "https://api.transitous.org/api/v1/plan")!
+        components.queryItems = [URLQueryItem(name: "fromPlace", value: "\(from.latitude),\(from.longitude)"),
+                                 URLQueryItem(name: "toPlace", value: "\(to.latitude),\(to.longitude)"),
+                                 URLQueryItem(name: "numItineraries", value: "4"), URLQueryItem(name: "transitModes", value: "TRANSIT")]
+        return components.url!
+    }
+
     /// The posted limit from OpenStreetMap through the public Overpass API. Sends only the current position.
     public func speedLimit(at point: Coordinate) async throws -> Int? {
         try SpeedLimit.nearest(in: await load(Self.speedLimitRequest(at: point), 512 * 1024), to: point)
@@ -57,19 +94,19 @@ public struct MapService: Sendable {
         return request
     }
 
-    public static func routeURL(from: Coordinate, to: Coordinate, mode: TravelMode) throws -> URL {
+    public static func routeURL(from: Coordinate, to: Coordinate, mode: TravelMode, alternatives: Bool = false) throws -> URL {
         guard from.isValid, to.isValid else { throw ServiceError.invalidCoordinate }
         if mode == .car {
-            return URL(string: "https://router.project-osrm.org/route/v1/driving/\(from.longitude),\(from.latitude);\(to.longitude),\(to.latitude)?overview=full&geometries=polyline6&steps=true")!
+            return URL(string: "https://router.project-osrm.org/route/v1/driving/\(from.longitude),\(from.latitude);\(to.longitude),\(to.latitude)?overview=full&geometries=polyline6&steps=true\(alternatives ? "&alternatives=3" : "")")!
         }
         return try valhallaURL(from: from, to: to, mode: mode)
     }
 
-    static func valhallaURL(from: Coordinate, to: Coordinate, mode: TravelMode) throws -> URL {
+    static func valhallaURL(from: Coordinate, to: Coordinate, mode: TravelMode, alternates: Int = 0) throws -> URL {
         guard from.isValid, to.isValid else { throw ServiceError.invalidCoordinate }
         let payload: [String: Any] = [
             "locations": [["lat": from.latitude, "lon": from.longitude], ["lat": to.latitude, "lon": to.longitude]],
-            "costing": mode.costing, "format": "osrm", "shape_format": "polyline6",
+            "costing": mode.costing, "format": "osrm", "shape_format": "polyline6", "alternates": alternates,
             "units": "kilometers", "language": "en-US"
         ]
         let json = try JSONSerialization.data(withJSONObject: payload)

@@ -2,6 +2,23 @@ import Foundation
 
 /// Adapts the public OSRM-compatible endpoints to Ferrostar's banner and speech format.
 public enum RoutePreparation {
+    /// Every usable route in an answer, best first. One unreadable alternative does not hide the others.
+    public static func options(_ data: Data, expectedOrigin: Coordinate? = nil, expectedDestination: Coordinate? = nil, imperial: Bool = false) throws -> [RouteOption] {
+        guard var root = try JSONSerialization.jsonObject(with: data) as? [String: Any], root["code"] as? String == "Ok",
+              let routes = root["routes"] as? [Any], !routes.isEmpty else { throw ServiceError.noRoute }
+        var options = [RouteOption](), problem: Error?
+        for route in routes.prefix(RouteChoice.limit) {
+            root["routes"] = [route]
+            do {
+                let option = try RouteOption(data: prepare(JSONSerialization.data(withJSONObject: root), expectedOrigin: expectedOrigin,
+                                                           expectedDestination: expectedDestination, imperial: imperial))
+                if !options.contains(where: { $0.points == option.points }) { options.append(option) }
+            } catch { problem = problem ?? error }
+        }
+        if options.isEmpty { throw problem ?? ServiceError.noRoute }
+        return options
+    }
+
     public static func prepare(_ data: Data, expectedOrigin: Coordinate? = nil, expectedDestination: Coordinate? = nil, imperial: Bool = false) throws -> Data {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               root["code"] as? String == "Ok",
