@@ -47,9 +47,27 @@ class VoiceFxTest {
         assertTrue(normal.all { abs(it.toInt()) <= 32767 })
         assertTrue(muted.all { it.toInt() == 0 })
         assertEquals(0f, voiceVolumeGain(0))
-        assertEquals(1f, voiceVolumeGain(100))
-        assertEquals(1f, voiceVolumeGain(200))
+        assertEquals(0.675f, voiceVolumeGain(50), 0.0001f)
+        assertEquals(1.35f, voiceVolumeGain(100), 0.0001f)
+        assertEquals(1.35f, voiceVolumeGain(200), 0.0001f)
         assertEquals(0f, voiceVolumeGain(-10))
+    }
+
+    @Test fun boostIsLouderWithoutFlattenedPeaks() {
+        val input = tone(440.0)
+        val normal = VoiceFx.process(input, rate, VoiceFxPreset())
+        val boosted = VoiceFx.process(input, rate, VoiceFxPreset(), outputGain = VOICE_MAX_GAIN)
+        assertTrue(rms(boosted) > rms(normal) * 1.1)
+        assertTrue("Never reaches full scale", boosted.all { abs(it.toInt()) < 32600 })
+        val levels = (0..100).map { limitBoostedSample(it / 100f * 0.89f, VOICE_MAX_GAIN) }
+        assertTrue("Louder input always stays louder", levels.zipWithNext().all { (a, b) -> b > a })
+        assertEquals(-limitBoostedSample(0.8f, VOICE_MAX_GAIN), limitBoostedSample(-0.8f, VOICE_MAX_GAIN), 0f)
+    }
+
+    @Test fun recordedClipsUseTheWholeVolumeSlider() {
+        assertEquals(0f, clipVolumeGain(0))
+        assertEquals(0.75f, clipVolumeGain(75))
+        assertEquals(1f, clipVolumeGain(100))
     }
 
     @Test fun radioBandRemovesVeryLowAndVeryHighTones() {

@@ -40,6 +40,11 @@
     <string name="settings_open_location">打开设备位置设置</string>
     <string name="settings_location_permissions">管理位置权限</string>
     <string name="settings_clear_history">清除已保存的地点和历史记录</string>
+    <string name="settings_map_theme">地图外观</string>
+    <string name="settings_map_theme_summary">自动模式会在 19:00 至 06:00 显示深色地图。适用于手机和 Android Auto。Machine Atlas 始终为浅色。</string>
+    <string name="settings_map_theme_automatic">自动</string>
+    <string name="settings_map_theme_light">浅色</string>
+    <string name="settings_map_theme_dark">深色</string>
     <string name="cursor_title">位置光标</string>
     <string name="cursor_summary">选择自带的模型，或导入您自己的光标。仅用于手机地图；Android Auto 保留标准标记。</string>
     <string name="cursor_replace">替换位置光标</string>

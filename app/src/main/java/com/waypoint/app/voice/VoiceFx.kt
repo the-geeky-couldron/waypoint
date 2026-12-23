@@ -12,8 +12,26 @@ internal const val VOICE_VOLUME_MIN_PERCENT = 0
 internal const val VOICE_VOLUME_MAX_PERCENT = 100
 internal const val VOICE_VOLUME_DEFAULT_PERCENT = 100
 
-internal fun voiceVolumeGain(percent: Int): Float =
+/** Loudest gain for processed speech. Above 1, [VoiceFx.process] rounds off peaks instead of clipping them. */
+internal const val VOICE_MAX_GAIN = 1.35f
+private const val SPEECH_PEAK = 0.89f
+
+internal fun voiceVolumeGain(percent: Int): Float = clipVolumeGain(percent) * VOICE_MAX_GAIN
+
+/** Android cannot play recorded clips above their own level, so they use the whole slider without the boost. */
+internal fun clipVolumeGain(percent: Int): Float =
     percent.coerceIn(VOICE_VOLUME_MIN_PERCENT, VOICE_VOLUME_MAX_PERCENT) / 100f
+
+/** Smoothly keeps boosted samples below full scale. Gains up to 1 pass through unchanged. */
+internal fun limitBoostedSample(sample: Float, gain: Float): Float {
+    if (gain <= 1f) return sample * gain
+    val knee = SPEECH_PEAK / gain
+    val level = abs(sample * gain)
+    if (level <= knee) return sample * gain
+    val room = 0.98f - knee
+    val limited = knee + room * tanh((level - knee) / room)
+    return if (sample < 0f) -limited else limited
+}
 
 /**
  * Game-style processing for synthesized speech: band-limited radio and comms sound, grit, bit-crushed
@@ -44,7 +62,7 @@ internal object VoiceFx {
         require(sampleRate in WavPcm.MIN_SAMPLE_RATE..WavPcm.MAX_SAMPLE_RATE && input.size <= WavPcm.MAX_FRAMES) {
             "Unsupported synthesized audio."
         }
-        require(outputGain.isFinite() && outputGain in 0f..1f) { "Unsupported voice volume." }
+        require(outputGain.isFinite() && outputGain in 0f..VOICE_MAX_GAIN) { "Unsupported voice volume." }
         require(preset.tailSeconds in 0f..1f) { "Unsupported voice effect tail." }
         val tail = (preset.tailSeconds * sampleRate).toInt().coerceAtLeast(0)
         require(input.size.toLong() + tail <= WavPcm.MAX_FRAMES + WavPcm.MAX_SAMPLE_RATE) {
@@ -92,8 +110,8 @@ internal object VoiceFx {
 
         var peak = 0f
         for (v in x) peak = max(peak, abs(v))
-        val gain = if (peak > 0.0001f) 0.89f / peak else 1f
-        return ShortArray(x.size) { (x[it] * gain * outputGain * 32767f).toInt().coerceIn(-32768, 32767).toShort() }
+        val gain = if (peak > 0.0001f) SPEECH_PEAK / peak else 1f
+        return ShortArray(x.size) { (limitBoostedSample(x[it] * gain, outputGain) * 32767f).toInt().coerceIn(-32768, 32767).toShort() }
     }
 
     /** RBJ cookbook second-order filters. */

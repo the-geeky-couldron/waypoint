@@ -189,7 +189,7 @@ internal class AssetClipVoice(context: Context) : WorldClipPlayer {
                 mp.prepare()
             }.isSuccess
             if (ok) {
-                val volume = voiceVolumeGain(volumePercent)
+                val volume = clipVolumeGain(volumePercent)
                 mp.setVolume(volume, volume)
                 prepared += mp
             } else { Log.d(TAG, "${world.name} could not prepare $id"); runCatching { mp.release() } }

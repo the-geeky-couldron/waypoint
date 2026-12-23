@@ -2,7 +2,7 @@
 
 For the full notes and community acknowledgements, see the [Waypoint release page](docs/releases/current.html) or [Markdown release notes](docs/releases/current.md). Published releases are available on [GitHub Releases](https://github.com/the-geeky-couldron/waypoint/releases).
 
-## Unreleased
+## 2.9.0
 
 - Fixed routing on Android 8 and 9, where every route failed with "Handshake failed". The public routing servers now require TLS 1.3, so Waypoint bundles the Conscrypt TLS library for those versions ([#83](https://github.com/the-geeky-couldron/waypoint/issues/83)).
 - Car routes now fall back to Valhalla when the OSRM connection fails, and map service connection errors explain what to try instead of showing raw system messages.
@@ -10,6 +10,9 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 - Added a **Directions size** setting (Standard, Large, Extra large) for the turn panel Waypoint draws on the Android Auto map, on the phone and in the car's map settings. The car's own turn card keeps the size set by the car ([#107](https://github.com/the-geeky-couldron/waypoint/issues/107)).
 - Active quests with a place now appear as pins on the phone map. Tap a pin to open the quest; overlapping pins open the quest list. Pins are hidden while navigating ([#117](https://github.com/the-geeky-couldron/waypoint/issues/117)).
 - Added **Import your own cursor** in Settings: use a PNG, JPEG or WebP picture, or a GLB 3D model, up to 10 MB as the phone map's position cursor, turn it in 90° steps, and keep up to 12. Android Auto keeps its standard marker ([#103](https://github.com/the-geeky-couldron/waypoint/issues/103)).
+- Added a **Map appearance** setting (Automatic, Light, Dark) for the phone and Android Auto. Automatic keeps the existing 19:00 to 06:00 dark maps.
+- Raised processed navigation speech by up to 35%, with a soft limiter so boosted peaks do not clip. Recorded clips keep their level and use the whole volume slider.
+- Credited **Suussonic**, who contributed the louder navigation voice in [PR #126](https://github.com/the-geeky-couldron/waypoint/pull/126).
 
 ## 2.8.3
 

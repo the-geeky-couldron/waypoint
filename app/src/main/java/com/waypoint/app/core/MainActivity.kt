@@ -175,9 +175,9 @@ class MainActivity : AppCompatActivity() {
         val restorePending = savedInstanceState?.getBoolean("waypoint.pendingSharedDestination") == true
         if((savedInstanceState==null || restorePending && !controller.hasPendingNavigationImport()) && controller.handleNavigationIntent(intent)) destinationLaunch++
         setContent {
-            MapThemeClock {
+            val state by controller.state.collectAsStateWithLifecycle()
+            MapThemeClock(state.mapTheme) {
                 HolidayThemeClock(userEnabled = holidayThemeEnabled) {
-                    val state by controller.state.collectAsStateWithLifecycle()
                     LaunchedEffect(state.navigating) { if(state.navigating) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
                     Box(Modifier.fillMaxSize()) {
                         WaypointApp(
@@ -717,6 +717,15 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                 SettingRow(stringResource(R.string.settings_google),stringResource(R.string.settings_google_summary),googleWebLookupsEnabled,{setGoogleWebLookupsEnabled(!googleWebLookupsEnabled)})
                 SettingRow(stringResource(R.string.settings_place_pins),stringResource(R.string.settings_place_pins_summary),mapPlacePinsEnabled,{setMapPlacePinsEnabled(!mapPlacePinsEnabled)})
                 SettingRow(stringResource(R.string.settings_perspective),stringResource(R.string.settings_perspective_summary),state.tilted,controller::toggleTilt)
+                Text(stringResource(R.string.settings_map_theme),style=MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.settings_map_theme_summary),style=MaterialTheme.typography.bodySmall,color=Muted)
+                FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),
+                    verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                    MapThemeMode.entries.forEach { mode ->
+                        FilterChip(selected=state.mapTheme==mode,onClick={controller.setMapTheme(mode)},
+                            label={Text(stringResource(mode.label))},modifier=Modifier.heightIn(min=48.dp))
+                    }
+                }
                 CursorModelSettings(state,controller)
                 SettingRow(stringResource(R.string.settings_north_up),stringResource(R.string.settings_north_up_summary),state.keepMapNorthUp,controller::toggleMapOrientation)
                 SettingRow(

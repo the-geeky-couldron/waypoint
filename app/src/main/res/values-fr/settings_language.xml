@@ -40,6 +40,11 @@
     <string name="settings_open_location">Ouvrir les paramètres de localisation</string>
     <string name="settings_location_permissions">Gérer les autorisations de localisation</string>
     <string name="settings_clear_history">Effacer les lieux enregistrés et l’historique</string>
+    <string name="settings_map_theme">Apparence de la carte</string>
+    <string name="settings_map_theme_summary">Automatique assombrit les cartes de 19 h à 6 h. S’applique au téléphone et à Android Auto. Machine Atlas reste toujours clair.</string>
+    <string name="settings_map_theme_automatic">Automatique</string>
+    <string name="settings_map_theme_light">Clair</string>
+    <string name="settings_map_theme_dark">Sombre</string>
     <string name="cursor_title">Curseur de position</string>
     <string name="cursor_summary">Choisissez un modèle inclus ou importez le vôtre. Sur la carte du téléphone uniquement ; Android Auto conserve son marqueur habituel.</string>
     <string name="cursor_replace">Remplacer le curseur de position</string>

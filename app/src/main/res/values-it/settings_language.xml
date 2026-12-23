@@ -40,6 +40,11 @@
     <string name="settings_open_location">Apri le impostazioni di posizione del dispositivo</string>
     <string name="settings_location_permissions">Gestisci le autorizzazioni alla posizione</string>
     <string name="settings_clear_history">Cancella luoghi salvati e cronologia</string>
+    <string name="settings_map_theme">Aspetto della mappa</string>
+    <string name="settings_map_theme_summary">Automatico scurisce le mappe dalle 19:00 alle 06:00. Vale per il telefono e Android Auto. Machine Atlas resta sempre chiaro.</string>
+    <string name="settings_map_theme_automatic">Automatico</string>
+    <string name="settings_map_theme_light">Chiaro</string>
+    <string name="settings_map_theme_dark">Scuro</string>
     <string name="cursor_title">Cursore di posizione</string>
     <string name="cursor_summary">Scegli un modello incluso o importa il tuo. Solo sulla mappa del telefono; Android Auto mantiene il suo indicatore standard.</string>
     <string name="cursor_replace">Sostituisci il cursore di posizione</string>

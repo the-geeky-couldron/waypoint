@@ -40,6 +40,11 @@
     <string name="settings_open_location">Standorteinstellungen des Geräts öffnen</string>
     <string name="settings_location_permissions">Standortberechtigungen verwalten</string>
     <string name="settings_clear_history">Gespeicherte Orte und Verlauf löschen</string>
+    <string name="settings_map_theme">Kartendarstellung</string>
+    <string name="settings_map_theme_summary">Automatisch zeigt Karten von 19:00 bis 06:00 Uhr dunkel. Gilt für Telefon und Android Auto. Machine Atlas bleibt immer hell.</string>
+    <string name="settings_map_theme_automatic">Automatisch</string>
+    <string name="settings_map_theme_light">Hell</string>
+    <string name="settings_map_theme_dark">Dunkel</string>
     <string name="cursor_title">Positionscursor</string>
     <string name="cursor_summary">Wähle ein enthaltenes Modell oder importiere dein eigenes. Nur für die Karte auf dem Telefon; Android Auto behält seine Standardmarkierung.</string>
     <string name="cursor_replace">Positionscursor ersetzen</string>

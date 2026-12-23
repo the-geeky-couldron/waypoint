@@ -34,7 +34,7 @@ internal class WaypointCarOverlay(private val context: Context) {
     }
 
     private fun drawGuidance(canvas: Canvas,state: NavState,visible: Rect,scale: Float): Float {
-        val palette=hudPalette(state.world,effectiveNightMapTheme(state.world,isNightAtLocalTime()))
+        val palette=hudPalette(state.world,effectiveNightMapTheme(state.world,isMapNight(state.mapTheme)))
         val margin=CAR_GUIDANCE_MARGIN*scale
         val left=visible.left+margin;val top=visible.top+margin
         val right=min(left+CAR_GUIDANCE_WIDTH*scale,visible.right-margin)
@@ -128,7 +128,7 @@ internal class WaypointCarOverlay(private val context: Context) {
         val left=right-panelWidth-10f*scale
         val top=bottom-panelHeight-31f*scale
         if(left<visible.left || top<visible.top+150f*scale || top<guidanceBottom+8f*scale) return
-        val palette=hudPalette(world,effectiveNightMapTheme(world,isNightAtLocalTime()))
+        val palette=hudPalette(world,effectiveNightMapTheme(world,isMapNight(state.mapTheme)))
         val radius=if(world in setOf(World.NIGHT_CITY,World.HEAT,World.SPIDER))9f*scale else 3f*scale
         paint.style=Paint.Style.FILL
         paint.color=palette.panel.toArgb()
