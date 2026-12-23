@@ -367,7 +367,7 @@ jobs:
         if: failure()
         run: |
           if [ -f "$RUNNER_TEMP/device.log" ]; then
-            grep -E "WATCHDOG|Watchdog|FATAL EXCEPTION|Fatal signal|lowmemorykiller|ANR in|SYSTEM PROCESS|/DEBUG" "$RUNNER_TEMP/device.log" | tail -n 80 || true
+            grep -E "Watchdog|FATAL EXCEPTION|Fatal signal|ANR in|SYSTEM PROCESS|/DEBUG|CPU usage from|% TOTAL" "$RUNNER_TEMP/device.log" | tail -n 160 || true
           fi
       - name: Save device-test reports
         if: always()
