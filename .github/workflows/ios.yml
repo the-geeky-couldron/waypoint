@@ -145,6 +145,8 @@ jobs:
       - name: Run native and simulator tests
         run: |
           simulator_id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices.values())) for d in runtime if d["name"].startswith("iPhone")))')
+          # Started before the build, so that its home screen has settled when the tests begin.
+          xcrun simctl bootstatus "$simulator_id" -b
           status=0
           xcodebuild test -project ios/Waypoint.xcodeproj -scheme Waypoint \
             -destination "platform=iOS Simulator,id=$simulator_id" -onlyUsePackageVersionsFromResolvedFile \

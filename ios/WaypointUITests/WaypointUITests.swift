@@ -142,6 +142,8 @@ final class WaypointUITests: XCTestCase {
         keepScreenshot(app, "Focus session")
         // The alert has to come from the phone, not from the open app.
         XCUIDevice.shared.press(.home)
+        // The simulator's home screen can stall when it first appears, and looking at it then fails the test.
+        _ = XCTWaiter.wait(for: [XCTestExpectation(description: "Most of the focus time")], timeout: 35)
         let alert = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Short read'")).firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: 90), springboard.debugDescription)
         keepScreenshot(springboard, "Focus alert")
@@ -419,8 +421,8 @@ final class WaypointUITests: XCTestCase {
                     element.children.forEach(collect)
                 }
                 collect(screen)
+                keepScreenshot(app, "Failed \(name) \(issue.compactDescription.prefix(90))")
                 issue.compactDescription += "\nOn the screen:\n" + names.prefix(60).joined(separator: "\n")
-                keepScreenshot(app, "Failed \(name)")
             }
         }
         super.record(issue)
