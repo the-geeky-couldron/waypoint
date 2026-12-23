@@ -278,7 +278,7 @@ atlases. MapLibre renders live geography from OpenFreeMap/OpenMapTiles and
 OpenStreetMap data; Waypoint supplies the theme layers and original map
 artwork. The style JSON and image atlas validators are in `scripts/`; the app
 credits map data providers and contributors in Map info.
-Barlow Condensed, Rye and VT323 fonts: SIL OFL,
+Barlow Condensed and VT323 fonts: SIL OFL,
 Cinzel, Monocraft, Rajdhani, Share Tech Mono, Roboto Condensed, Libre Baskerville, Noto Sans and Orbitron are SIL OFL; Yellowtail is Apache-2.0,
 with license files in `docs/licenses`. Theme names identify inspiration; no game
 art, logos, textures or voices are included. Licensed game-font families and their source notices are documented in `docs/map-fonts.md` and `third_party/game_fonts/`.
