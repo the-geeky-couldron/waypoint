@@ -147,6 +147,7 @@ jobs:
             -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 420 \
             -derivedDataPath ios/build/DerivedData -resultBundlePath ios/build/UITests.xcresult \
+            -IDEBuildingContinueBuildingAfterErrors=YES \
             CODE_SIGNING_ALLOWED=NO > ios/build-tests.log 2>&1 || status=$?
           grep -E "error:|warning: .*ios/Waypoint|^Test (Case|Suite)|\\*\\* TEST|Executed" ios/build-tests.log | cut -c1-600 || true
           if [ "$status" -ne 0 ]; then tail -n 60 ios/build-tests.log | cut -c1-600; fi

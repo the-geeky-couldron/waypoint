@@ -1,4 +1,5 @@
 import SwiftUI
+import WaypointKit
 
 struct AtlasActions {
     let search: (String) -> Void
