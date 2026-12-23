@@ -119,7 +119,7 @@ extension World {
 extension View {
     func atlasPanel(_ world: World) -> some View {
         let shape = world.panelShape
-        return foregroundStyle(world.theme.foreground).background(world.theme.panel).clipShape(shape)
+        return foregroundStyle(world.theme.foreground).background(world.theme.panel, ignoresSafeAreaEdges: []).clipShape(shape)
             .overlay(shape.stroke(world.hudBorder ?? .clear, lineWidth: world.id == "pixel" ? 2 : 1))
     }
 }

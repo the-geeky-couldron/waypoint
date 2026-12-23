@@ -178,17 +178,18 @@ struct QuestAlertAccess: View {
     @Environment(\.openURL) private var openURL
     @State private var status: UNAuthorizationStatus?
     var body: some View {
-        Group {
+        // A stack, because an empty view on its own never runs the check below.
+        VStack(alignment: .leading, spacing: 10) {
             switch status {
             case nil: EmptyView()
             case .authorized, .provisional, .ephemeral:
                 Text("Alerts are ready. Your phone’s sound and Do Not Disturb settings still apply.").font(.footnote).foregroundStyle(.secondary)
             case .notDetermined:
                 Text("Allow notifications to receive your reminders. Your quests work without them.").font(.footnote).foregroundStyle(.secondary)
-                Button("Allow notifications") { Task { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]); await check() } }
+                Button("Allow notifications") { Task { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]); await check() } }.buttonStyle(.borderless)
             default:
                 Text("Allow notifications to receive your reminders. Your quests work without them.").font(.footnote).foregroundStyle(.secondary)
-                Button("Open notification settings") { if let settings = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(settings) } }
+                Button("Open notification settings") { if let settings = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(settings) } }.buttonStyle(.borderless)
             }
         }.task(id: phase) { await check() }
     }

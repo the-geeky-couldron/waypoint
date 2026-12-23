@@ -339,7 +339,7 @@ struct WelcomeView: View {
             if page == 2 { HorsePhoneHero().frame(height: size.height * 0.5).accessibilityHidden(true) }
             else if page == 1 { IconsHero().frame(height: size.height * 0.5).accessibilityHidden(true) }
             else if reduceMotion { Image(systemName: "globe.europe.africa.fill").font(.system(size: 150)).frame(height: size.height * 0.48).foregroundStyle(Color(hex: "9DC4FF")) }
-            else { LoopingMotion(name: "onboarding_globe_motion").frame(height: size.height * 0.5).allowsHitTesting(false) }
+            else { LoopingMotion(name: "onboarding_globe_motion").aspectRatio(720.0 / 1170, contentMode: .fit).mask { SoftEdges() }.frame(height: size.height * 0.5).allowsHitTesting(false) }
             VStack(spacing: 3) {
                 Text(["Waypoint\nReal streets\nnew worlds", "Map Icons of your\nfavourite game", "Navigate with\nyour phone"][page]).font(SharedArt.font("barlow_condensed_bold", size.width < 360 ? 37 : 45)).multilineTextAlignment(.center)
                 Text(["Find your favourite game. Explore real roads through another world.", "Real streets, familiar icons, typography and maps inspired by the games you love.", "Follow real routes on a game-inspired map with clear turn-by-turn voice guidance."][page]).font(.system(size: 16)).foregroundStyle(.white.opacity(0.75)).multilineTextAlignment(.center).padding(.top, 12)
@@ -417,6 +417,15 @@ private struct IconsHero: View {
                 }
             }
         }.clipped()
+    }
+}
+
+/// Fades a picture out towards its edges, so that it has no visible frame.
+private struct SoftEdges: View {
+    private let stops: [Gradient.Stop] = [.init(color: .clear, location: 0), .init(color: .black, location: 0.09), .init(color: .black, location: 0.91), .init(color: .clear, location: 1)]
+    var body: some View {
+        LinearGradient(stops: stops, startPoint: .leading, endPoint: .trailing)
+            .mask { LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom) }
     }
 }
 

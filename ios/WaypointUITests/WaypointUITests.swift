@@ -36,11 +36,10 @@ final class WaypointUITests: XCTestCase {
         XCTAssertTrue(app.switches["Spoken directions"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.switches["Speed limit warning"].exists)
         let version = app.descendants(matching: .any).matching(identifier: "app-version").firstMatch
-        for _ in 0..<8 { if version.exists && version.isHittable { break }; app.swipeUp() }
+        reveal(app, version)
         XCTAssertTrue(version.waitForExistence(timeout: 5))
         XCTAssertTrue(version.label.contains("0.4.0"))
-        for _ in 0..<5 { if app.buttons["Replay introduction"].isHittable { break }; app.swipeDown() }
-        app.buttons["Replay introduction"].tap()
+        reveal(app, app.buttons["Replay introduction"], up: true).tap()
         XCTAssertTrue(app.buttons["Skip introduction"].waitForExistence(timeout: 5))
         app.buttons["Skip introduction"].tap()
         app.buttons["Continue"].tap()
@@ -249,7 +248,7 @@ final class WaypointUITests: XCTestCase {
         for (index, button) in buttons.enumerated() {
             for other in buttons[(index + 1)...] {
                 let shared = button.frame.intersection(other.frame)
-                if !shared.isNull, shared.width > 2, shared.height > 2 { clashes.append("\(button.name) covers \(other.name)") }
+                if !shared.isNull, shared.width > 2, shared.height > 2 { clashes.append("\(button.name) \(Self.describe(button.frame)) covers \(other.name) \(Self.describe(other.frame))") }
             }
         }
         return clashes
@@ -396,10 +395,36 @@ final class WaypointUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 3)
         keepScreenshot(app, "Car cursor and left controls")
     }
-    private func reveal(_ app: XCUIApplication, _ element: XCUIElement) -> XCUIElement {
-        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp() }
+    /// Scrolls a little at a time and stops after each drag, so that no row is passed without being seen.
+    @discardableResult
+    private func reveal(_ app: XCUIApplication, _ element: XCUIElement, up: Bool = false) -> XCUIElement {
+        let high = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.42)), low = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.78))
+        for _ in 0..<24 where !(element.exists && element.isHittable) {
+            (up ? high : low).press(forDuration: 0.05, thenDragTo: up ? low : high, withVelocity: .fast, thenHoldForDuration: 0.1)
+        }
         return element
     }
+    /// Adds what was on the screen to the first failure of a test.
+    override func record(_ issue: XCTIssue) {
+        var issue = issue
+        if !explained {
+            explained = true
+            let app = XCUIApplication()
+            if app.state == .runningForeground, let screen = try? app.snapshot() {
+                var names = [String]()
+                func collect(_ element: XCUIElementSnapshot) {
+                    if !element.label.isEmpty { names.append("\(element.elementType.rawValue):\(element.label.prefix(60)) \(Self.describe(element.frame))") }
+                    element.children.forEach(collect)
+                }
+                collect(screen)
+                issue.compactDescription += "\nOn the screen:\n" + names.prefix(60).joined(separator: "\n")
+                keepScreenshot(app, "Failed \(name)")
+            }
+        }
+        super.record(issue)
+    }
+    private var explained = false
+    private static func describe(_ frame: CGRect) -> String { "[\(Int(frame.minX)) \(Int(frame.minY)) \(Int(frame.width))x\(Int(frame.height))]" }
     private func choose(_ app: XCUIApplication, _ setting: String, _ value: String) {
         reveal(app, app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", setting + ",")).firstMatch).tap()
         let option = app.buttons[value].firstMatch

@@ -22,6 +22,11 @@ struct WorldMap: UIViewRepresentable {
         map.logoView.isHidden = true
         map.attributionButton.isHidden = true
         map.compassView.isHidden = true
+        // The map offers both to VoiceOver even while they are hidden.
+        for unused: UIView in [map.attributionButton, map.compassView] {
+            unused.isAccessibilityElement = false
+            unused.accessibilityElementsHidden = true
+        }
         let hold = UILongPressGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.dropPin(_:)))
         map.addGestureRecognizer(hold)
         let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.selectPlace(_:)))
