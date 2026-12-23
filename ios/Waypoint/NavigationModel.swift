@@ -19,14 +19,14 @@ struct RoutingProvider: CustomRouteProvider {
                 from: Coordinate(latitude: origin.lat, longitude: origin.lng),
                 to: Coordinate(latitude: destination.coordinate.lat, longitude: destination.coordinate.lng), mode: mode, imperial: imperial)
             try Task.checkCancellation()
-            let route = try createRouteFromOsrmRoute(routeData: data, waypoints: [
-                Waypoint(coordinate: origin, kind: .break), destination
-            ], polylinePrecision: 6)
-            return [route]
+            return [try Self.route(data, from: origin, to: destination.coordinate)]
         } catch {
             if !Task.isCancelled { await onFailure?() }
             throw error
         }
+    }
+    static func route(_ data: Data, from: GeographicCoordinate, to: GeographicCoordinate) throws -> Route {
+        try createRouteFromOsrmRoute(routeData: data, waypoints: [Waypoint(coordinate: from, kind: .break), Waypoint(coordinate: to, kind: .break)], polylinePrecision: 6)
     }
 }
 
@@ -58,7 +58,21 @@ final class NavigationModel: NSObject {
         didSet { UserDefaults.standard.set(mode.rawValue, forKey: "mode"); location.mode = mode }
     }
     var destination: Place?
-    var route: Route?
+    var route: Route? { didSet { if route == nil { routeOptions = []; driveAlternatives = []; chosenOption = nil } } }
+    /// A way to go that can be picked from the chips or on the map.
+    struct OfferedRoute: Identifiable { let id = UUID(); let option: RouteOption; let route: Route }
+    private(set) var routeOptions: [OfferedRoute] = []
+    private(set) var driveAlternatives: [OfferedRoute] = []
+    private(set) var chosenOption: UUID?
+    private(set) var switchingRoute = false
+    /// Routes drawn quietly beside the chosen one.
+    var otherRoutes: [OfferedRoute] {
+        if navigating { return driveAlternatives }
+        return routeOptions.count < 2 ? [] : routeOptions.filter { $0.id != chosenOption }
+    }
+    @ObservationIgnored private var routeOrigin: Coordinate?
+    @ObservationIgnored private var alternativesTask: Task<Void, Never>?
+    @ObservationIgnored private var switchTask: Task<Void, Never>?
     var navigation: NavigationState?
     var navigating = false
     var routing = false
@@ -229,7 +243,7 @@ final class NavigationModel: NSObject {
         return LocationUpdateWatchdog.isFresh(fix.timestamp) && (0...65).contains(fix.horizontalAccuracy) && locationProblem == nil
     }
 
-    var bearing: Double? { headingDegrees }
+    var bearing: Double? { headingSource == .course ? headingDegrees : routeBearing ?? headingDegrees }
     var fixLabel: String {
         if let fix, hasFreshFix { return "GPS ±\(Int(fix.horizontalAccuracy.rounded())) m · \(mode.title)" }
         return fix == nil ? "Map preview · \(mode.title)" : "Finding GPS · \(mode.title)"
@@ -423,15 +437,17 @@ final class NavigationModel: NSObject {
         engine.$route.receive(on: DispatchQueue.main).sink { [weak self] route in
             if let route { self?.route = route }
         }.store(in: &coreSubscriptions)
-        routingTask = Task { [weak self] in
+        routingTask = Task { [weak self, mode, imperial] in
             do {
-                let routes = try await engine.getRoutes(initialLocation: userLocation, waypoints: [
-                    Waypoint(coordinate: GeographicCoordinate(lat: destination.coordinate.latitude,
-                                                              lng: destination.coordinate.longitude), kind: .break)
-                ])
+                let origin = Coordinate(latitude: userLocation.coordinates.lat, longitude: userLocation.coordinates.lng)
+                let options = try await Self.mapService.routeOptions(from: origin, to: destination.coordinate, mode: mode, imperial: imperial)
+                let offered = try Self.offer(options, from: origin, to: destination.coordinate)
                 try Task.checkCancellation()
-                guard let self, self.requestID == id, let route = routes.first else { return }
-                self.route = route
+                guard let self, self.requestID == id, let first = offered.first else { return }
+                self.routeOrigin = origin
+                self.route = first.route
+                self.routeOptions = offered
+                self.chosenOption = first.id
                 self.routing = false
                 self.followLocation = false
                 self.cameraRequest = UUID()
@@ -443,7 +459,87 @@ final class NavigationModel: NSObject {
         }
     }
 
+    private static func offer(_ options: [RouteOption], from: Coordinate, to: Coordinate) throws -> [OfferedRoute] {
+        try options.map { OfferedRoute(option: $0, route: try RoutingProvider.route($0.data, from: .init(lat: from.latitude, lng: from.longitude), to: .init(lat: to.latitude, lng: to.longitude))) }
+    }
+    private var position: Coordinate? {
+        hasFreshFix ? fix.map { Coordinate(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude) } : nil
+    }
+    /// The chosen route from the traveller onwards.
+    var routeAhead: [Coordinate] {
+        guard case let .navigating(index, _, snapped, steps, _, _, _, _, _, _, _)? = navigation?.tripState, let first = steps.first else {
+            return route?.geometry.map { Coordinate(latitude: $0.lat, longitude: $0.lng) } ?? []
+        }
+        let here = Coordinate(latitude: snapped.coordinates.lat, longitude: snapped.coordinates.lng)
+        return RouteLine.ahead(on: first.geometry.map { Coordinate(latitude: $0.lat, longitude: $0.lng) }, from: here, hint: index.map { Int(min($0, 1_000_000)) })
+            + steps.dropFirst().flatMap(\.geometry).map { Coordinate(latitude: $0.lat, longitude: $0.lng) }
+    }
+    /// The direction of the road being followed, for when GPS has no course yet.
+    private var routeBearing: Double? {
+        if case .deviation = navigation?.currentDeviation { return nil }
+        guard navigating, case let .navigating(index, _, snapped, steps, _, _, _, _, _, _, _)? = navigation?.tripState, let first = steps.first else { return nil }
+        return RouteLine.bearing(on: first.geometry.map { Coordinate(latitude: $0.lat, longitude: $0.lng) },
+                                 at: Coordinate(latitude: snapped.coordinates.lat, longitude: snapped.coordinates.lng), hint: index.map { Int(min($0, 1_000_000)) })
+    }
+
+    /// Picks another route before the trip, or switches to one during it.
+    func choose(_ id: UUID) {
+        if navigating { switchRoute(to: id); return }
+        guard !routing, let picked = routeOptions.first(where: { $0.id == id }) else { return }
+        route = picked.route
+        chosenOption = id
+        cameraRequest = UUID()
+    }
+
+    private func watchAlternatives() {
+        alternativesTask?.cancel()
+        alternativesTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(4))
+            while !Task.isCancelled, self?.navigating == true {
+                await self?.refreshAlternatives()
+                try? await Task.sleep(for: .seconds(RouteChoice.refreshDelay))
+            }
+        }
+    }
+    private func refreshAlternatives() async {
+        guard let position, let destination, let progress = navigation?.currentProgress, let current = route, !switchingRoute,
+              navigation?.isCalculatingNewRoute != true else { return }
+        guard progress.distanceRemaining >= RouteChoice.minimumRemaining else { driveAlternatives = []; return }
+        guard let options = try? await Self.mapService.routeOptions(from: position, to: destination.coordinate, mode: mode, imperial: imperial, secondProvider: false) else { return }
+        let others = RouteChoice.whileGuiding(options, ahead: routeAhead, secondsLeft: progress.durationRemaining)
+        guard navigating, !Task.isCancelled, route == current, let offered = try? Self.offer(others, from: position, to: destination.coordinate) else { return }
+        driveAlternatives = offered
+    }
+    private func switchRoute(to id: UUID) {
+        guard !switchingRoute, let picked = driveAlternatives.first(where: { $0.id == id }), let destination else { return }
+        switchingRoute = true
+        message = "Switching route…"
+        switchTask = Task { [weak self, mode, imperial] in
+            defer { self?.switchingRoute = false }
+            do {
+                // The picked line began at an older position, so ask again from here and take the route that follows it.
+                guard let position = self?.position else { throw ServiceError.noRoute }
+                let fresh = try await Self.mapService.routeOptions(from: position, to: destination.coordinate, mode: mode, imperial: imperial, secondProvider: false)
+                guard let best = RouteChoice.following(picked.option, in: fresh, from: position) else { throw ServiceError.noRoute }
+                let route = try RoutingProvider.route(best.data, from: .init(lat: position.latitude, lng: position.longitude),
+                                                      to: .init(lat: destination.coordinate.latitude, lng: destination.coordinate.longitude))
+                try Task.checkCancellation()
+                guard let self, self.navigating, self.destination?.id == destination.id, let core = self.core else { return }
+                try core.startNavigation(route: route)
+                self.driveAlternatives = []
+                self.message = "Route changed."
+            } catch {
+                if !Task.isCancelled { self?.message = "Couldn’t switch routes." }
+            }
+        }
+    }
+
     func start() {
+        if !navigating, let position, let routeOrigin, route != nil, position.distance(to: routeOrigin) > 100 {
+            preview()
+            message = "Updating the route from your current position. Start when it’s ready."
+            return
+        }
         guard let route, let core, hasFreshFix else {
             message = "Wait for a precise GPS position before starting navigation."
             return
@@ -455,6 +551,7 @@ final class NavigationModel: NSObject {
             if core.spokenInstructionObserver.isMuted == voiceEnabled { core.spokenInstructionObserver.toggleMute() }
             muted = core.spokenInstructionObserver.isMuted
             try core.startNavigation(route: route)
+            watchAlternatives()
             followPolicy.resume()
             followLocation = true
             cameraRequest = UUID()
@@ -473,6 +570,8 @@ final class NavigationModel: NSObject {
         cancelImport()
         cancelRoute()
         navigating = false
+        alternativesTask?.cancel(); alternativesTask = nil
+        switchTask?.cancel(); switchTask = nil
         coreSubscriptions.removeAll()
         core?.stopNavigation()
         core = nil

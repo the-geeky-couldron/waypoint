@@ -104,6 +104,7 @@ struct WorldMap: UIViewRepresentable {
         private var routeKey: Int?
         private var destinationID: String?
         private var questPins: [QuestPin]?
+        private var otherRoutes: [String]?
         private var loadingTimeout: DispatchWorkItem?
         private var renderedFrame = false
 
@@ -140,6 +141,7 @@ struct WorldMap: UIViewRepresentable {
             casing.lineWidth = Self.routeWidth(model.world.mapArt.routeWidth, extra: 4)
             casing.lineJoin = NSExpression(forConstantValue: "round")
             casing.lineCap = NSExpression(forConstantValue: "round")
+            addOtherRouteLayers(to: style)
             addBelowBuildings(casing, to: style)
             let line = MLNLineStyleLayer(identifier: "ios-route-line", source: source)
             line.lineColor = NSExpression(forConstantValue: model.world.routeColor)
@@ -173,6 +175,7 @@ struct WorldMap: UIViewRepresentable {
             routeKey = nil
             destinationID = nil
             questPins = nil
+            otherRoutes = nil
             renderRoute()
         }
 
@@ -192,6 +195,56 @@ struct WorldMap: UIViewRepresentable {
             var white: CGFloat = 0
             UIColor(hex: world.groundHex).getWhite(&white, alpha: nil)
             return UIColor(hex: white < 0.45 ? "F1F4EE" : "17211F")
+        }
+        private func addOtherRouteLayers(to style: MLNStyle) {
+            let source = MLNShapeSource(identifier: "ios-route-alt", shape: nil, options: nil)
+            style.addSource(source)
+            for (name, color, extra, opacity) in [("casing", Self.casingColor(model.world), 3.0, 0.85), ("line", UIColor(hex: model.world.night ? "8A949A" : "7E8A92"), -0.5, 0.95)] {
+                let layer = MLNLineStyleLayer(identifier: "ios-route-alt-" + name, source: source)
+                layer.lineColor = NSExpression(forConstantValue: color)
+                layer.lineWidth = Self.routeWidth(model.world.mapArt.routeWidth, extra: extra)
+                layer.lineOpacity = NSExpression(forConstantValue: opacity)
+                layer.lineCap = NSExpression(forConstantValue: "round")
+                layer.lineJoin = NSExpression(forConstantValue: "round")
+                addBelowBuildings(layer, to: style)
+            }
+            let labels = MLNShapeSource(identifier: "ios-route-alt-labels", shape: nil, options: nil)
+            style.addSource(labels)
+            let text = MLNSymbolStyleLayer(identifier: "ios-route-alt-label", source: labels)
+            let light = model.world.mapArt.lightLabels || model.world.night
+            text.text = NSExpression(forKeyPath: "label")
+            text.textFontNames = NSExpression(forConstantValue: model.world.mapFont)
+            text.textFontSize = NSExpression(forConstantValue: 13)
+            text.textColor = NSExpression(forConstantValue: UIColor(hex: light ? "EEEEDF" : "282E26"))
+            text.textHaloColor = NSExpression(forConstantValue: UIColor(hex: light ? "18201C" : "E3DABF"))
+            text.textHaloWidth = NSExpression(forConstantValue: 2)
+            text.textAllowsOverlap = NSExpression(forConstantValue: true)
+            text.textIgnoresPlacement = NSExpression(forConstantValue: true)
+            style.addLayer(text)
+        }
+        private func renderOtherRoutes(in style: MLNStyle) {
+            let others = model.otherRoutes
+            let labels = others.map { other in
+                let minutes = RouteChoice.minutesSlower(other.option.seconds, than: model.duration)
+                return minutes > 0 ? "+\(minutes) min" : minutes < 0 ? "\u{2212}\(-minutes) min" : String(localized: "same time")
+            }
+            let key = zip(others, labels).map { $0.id.uuidString + $1 }
+            guard otherRoutes != key else { return }
+            otherRoutes = key
+            (style.source(withIdentifier: "ios-route-alt") as? MLNShapeSource)?.shape = MLNShapeCollectionFeature(shapes: others.map { other in
+                var points = other.option.points.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
+                let line = MLNPolylineFeature(coordinates: &points, count: UInt(points.count))
+                line.attributes = ["route_id": other.id.uuidString]
+                return line
+            })
+            (style.source(withIdentifier: "ios-route-alt-labels") as? MLNShapeSource)?.shape = MLNShapeCollectionFeature(shapes: others.enumerated().map { rank, other in
+                // Spread the labels along their own routes so they never sit on top of each other.
+                let points = other.option.points, middle = points[min(points.count - 1, Int(Double(points.count) * (0.35 + 0.2 * Double(rank))))]
+                let label = MLNPointFeature()
+                label.coordinate = CLLocationCoordinate2D(latitude: middle.latitude, longitude: middle.longitude)
+                label.attributes = ["route_id": other.id.uuidString, "label": labels[rank]]
+                return label
+            })
         }
         private func addQuestLayer(to style: MLNStyle) {
             let source = MLNShapeSource(identifier: "ios-quests", shape: nil, options: nil)
@@ -246,6 +299,7 @@ struct WorldMap: UIViewRepresentable {
         func renderRoute() {
             guard let map, let style = map.style else { return }
             renderQuests(in: style)
+            renderOtherRoutes(in: style)
             let dotted = (model.world.id == "night_city" && model.mode == .walk) || (model.world.id == "saints" && model.navigating)
             let line = style.layer(withIdentifier: "ios-route-line") as? MLNLineStyleLayer
             line?.lineColor = NSExpression(forConstantValue: model.world.id == "saints" && model.navigating ? UIColor(hex: "86D955") : model.world.routeColor)
@@ -260,13 +314,7 @@ struct WorldMap: UIViewRepresentable {
             let key = hasher.finalize()
             if routeKey != key {
                 routeKey = key
-                if let state = model.navigation, case let .navigating(index, _, snapped, steps, _, _, _, _, _, _, _) = state.tripState,
-                   let first = steps.first {
-                    let start = Int(min(UInt64(first.geometry.count), index ?? 0))
-                    renderedRoute = [snapped.coordinates.clLocationCoordinate2D]
-                        + first.geometry.dropFirst(start).map(\.clLocationCoordinate2D)
-                        + steps.dropFirst().flatMap { $0.geometry.map(\.clLocationCoordinate2D) }
-                } else { renderedRoute = model.route?.geometry.map(\.clLocationCoordinate2D) ?? [] }
+                renderedRoute = model.routeAhead.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
                 let shape: MLNPolylineFeature? = renderedRoute.count > 1
                     ? MLNPolylineFeature(coordinates: &renderedRoute, count: UInt(renderedRoute.count)) : nil
                 (style.source(withIdentifier: "ios-route") as? MLNShapeSource)?.shape = shape
@@ -323,9 +371,13 @@ struct WorldMap: UIViewRepresentable {
         }
 
         @objc func selectPlace(_ recognizer: UITapGestureRecognizer) {
-            guard recognizer.state == .ended, !model.navigating, let map else { return }
+            guard recognizer.state == .ended, let map else { return }
             let finger = recognizer.location(in: map)
-            let quests = map.visibleFeatures(in: CGRect(x: finger.x - 22, y: finger.y - 22, width: 44, height: 44), styleLayerIdentifiers: ["ios-quests"])
+            let reach = CGRect(x: finger.x - 22, y: finger.y - 22, width: 44, height: 44)
+            if let other = map.visibleFeatures(in: reach, styleLayerIdentifiers: ["ios-route-alt-label", "ios-route-alt-line", "ios-route-alt-casing"])
+                .compactMap({ ($0.attribute(forKey: "route_id") as? String).flatMap(UUID.init(uuidString:)) }).first { model.choose(other); return }
+            guard !model.navigating else { return }
+            let quests = map.visibleFeatures(in: reach, styleLayerIdentifiers: ["ios-quests"])
                 .compactMap { ($0.attribute(forKey: "quest_id") as? String).flatMap(UUID.init(uuidString:)) }
             if !quests.isEmpty { model.openQuests(QuestPin.toOpen(quests)); return }
             let layers = Set(["essential","utility","discovery","community","support","social","other"].map { "waypoint-\($0)-places" })

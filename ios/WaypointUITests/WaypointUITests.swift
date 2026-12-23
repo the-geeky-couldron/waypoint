@@ -131,9 +131,11 @@ final class WaypointUITests: XCTestCase {
     func testTappingAQuestPinOpensThatQuest() {
         let app = XCUIApplication()
         app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-waypoint-places-fixture", "-waypoint-quest-fixture"]
+        // Without location access the map stays on the fixture, whichever test ran before.
+        app.resetAuthorizationStatus(for: .location)
         app.launch()
         XCTAssertTrue(app.buttons["Quests"].waitForExistence(timeout: 10))
-        // Before the first GPS fix the map is centred on the fixture, so the pin's tip is in the middle of the screen.
+        // The map starts centred on the fixture, so the pin's tip is in the middle of the screen.
         let pin = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: 0, dy: -14))
         let selected = app.staticTexts["Selected on the map"]
         for _ in 0..<6 where !selected.exists {
@@ -164,25 +166,9 @@ final class WaypointUITests: XCTestCase {
         let corner = CLLocationCoordinate2D(latitude: 51.502, longitude: -0.12)
         let missed = CLLocationCoordinate2D(latitude: 51.5038, longitude: -0.12)
         let end = CLLocationCoordinate2D(latitude: 51.502, longitude: -0.118)
-        place(at: start, course: 0, speed: 0)
-        let app = XCUIApplication()
-        app.resetAuthorizationStatus(for: .location)
-        app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-waypoint-trip-fixture", "-world", "los_santos", "-mapAppearance", "light"]
-        app.launch()
-        let preview = app.buttons["Preview route"]
-        XCTAssertTrue(preview.waitForExistence(timeout: 15))
-        preview.tap()
-        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow While Using App"]
-        if allow.waitForExistence(timeout: 10) { allow.tap() }
-        let begin = app.buttons["Start navigation"]
-        for _ in 0..<15 where !begin.exists {
-            place(at: start, course: 0, speed: 0)
-            if preview.exists && preview.isHittable { preview.tap() }
-            _ = begin.waitForExistence(timeout: 2)
-        }
-        XCTAssertTrue(begin.exists, app.debugDescription)
+        let app = previewTrip(from: start)
         keepScreenshot(app, "Route preview")
-        begin.tap()
+        app.buttons["Start navigation"].tap()
 
         let turnRight = guidance(app, "Turn right onto Example Road")
         XCTAssertTrue(turnRight.waitForExistence(timeout: 15), app.debugDescription)
@@ -212,6 +198,45 @@ final class WaypointUITests: XCTestCase {
         keepScreenshot(app, "Arrived")
     }
 
+    func testOtherRoutesAndTransitCanBeChosen() {
+        continueAfterFailure = false
+        let app = previewTrip(from: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.12))
+        let other = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Alternative'")).firstMatch
+        XCTAssertTrue(other.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(other.label.contains("Sample"), other.label)
+        XCTAssertFalse(other.isSelected)
+        other.tap()
+        XCTAssertTrue(other.isSelected)
+        keepScreenshot(app, "Other route chosen")
+        app.buttons["Bus & transit"].tap()
+        XCTAssertTrue(app.staticTexts["Take Bus 12 toward Example Square"].waitForExistence(timeout: 10), app.debugDescription)
+        keepScreenshot(app, "Transit")
+        app.buttons["Done"].tap()
+        app.buttons["Start navigation"].tap()
+        XCTAssertTrue(guidance(app, "Turn left onto Sample Lane").waitForExistence(timeout: 15), app.debugDescription)
+    }
+
+    /// Opens the made-up trip, allows location and waits for its route.
+    private func previewTrip(from start: CLLocationCoordinate2D) -> XCUIApplication {
+        place(at: start, course: 0, speed: 0)
+        let app = XCUIApplication()
+        app.resetAuthorizationStatus(for: .location)
+        app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-waypoint-trip-fixture", "-world", "los_santos", "-mapAppearance", "light"]
+        app.launch()
+        let preview = app.buttons["Preview route"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 15))
+        preview.tap()
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow While Using App"]
+        if allow.waitForExistence(timeout: 10) { allow.tap() }
+        let begin = app.buttons["Start navigation"]
+        for _ in 0..<15 where !begin.exists {
+            place(at: start, course: 0, speed: 0)
+            if preview.exists && preview.isHittable { preview.tap() }
+            _ = begin.waitForExistence(timeout: 2)
+        }
+        XCTAssertTrue(begin.exists, app.debugDescription)
+        return app
+    }
     private func guidance(_ app: XCUIApplication, _ text: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }

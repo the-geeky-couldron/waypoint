@@ -14,7 +14,12 @@ enum TripFixture {
         case "router.project-osrm.org":
             let numbers = url.lastPathComponent.split(whereSeparator: { ",;".contains($0) }).compactMap { Double($0) }
             guard numbers.count == 4 else { throw ServiceError.invalidResponse }
-            return try route(from: Coordinate(latitude: numbers[1], longitude: numbers[0]), to: Coordinate(latitude: numbers[3], longitude: numbers[2]))
+            return try route(from: Coordinate(latitude: numbers[1], longitude: numbers[0]), to: Coordinate(latitude: numbers[3], longitude: numbers[2]),
+                             alternative: url.query?.contains("alternatives") == true)
+        case "api.transitous.org":
+            let ride: [String: Any] = ["mode": "BUS", "routeShortName": "12", "headsign": "Example Square", "startTime": "2026-12-23T08:05:00Z", "endTime": "2026-12-23T08:15:00Z",
+                                       "from": ["name": "Example Stop"], "to": ["name": "Example Road"], "intermediateStops": [Any](), "realTime": true]
+            return try JSONSerialization.data(withJSONObject: ["itineraries": [["startTime": "2026-12-23T08:00:00Z", "endTime": "2026-12-23T08:15:00Z", "transfers": 0, "legs": [ride]] as [String: Any]]])
         case "overpass-api.de":
             let road = [["lat": 51.4950, "lon": -0.12], ["lat": 51.5100, "lon": -0.12]]
             return try JSONSerialization.data(withJSONObject: ["elements": [["tags": ["maxspeed": "30"], "geometry": road]]])
@@ -22,8 +27,9 @@ enum TripFixture {
         }
     }
 
-    static func route(from start: Coordinate, to end: Coordinate) throws -> Data {
+    static func route(from start: Coordinate, to end: Coordinate, alternative: Bool = false) throws -> Data {
         let corner = Coordinate(latitude: end.latitude, longitude: start.longitude)
+        let otherCorner = Coordinate(latitude: start.latitude, longitude: end.longitude)
         let north = end.latitude >= start.latitude, east = end.longitude >= start.longitude
         func step(_ type: String, _ modifier: String, _ name: String, _ line: [Coordinate]) -> [String: Any] {
             let distance = line[0].distance(to: line[line.count - 1])
@@ -34,11 +40,15 @@ enum TripFixture {
         let steps = [step("depart", "straight", "Example Avenue", [start, corner]),
                      step("turn", north == east ? "right" : "left", "Example Road", [corner, end]),
                      step("arrive", "straight", "Example Road", [end, end])]
-        let distance = start.distance(to: corner) + corner.distance(to: end)
-        return try JSONSerialization.data(withJSONObject: ["code": "Ok", "routes": [[
-            "distance": distance, "duration": distance / 10, "geometry": encode([start, corner, end]),
-            "legs": [["distance": distance, "duration": distance / 10, "steps": steps] as [String: Any]]
-        ] as [String: Any]]])
+        let otherSteps = [step("depart", "straight", "Sample Street", [start, otherCorner]), step("turn", north == east ? "left" : "right", "Sample Lane", [otherCorner, end]),
+                          step("arrive", "straight", "Sample Lane", [end, end])]
+        func answer(_ line: [Coordinate], _ steps: [[String: Any]], pace: Double) -> [String: Any] {
+            let distance = line[0].distance(to: line[1]) + line[1].distance(to: line[2])
+            return ["distance": distance, "duration": distance / pace, "geometry": encode(line),
+                    "legs": [["distance": distance, "duration": distance / pace, "steps": steps] as [String: Any]]]
+        }
+        let routes = [answer([start, corner, end], steps, pace: 10)] + (alternative ? [answer([start, otherCorner, end], otherSteps, pace: 8)] : [])
+        return try JSONSerialization.data(withJSONObject: ["code": "Ok", "routes": routes])
     }
 
     static func encode(_ line: [Coordinate]) -> String {

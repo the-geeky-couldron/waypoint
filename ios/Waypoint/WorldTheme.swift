@@ -47,6 +47,13 @@ extension World {
     var titleFontFile: String { titleTypeface }
     var hudFontFile: String { readingTypeface }
     func font(_ size: CGFloat, title: Bool = false) -> Font { SharedArt.font(title ? titleFontFile : hudFontFile, size) }
+    /// Whether the map itself is pale, so the clock and battery above it need dark ink.
+    var lightMap: Bool {
+        guard !night || id == "nier" else { return false }
+        var white: CGFloat = 0
+        UIColor(hex: groundHex).getWhite(&white, alpha: nil)
+        return white > 0.55
+    }
     var lightInterface: Bool {
         let rgb = UInt32(theme.foregroundHex, radix: 16) ?? 0xFFFFFF
         return (0.2126 * Double((rgb >> 16) & 255) + 0.7152 * Double((rgb >> 8) & 255) + 0.0722 * Double(rgb & 255)) / 255 < 0.45

@@ -10,7 +10,6 @@ struct WaypointApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView(model: model)
-                .preferredColorScheme(.dark)
                 .tint(model.world.accent)
                 .onChange(of: scenePhase) { _, phase in model.sceneChanged(phase) }
         }

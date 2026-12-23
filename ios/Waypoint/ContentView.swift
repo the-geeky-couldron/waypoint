@@ -2,7 +2,7 @@ import SwiftUI
 import WaypointKit
 
 private enum Panel: String, Identifiable {
-    case search, worlds, saved, settings, steps, whatsNew, quests
+    case search, worlds, saved, settings, steps, whatsNew, quests, transit
     var id: String { rawValue }
 }
 
@@ -27,7 +27,7 @@ struct ContentView: View {
                         HStack(alignment: .top, spacing: 12) {
                             VStack(spacing: 8) { routeHeader; if model.navigating { guidance }; notices; Spacer(minLength: 0); routeControls }
                             VStack(spacing: 10) {
-                                if let destination = model.destination { ScrollView { destinationDetails(destination) } }
+                                if !model.navigating, let destination = model.destination { ScrollView { destinationDetails(destination) } }
                                 destinationActions
                             }.frame(width: min(340, size.size.width * 0.43))
                         }.padding(12)
@@ -40,7 +40,7 @@ struct ContentView: View {
                                     notices
                                     Spacer(minLength: 24)
                                     routeControls
-                                    if let destination = model.destination { destinationDetails(destination) }
+                                    if !model.navigating, let destination = model.destination { destinationDetails(destination) }
                                 }.frame(minHeight: max(0, size.size.height - 220), alignment: .top)
                             }
                             destinationActions.fixedSize(horizontal: false, vertical: true)
@@ -51,6 +51,9 @@ struct ContentView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { attribution }
         .tint(model.world.theme.accent)
+        // Controls follow the world's panels, and the status bar follows the map behind it.
+        .environment(\.colorScheme, model.world.lightInterface ? .light : .dark)
+        .preferredColorScheme(model.world.lightMap ? .light : .dark)
         .sheet(item: $panel, onDismiss: {
             if replayIntroPending { replayIntroPending = false; model.showWelcome = true }
             else if model.pendingImport != nil && !model.showWelcome { showImportConfirmation = true }
@@ -63,6 +66,7 @@ struct ContentView: View {
                 case .settings: SettingsView(model: model, replayIntroduction: { replayIntroPending = true; self.panel = nil })
                 case .steps: RouteStepsView(model: model)
                 case .whatsNew: NavigationStack { ReleaseNotesView(model: model) }
+                case .transit: if let place = model.destination { TransitView(model: model, place: place) }
                 case .quests: QuestsView(model: model, selected: selectedQuest)
                 }
             }.tint(model.world.theme.accent).preferredColorScheme(model.world.lightInterface ? .light : .dark)
@@ -174,6 +178,7 @@ struct ContentView: View {
                     Button { model.clearDestination() } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }.accessibilityLabel("Clear destination")
                 }
                 Picker("Travel mode", selection: Binding(get: { model.mode }, set: model.changeMode)) { ForEach(TravelMode.allCases, id: \.self) { Text($0.title).tag($0) } }.pickerStyle(.menu)
+                Button { panel = .transit } label: { Label("Bus & transit", systemImage: "bus") }
                 Button("Add a quest here") { model.questPlaceDraft = place; selectedQuest = nil; panel = .quests }
                 ShareLink("Share destination", item: NavigationSharing.mapURL(for: place, mode: model.mode))
                 Link("Open in Google Maps", destination: NavigationSharing.mapURL(for: place, mode: model.mode))
@@ -182,6 +187,7 @@ struct ContentView: View {
     }
     private var destinationActions: some View {
         VStack(alignment: .leading, spacing: 12) {
+            if !model.navigating, model.routeOptions.count > 1 { RouteChips(model: model) }
             if model.route != nil {
                 HStack(spacing: 12) {
                     if model.navigating { Button { model.stop() } label: { Label("End trip", systemImage: "xmark").labelStyle(.iconOnly).frame(width: 44, height: 50) }.accessibilityLabel("End navigation") }
@@ -235,5 +241,33 @@ private struct SpeedLimitSign: View {
             .overlay { Circle().strokeBorder(Color(hex: over ? "FF2D1F" : "D81E14"), lineWidth: 6) }
             .scaleEffect(over ? 1.12 : 1).animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: over)
             .accessibilityElement(children: .ignore).accessibilityLabel(over ? "Over the speed limit of \(limit)" : "Speed limit \(limit)")
+    }
+}
+
+/// Route choices as one scrolling row of chips named by what differs, not "Route 1" and "Route 2".
+private struct RouteChips: View {
+    let model: NavigationModel
+    var body: some View {
+        let fastest = model.routeOptions.min { $0.option.seconds < $1.option.seconds }, shortest = model.routeOptions.min { $0.option.metres < $1.option.metres }
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(model.routeOptions) { offered in
+                    let selected = offered.id == model.chosenOption
+                    let extra = RouteChoice.minutesSlower(offered.option.seconds, than: fastest?.option.seconds ?? 0)
+                    Button { model.choose(offered.id) } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(offered.id == fastest?.id ? "Fastest" : offered.id == shortest?.id ? "Shorter" : "Alternative").font(.subheadline.bold())
+                            HStack(spacing: 4) {
+                                Text("\(max(1, Int(ceil(offered.option.seconds / 60)))) min")
+                                Text(verbatim: "· " + model.distanceText(offered.option.metres) + (extra > 0 ? " · +\(extra) min" : ""))
+                            }.font(.caption).foregroundStyle(model.world.theme.accent)
+                            if let road = offered.option.mainRoad { Text("via \(road)").font(.caption).foregroundStyle(model.world.theme.muted).lineLimit(1) }
+                        }.frame(maxWidth: 190, minHeight: 44, alignment: .leading).padding(.horizontal, 12).padding(.vertical, 8)
+                            .background(selected ? model.world.theme.accent.opacity(0.15) : .clear, in: RoundedRectangle(cornerRadius: 10))
+                            .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(selected ? model.world.theme.accent : model.world.theme.muted.opacity(0.45)) }
+                    }.buttonStyle(.plain).accessibilityElement(children: .combine).accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+        }
     }
 }
