@@ -39,6 +39,8 @@
 - **Light or dark maps:** choose Automatic, Light or Dark in Settings for the phone and Android Auto.
 - **Louder navigation voice:** processed spoken directions are louder without distorting.
 - **Six more languages:** Italian, Spanish, German, Portuguese (Brazil), Hindi and Chinese (Simplified) join English and French.
+- **Easier to use:** Settings is grouped under clear headings, Back asks before ending a trip, and removing a saved place offers **Undo**.
+- **More private:** spoken directions stay out of the phone's log, and web data from optional Google place photos is cleared after use.
 
 [Full release notes →](docs/releases/current.html)
 
