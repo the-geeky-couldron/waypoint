@@ -38,7 +38,7 @@ struct SearchView: View {
                 if !query.isEmpty && !loading && !NavigationSharing.isDestinationInput(query) {
                     Button("Search more providers") { expanded = true; searchAttempt += 1 }
                 }
-                Section { Text("Your query and nearby search area go to Photon. If it finds no strong match, Apple geocoding checks the address too. Saved and recent places are matched on this device.").font(.caption).foregroundStyle(.secondary) }
+                Section { Text("Your query and nearby search area go to Photon. If it finds no strong match, Apple geocoding checks the address too. Saved and recent places are matched on this device.").font(.caption).foregroundStyle(.secondary); Text("Open place names nearby and in your offline areas are also matched on this device.").font(.caption).foregroundStyle(.secondary) }
             }.navigationTitle("Search places").searchable(text: $query, prompt: "Place or address")
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
                 .onChange(of: query) { _, _ in expanded = false }
@@ -165,6 +165,7 @@ struct RouteStepsView: View {
 struct SettingsView: View {
     @Bindable var model: NavigationModel
     let replayIntroduction: () -> Void
+    let chooseArea: () -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var clearConfirm = false
     private var appVersion: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "" }
@@ -188,6 +189,9 @@ struct SettingsView: View {
                     Picker("Map appearance", selection: $model.mapAppearance) { ForEach(MapAppearance.allCases, id: \.self) { Text(tr($0.title)).tag($0) } }
                     Text("Automatic uses dark maps from 19:00 to 06:00. Machine Atlas always stays light.").font(.footnote).foregroundStyle(.secondary)
                     Toggle("3D perspective", isOn: $model.tilted)
+                    Toggle("Open place pins", isOn: $model.showPlacePins)
+                    Text("Shows places from open map data while you browse. The files for the area on screen come from GitHub; what you search for is not sent there.").font(.footnote).foregroundStyle(.secondary)
+                    if !model.navigating { NavigationLink("Offline maps") { OfflineMapsView(maps: model.offline, choose: chooseArea) } }
                 }
                 Section("Language") {
                     Link(destination: URL(string: UIApplication.openSettingsURLString)!) {
@@ -223,6 +227,7 @@ struct SettingsView: View {
                     Link("iOS build and installation guide", destination: URL(string: "https://github.com/the-geeky-couldron/waypoint/blob/main/ios/README.md")!)
                 }
                 Section("Location and privacy") {
+                    Text("Open place names come from files on GitHub, and saved map areas from OpenFreeMap. Place photos are off until you turn them on; Wikimedia Commons then receives each place's position.").font(.footnote).foregroundStyle(.secondary)
                     Text("Search queries and an optional nearby position go to Photon, with Apple geocoding as an address fallback. Route endpoints go to OSRM or Valhalla. While you drive with speed limit warnings on, your position goes to Overpass now and then to find the posted limit. Tiles and terrain come from OpenFreeMap and Mapzen. Core Location reverse geocoding supplies the current city label. There is no account or analytics service. Saved and recent destinations stay on this device.").font(.footnote)
                 }
                 Section("Open source") {

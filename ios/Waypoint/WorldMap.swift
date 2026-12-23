@@ -59,6 +59,14 @@ struct WorldMap: UIViewRepresentable {
         let inset = model.navigating && model.followLocation ? UIEdgeInsets(top: map.bounds.height * 0.46, left: 0, bottom: 0, right: 0) : .zero
         if map.contentInset != inset { map.contentInset = inset }
         if coordinator.ready { coordinator.renderRoute() }
+        if coordinator.choosingArea != model.choosingArea {
+            coordinator.choosingArea = model.choosingArea
+            let camera = map.camera
+            camera.heading = 0
+            camera.pitch = !model.choosingArea && model.tilted ? model.world.artTilt : 0
+            map.setCamera(camera, animated: false)
+            DispatchQueue.main.async { coordinator.reportView() }
+        }
         if coordinator.cameraRequest != model.cameraRequest {
             coordinator.cameraRequest = model.cameraRequest
             coordinator.frameSelection()
@@ -69,7 +77,7 @@ struct WorldMap: UIViewRepresentable {
             camera.heading = model.navigating ? (model.bearing ?? camera.heading) : camera.heading
             map.setCamera(camera, animated: true)
         }
-        if coordinator.tilted != model.tilted {
+        if coordinator.tilted != model.tilted, !model.choosingArea {
             coordinator.tilted = model.tilted
             let camera = map.camera
             camera.pitch = model.tilted ? model.world.artTilt : 0
@@ -92,6 +100,7 @@ struct WorldMap: UIViewRepresentable {
         var cameraRequest: UUID?
         var mapReloadRequest: UUID?
         var tilted = false
+        var choosingArea = false
         private var renderedRoute: [CLLocationCoordinate2D] = []
         private var userGesture = false
 
@@ -100,10 +109,20 @@ struct WorldMap: UIViewRepresentable {
         }
         func mapView(_ mapView: MLNMapView, regionDidChangeWith reason: MLNCameraChangeReason, animated: Bool) {
             if userGesture { userGesture = false; model.mapGestureEnded() }
+            // The map can report while SwiftUI is still updating it.
+            DispatchQueue.main.async { [weak self] in self?.reportView() }
+        }
+        /// Tells the model which part of the world is on screen.
+        func reportView() {
+            guard let map, map.bounds.width > 0 else { return }
+            let center = map.centerCoordinate, view = map.convert(map.bounds, toCoordinateBoundsFrom: map)
+            model.mapMoved(to: Coordinate(latitude: center.latitude, longitude: center.longitude), zoom: map.zoomLevel,
+                           bounds: MapBounds(south: view.sw.latitude, west: view.sw.longitude, north: view.ne.latitude, east: view.ne.longitude))
         }
         private var routeKey: Int?
         private var destinationID: String?
         private var questPins: [QuestPin]?
+        private var placePins: [NearbyPlace]?
         private var otherRoutes: [String]?
         private var loadingTimeout: DispatchWorkItem?
         private var renderedFrame = false
@@ -150,6 +169,7 @@ struct WorldMap: UIViewRepresentable {
             line.lineCap = NSExpression(forConstantValue: "round")
             addBelowBuildings(line, to: style)
             addQuestLayer(to: style)
+            addPlaceLayer(to: style)
             for (name, icon, size) in [("ios-destination", "destination-marker", NSExpression(forConstantValue: 0.45)),
                                        ("ios-position", "nav-arrow", Self.byZoom([(10, 0.2), (14, 0.26), (16, 0.3), (18, 0.34), (22, 0.38)]))] {
                 let source = MLNShapeSource(identifier: name, shape: nil, options: nil)
@@ -175,8 +195,10 @@ struct WorldMap: UIViewRepresentable {
             routeKey = nil
             destinationID = nil
             questPins = nil
+            placePins = nil
             otherRoutes = nil
             renderRoute()
+            DispatchQueue.main.async { [weak self] in self?.reportView() }
         }
 
         /// The route stays over the roads but passes behind 3D buildings.
@@ -278,6 +300,36 @@ struct WorldMap: UIViewRepresentable {
             })
         }
 
+        private func addPlaceLayer(to style: MLNStyle) {
+            let source = MLNShapeSource(identifier: "ios-places", shape: nil, options: nil)
+            style.addSource(source)
+            let layer = MLNSymbolStyleLayer(identifier: "ios-places", source: source)
+            let light = model.world.mapArt.lightLabels || model.world.night
+            layer.iconImageName = NSExpression(forKeyPath: "icon")
+            layer.iconScale = Self.byZoom([(13, 1.32), (15, 1.5), (17, 1.78), (19, 2.14), (21, 2.45)])
+            layer.text = NSExpression(forKeyPath: "name")
+            layer.textFontNames = NSExpression(forConstantValue: model.world.mapFont)
+            layer.textFontSize = Self.byZoom([(13, 11), (15, 12), (17, 13), (19, 14), (21, 15)])
+            layer.textAnchor = NSExpression(forConstantValue: "top")
+            layer.textOffset = NSExpression(forConstantValue: NSValue(cgVector: CGVector(dx: 0, dy: 1.15)))
+            layer.textOptional = NSExpression(forConstantValue: true)
+            layer.textColor = NSExpression(forConstantValue: UIColor(hex: light ? "EEEEDF" : "282E26"))
+            layer.textHaloColor = NSExpression(forConstantValue: UIColor(hex: light ? "18201C" : "E3DABF"))
+            layer.textHaloWidth = NSExpression(forConstantValue: 1.5)
+            style.addLayer(layer)
+        }
+        private func renderPlaces(in style: MLNStyle) {
+            let pins = model.placePins
+            guard placePins != pins else { return }
+            placePins = pins
+            (style.source(withIdentifier: "ios-places") as? MLNShapeSource)?.shape = MLNShapeCollectionFeature(shapes: pins.map { place in
+                let point = MLNPointFeature()
+                point.coordinate = CLLocationCoordinate2D(latitude: place.coordinate.latitude, longitude: place.coordinate.longitude)
+                point.attributes = ["place_id": place.id, "name": place.name, "icon": "poi-" + place.mapIcon]
+                return point
+            })
+        }
+
         func mapViewDidFinishLoadingMap(_ mapView: MLNMapView) {
             cancelLoadingWatch()
             DispatchQueue.main.async { self.model.mapError = nil }
@@ -299,6 +351,7 @@ struct WorldMap: UIViewRepresentable {
         func renderRoute() {
             guard let map, let style = map.style else { return }
             renderQuests(in: style)
+            renderPlaces(in: style)
             renderOtherRoutes(in: style)
             let dotted = (model.world.id == "night_city" && model.mode == .walk) || (model.world.id == "saints" && model.navigating)
             let line = style.layer(withIdentifier: "ios-route-line") as? MLNLineStyleLayer
@@ -363,7 +416,7 @@ struct WorldMap: UIViewRepresentable {
         }
 
         @objc func dropPin(_ recognizer: UILongPressGestureRecognizer) {
-            guard recognizer.state == .began, !model.navigating, let map else { return }
+            guard recognizer.state == .began, !model.navigating, !model.choosingArea, let map else { return }
             let coordinate = map.convert(recognizer.location(in: map), toCoordinateFrom: map)
             guard CLLocationCoordinate2DIsValid(coordinate) else { return }
             model.select(Place(id: "pin:\(UUID().uuidString)", name: "Dropped pin", address: String(format: "%.5f, %.5f", locale: Locale(identifier: "en_US_POSIX"), coordinate.latitude, coordinate.longitude),
@@ -371,7 +424,7 @@ struct WorldMap: UIViewRepresentable {
         }
 
         @objc func selectPlace(_ recognizer: UITapGestureRecognizer) {
-            guard recognizer.state == .ended, let map else { return }
+            guard recognizer.state == .ended, !model.choosingArea, let map else { return }
             let finger = recognizer.location(in: map)
             let reach = CGRect(x: finger.x - 22, y: finger.y - 22, width: 44, height: 44)
             if let other = map.visibleFeatures(in: reach, styleLayerIdentifiers: ["ios-route-alt-label", "ios-route-alt-line", "ios-route-alt-casing"])
@@ -380,6 +433,12 @@ struct WorldMap: UIViewRepresentable {
             let quests = map.visibleFeatures(in: reach, styleLayerIdentifiers: ["ios-quests"])
                 .compactMap { ($0.attribute(forKey: "quest_id") as? String).flatMap(UUID.init(uuidString:)) }
             if !quests.isEmpty { model.openQuests(QuestPin.toOpen(quests)); return }
+            let place = map.visibleFeatures(in: reach, styleLayerIdentifiers: ["ios-places"]).compactMap { feature -> (distance: CGFloat, id: String)? in
+                guard let id = feature.attribute(forKey: "place_id") as? String else { return nil }
+                let pin = map.convert(feature.coordinate, toPointTo: map)
+                return (hypot(pin.x - finger.x, pin.y - finger.y), id)
+            }.min { $0.distance < $1.distance }
+            if let place, let known = model.placePins.first(where: { $0.id == place.id }) { model.nearbyRequest = known; return }
             let layers = Set(["essential","utility","discovery","community","support","social","other"].map { "waypoint-\($0)-places" })
             let features = map.visibleFeatures(at: finger, styleLayerIdentifiers: layers)
             for feature in features {

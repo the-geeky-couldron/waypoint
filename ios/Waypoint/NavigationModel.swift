@@ -98,6 +98,26 @@ final class NavigationModel: NSObject {
     var questRequest: QuestRequest?
     struct QuestRequest: Equatable { let id = UUID(); let quest: UUID? }
     func openQuests(_ quest: UUID?) { questRequest = QuestRequest(quest: quest) }
+    /// Open places drawn as pins: the nearby screen's results while it is open, otherwise those around the map.
+    var placePins: [NearbyPlace] { navigating ? [] : nearbyResults ?? Array(browsePlaces.prefix(pinLimit)) }
+    var nearbyResults: [NearbyPlace]?
+    private var browsePlaces = [NearbyPlace]()
+    private var pinLimit = 0
+    var showPlacePins = UserDefaults.standard.object(forKey: "openPlacePins") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(showPlacePins, forKey: "openPlacePins"); refreshPlacePins() }
+    }
+    var placePhotos = UserDefaults.standard.bool(forKey: "placePhotos") {
+        didSet { UserDefaults.standard.set(placePhotos, forKey: "placePhotos") }
+    }
+    /// Set when a place pin is tapped.
+    var nearbyRequest: NearbyPlace?
+    @ObservationIgnored private(set) var mapCenter: Coordinate?
+    @ObservationIgnored private var pinsAt: (center: Coordinate, time: TimeInterval)?
+    @ObservationIgnored private var pinsTask: Task<Void, Never>?
+    let offline = OfflineMaps(places: NavigationModel.offlinePlaces, source: NavigationModel.nearbyPlaces)
+    /// While someone frames an area to save, the map lies flat with north up.
+    var choosingArea = false { didSet { if choosingArea { followLocation = false; chosenArea = nil } else { followPolicy.resume() } } }
+    private(set) var chosenArea: OfflineArea?
     private(set) var removedPlace: (place: Place, index: Int)?
     let quests = QuestModel()
     var availableUpdate: IOSRelease?
@@ -149,14 +169,17 @@ final class NavigationModel: NSObject {
     @ObservationIgnored private var importID = UUID()
     @ObservationIgnored private var searchService: PlaceSearch?
 
-    nonisolated static let mapService: MapService = {
+    nonisolated private static let loader: MapService.Loader = {
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-waypoint-trip-fixture") { return MapService(load: TripFixture.load) }
+        if TripFixture.active { return TripFixture.load }
         #endif
-        return MapService()
+        return { try await MapService.download($0, limit: $1) }
     }()
+    nonisolated static let mapService = MapService(load: loader)
+    nonisolated static let offlinePlaces = OfflinePlaces(directory: URL.applicationSupportDirectory.appending(path: "OfflinePlaces"))
+    nonisolated static let nearbyPlaces = NearbyPlaces(saved: offlinePlaces, load: loader)
     private static let preferenceKeys = ["world", "onboarded", "saved", "recent", "mode", "releaseNotesSeen", "favoriteWorlds", "voice", "themedVoice",
-                                         "imperial", "tilted", "referral", "searchAliases", "lastUpdateCheck", "mapAppearance", "speedWarning", "voiceVolume"]
+                                         "imperial", "tilted", "referral", "searchAliases", "lastUpdateCheck", "mapAppearance", "speedWarning", "voiceVolume", "openPlacePins", "placePhotos"]
 
     static var releaseID: String {
         AppPreferences.releaseID(version: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0",
@@ -171,7 +194,12 @@ final class NavigationModel: NSObject {
     func search(_ query: String, expanded: Bool = false) async throws -> PlaceSearchResult {
         if searchService == nil {
             let values = UserDefaults.standard.dictionary(forKey: "searchAliases") as? [String: String] ?? [:]
-            searchService = PlaceSearch(primary: { try await Self.mapService.search($0, near: $1) },
+            let sources = PlaceSources(saved: Self.offlinePlaces, open: { query, near in
+                guard let near else { return [] }
+                return try await Self.nearbyPlaces.search(query, near: near)
+            },
+            standard: { try await Self.mapService.search($0, near: $1) })
+            searchService = PlaceSearch(primary: { try await sources.find($0, near: $1) },
                 fallback: { try await ApplePlaceSearch.find($0, near: $1) }, aliases: SearchAliases(values))
         }
         return try await searchService!.search(query, near: coordinate, local: saved + recent, expanded: expanded)
@@ -305,9 +333,37 @@ final class NavigationModel: NSObject {
     }
     func mapGestureEnded() { followPolicy.gestureEnded(at: ElapsedClock.now) }
     func refreshFollow() {
-        if followPolicy.shouldFollow(navigating: navigating, hasDestination: destination != nil, at: ElapsedClock.now), !followLocation {
+        if !choosingArea, followPolicy.shouldFollow(navigating: navigating, hasDestination: destination != nil, at: ElapsedClock.now), !followLocation {
             followLocation = true
             cameraRequest = UUID()
+        }
+    }
+
+    func mapMoved(to center: Coordinate, zoom: Double, bounds: MapBounds) {
+        mapCenter = center
+        if choosingArea { chosenArea = OfflineArea(bounds: bounds, zoom: zoom) }
+        let limit = NearbyPlace.pinLimit(zoom: zoom)
+        if pinLimit != limit { pinLimit = limit }
+        refreshPlacePins()
+    }
+    /// Looks for places again once the map has moved about a mile, and stays quiet for a while after finding none.
+    func refreshPlacePins() {
+        guard showPlacePins, !showWelcome else {
+            pinsTask?.cancel()
+            pinsAt = nil
+            if !browsePlaces.isEmpty { browsePlaces = [] }
+            return
+        }
+        guard !navigating, !routing, !choosingArea, nearbyResults == nil, pinLimit > 0, let center = mapCenter else { return }
+        let now = ElapsedClock.now
+        if let pinsAt, pinsAt.center.distance(to: center) < 1600, !browsePlaces.isEmpty || now - pinsAt.time < 60 { return }
+        pinsTask?.cancel()
+        pinsTask = Task {
+            do { try await Task.sleep(for: .milliseconds(380)) } catch { return }
+            pinsAt = (center, now)
+            // Without a connection the last pins stay.
+            guard let found = try? await Self.nearbyPlaces.nearby(center, category: .all), !Task.isCancelled else { return }
+            browsePlaces = found
         }
     }
 

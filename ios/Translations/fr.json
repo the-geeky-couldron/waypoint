@@ -141,5 +141,17 @@
   "%1$d seconds ago": "il y a %1$d secondes",
   "Unavailable": "Indisponible",
   "Change the language in iOS Settings. Spoken directions stay in English.": "Changez la langue dans les réglages iOS. Les instructions vocales restent en anglais.",
-  "Waypoint uses your location to show your position, preview routes and guide you to a destination.": "Waypoint utilise votre position pour vous situer sur la carte, prévisualiser des itinéraires et vous guider jusqu’à destination."
+  "Waypoint uses your location to show your position, preview routes and guide you to a destination.": "Waypoint utilise votre position pour vous situer sur la carte, prévisualiser des itinéraires et vous guider jusqu’à destination.",
+  "Download paused. Check your connection, then resume it.": "Téléchargement en pause. Vérifiez votre connexion, puis reprenez-le.",
+  "Open place names come from files on GitHub, and saved map areas from OpenFreeMap. Place photos are off until you turn them on; Wikimedia Commons then receives each place's position.": "Les noms de lieux ouverts viennent de fichiers sur GitHub, et les zones de carte enregistrées d’OpenFreeMap. Les photos de lieux restent désactivées tant que vous ne les activez pas ; Wikimedia Commons reçoit alors la position de chaque lieu.",
+  "Open place names couldn't be saved. Resume the area to try again.": "Impossible d’enregistrer les noms de lieux ouverts. Reprenez la zone pour réessayer.",
+  "Open place names do not cover this whole area yet.": "Les noms de lieux ouverts ne couvrent pas encore toute cette zone.",
+  "Open place names nearby and in your offline areas are also matched on this device.": "Les noms de lieux ouverts à proximité et dans vos zones hors ligne sont aussi comparés sur cet appareil.",
+  "Place storage is full. Remove an area and try again.": "L’espace réservé aux lieux est plein. Supprimez une zone et réessayez.",
+  "Search these names offline across saved regions.": "Recherchez ces noms hors ligne dans toutes les zones enregistrées.",
+  "Shows places from open map data while you browse. The files for the area on screen come from GitHub; what you search for is not sent there.": "Affiche des lieux issus de données cartographiques ouvertes pendant que vous parcourez la carte. Les fichiers de la zone affichée viennent de GitHub ; vos recherches n’y sont pas envoyées.",
+  "This area exceeded the 3,000 tile or 50 MB limit. Zoom in and try again.": "Cette zone a dépassé la limite de 3 000 tuiles ou de 50 Mo. Zoomez et réessayez.",
+  "This area has too many places to save. Zoom in and try again.": "Cette zone contient trop de lieux à enregistrer. Zoomez et réessayez.",
+  "Waypoint couldn't prepare this map area. Check your connection and try again.": "Waypoint n’a pas pu préparer cette zone de carte. Vérifiez votre connexion et réessayez.",
+  "Waypoint couldn't remove this map area. Try again.": "Waypoint n’a pas pu supprimer cette zone de carte. Réessayez."
 }

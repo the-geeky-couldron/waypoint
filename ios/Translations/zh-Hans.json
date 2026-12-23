@@ -141,5 +141,17 @@
   "%1$d seconds ago": "%1$d 秒前",
   "Unavailable": "不可用",
   "Change the language in iOS Settings. Spoken directions stay in English.": "请在 iOS 设置中更改语言。语音指引仍为英语。",
-  "Waypoint uses your location to show your position, preview routes and guide you to a destination.": "Waypoint 使用您的位置来显示您所在的地点、预览路线并引导您前往目的地。"
+  "Waypoint uses your location to show your position, preview routes and guide you to a destination.": "Waypoint 使用您的位置来显示您所在的地点、预览路线并引导您前往目的地。",
+  "Download paused. Check your connection, then resume it.": "下载已暂停。请检查网络连接，然后继续下载。",
+  "Open place names come from files on GitHub, and saved map areas from OpenFreeMap. Place photos are off until you turn them on; Wikimedia Commons then receives each place's position.": "开放地点名称来自 GitHub 上的文件，已保存的地图区域来自 OpenFreeMap。地点照片默认关闭；开启后，Wikimedia Commons 会收到每个地点的位置。",
+  "Open place names couldn't be saved. Resume the area to try again.": "无法保存开放地点名称。请继续下载该区域以重试。",
+  "Open place names do not cover this whole area yet.": "开放地点名称尚未覆盖整个区域。",
+  "Open place names nearby and in your offline areas are also matched on this device.": "附近及离线区域中的开放地点名称也在此设备上匹配。",
+  "Place storage is full. Remove an area and try again.": "地点存储空间已满。请移除一个区域后重试。",
+  "Search these names offline across saved regions.": "在所有已保存的区域中离线搜索这些名称。",
+  "Shows places from open map data while you browse. The files for the area on screen come from GitHub; what you search for is not sent there.": "浏览地图时显示开放地图数据中的地点。屏幕所示区域的文件来自 GitHub；你的搜索内容不会发送到那里。",
+  "This area exceeded the 3,000 tile or 50 MB limit. Zoom in and try again.": "此区域超出了 3,000 个图块或 50 MB 的限制。请放大地图后重试。",
+  "This area has too many places to save. Zoom in and try again.": "此区域的地点过多，无法保存。请放大地图后重试。",
+  "Waypoint couldn't prepare this map area. Check your connection and try again.": "Waypoint 无法准备此地图区域。请检查网络连接后重试。",
+  "Waypoint couldn't remove this map area. Try again.": "Waypoint 无法移除此地图区域。请重试。"
 }

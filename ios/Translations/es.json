@@ -141,5 +141,17 @@
   "%1$d seconds ago": "hace %1$d segundos",
   "Unavailable": "No disponible",
   "Change the language in iOS Settings. Spoken directions stay in English.": "Cambia el idioma en los ajustes de iOS. Las indicaciones habladas siguen en inglés.",
-  "Waypoint uses your location to show your position, preview routes and guide you to a destination.": "Waypoint usa tu ubicación para mostrar tu posición, ver rutas y guiarte hasta un destino."
+  "Waypoint uses your location to show your position, preview routes and guide you to a destination.": "Waypoint usa tu ubicación para mostrar tu posición, ver rutas y guiarte hasta un destino.",
+  "Download paused. Check your connection, then resume it.": "Descarga en pausa. Comprueba tu conexión y reanúdala.",
+  "Open place names come from files on GitHub, and saved map areas from OpenFreeMap. Place photos are off until you turn them on; Wikimedia Commons then receives each place's position.": "Los nombres de lugares abiertos proceden de archivos en GitHub, y las zonas de mapa guardadas, de OpenFreeMap. Las fotos de lugares están desactivadas hasta que las actives; entonces Wikimedia Commons recibe la posición de cada lugar.",
+  "Open place names couldn't be saved. Resume the area to try again.": "No se pudieron guardar los nombres de lugares abiertos. Reanuda la zona para volver a intentarlo.",
+  "Open place names do not cover this whole area yet.": "Los nombres de lugares abiertos aún no cubren toda esta zona.",
+  "Open place names nearby and in your offline areas are also matched on this device.": "Los nombres de lugares abiertos cercanos y de tus zonas sin conexión también se comparan en este dispositivo.",
+  "Place storage is full. Remove an area and try again.": "El espacio para lugares está lleno. Elimina una zona y vuelve a intentarlo.",
+  "Search these names offline across saved regions.": "Busca estos nombres sin conexión en todas las zonas guardadas.",
+  "Shows places from open map data while you browse. The files for the area on screen come from GitHub; what you search for is not sent there.": "Muestra lugares de datos de mapas abiertos mientras exploras. Los archivos de la zona en pantalla proceden de GitHub; lo que buscas no se envía allí.",
+  "This area exceeded the 3,000 tile or 50 MB limit. Zoom in and try again.": "Esta zona superó el límite de 3000 teselas o 50 MB. Acerca el mapa y vuelve a intentarlo.",
+  "This area has too many places to save. Zoom in and try again.": "Esta zona tiene demasiados lugares para guardar. Acerca el mapa y vuelve a intentarlo.",
+  "Waypoint couldn't prepare this map area. Check your connection and try again.": "Waypoint no pudo preparar esta zona del mapa. Comprueba tu conexión y vuelve a intentarlo.",
+  "Waypoint couldn't remove this map area. Try again.": "Waypoint no pudo eliminar esta zona del mapa. Vuelve a intentarlo."
 }

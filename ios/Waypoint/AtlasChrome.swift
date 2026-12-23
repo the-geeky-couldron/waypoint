@@ -6,6 +6,7 @@ struct AtlasActions {
     let saved: () -> Void
     let settings: () -> Void
     let quests: () -> Void
+    let nearby: () -> Void
 }
 
 struct AtlasChrome: View {
@@ -26,8 +27,11 @@ struct AtlasChrome: View {
                 }
             }.padding(12)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                Button(action: actions.quests) { Label("Quests", systemImage: "checklist").font(w.font(16)).frame(maxWidth: .infinity, minHeight: 48) }
-                    .buttonStyle(.plain).atlasPanel(w).padding(.horizontal, 12)
+                HStack(spacing: 8) {
+                    Button(action: actions.quests) { Label("Quests", systemImage: "checklist").font(w.font(16)).frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle()) }.atlasPanel(w)
+                    Button(action: actions.nearby) { Label("Nearby", systemImage: "safari").font(w.font(16)).frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle()) }.atlasPanel(w)
+                        .accessibilityLabel("Explore nearby places")
+                }.buttonStyle(.plain).padding(.horizontal, 12)
             }
         }
     }

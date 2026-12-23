@@ -217,6 +217,79 @@ final class WaypointUITests: XCTestCase {
     }
 
     /// Opens the made-up trip, allows location and waits for its route.
+    func testNearbyPlacesShowDetailsAndBecomeTheDestination() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-waypoint-nearby-fixture"]
+        app.resetAuthorizationStatus(for: .location)
+        app.launch()
+        XCTAssertTrue(app.buttons["Explore nearby places"].waitForExistence(timeout: 15))
+        app.buttons["Explore nearby places"].tap()
+        func row(_ name: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ",")).firstMatch }
+        XCTAssertTrue(row("Example Coffee House").waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(app.switches.firstMatch.value as? String == "1", "photos stay off until someone asks")
+        keepScreenshot(app, "Nearby places")
+        app.buttons["Parks"].tap()
+        XCTAssertTrue(row("Example Gardens").waitForExistence(timeout: 5))
+        XCTAssertFalse(row("Example Coffee House").exists)
+        app.buttons["Coffee"].tap()
+        XCTAssertTrue(row("Example Coffee House").waitForExistence(timeout: 5))
+        row("Example Coffee House").tap()
+        XCTAssertTrue(app.navigationBars["Place details"].waitForExistence(timeout: 5))
+        app.buttons["Save Example Coffee House"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Remove Example Coffee House from saved places"].firstMatch.waitForExistence(timeout: 5))
+        keepScreenshot(app, "Place details")
+        app.buttons["Directions"].tap()
+        XCTAssertTrue(app.buttons["Preview route"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Example Coffee House"].exists)
+        keepScreenshot(app, "Place pins")
+    }
+    func testSavedAreaWorksWithoutAConnection() {
+        continueAfterFailure = false
+        let app = XCUIApplication(), fixture = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-waypoint-nearby-fixture", "-waypoint-map-fixture"]
+        app.launchArguments = fixture
+        app.resetAuthorizationStatus(for: .location)
+        app.launch()
+        openOfflineMaps(app)
+        app.buttons["Choose an area"].tap()
+        let download = app.buttons["Download area"]
+        XCTAssertTrue(download.waitForExistence(timeout: 10))
+        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: download)
+        waitForExpectations(timeout: 10)
+        keepScreenshot(app, "Offline area")
+        download.tap()
+        let ready = app.staticTexts["Ready offline"]
+        XCTAssertTrue(ready.waitForExistence(timeout: 90), app.debugDescription)
+        keepScreenshot(app, "Offline area saved")
+        app.terminate()
+
+        app.launchArguments = fixture + ["-waypoint-preserve-preferences", "-waypoint-no-connection"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Search places"].firstMatch.waitForExistence(timeout: 15))
+        keepScreenshot(app, "Map without a connection")
+        app.buttons["Search places"].firstMatch.tap()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("Example Coffee")
+        XCTAssertTrue(app.staticTexts["Example Coffee House"].waitForExistence(timeout: 15), app.debugDescription)
+        keepScreenshot(app, "Search without a connection")
+        app.terminate()
+        app.launch()
+        openOfflineMaps(app)
+        XCTAssertTrue(ready.waitForExistence(timeout: 15), app.debugDescription)
+        app.buttons["Remove Saved area"].tap()
+        app.buttons["Remove"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Nothing saved yet"].waitForExistence(timeout: 15))
+    }
+    private func openOfflineMaps(_ app: XCUIApplication) {
+        XCTAssertTrue(app.buttons["Settings"].firstMatch.waitForExistence(timeout: 15))
+        app.buttons["Settings"].firstMatch.tap()
+        let link = app.buttons["Offline maps"]
+        for _ in 0..<8 where !(link.exists && link.isHittable) { app.swipeUp() }
+        link.tap()
+        XCTAssertTrue(app.navigationBars["Offline maps"].waitForExistence(timeout: 5))
+    }
     func testAppFollowsTheChosenLanguage() {
         continueAfterFailure = false
         // The words to look for: Skip introduction, Settings, Spoken directions.

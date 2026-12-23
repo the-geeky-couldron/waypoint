@@ -169,7 +169,7 @@ public actor PlaceSearch {
         return alias
     }
 
-    private static func lookup(_ provider: @escaping Provider, _ query: String, near: Coordinate?, timeout: Duration) async throws -> [Place] {
+    static func lookup(_ provider: @escaping Provider, _ query: String, near: Coordinate?, timeout: Duration) async throws -> [Place] {
         try await withThrowingTaskGroup(of: [Place].self) { group in
             group.addTask { try await provider(query, near) }
             group.addTask { try await Task.sleep(for: timeout); throw URLError(.timedOut) }

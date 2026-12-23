@@ -2,7 +2,7 @@ import SwiftUI
 import WaypointKit
 
 private enum Panel: String, Identifiable {
-    case search, worlds, saved, settings, steps, whatsNew, quests, transit
+    case search, worlds, saved, settings, steps, whatsNew, quests, transit, nearby, offline
     var id: String { rawValue }
 }
 
@@ -11,6 +11,7 @@ struct ContentView: View {
     @State private var panel: Panel?
     @State private var searchQuery = ""
     @State private var selectedQuest: UUID?
+    @State private var selectedPlace: NearbyPlace?
     @State private var replayIntroPending = false
     @State private var showImportConfirmation = false
     @State private var introPresented = false
@@ -18,8 +19,10 @@ struct ContentView: View {
     var body: some View {
         ZStack {
             WorldMap(model: model).ignoresSafeArea()
-            if model.destination == nil && !model.navigating {
-                AtlasChrome(model: model, actions: AtlasActions(search: { query in searchQuery = query; panel = .search }, worlds: { panel = .worlds }, saved: { panel = .saved }, settings: { panel = .settings }, quests: { selectedQuest = nil; panel = .quests }))
+            if model.choosingArea {
+                OfflineAreaPicker(model: model) { model.choosingArea = false; panel = .offline }
+            } else if model.destination == nil && !model.navigating {
+                AtlasChrome(model: model, actions: AtlasActions(search: { query in searchQuery = query; panel = .search }, worlds: { panel = .worlds }, saved: { panel = .saved }, settings: { panel = .settings }, quests: { selectedQuest = nil; panel = .quests }, nearby: { selectedPlace = nil; panel = .nearby }))
                 notices.padding(.horizontal, 16).padding(.top, 160).frame(maxHeight: .infinity, alignment: .top)
             } else {
                 GeometryReader { size in
@@ -63,10 +66,12 @@ struct ContentView: View {
                 case .search: SearchView(model: model, initialQuery: searchQuery)
                 case .worlds: WorldsView(model: model)
                 case .saved: PlacesView(model: model)
-                case .settings: SettingsView(model: model, replayIntroduction: { replayIntroPending = true; self.panel = nil })
+                case .settings: SettingsView(model: model, replayIntroduction: { replayIntroPending = true; self.panel = nil }, chooseArea: chooseArea)
                 case .steps: RouteStepsView(model: model)
                 case .whatsNew: NavigationStack { ReleaseNotesView(model: model) }
                 case .transit: if let place = model.destination { TransitView(model: model, place: place) }
+                case .nearby: NearbyView(model: model, selected: selectedPlace).presentationDetents([.fraction(0.62), .large])
+                case .offline: NavigationStack { OfflineMapsView(maps: model.offline, choose: chooseArea).toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { self.panel = nil } } } }
                 case .quests: QuestsView(model: model, selected: selectedQuest)
                 }
             }.tint(model.world.theme.accent).preferredColorScheme(model.world.lightInterface ? .light : .dark)
@@ -78,6 +83,13 @@ struct ContentView: View {
             guard let request, panel == nil, !model.navigating else { return }
             selectedQuest = request.quest
             panel = .quests
+        }
+        .onChange(of: model.nearbyRequest) { _, place in
+            guard let place else { return }
+            model.nearbyRequest = nil
+            guard panel == nil, !model.navigating else { return }
+            selectedPlace = place
+            panel = .nearby
         }
         .onChange(of: model.pendingImport) { _, proposal in
             guard proposal != nil else { return }
@@ -102,6 +114,10 @@ struct ContentView: View {
                 model.refreshAppearance()
             }
         }
+    }
+    private func chooseArea() {
+        panel = nil
+        model.choosingArea = true
     }
     private var shouldShowReleaseNotes: Bool {
         model.releaseNotesPending && !model.showWelcome && !introPresented && !showImportConfirmation && !model.navigating && model.destination == nil && model.pendingImport == nil && panel == nil

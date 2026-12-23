@@ -12,6 +12,9 @@ final class BundledGlyphProtocol: URLProtocol {
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         configuration.timeoutIntervalForResource = 30
         configuration.protocolClasses = [BundledGlyphProtocol.self] + (configuration.protocolClasses ?? [])
+        #if DEBUG
+        if MapFixture.active { configuration.protocolClasses?.insert(MapFixture.self, at: 1) }
+        #endif
         MLNNetworkConfiguration.sharedManager.sessionConfiguration = configuration
     }
 

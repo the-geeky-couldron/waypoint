@@ -141,5 +141,17 @@
   "%1$d seconds ago": "%1$d सेकंड पहले",
   "Unavailable": "उपलब्ध नहीं",
   "Change the language in iOS Settings. Spoken directions stay in English.": "भाषा iOS सेटिंग में बदलें। बोले गए निर्देश अंग्रेज़ी में ही रहते हैं।",
-  "Waypoint uses your location to show your position, preview routes and guide you to a destination.": "Waypoint आपकी जगह दिखाने, रास्ते की झलक देने और मंज़िल तक ले जाने के लिए आपकी लोकेशन का इस्तेमाल करता है।"
+  "Waypoint uses your location to show your position, preview routes and guide you to a destination.": "Waypoint आपकी जगह दिखाने, रास्ते की झलक देने और मंज़िल तक ले जाने के लिए आपकी लोकेशन का इस्तेमाल करता है।",
+  "Download paused. Check your connection, then resume it.": "डाउनलोड रुका हुआ है। अपना कनेक्शन जाँचें, फिर इसे जारी रखें।",
+  "Open place names come from files on GitHub, and saved map areas from OpenFreeMap. Place photos are off until you turn them on; Wikimedia Commons then receives each place's position.": "खुले स्थानों के नाम GitHub की फ़ाइलों से और सहेजे गए मैप क्षेत्र OpenFreeMap से आते हैं। स्थानों की फ़ोटो तब तक बंद रहती हैं जब तक आप उन्हें चालू न करें; तब Wikimedia Commons को हर स्थान की स्थिति मिलती है।",
+  "Open place names couldn't be saved. Resume the area to try again.": "खुले स्थानों के नाम सहेजे नहीं जा सके। फिर से कोशिश करने के लिए क्षेत्र का डाउनलोड जारी रखें।",
+  "Open place names do not cover this whole area yet.": "खुले स्थानों के नाम अभी इस पूरे क्षेत्र में उपलब्ध नहीं हैं।",
+  "Open place names nearby and in your offline areas are also matched on this device.": "आस-पास के और आपके ऑफ़लाइन क्षेत्रों के खुले स्थानों के नाम भी इसी डिवाइस पर मिलाए जाते हैं।",
+  "Place storage is full. Remove an area and try again.": "स्थानों की स्टोरेज भर गई है। कोई क्षेत्र हटाएँ और फिर से कोशिश करें।",
+  "Search these names offline across saved regions.": "सहेजे गए सभी क्षेत्रों में इन नामों को ऑफ़लाइन खोजें।",
+  "Shows places from open map data while you browse. The files for the area on screen come from GitHub; what you search for is not sent there.": "मैप देखते समय खुले मैप डेटा के स्थान दिखाता है। स्क्रीन पर दिख रहे क्षेत्र की फ़ाइलें GitHub से आती हैं; आपकी खोज वहाँ नहीं भेजी जाती।",
+  "This area exceeded the 3,000 tile or 50 MB limit. Zoom in and try again.": "यह क्षेत्र 3,000 टाइल या 50 MB की सीमा से बड़ा हो गया। ज़ूम इन करें और फिर से कोशिश करें।",
+  "This area has too many places to save. Zoom in and try again.": "इस क्षेत्र में सहेजने के लिए बहुत ज़्यादा स्थान हैं। ज़ूम इन करें और फिर से कोशिश करें।",
+  "Waypoint couldn't prepare this map area. Check your connection and try again.": "Waypoint इस मैप क्षेत्र को तैयार नहीं कर सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।",
+  "Waypoint couldn't remove this map area. Try again.": "Waypoint इस मैप क्षेत्र को हटा नहीं सका। फिर से कोशिश करें।"
 }

@@ -141,5 +141,17 @@
   "%1$d seconds ago": "%1$d seconds ago",
   "Unavailable": "Unavailable",
   "Change the language in iOS Settings. Spoken directions stay in English.": "Change the language in iOS Settings. Spoken directions stay in English.",
-  "Waypoint uses your location to show your position, preview routes and guide you to a destination.": "Waypoint uses your location to show your position, preview routes and guide you to a destination."
+  "Waypoint uses your location to show your position, preview routes and guide you to a destination.": "Waypoint uses your location to show your position, preview routes and guide you to a destination.",
+  "Download paused. Check your connection, then resume it.": "Download paused. Check your connection, then resume it.",
+  "Open place names come from files on GitHub, and saved map areas from OpenFreeMap. Place photos are off until you turn them on; Wikimedia Commons then receives each place's position.": "Open place names come from files on GitHub, and saved map areas from OpenFreeMap. Place photos are off until you turn them on; Wikimedia Commons then receives each place's position.",
+  "Open place names couldn't be saved. Resume the area to try again.": "Open place names couldn't be saved. Resume the area to try again.",
+  "Open place names do not cover this whole area yet.": "Open place names do not cover this whole area yet.",
+  "Open place names nearby and in your offline areas are also matched on this device.": "Open place names nearby and in your offline areas are also matched on this device.",
+  "Place storage is full. Remove an area and try again.": "Place storage is full. Remove an area and try again.",
+  "Search these names offline across saved regions.": "Search these names offline across saved regions.",
+  "Shows places from open map data while you browse. The files for the area on screen come from GitHub; what you search for is not sent there.": "Shows places from open map data while you browse. The files for the area on screen come from GitHub; what you search for is not sent there.",
+  "This area exceeded the 3,000 tile or 50 MB limit. Zoom in and try again.": "This area exceeded the 3,000 tile or 50 MB limit. Zoom in and try again.",
+  "This area has too many places to save. Zoom in and try again.": "This area has too many places to save. Zoom in and try again.",
+  "Waypoint couldn't prepare this map area. Check your connection and try again.": "Waypoint couldn't prepare this map area. Check your connection and try again.",
+  "Waypoint couldn't remove this map area. Try again.": "Waypoint couldn't remove this map area. Try again."
 }

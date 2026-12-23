@@ -48,6 +48,26 @@ public struct NearbyPlace: Codable, Hashable, Identifiable, Sendable {
         return URL(string: "tel:" + digits)
     }
 
+    /// How many pins suit a zoom level, so the map stays readable.
+    public static func pinLimit(zoom: Double) -> Int {
+        [(13.6, 0), (14.5, 4), (15.5, 8), (16.5, 14), (18, 24)].first { zoom < $0.0 }?.1 ?? 36
+    }
+    /// The map icon that suits this place, from the set every world draws.
+    public var mapIcon: String {
+        let kind = kind.lowercased()
+        for (icon, words) in Self.icons where words.contains(where: kind.contains) { return icon }
+        return ["food": "restaurant", "park": "park", "culture": "attraction", "fuel": "fuel", "lodging": "lodging", "health": "pharmacy",
+                "parking": "parking", "civic": "information", "shop": "shop"][group] ?? "place"
+    }
+    private static let icons: [(String, [String])] = [
+        ("cafe", ["coffee", "cafe", "café", "tea"]), ("bakery", ["bakery"]), ("fast_food", ["fast food", "fast_food", "burger"]),
+        ("restaurant", ["restaurant", "food", "dining"]), ("hospital", ["hospital", "medical center", "medical centre"]), ("pharmacy", ["pharmacy", "chemist"]),
+        ("clinic", ["clinic", "doctor", "dentist"]), ("fuel", ["fuel", "petrol", "gas station"]), ("ev_charging", ["charging", "ev station"]),
+        ("parking", ["parking", "car park"]), ("lodging", ["hotel", "hostel", "lodging", "guest house"]), ("park", ["park", "garden", "playground"]),
+        ("museum", ["museum", "gallery"]), ("attraction", ["attraction", "monument", "landmark", "castle"]),
+        ("place_of_worship", ["worship", "church", "mosque", "temple", "synagogue"]), ("grocery", ["grocery", "supermarket", "market"]),
+        ("mall", ["mall", "shopping centre", "shopping center"]), ("shop", ["shop"])]
+
     init?(_ properties: [String: String], at coordinate: Coordinate) {
         func text(_ key: String, _ limit: Int) -> String? {
             properties[key].map { String(clean($0).prefix(limit)) }.flatMap { $0.isEmpty ? nil : $0 }
@@ -83,12 +103,14 @@ public actor NearbyPlaces {
     struct Region: Equatable { let bounds: MapBounds, url: URL }
 
     private let load: MapService.Loader
+    private let saved: OfflinePlaces?
     private var regions: (found: [Region], at: TimeInterval)?
     private var archives = [URL: PlaceArchive]()
 
-    public init(load: @escaping MapService.Loader = { try await MapService.download($0, limit: $1) }) { self.load = load }
+    public init(saved: OfflinePlaces? = nil, load: @escaping MapService.Loader = { try await MapService.download($0, limit: $1) }) { self.saved = saved; self.load = load }
 
     public func nearby(_ center: Coordinate, category: NearbyCategory, limit: Int = 36) async throws -> [NearbyPlace] {
+        if let local = await saved?.nearby(center, category: category, limit: limit) { return local }
         let found = try await around(center, enough: limit) { category.matches($0) }
         func rank(_ place: NearbyPlace) -> Double { center.distance(to: place.coordinate) - min(max(place.prominence, 0), 9.5) * 12 }
         return Array(found.sorted { (rank($0), $0.name.lowercased()) < (rank($1), $1.name.lowercased()) }.prefix(limit))
