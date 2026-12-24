@@ -101,6 +101,36 @@ final class QuestsTests: XCTestCase {
         restarted.finishFocus(confirm: true, uptime: 5, now: now, bootID: "next")
         XCTAssertTrue(restarted.quests[0].focusFinished)
     }
+    func testTheFocusAlertStaysOnceTheTimeIsUp() throws {
+        var quest = Quest(title: "Read", focusMinutes: 10), book = QuestBook()
+        let now = Date()
+        quest.hasFocus = true
+        try book.save(quest)
+        XCTAssertEqual(book.focusAlert(uptime: 0, now: now, bootID: "boot"), .none)
+        XCTAssertTrue(book.startFocus(quest.id, alerts: true, uptime: 100, now: now, bootID: "boot"))
+        XCTAssertEqual(book.focusAlert(uptime: 400, now: now, bootID: "boot"), .schedule(after: 300))
+        XCTAssertEqual(book.focusAlert(uptime: 700, now: now, bootID: "boot"), .leave, "due now, before the app has noticed")
+        var settled = book
+        settled.settleFocus(uptime: 700, now: now, bootID: "boot")
+        XCTAssertEqual(settled.focusAlert(uptime: 701, now: now, bootID: "boot"), .leave, "the app noticed first")
+        var restarted = book
+        restarted.settleFocus(uptime: 5, now: now.addingTimeInterval(601), bootID: "another boot")
+        XCTAssertEqual(restarted.focusAlert(uptime: 6, now: now.addingTimeInterval(602), bootID: "another boot"), .leave)
+        var paused = book
+        paused.focus?.pause(uptime: 400, now: now, bootID: "boot")
+        XCTAssertEqual(paused.focusAlert(uptime: 700, now: now, bootID: "boot"), .none)
+        paused.focus?.resume(uptime: 800, now: now, bootID: "boot")
+        XCTAssertEqual(paused.focusAlert(uptime: 800, now: now, bootID: "boot"), .schedule(after: 300))
+        var early = book
+        early.finishFocus(confirm: true, uptime: 400, now: now, bootID: "boot")
+        XCTAssertEqual(early.focusAlert(uptime: 400, now: now, bootID: "boot"), .none)
+        settled.complete(quest.id)
+        XCTAssertEqual(settled.focusAlert(uptime: 701, now: now, bootID: "boot"), .none, "nothing left to ask")
+        var silent = QuestBook()
+        try silent.save(quest)
+        XCTAssertTrue(silent.startFocus(quest.id, alerts: false, uptime: 100, now: now, bootID: "boot"))
+        XCTAssertEqual(silent.focusAlert(uptime: 400, now: now, bootID: "boot"), .none)
+    }
     func testRemindersEndWithTheQuestAndCanBeSnoozed() throws {
         var book = QuestBook(), quest = Quest(title: "Call home")
         quest.reminder = now

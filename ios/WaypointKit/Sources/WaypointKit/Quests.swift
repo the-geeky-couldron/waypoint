@@ -164,6 +164,22 @@ public struct QuestBook: Codable, Equatable, Sendable {
         if clock.bootID == bootID { return finishFocus(confirm: true, uptime: uptime, now: now, bootID: bootID) }
         clock.remaining = 0; clock.status = .needsConfirmation; focus = clock
     }
+    /// What the phone should do now with the alert for the end of a focus timer.
+    public enum FocusAlert: Equatable, Sendable {
+        case none, schedule(after: TimeInterval)
+        /// The time is up, so the phone may be about to show the alert. Taking it away now would lose it.
+        case leave
+    }
+    public func focusAlert(uptime: TimeInterval, now: Date, bootID: String) -> FocusAlert {
+        guard let focus, focus.alerts == true, quests.contains(where: { $0.id == focus.questID && $0.completedAt == nil }) else { return .none }
+        switch focus.status {
+        case .paused: return .none
+        case .finished, .needsConfirmation: return .leave
+        case .running:
+            let left = focus.secondsLeft(uptime: uptime, now: now, bootID: bootID)
+            return left > 0 ? .schedule(after: left) : .leave
+        }
+    }
     public mutating func startFocus(_ id: UUID, alerts: Bool = false, uptime: TimeInterval, now: Date, bootID: String) -> Bool {
         guard focus == nil || focus?.status == .finished,
               let quest = quests.first(where: { $0.id == id }), quest.completedAt == nil else { return false }
