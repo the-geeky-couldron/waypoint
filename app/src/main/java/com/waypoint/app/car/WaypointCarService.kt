@@ -462,7 +462,7 @@ internal fun carDistance(meters: Double, imperial: Boolean = false): Distance {
 internal data class CarMapViewport(val left: Int,val top: Int,val right: Int,val bottom: Int)
 
 /** Fixed Android Auto guidance pitch, matched to the forward perspective used by Google Maps. */
-internal const val CAR_NAVIGATION_TILT=45.0
+internal const val CAR_NAVIGATION_TILT=DRIVE_TILT
 
 /** Frame the route and driver within the map area left by the car host's panels. */
 internal fun carCamera(s: NavState, width: Int, height: Int,

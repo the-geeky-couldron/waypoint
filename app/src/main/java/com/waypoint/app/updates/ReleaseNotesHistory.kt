@@ -27,6 +27,7 @@ internal val publishedReleaseNotes = listOf(
     BundledReleaseNotes(2_008_003, "release-notes-2.8.3.md"),
     BundledReleaseNotes(2_009_000, "release-notes-2.9.0.md"),
     BundledReleaseNotes(3_000_000, "release-notes-3.0.0.md"),
+    BundledReleaseNotes(3_000_001, "release-notes-3.0.1.md"),
 )
 
 internal fun releaseNotesAfter(lastSeenCode: Int, installedCode: Int): List<BundledReleaseNotes> =

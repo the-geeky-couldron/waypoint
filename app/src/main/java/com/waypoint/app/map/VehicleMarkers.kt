@@ -5,7 +5,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
-import android.util.DisplayMetrics
 
 /** Original transport illustrations. World names describe inspiration, not licensed game assets. */
 internal enum class WorldTransport { CAR, SPORTS_CAR, CLASSIC_CAR, TRUCK, ROVER, MOTORCYCLE, TRIKE,
@@ -71,17 +70,17 @@ internal fun playerMarkerImage(world: World,mode: TravelMode,headingKnown: Boole
 internal fun mapVehicle(world: World,mode: TravelMode): Bitmap {
     val livery=world.vehicleLivery()
     val transport=when(mode) { TravelMode.BICYCLE -> WorldTransport.BICYCLE; TravelMode.MOTORCYCLE -> livery.bike; else -> livery.car }
-    val bitmap=Bitmap.createBitmap(if(livery.pixel)24 else 96,if(livery.pixel)26 else 104,Bitmap.Config.ARGB_8888)
-    bitmap.density=DisplayMetrics.DENSITY_DEFAULT
+    val width=96*MARKER_DETAIL;val height=104*MARKER_DETAIL
+    // Pixel worlds are drawn on a coarse grid of 24 by 26 and then enlarged with hard edges.
+    val bitmap=Bitmap.createBitmap(if(livery.pixel)24 else width,if(livery.pixel)26 else height,Bitmap.Config.ARGB_8888)
     val canvas=Canvas(bitmap)
-    if(livery.pixel)canvas.scale(.25f,.25f)
+    canvas.scale(bitmap.width/96f,bitmap.height/104f)
     // Leave a full transparent pixel even after downsampling the widest outline.
     canvas.translate(4f,4f)
     canvas.scale(88f/96f,96f/104f)
     VehiclePainter(canvas,livery).draw(transport)
-    return if(livery.pixel)Bitmap.createScaledBitmap(bitmap,96,104,false).also {
-        it.density=DisplayMetrics.DENSITY_DEFAULT;bitmap.recycle()
-    } else bitmap
+    return (if(livery.pixel)Bitmap.createScaledBitmap(bitmap,width,height,false).also { bitmap.recycle() } else bitmap)
+        .withMapWidth(PLAYER_ICON_DP)
 }
 
 /** Drawn facing up; every silhouette has a visible front and a double outline for light/dark maps. */

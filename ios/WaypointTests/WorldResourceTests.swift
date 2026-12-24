@@ -26,7 +26,7 @@ final class WorldResourceTests: XCTestCase {
     }
     func testEveryWorldHasVisibleDayAndNightMapIcons() throws {
         let place = try XCTUnwrap(MapArtwork.placeIcons(World.all[0])["place"])
-        XCTAssertEqual(place.size.width, 24, accuracy: 0.5)
+        XCTAssertEqual(place.size.width, MapArtwork.placeWidth, accuracy: 0.5)
         for world in World.all {
             for appearance in [world, world.at(night: true)] {
                 let icons = MapArtwork.placeIcons(appearance)

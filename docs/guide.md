@@ -323,6 +323,10 @@ node scripts/generate_glyphs.cjs
 python3 scripts/generate_materials.py
 ```
 
+Most checked-in styles have been tuned by hand since `generate_styles.py` last wrote
+them, and running it replaces that work. Compare its output with `git diff` before keeping
+it. `check_style_parity.py` covers the worlds that still match the generator.
+
 Road camera expressions must stay top-level in MapLibre. The generator scales their
 output stops; wrapping the entire zoom expression in arithmetic makes native roads
 disappear. A theme load also has a monotonic generation so its camera and sources

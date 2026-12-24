@@ -9,6 +9,7 @@ from hashlib import sha256
 import struct
 import sys
 from pathlib import Path
+from statistics import median
 
 from PIL import Image, ImageChops
 
@@ -26,13 +27,27 @@ ATLAS_HEIGHT = ((len(CATEGORIES) + ATLAS_COLUMNS - 1) // ATLAS_COLUMNS) * 128
 OVERRIDE_DIR = ROOT / "tools/imagegen/poi-overrides"
 MANIFEST_PATH = ROOT / "tools/imagegen/poi-crop-manifest.json"
 INTENTIONAL_DETACHED_ART = {
-    ("aincrad", "bus_stop"),
-    ("aincrad", "ferry_terminal"),
     ("defcon", "information"),
-    ("defcon", "bus_stop"),
-    ("saints", "ferry_terminal"),
-    ("saints", "car_repair"),
 }
+# Reviewed symbols that are meant to reach past their frame, such as a castle's
+# towers or the sign beside a bus.
+INTENTIONAL_OVERHANG = {
+    ("assassin", "fire_station"),
+    ("defcon", "mall"),
+    ("division", "bus_stop"),
+    ("heat", "castle"),
+    ("old_west", "bus_stop"),
+    ("old_west", "car_repair"),
+    ("rivia", "castle"),
+    ("rivia", "monument"),
+    ("skyrim", "monument"),
+    ("skyrim", "toilets"),
+    ("spider", "bus_stop"),
+}
+# These worlds are drawn without one shared frame.
+VARIED_FRAME_WORLDS = {"horizon_wilds", "nier", "night_city"}
+OUTLINE_GRID = 32
+OUTLINE_LIMIT = 40  # Of the 1,024 squares in that grid.
 
 
 def dimensions(path: Path) -> tuple[int, int]:
@@ -162,12 +177,29 @@ def distant_fragment(sprite: Image.Image) -> bool:
     return False
 
 
+def outline_differences(sprites: list[Image.Image]) -> list[int]:
+    """Count how much of each icon's outline differs from its sheet's usual one.
+
+    A symbol without a frame, a cut-off frame, or one drawn at another size
+    looks fine alone but stands out beside the other icons on a map.
+    """
+    outlines = [
+        sprite.convert("RGBA").getchannel("A")
+        .resize((OUTLINE_GRID, OUTLINE_GRID), Image.Resampling.BOX).tobytes()
+        for sprite in sprites
+    ]
+    usual = [median(square) for square in zip(*outlines)]
+    return [sum(abs(a - b) > 96 for a, b in zip(outline, usual)) for outline in outlines]
+
+
 def validate_poi_atlas(path: Path) -> None:
     with Image.open(path) as opened:
         atlas = opened.convert("RGBA")
+    sprites = []
     for index in range(len(CATEGORIES)):
         column, row = index % ATLAS_COLUMNS, index // ATLAS_COLUMNS
         sprite = atlas.crop((column * 128, row * 128, (column + 1) * 128, (row + 1) * 128))
+        sprites.append(sprite)
         # Night atlas glow is rendered per-cell and intentionally reaches the
         # tile edge without being able to enter a neighboring sprite.
         edge = 0 if path.stem.endswith("_night") else 8
@@ -180,6 +212,13 @@ def validate_poi_atlas(path: Path) -> None:
             category = CATEGORIES[index]["id"]
             if (path.stem, category) not in INTENTIONAL_DETACHED_ART and distant_fragment(sprite):
                 raise ValueError(f"POI sprite contains detached neighbor art: {path.name} category {category}")
+    if not path.stem.endswith("_night") and path.stem not in VARIED_FRAME_WORLDS:
+        for category, difference in zip(CATEGORIES, outline_differences(sprites)):
+            if difference >= OUTLINE_LIMIT and (path.stem, category["id"]) not in INTENTIONAL_OVERHANG:
+                raise ValueError(
+                    f"POI sprite does not match its world's frame: {path.name} category {category['id']} "
+                    f"({difference} of {OUTLINE_GRID ** 2} squares differ)"
+                )
     # The 50th grid slot is intentionally empty: the destination gets its own
     # full-resolution marker asset and cannot leak into the POI atlas.
     unused = atlas.crop((4 * 128, 9 * 128, 5 * 128, 10 * 128))

@@ -77,15 +77,18 @@ are recorded in [`poi-crop-manifest.json`](../tools/imagegen/poi-crop-manifest.j
 The importer reads that manifest and explicitly excludes Machine Atlas and
 Night City, which have their own generators.
 [`generate_night_icon_variants.py`](../scripts/generate_night_icon_variants.py)
-derives separate high-contrast night palettes one cell at a time, preventing
-glow from crossing into a neighbor. A day/night review of all 38 atlases
+derives one high-contrast night palette for each sheet and draws it one cell at
+a time, preventing glow from crossing into a neighbor. A day/night review of all 38 atlases
 identified shifted crop lines, reordered or omitted late categories, and
-detached neighbor fragments. The manifest documents 92 cell repairs. Their
+detached neighbor fragments, and later icons whose frames did not match their
+sheet. The manifest documents 164 cell repairs, 148 of them built from an
+[empty frame](../tools/imagegen/poi-frames) and a
+[symbol](../tools/imagegen/poi-symbols). Their
 128-pixel PNGs are checked in under [`poi-overrides`](../tools/imagegen/poi-overrides),
 so [`import_imagegen_poi_cell_repairs.py`](../scripts/import_imagegen_poi_cell_repairs.py)
-can apply them without the ignored ImageGen source files. Forty-three of those
-repairs came from separately generated original icon artwork; the prompts are
-retained in [`poi-cell-repairs.jsonl`](../tools/imagegen/poi-cell-repairs.jsonl).
+can apply them without the ignored ImageGen source files. Forty-three repairs
+in the first review came from separately generated original icon artwork, and
+some of it remains in the current symbols; the prompts are retained in [`poi-cell-repairs.jsonl`](../tools/imagegen/poi-cell-repairs.jsonl).
 The [paired contact sheets](poi-atlas-audit.md) show the final day/night review.
 The independent [`generate_map_assets.py`](../scripts/generate_map_assets.py)
 renderer supplies original vector fallback assets and cartographic materials.
@@ -94,5 +97,5 @@ Map geometry, place names, and category semantics still come from live
 OpenStreetMap/OpenMapTiles data. The themed map keys preserve the real OSM class
 beneath their world-specific terminology. Run
 `scripts/validate_map_assets.py` to check coverage, dimensions, transparency,
-split or contaminated badges, tracked repair parity, and distinct day/night
+split, contaminated or mismatched badges, tracked repair parity, and distinct day/night
 assets before packaging.

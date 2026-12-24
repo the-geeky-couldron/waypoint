@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e1913" />
+    <meta name="description" content="Waypoint 3.0.1 makes the map easier to read while you navigate and repairs 148 map icons across 35 worlds." />
+    <link rel="icon" href="../images/waypoint-icon.png" type="image/png" />
+    <title>Waypoint 3.0.1 — A clearer navigation view and repaired map icons</title>
+    <link rel="stylesheet" href="../site.css?v=20261224-r2" />
+    <link rel="stylesheet" href="release.css?v=20261224-r2" />
+    <script src="../dots.js?v=20261224-r2" defer></script>
+  </head>
+  <body class="release-page release-v301">
+    <a class="skip-link" href="#main-content">Skip to release notes</a>
+    <header class="release-nav">
+      <a class="release-brand" href="../index.html" aria-label="Waypoint home">
+        <img src="../images/waypoint-icon.png" width="38" height="38" alt="" />
+        <span>WAYPOINT</span>
+      </a>
+      <nav aria-label="Release navigation">
+        <a href="#navigation">Navigation</a>
+        <a href="#artwork">Artwork</a>
+        <a href="#iphone">iPhone</a>
+        <a class="release-nav-cta" href="https://github.com/the-geeky-couldron/waypoint/releases/tag/v3.0.1">Get 3.0.1 <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="main-content" class="release-main">
+      <section class="release-hero" aria-labelledby="release-title" data-dots="night" data-dots-seed="3" data-dots-from="0.55,0.86" data-dots-to="0.86,0.26" data-dots-avoid=".release-kicker,h1,.release-lede,.hero-actions,.hero-stamp">
+        <div class="hero-map" aria-hidden="true">
+          <svg viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice">
+            <path class="map-road" d="M-50 500 C180 500 160 350 310 350 S500 455 620 335 760 110 930 145 1070 390 1270 310" />
+            <path class="map-road" d="M-80 140 C160 160 175 300 360 300 S610 115 760 210 900 460 1080 440 1210 280 1300 250" />
+            <path class="map-route-halo" d="M-50 500 C180 500 160 350 310 350 S500 455 620 335 760 110 930 145 1070 390 1270 310" />
+            <path class="map-route" pathLength="1" d="M-50 500 C180 500 160 350 310 350 S500 455 620 335 760 110 930 145 1070 390 1270 310" />
+            <circle class="map-node" cx="310" cy="350" r="8" /><circle class="map-node" cx="620" cy="335" r="8" /><circle class="map-node" cx="930" cy="145" r="8" />
+          </svg>
+        </div>
+        <div class="hero-copy">
+          <p class="release-kicker">Waypoint · Release 3.0.1</p>
+          <h1 id="release-title">Eyes up.<br /><span>The turn is clear.</span></h1>
+          <p class="release-lede">The map picks the right zoom for your speed, keeps your route in sight behind 3D buildings, and has 148 repaired icons across 35 worlds.</p>
+          <div class="hero-actions">
+            <a class="release-button" href="https://github.com/the-geeky-couldron/waypoint/releases/tag/v3.0.1">Download for Android <span aria-hidden="true">↗</span></a>
+            <a class="release-text-link" href="https://github.com/the-geeky-couldron/waypoint/blob/main/ios/README.md">Install the iPhone preview <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="hero-stamp" aria-hidden="true"><span>WAYPOINT</span><strong>3.0.1</strong><span>RELEASE</span></div>
+      </section>
+
+      <section class="release-section" id="navigation" aria-labelledby="navigation-title">
+        <div class="section-heading section-heading-split">
+          <div>
+            <p class="section-index">01 / NAVIGATION</p>
+            <h2 id="navigation-title">See the next turn sooner.</h2>
+          </div>
+          <p>The phone map, Android Auto and the iPhone preview share the same new view.</p>
+        </div>
+        <figure class="release-shot">
+          <picture>
+            <source media="(max-width: 640px)" srcset="../images/promo/navigation-1-mobile.jpg" width="900" height="794" />
+            <img src="../images/promo/navigation-1.jpg" width="1600" height="1164" alt="Navigation view in three worlds: Los Santos with a purple route, Night City with a yellow route showing through red 3D buildings, and Vice Coast with a pink route." loading="lazy" decoding="async" />
+          </picture>
+          <figcaption>Map previews of public London streets, without the turn card and buttons. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, © <a href="https://openmaptiles.org/">OpenMapTiles</a>.</figcaption>
+        </figure>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <p class="feature-mark">ZOOM</p>
+            <h3>The right zoom for your speed.</h3>
+            <p>Close on city streets, wider on fast roads, and closer again before a turn. The map always faces the way you’re travelling.</p>
+          </article>
+          <article class="feature-card feature-card-accent">
+            <p class="feature-mark">ROUTE</p>
+            <h3>Your route stays in sight.</h3>
+            <p>It shows through 3D buildings, so a tower no longer hides the next turn.</p>
+          </article>
+          <article class="feature-card">
+            <p class="feature-mark">STREET NAMES</p>
+            <h3>Names you can read.</h3>
+            <p>They stand upright when the map is tilted, and stay on top of your route.</p>
+          </article>
+          <article class="feature-card feature-card-accent">
+            <p class="feature-mark">LESS CLUTTER</p>
+            <h3>Only the stops you may need.</h3>
+            <p>Shops, sights and other places are hidden while you navigate. They stay when you walk.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="release-section" id="artwork" aria-labelledby="artwork-title">
+        <div class="section-heading section-heading-split">
+          <div>
+            <p class="section-index">02 / MAP ARTWORK</p>
+            <h2 id="artwork-title">Repaired map icons.</h2>
+          </div>
+          <p>148 icons across 35 worlds had missing, cut-off or mismatched frames.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <p class="feature-mark">ICONS</p>
+            <h3>Every frame is whole.</h3>
+            <p>No more scraps of neighbouring icons, and each world has one frame colour at night.</p>
+          </article>
+          <article class="feature-card feature-card-accent">
+            <p class="feature-mark">MARKERS</p>
+            <h3>Sharp on every phone.</h3>
+            <p>Place, destination, quest and position markers now have the same size on every screen.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="release-section" id="iphone" aria-labelledby="iphone-title">
+        <div class="section-heading section-heading-split">
+          <div>
+            <p class="section-index">03 / IPHONE</p>
+            <h2 id="iphone-title">The same view on iPhone.</h2>
+          </div>
+          <p>The iPhone preview has the new navigation view and the repaired artwork.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <p class="feature-mark">UPDATE</p>
+            <h3>Keep your places.</h3>
+            <p>Install the new version over the old one, in the same container or with the same installer.</p>
+          </article>
+          <article class="feature-card feature-card-accent">
+            <p class="feature-mark">STILL A PREVIEW</p>
+            <h3>Tell us how it drives.</h3>
+            <p>It has been tested in Apple’s iPhone simulator, but not yet on a real iPhone. Please <a href="https://github.com/the-geeky-couldron/waypoint/issues">open an issue</a> if something goes wrong.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="release-footer-cta" aria-labelledby="download-title">
+        <div>
+          <p class="section-index">WAYPOINT 3.0.1</p>
+          <h2 id="download-title">Make the next road yours.</h2>
+          <p>All 38 map worlds stay included, with no ads or subscriptions.</p>
+        </div>
+        <a class="release-button" href="https://github.com/the-geeky-couldron/waypoint/releases/tag/v3.0.1">Get the APK <span aria-hidden="true">↗</span></a>
+      </section>
+    </main>
+
+    <footer class="release-footer"><a href="../index.html">Waypoint</a><span>Made for the road ahead.</span><a href="https://github.com/the-geeky-couldron/waypoint">Source on GitHub <span aria-hidden="true">↗</span></a></footer>
+    <script src="release-motion.js" defer></script>
+  </body>
+</html>

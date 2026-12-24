@@ -3,7 +3,6 @@ package com.waypoint.app
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.BitmapFactory
-import android.util.DisplayMetrics
 import android.graphics.Canvas
 import android.graphics.Rect
 import android.view.View
@@ -41,6 +40,9 @@ import org.maplibre.geojson.Point
 import kotlin.math.abs
 
 /** One GPU-backed MapLibre view owns the car map for the life of the projected Surface. */
+/** Markers are a little larger in the car, where the screen is further from the eyes. */
+private const val CAR_MARKER_SCALE=1.2f
+
 internal class WaypointCarLiveMap(
     context: Context,
     private val overlay: WaypointCarOverlay,
@@ -192,11 +194,6 @@ internal class WaypointCarLiveMap(
                 )
                 mapMaterial(context,world,effectiveNight)?.let { bitmaps["world-material"]=it }
                 bitmaps.putAll(mapTextureKit(context,world))
-                // Generated markers have logical pixel dimensions. A bitmap's
-                // default density belongs to the phone, not the projected display.
-                listOf("nav-arrow","position-uncertain","destination-marker").forEach {
-                    bitmaps.getValue(it).density=DisplayMetrics.DENSITY_DEFAULT
-                }
                 Triple(source,bitmaps,AdaptiveMapLabels(source))
             }
             if(epoch!=styleEpoch)return@launch
@@ -220,16 +217,18 @@ internal class WaypointCarLiveMap(
                     lineColor(world.routeCasingColor(effectiveNight)),lineWidth(routeWidthAtZoom(art.routeWidth,4f)),lineDasharray(world.routeLineDash(state.mode,state.navigating)),lineJoin(Property.LINE_JOIN_ROUND),lineCap(Property.LINE_CAP_ROUND)))
                 style.addRouteLayerBelowBuildings(LineLayer("car-route-line","car-route").withProperties(
                     lineColor(world.routeColor),lineWidth(routeWidthAtZoom(art.routeWidth,0f)),lineDasharray(world.routeLineDash(state.mode,state.navigating)),lineJoin(Property.LINE_JOIN_ROUND),lineCap(Property.LINE_CAP_ROUND)))
+                style.addRouteLayerOverBuildings(LineLayer("car-route-over-buildings","car-route").withProperties(
+                    lineColor(world.routeColor),lineWidth(routeWidthAtZoom(art.routeWidth,0f)),lineDasharray(world.routeLineDash(state.mode,state.navigating)),lineJoin(Property.LINE_JOIN_ROUND),lineCap(Property.LINE_CAP_ROUND)))
                 style.addLayer(SymbolLayer("car-route-alt-label","car-route-alt-labels").withProperties(
                     textField(get("label")),textFont(arrayOf(world.mapFontName())),textSize(14f),
                     textColor(if(art.lightLabels)"#EEEEDF" else "#282E26"),textHaloColor(if(art.lightLabels)"#18201C" else "#E3DABF"),
                     textHaloWidth(2f),textAllowOverlap(true),textIgnorePlacement(true)))
                 style.addSource(GeoJsonSource("car-destination",Feature.fromGeometry(Point.fromLngLat(0.0,0.0))))
                 style.addLayer(SymbolLayer("car-destination-marker","car-destination").withProperties(
-                    iconImage("destination-marker"),iconSize(.65f),iconAllowOverlap(true),iconIgnorePlacement(true)))
+                    iconImage("destination-marker"),iconSize(CAR_MARKER_SCALE),iconAllowOverlap(true),iconIgnorePlacement(true)))
                 style.addSource(GeoJsonSource("car-position",Feature.fromGeometry(Point.fromLngLat(0.0,0.0))))
                 style.addLayer(SymbolLayer("car-position-marker","car-position").withProperties(
-                    iconImage("nav-arrow"),iconSize(.55f),iconAnchor("center"),iconOffset(arrayOf(0f,0f)),iconAllowOverlap(true),iconIgnorePlacement(true),
+                    iconImage("nav-arrow"),iconSize(CAR_MARKER_SCALE),iconAnchor("center"),iconOffset(arrayOf(0f,0f)),iconAllowOverlap(true),iconIgnorePlacement(true),
                     iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP),
                     iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_VIEWPORT)))
                 loadedStyleFile=styleFile
@@ -272,10 +271,9 @@ internal class WaypointCarLiveMap(
             Feature.fromGeometry(LineString.fromLngLats(points.map { Point.fromLngLat(it.lon,it.lat) })))
         val dotted=state.world.routeGrammar(state.mode,state.navigating)==RouteGrammar.DOTS
         val routeDash=state.world.routeLineDash(state.mode,state.navigating)
-        style.getLayerAs<LineLayer>("car-route-line")?.setProperties(
-            lineColor(if(state.world==World.SAINTS && state.navigating)"#86D955" else state.world.routeColor),
-            lineOpacity(if(state.offRoute || state.routing && state.navigating).45f else 1f),
-            lineDasharray(routeDash))
+        style.styleRouteLine("car-route-line","car-route-over-buildings",
+            if(state.world==World.SAINTS && state.navigating)"#86D955" else state.world.routeColor,
+            routeDash,if(state.offRoute || state.routing && state.navigating).45f else 1f)
         style.getLayerAs<LineLayer>("car-route-casing")?.setProperties(
             lineColor(state.world.routeCasingColor(styleNight)),
             lineDasharray(routeDash),lineOpacity(if(dotted)0f else 1f))
@@ -316,8 +314,7 @@ internal class WaypointCarLiveMap(
         val m=map ?: return
         val headingKnown=state.headingReliable || state.navigating && state.route!=null
         m.style?.getLayerAs<SymbolLayer>("car-position-marker")?.setProperties(
-            iconImage(playerMarkerImage(state.world,state.mode,headingKnown)),
-            iconSize(if(state.world==World.NIGHT_CITY || state.mode==TravelMode.WALK).55f else .72f))
+            iconImage(playerMarkerImage(state.world,state.mode,headingKnown)))
         val now=SystemClock.elapsedRealtime()
         val bearing=if(state.navigating)carTravelBearing(state).toFloat() else if(state.headingReliable)state.bearing else 0f
         motion.update(state.fix,bearing,now,state.navigating,ValueAnimator.areAnimatorsEnabled(),

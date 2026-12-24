@@ -18,6 +18,7 @@ from map_theme_catalog import THEMES
 ROOT = Path(__file__).resolve().parents[1]
 POI_DIR = ROOT / "app/src/main/assets/poi"
 MARKER_DIR = ROOT / "app/src/main/assets/map-markers"
+NIGHT_HUE_LIMIT = 8  # Of the 256 steps in Pillow's hue circle.
 
 
 def rgb(hex_color: str) -> tuple[int, int, int]:
@@ -30,11 +31,15 @@ def blend(first: str, second: str, amount: float) -> str:
     return "#" + "".join(f"{round(a * (1 - amount) + b * amount):02x}" for a, b in zip(left, right))
 
 
-def night_variant(source: Image.Image, theme: dict[str, str]) -> Image.Image:
-    """Darken quiet surfaces while keeping colored symbols vivid and legible."""
+def night_hue_shift(source: Image.Image, theme: dict[str, str]) -> int:
+    """How far to turn this artwork's main color toward the night map's.
+
+    The limit keeps a gold frame gold: larger turns made some worlds red or
+    green at night.
+    """
     rgba = source.convert("RGBA")
     palette = palette_for(theme, night=True)
-    hue, saturation, value = rgba.convert("RGB").convert("HSV").split()
+    hue, saturation, _ = rgba.convert("RGB").convert("HSV").split()
     alpha = rgba.getchannel("A")
     target_hue, target_saturation, _ = Image.new("RGB", (1, 1), rgb(palette["outline"])).convert("HSV").getpixel((0, 0))
     if target_saturation < 24:
@@ -45,7 +50,18 @@ def night_variant(source: Image.Image, theme: dict[str, str]) -> Image.Image:
     histogram = hue.histogram(mask=ImageChops.multiply(chromatic, visible))
     dominant_hue = max(range(256), key=histogram.__getitem__) if sum(histogram) else target_hue
     hue_delta = (target_hue - dominant_hue + 128) % 256 - 128
-    hue_shift = round(hue_delta * 0.32) + 4
+    return max(-NIGHT_HUE_LIMIT, min(NIGHT_HUE_LIMIT, round(hue_delta * 0.32) + 4))
+
+
+def night_variant(source: Image.Image, theme: dict[str, str], hue_shift: int | None = None) -> Image.Image:
+    """Darken quiet surfaces while keeping colored symbols vivid and legible."""
+    rgba = source.convert("RGBA")
+    palette = palette_for(theme, night=True)
+    if hue_shift is None:
+        hue_shift = night_hue_shift(rgba, theme)
+    hue, saturation, value = rgba.convert("RGB").convert("HSV").split()
+    alpha = rgba.getchannel("A")
+    visible = alpha.point(lambda channel: 255 if channel >= 32 else 0)
     hue = hue.point([(channel + hue_shift) % 256 for channel in range(256)])
     saturation = saturation.point([min(255, round(channel * 1.12 + 4)) for channel in range(256)])
 
@@ -73,17 +89,22 @@ def night_variant(source: Image.Image, theme: dict[str, str]) -> Image.Image:
 
 
 def night_atlas_variant(source: Image.Image, theme: dict[str, str], cell_size: int = 128) -> Image.Image:
-    """Tint each sprite independently so its glow cannot enter a neighbor cell."""
+    """Tint every sprite alike, but one at a time so no glow enters a neighbor cell.
+
+    The hue shift comes from the whole sheet. Choosing it per icon gave the
+    icons of one world frames of different colors at night.
+    """
     rgba = source.convert("RGBA")
     if rgba.width <= cell_size or rgba.height <= cell_size:
         return night_variant(rgba, theme)
     if rgba.width % cell_size or rgba.height % cell_size:
         raise ValueError(f"Sprite atlas dimensions must be multiples of {cell_size}: {rgba.size}")
+    hue_shift = night_hue_shift(rgba, theme)
     atlas = Image.new("RGBA", rgba.size, (0, 0, 0, 0))
     for top in range(0, rgba.height, cell_size):
         for left in range(0, rgba.width, cell_size):
             cell = rgba.crop((left, top, left + cell_size, top + cell_size))
-            atlas.alpha_composite(night_variant(cell, theme), (left, top))
+            atlas.alpha_composite(night_variant(cell, theme, hue_shift), (left, top))
     return atlas
 
 

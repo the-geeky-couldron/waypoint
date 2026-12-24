@@ -34,6 +34,8 @@ readme_media = {
     "docs/images/promo/identity.jpg",
     *(f"docs/images/promo/worlds-{index}{suffix}.jpg"
       for index in range(1, 4) for suffix in ("", "-mobile")),
+    *(f"docs/images/promo/navigation-{index}{suffix}.jpg"
+      for index in (1, 2) for suffix in ("", "-mobile")),
 }
 site_sources = "\n".join(
     (ROOT / path).read_text() for path in ("docs/index.html", "docs/site.css", "docs/site.js")
