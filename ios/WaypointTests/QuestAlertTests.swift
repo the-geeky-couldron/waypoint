@@ -26,6 +26,8 @@ final class QuestAlertTests: XCTestCase {
         XCTAssertTrue(waiting.allSatisfy { $0.content.sound != nil && $0.content.userInfo["quest"] is String })
         let due = try XCTUnwrap(waiting.first { $0.content.title == "Call home" }?.trigger as? UNCalendarNotificationTrigger).nextTriggerDate()
         XCTAssertEqual(try XCTUnwrap(due).timeIntervalSince(now), 3600, accuracy: 2)
+        let focus = try XCTUnwrap(waiting.first { $0.content.title == "Read" }?.trigger as? UNTimeIntervalNotificationTrigger)
+        XCTAssertEqual(focus.timeInterval, 600, accuracy: 0.001, "the alert is due when the focus time ends")
         reminders.sync(book, quiet: true, uptime: 100, now: now, bootID: "boot")
         waiting = await center.pendingNotificationRequests()
         XCTAssertEqual(waiting.count, 2)

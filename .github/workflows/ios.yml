@@ -53,10 +53,6 @@ on:
         type: choice
         options: [macos-26, macos-15-intel]
         default: macos-26
-      probe:
-        description: Temporary. Run only the focus alert probe
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -69,7 +65,6 @@ concurrency:
 jobs:
   build:
     name: Test and build unsigned IPA
-    if: ${{ !inputs.probe }}
     runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 45
     steps:
@@ -144,19 +139,12 @@ jobs:
           mkdir -p "$resolution"
           cp ios/Package.resolved "$resolution/Package.resolved"
       - name: Run native and simulator tests
-        env:
-          PROBE: ${{ inputs.probe }}
         run: |
           simulator_id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices.values())) for d in runtime if d["name"].startswith("iPhone")))')
           # Started before the build, so that its home screen has settled when the tests begin.
           xcrun simctl bootstatus "$simulator_id" -b
           status=0
-          only=()
-          if [ "$PROBE" = true ]; then
-            t=WaypointUITests/WaypointUITests
-            only=(-only-testing:$t/testProbeFocusAlert -test-iterations 4)
-          fi
-          xcodebuild test "${only[@]}" -project ios/Waypoint.xcodeproj -scheme Waypoint \
+          xcodebuild test -project ios/Waypoint.xcodeproj -scheme Waypoint \
             -destination "platform=iOS Simulator,id=$simulator_id" -onlyUsePackageVersionsFromResolvedFile \
             -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 600 \
@@ -166,7 +154,6 @@ jobs:
           grep -E "error:|warning: .*ios/Waypoint|^Test (Case|Suite)|\\*\\* TEST|Executed" ios/build-tests.log | cut -c1-600 || true
           # What was on screen when a tap or a check failed.
           grep -A 65 -E "error: -\\[" ios/build-tests.log | grep -vE "^ +t = " | cut -c1-240 | head -n 500 || true
-          if [ "$PROBE" = true ]; then echo "=== STEPS"; grep -E "PROBE|^ +t = |Test Case|error:" ios/build-tests.log | cut -c1-200; fi
           if [ "$status" -ne 0 ]; then tail -n 60 ios/build-tests.log | cut -c1-600; fi
           exit "$status"
       - name: Save simulator test results

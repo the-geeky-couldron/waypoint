@@ -147,7 +147,12 @@ final class WaypointUITests: XCTestCase {
         // The simulator's home screen can stall when it first appears, and looking at it then fails the test.
         _ = XCTWaiter.wait(for: [XCTestExpectation(description: "Most of the focus time")], timeout: 35)
         let alert = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Short read'")).firstMatch
-        XCTAssertTrue(alert.waitForExistence(timeout: 90), springboard.debugDescription)
+        if !alert.waitForExistence(timeout: 60) {
+            // The simulator sometimes delivers an alert without showing its banner, so look where a person would.
+            springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.002))
+                .press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.9)))
+        }
+        XCTAssertTrue(alert.waitForExistence(timeout: 30), springboard.debugDescription)
         keepScreenshot(springboard, "Focus alert")
         alert.tap()
         XCTAssertTrue(app.staticTexts["Time well spent"].waitForExistence(timeout: 15))
@@ -155,62 +160,6 @@ final class WaypointUITests: XCTestCase {
         app.buttons["Your rewards and quest settings"].tap()
         XCTAssertTrue(app.staticTexts["Complete your first quest to earn First step."].waitForExistence(timeout: 5))
         keepScreenshot(app, "Quest journey")
-    }
-    func testProbeFocusAlert() {
-        continueAfterFailure = false
-        // It waits for a real one-minute timer on top of a long set of taps.
-        executionTimeAllowance = 600
-        let app = XCUIApplication(), springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro"]
-        app.launch()
-        XCTAssertTrue(app.buttons["Quests"].waitForExistence(timeout: 10))
-        app.buttons["Quests"].tap()
-        app.buttons["Focus session"].tap()
-        let title = app.textFields["Quest title"]
-        XCTAssertTrue(title.waitForExistence(timeout: 5))
-        title.tap(); title.typeText("Short read\n")
-        let fewer = reveal(app, app.steppers.buttons["Decrement"].firstMatch)
-        reveal(app, app.buttons["15 min"]).tap()
-        for _ in 0..<14 { fewer.tap() }
-        XCTAssertTrue(app.staticTexts["Focus: 1 minutes"].exists, app.debugDescription)
-        reveal(app, app.buttons["Companion"]).tap()
-        keepScreenshot(app, "Quest editor")
-        app.buttons["Add quest"].tap()
-        XCTAssertTrue(app.staticTexts["01:00"].waitForExistence(timeout: 5))
-        app.switches["Alert me when time is up"].switches.firstMatch.tap()
-        // The question appears only while nobody has answered it on this simulator.
-        let ask = app.buttons["Allow notifications"]
-        if ask.waitForExistence(timeout: 3) {
-            ask.tap()
-            let allow = springboard.buttons["Allow"]
-            XCTAssertTrue(allow.waitForExistence(timeout: 10))
-            keepScreenshot(springboard, "Alert question")
-            allow.tap()
-        }
-        XCTAssertTrue(app.staticTexts["Alerts are ready. Your phone’s sound and Do Not Disturb settings still apply."].waitForExistence(timeout: 5))
-        let setup = Date()
-        reveal(app, app.buttons["Start focus"]).tap()
-        let begin = Date()
-        func note(_ text: String) { print("PROBE \(String(format: "%.1f", Date().timeIntervalSince(begin))) s \(text) app=\(app.state.rawValue)") }
-        note("started, tap took \(String(format: "%.1f", begin.timeIntervalSince(setup)))")
-        XCTAssertTrue(app.buttons["Finish early"].waitForExistence(timeout: 5)); note("running")
-        keepScreenshot(app, "Probe focus"); note("screenshot")
-        XCUIDevice.shared.press(.home); note("home")
-        let alert = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Short read'")).firstMatch
-        // App states only at first: 2 suspended, 3 in the background, 4 in front.
-        while Date().timeIntervalSince(begin) < 45 { Thread.sleep(forTimeInterval: 5); note("waiting") }
-        var seen = false
-        while Date().timeIntervalSince(begin) < 100 {
-            let asked = Date(), there = alert.exists, took = Date().timeIntervalSince(asked)
-            if there != seen || took > 2 { note("alert=\(there) look took \(String(format: "%.1f", took))") }
-            if seen && !there { break }
-            seen = there
-        }
-        note("banner seen=\(seen)")
-        springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.002)).press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.9)))
-        note("notification centre alert=\(alert.waitForExistence(timeout: 10))")
-        keepScreenshot(springboard, "Probe notification centre")
-        if alert.exists { alert.tap(); note("opened=\(app.staticTexts["Time well spent"].waitForExistence(timeout: 15))") }
     }
     func testUpgradeNotesAppearOnceAndStayDismissedAfterRelaunch() {
         let app = XCUIApplication()
