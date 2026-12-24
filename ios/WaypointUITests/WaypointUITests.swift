@@ -555,15 +555,55 @@ final class WaypointUITests: XCTestCase {
         XCUIDevice.shared.location = XCUILocation(location: CLLocation(coordinate: coordinate, altitude: 10, horizontalAccuracy: 5, verticalAccuracy: 5,
                                                                       course: course, speed: speed, timestamp: Date()))
     }
-    /// A phone that stands still keeps reporting its position. The simulator reports it once, and the app
-    /// refuses to start from a position older than 15 seconds, which slow Macs can take between two steps.
+    private var steps = 0
+    /// Reports a position a metre to and fro, so that each report differs from the one before.
     private func standStill(at coordinate: CLLocationCoordinate2D, in app: XCUIApplication) {
-        let old = app.staticTexts["GPS position is stale. Waiting for a fresh location."]
-        for attempt in 0..<5 where attempt == 0 || old.exists {
-            place(at: CLLocationCoordinate2D(latitude: coordinate.latitude + Double(attempt) * 0.00001, longitude: coordinate.longitude), course: 0, speed: 0)
+        for _ in 0..<2 {
+            steps += 1
+            place(at: CLLocationCoordinate2D(latitude: coordinate.latitude + (steps % 2 == 0 ? 0 : 0.00001), longitude: coordinate.longitude), course: 0, speed: 0)
             Thread.sleep(forTimeInterval: 1)
-            _ = old.waitForNonExistence(timeout: 3)
         }
+        XCTAssertTrue(app.staticTexts["GPS position is stale. Waiting for a fresh location."].waitForNonExistence(timeout: 10), app.debugDescription)
+    }
+    // Temporary: measures which reports reach the app.
+    func testProbePositions() {
+        let start = CLLocationCoordinate2D(latitude: 51.5, longitude: -0.12)
+        let app = previewTrip(from: start)
+        let old = app.staticTexts["GPS position is stale. Waiting for a fresh location."]
+        let begin = Date()
+        func note(_ text: String) { print("PROBE \(String(format: "%.1f", Date().timeIntervalSince(begin))) s \(text) stale=\(old.exists)") }
+        note("ready")
+        for i in 0..<12 { place(at: start, course: 0, speed: 0); Thread.sleep(forTimeInterval: 2); note("same \(i)") }
+        place(at: CLLocationCoordinate2D(latitude: 51.50001, longitude: -0.12), course: 0, speed: 0); Thread.sleep(forTimeInterval: 1); note("moved")
+        for i in 0..<10 { Thread.sleep(forTimeInterval: 2); note("silent \(i)") }
+        for i in 0..<12 { place(at: CLLocationCoordinate2D(latitude: 51.5 + Double(i % 2) * 0.00001, longitude: -0.12), course: 0, speed: 0); Thread.sleep(forTimeInterval: 2); note("to and fro \(i)") }
+    }
+    func testProbeOldSequence() {
+        let start = CLLocationCoordinate2D(latitude: 51.5, longitude: -0.12)
+        let app = previewTrip(from: start)
+        let old = app.staticTexts["GPS position is stale. Waiting for a fresh location."]
+        let refused = app.staticTexts["Wait for a precise GPS position before starting navigation."]
+        let begin = Date()
+        func note(_ text: String) { print("PROBE \(String(format: "%.1f", Date().timeIntervalSince(begin))) s \(text) stale=\(old.exists) refused=\(refused.exists)") }
+        func report() {
+            for attempt in 0..<5 where attempt == 0 || old.exists {
+                place(at: CLLocationCoordinate2D(latitude: 51.5 + Double(attempt) * 0.00001, longitude: -0.12), course: 0, speed: 0)
+                Thread.sleep(forTimeInterval: 1)
+                _ = old.waitForNonExistence(timeout: 3)
+                note("reported \(attempt)")
+            }
+        }
+        note("ready")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Alternative'")).firstMatch.tap()
+        keepScreenshot(app, "Probe"); note("chosen")
+        report()
+        app.buttons["Bus & transit"].tap()
+        _ = app.staticTexts["Take Bus 12 toward Example Square"].waitForExistence(timeout: 10)
+        keepScreenshot(app, "Probe transit")
+        app.buttons["Done"].tap(); note("done")
+        report()
+        note("before start"); app.buttons["Start navigation"].tap(); note("after start")
+        print("PROBE guided=\(guidance(app, "Turn left onto Sample Lane").waitForExistence(timeout: 15))"); note("end")
     }
     private func travel(from start: CLLocationCoordinate2D, to end: CLLocationCoordinate2D, course: Double, speed: Double = 11) {
         let length = CLLocation(latitude: start.latitude, longitude: start.longitude).distance(from: CLLocation(latitude: end.latitude, longitude: end.longitude))
