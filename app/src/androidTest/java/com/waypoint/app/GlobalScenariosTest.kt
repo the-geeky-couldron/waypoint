@@ -336,6 +336,12 @@ class GlobalScenariosTest {
                         style.getSourceAs<GeoJsonSource>("route")?.querySourceFeatures(null)?.isNotEmpty()==true &&
                         distance(place.point,Coordinate(center.latitude,center.longitude))<150
                 })
+                val layers=mutableListOf<String>()
+                inst.runOnMainSync { layers+=map!!.style!!.layers.map { it.id } }
+                assertTrue("The route covers the street names in ${world.name}",
+                    layers.indexOf("route-line") in 0 until layers.indexOf("waypoint-road-labels"))
+                if("waypoint-building-extrusions" in layers)assertTrue("Buildings hide the route in ${world.name}",
+                    layers.indexOf("route-over-buildings")>layers.indexOf("waypoint-building-extrusions"))
                 SystemClock.sleep(650)
                 val stem="${number+1}-${place.name.lowercase().replace(Regex("[^a-z0-9]+"),"-")}"
                 assertTrue(device.takeScreenshot(File(output,"$stem.png")))

@@ -26,7 +26,7 @@ class CarGuidanceCameraTest {
         assertEquals(CAR_NAVIGATION_TILT,camera.tilt,0.001)
     }
 
-    @Test fun androidAutoKeepsTheSameRoadPitchAtAStopWhenZoomingOutForASplitPaneTurn() {
+    @Test fun androidAutoKeepsTheSameRoadPitchAtAStopInASplitPane() {
         val fix=Coordinate(0.0,0.0)
         val turn=Coordinate(0.0,.45)
         val route=RoadRoute(listOf(fix,turn,Coordinate(.1,.45)),
@@ -35,7 +35,7 @@ class CarGuidanceCameraTest {
             progress=RouteProgress(0.0,55_000.0,900.0,0.0,0,50_000.0,fix))
         val full=carCamera(state,1280,720)
         val split=carCamera(state,1280,720,CarMapViewport(0,0,448,720))
-        assertTrue("the split pane still pulls back for a distant turn",split.zoom<full.zoom)
+        assertTrue("the split pane pulls back to keep the road in view",split.zoom<full.zoom)
         assertEquals(CAR_NAVIGATION_TILT,full.tilt,0.001)
         assertEquals(CAR_NAVIGATION_TILT,split.tilt,0.001)
     }
@@ -59,7 +59,7 @@ class CarGuidanceCameraTest {
         assertEquals(full.zoom,invalid.zoom,0.001)
     }
 
-    @Test fun guidanceCameraPullsBackForSpeedAndPreviewsARoundabout() {
+    @Test fun guidanceCameraPullsBackForSpeedAndMovesInAtARoundabout() {
         val start=Coordinate(51.5081,-.1280)
         val roundabout=Coordinate(51.5027,-.1525)
         val route=RoadRoute(
@@ -80,7 +80,8 @@ class CarGuidanceCameraTest {
             toTurn=130.0,snapped=nearFix))
         val nearCamera=carCamera(near,1280,720,density=1.5)
         assertTrue("speed eases the projected camera out",fastCamera.zoom<slowCamera.zoom)
-        assertTrue("a distant roundabout opens the view",farCamera.zoom<nearCamera.zoom)
+        assertTrue("the camera moves in at the roundabout",farCamera.zoom<nearCamera.zoom)
+        assertEquals("a distant roundabout leaves the view alone",slowCamera.zoom,farCamera.zoom,0.001)
         assertEquals(CAR_NAVIGATION_TILT,farCamera.tilt,0.001)
         assertEquals(CAR_NAVIGATION_TILT,slowCamera.tilt,0.001)
         assertEquals(CAR_NAVIGATION_TILT,fastCamera.tilt,0.001)

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Apply checked-in POI cell repairs without needing ignored ImageGen sources.
 
-The crop manifest records each override's provenance. This script applies the
-tracked 128 px sprites to existing atlas cells and rebuilds night variants.
+The crop manifest records each override's provenance. Layered repairs are put
+together here from two tracked pictures: the world's empty frame and a symbol
+already sized to fit it. This script then applies the tracked 128 px sprites
+to existing atlas cells and rebuilds night variants.
 The standalone-image conversion helper is also used by build_poi_overrides.py.
 """
 from __future__ import annotations
@@ -22,6 +24,11 @@ CELL_SIZE = 128
 COLUMNS = 5
 SOURCE_SIZE = (1024, 1024)
 
+def same_pixels(path: Path, expected: Image.Image) -> bool:
+    with Image.open(path) as opened:
+        return opened.size == expected.size and not ImageChops.difference(opened.convert("RGBA"), expected).getbbox()
+
+
 def centered_sprite(source: Image.Image, label: str) -> Image.Image:
     if source.size != SOURCE_SIZE:
         raise ValueError(f"{label}: expected {SOURCE_SIZE}, found {source.size}")
@@ -38,6 +45,23 @@ def centered_sprite(source: Image.Image, label: str) -> Image.Image:
         artwork,
         ((CELL_SIZE - artwork.width) // 2, (CELL_SIZE - artwork.height) // 2),
     )
+    return sprite
+
+
+def layered_sprite(recipe: dict, label: str, repository: Path = ROOT) -> Image.Image:
+    """Put a repaired symbol on its world's empty frame."""
+    layers = []
+    for part in ("frame", "symbol"):
+        if part not in recipe and part == "frame":
+            continue  # The symbol picture already includes a frame of its own.
+        path = repository / recipe[part]
+        with Image.open(path) as opened:
+            if opened.size != (CELL_SIZE, CELL_SIZE):
+                raise ValueError(f"{label}: unexpected {part} size: {path}")
+            layers.append(opened.convert("RGBA"))
+    sprite = Image.new("RGBA", (CELL_SIZE, CELL_SIZE), (0, 0, 0, 0))
+    for layer in layers:
+        sprite.alpha_composite(layer)
     return sprite
 
 
@@ -62,8 +86,6 @@ def main() -> int:
     count = 0
     for world in sorted(selected):
         overrides = manifest["worlds"][world]["overrides"]
-        if not overrides:
-            continue
         atlas_path = root / "app/src/main/assets/poi" / f"{world}.png"
         with Image.open(atlas_path) as opened:
             if opened.size != (COLUMNS * CELL_SIZE, 10 * CELL_SIZE):
@@ -75,6 +97,12 @@ def main() -> int:
             raise ValueError(f"{world}: unknown category override(s): {sorted(unknown)}")
         for category in sorted(overrides, key=indices.__getitem__):
             sprite_path = args.override_dir / f"{world}__{category}.png"
+            if overrides[category]["kind"] == "layered":
+                layered = layered_sprite(overrides[category], f"{world}/{category}")
+                if not args.check:
+                    layered.save(sprite_path, optimize=True)
+                elif not same_pixels(sprite_path, layered):
+                    raise ValueError(f"Checked-in override differs from its frame and symbol: {sprite_path}")
             with Image.open(sprite_path) as opened:
                 if opened.size != (CELL_SIZE, CELL_SIZE):
                     raise ValueError(f"Unexpected override size: {sprite_path}")

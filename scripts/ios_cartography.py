@@ -11,7 +11,8 @@ LAYERS = [
     ("social", "social", 14.8, 80, [(17.5, 160), (18.6, 999)], 1),
     ("essential", "essential", 13.2, 2, [(14.5, 12), (16, 36), (17.5, 100), (18.6, 999)], 1),
 ]
-ICON_STOPS = [(12, 1.15), (14, 1.15), (16, 1.3), (18, 1.6), (20, 1.95), (22, 2.2)]
+# Shares of the 40-point icon that MapArtwork.swift loads.
+ICON_STOPS = [(12, .5), (14, .55), (16, .65), (18, .78), (20, .9), (22, 1)]
 LABEL_STOPS = [(12, 11), (16, 12), (18, 14), (20, 16)]
 
 
@@ -25,13 +26,12 @@ def matches(category):
     return clauses[0] if len(clauses) == 1 else ["any", *clauses]
 
 
-def discovery_layers(categories, font, poi_scale, light_labels):
+def discovery_layers(categories, font, light_labels):
     icon = ["case"]
     for category in categories[1:]:
         icon += [matches(category), "poi-" + category["id"]]
     icon.append("poi-" + categories[0]["id"])
     listed = [category for category in categories if category["classes"]]
-    scale = max(poi_scale, 1.1) * 1.2
     layers = []
     for name, group, minimum, initial, steps, size in LAYERS:
         if group is None:
@@ -45,8 +45,8 @@ def discovery_layers(categories, font, poi_scale, light_labels):
             "id": f"waypoint-{name}-places", "type": "symbol", "source": "openmaptiles", "source-layer": "poi",
             "minzoom": minimum, "filter": predicate,
             "layout": {
-                "icon-image": icon, "icon-size": interpolate((zoom, round(value * scale * size, 4)) for zoom, value in ICON_STOPS),
-                "icon-allow-overlap": False, "icon-padding": 5, "text-font": font,
+                "icon-image": icon, "icon-size": interpolate((zoom, round(value * size, 4)) for zoom, value in ICON_STOPS),
+                "icon-allow-overlap": False, "icon-padding": 10, "text-font": font,
                 "text-field": ["step", ["zoom"], "", 17.2, ["coalesce", ["get", "name:en"], ["get", "name_en"], ["get", "name"], ""]],
                 "text-size": interpolate(LABEL_STOPS), "text-optional": True, "text-offset": [0, 2]},
             "paint": {"text-color": "#EEEEDF" if light_labels else "#282E26",
@@ -71,4 +71,4 @@ def map_font(style):
 def prepare_style(style, world, categories):
     art = world["mapArt"]
     return {**style, "layers": raise_buildings(style["layers"])
-            + discovery_layers(categories, map_font(style), art["poiScale"], art["lightLabels"])}
+            + discovery_layers(categories, map_font(style), art["lightLabels"])}

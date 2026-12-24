@@ -25,7 +25,7 @@ class AndroidContractTests(unittest.TestCase):
         found = []
         for name, minimum, body in re.findall(
                 r'addLayer\(poiLayer\("waypoint-(\w+)-places",([\d.]+)f?,\s*(.*?)\)\)\n', self.source, re.S):
-            scale = float(re.search(r"readablePoiScale(?:\*([\d.]+)f)?$", body).group(1) or 1)
+            scale = float(re.search(r",([\d.]+)f$", body).group(1))
             steps = re.search(r"step\(zoom\(\),literal\((\d+)\)(.*)", body)
             stops = [(float(zoom), int(rank)) for zoom, rank in re.findall(r"stop\(([\d.]+)f?,literal\((\d+)\)\)", body)]
             found.append((name, float(minimum), int(steps.group(1)) if steps else None, stops, scale))
@@ -37,16 +37,22 @@ class AndroidContractTests(unittest.TestCase):
         body = self.source.split("fun poiIconSize(scale:Float)=", 1)[1].split("\n            //", 1)[0]
         self.assertEqual([(float(zoom), value) for zoom, value in ICON_STOPS],
                          [(float(zoom), float(value)) for zoom, value in re.findall(r"stop\(([\d.]+)f,([\d.]+)f\*scale\)", body)])
-        self.assertIn("val readablePoiScale=art.poiScale.coerceAtLeast(1.1f)*1.2f", self.source)
+        padding = discovery_layers(poi_categories(ROOT), ["Waypoint Classic"], True)[0]["layout"]["icon-padding"]
+        self.assertIn(f"iconSize(poiIconSize(scale)),iconAllowOverlap(false),iconPadding({padding}f)", self.source)
         labels = re.search(r"POI_LABEL_SIZE_STOPS = listOf\((.*)\)", kotlin(ROOT, "AdaptiveMapLabels.kt")).group(1)
         self.assertEqual([value for stop in LABEL_STOPS for value in map(float, stop)], [
             float(value) for stop in re.findall(r"([\d.]+)f to ([\d.]+)f", labels) for value in stop])
+
+    def test_route_shows_through_buildings_equally_in_both_apps(self):
+        android = re.search(r"ROUTE_BEHIND_BUILDINGS_OPACITY = ([.\d]+)f", kotlin(ROOT, "MapLayerStack.kt")).group(1)
+        iphone = re.search(r"behindBuildingsOpacity = ([.\d]+)", (ROOT / "ios/Waypoint/WorldMap.swift").read_text(encoding="utf-8")).group(1)
+        self.assertEqual(float(android), float(iphone))
 
     def test_every_android_category_has_an_icon_and_a_layer(self):
         categories = poi_categories(ROOT)
         groups = {category["group"] for category in categories if category["classes"]}
         self.assertEqual(groups, {group for _, group, *_ in LAYERS if group})
-        layers = discovery_layers(categories, ["Waypoint Classic"], .55, True)
+        layers = discovery_layers(categories, ["Waypoint Classic"], True)
         named = {value for value in strings(layers[0]["layout"]["icon-image"]) if value.startswith("poi-")}
         self.assertEqual({"poi-" + category["id"] for category in categories}, named)
 
@@ -61,7 +67,7 @@ class StyleTests(unittest.TestCase):
     def test_source_style_is_left_unchanged(self):
         style = {"version": 8, "layers": [{"id": "waypoint-road-labels", "type": "symbol", "layout": {"text-font": ["A"]}}]}
         before = json.dumps(style)
-        world = {"mapArt": {"poiScale": .55, "lightLabels": True}}
+        world = {"mapArt": {"lightLabels": True}}
         self.assertEqual(1 + len(LAYERS), len(prepare_style(style, world, poi_categories(ROOT))["layers"]))
         self.assertEqual(before, json.dumps(style))
 

@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
 import android.util.DisplayMetrics
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -30,19 +31,19 @@ class VehicleMarkerTest {
             canvas.drawText(world.title,x+12,y+24,paint)
             listOf(TravelMode.CAR,TravelMode.MOTORCYCLE,TravelMode.BICYCLE).forEachIndexed { column,mode ->
                 val bitmap=mapVehicle(world,mode)
-                assertEquals("${world.file} $mode density",DisplayMetrics.DENSITY_DEFAULT,bitmap.density)
-                assertEquals(96,bitmap.width);assertEquals(104,bitmap.height)
-                val pixels=IntArray(96*104);bitmap.getPixels(pixels,0,96,0,0,96,104)
-                assertTrue("${world.file} $mode is visible",pixels.count { Color.alpha(it)>0 }>400)
-                for(px in 0 until 96) {
+                assertEquals("${world.file} $mode width on the map",PLAYER_ICON_DP,mapWidth(bitmap),.1f)
+                assertEquals(96*MARKER_DETAIL,bitmap.width);assertEquals(104*MARKER_DETAIL,bitmap.height)
+                val pixels=IntArray(bitmap.width*bitmap.height);bitmap.getPixels(pixels,0,bitmap.width,0,0,bitmap.width,bitmap.height)
+                assertTrue("${world.file} $mode is visible",pixels.count { Color.alpha(it)>0 }>400*MARKER_DETAIL*MARKER_DETAIL)
+                for(px in 0 until bitmap.width) {
                     assertEquals("${world.file} $mode clipped top",0,Color.alpha(bitmap.getPixel(px,0)))
-                    assertEquals("${world.file} $mode clipped bottom",0,Color.alpha(bitmap.getPixel(px,103)))
+                    assertEquals("${world.file} $mode clipped bottom",0,Color.alpha(bitmap.getPixel(px,bitmap.height-1)))
                 }
-                for(py in 0 until 104) {
+                for(py in 0 until bitmap.height) {
                     assertEquals("${world.file} $mode clipped side",0,Color.alpha(bitmap.getPixel(0,py)))
-                    assertEquals("${world.file} $mode clipped side",0,Color.alpha(bitmap.getPixel(95,py)))
+                    assertEquals("${world.file} $mode clipped side",0,Color.alpha(bitmap.getPixel(bitmap.width-1,py)))
                 }
-                canvas.drawBitmap(bitmap,x+12+column*120,y+44,null)
+                canvas.drawBitmap(bitmap,null,RectF(x+12+column*120,y+44,x+108+column*120,y+148),null)
                 paint.textSize=12f
                 canvas.drawText(mode.label.uppercase(),x+12+column*120,y+181,paint)
                 File(folder,"${world.file}-${mode.name.lowercase()}.png").outputStream().use {
@@ -78,7 +79,7 @@ class VehicleMarkerTest {
         val bitmap=mapPlayer(context,World.NIGHT_CITY)
         assertEquals(96,bitmap.width)
         assertEquals(104,bitmap.height)
-        assertEquals(DisplayMetrics.DENSITY_DEFAULT,bitmap.density)
+        assertEquals("Night City caret width on the map",PLAYER_ICON_DP,mapWidth(bitmap),.1f)
         val pixels=IntArray(bitmap.width*bitmap.height)
         bitmap.getPixels(pixels,0,bitmap.width,0,0,bitmap.width,bitmap.height)
         assertTrue("Night City caret is visible",pixels.count { Color.alpha(it)>0 }>1000)
@@ -96,4 +97,20 @@ class VehicleMarkerTest {
         procedural.recycle()
         bitmap.recycle()
     }
+
+    @Test fun everyMarkerHasTheSameSizeOnEveryPhone() {
+        val context=InstrumentationRegistry.getInstrumentation().targetContext
+        World.entries.forEach { world ->
+            for(night in listOf(false,true)) {
+                assertEquals("${world.file} destination",DESTINATION_ICON_DP,mapWidth(mapDestination(context,world,night)),.2f)
+                for(kind in listOf("place","restaurant","fuel","office"))
+                    assertEquals("${world.file} $kind",POI_ICON_DP,mapWidth(mapPoi(context,kind,world,night)),.2f)
+            }
+            assertEquals("${world.file} position",PLAYER_ICON_DP,mapWidth(mapPlayer(context,world)),.1f)
+            assertEquals("${world.file} quest",QUEST_ICON_DP,mapWidth(mapQuestMarker(world)),.1f)
+        }
+    }
+
+    /** The width MapLibre gives a picture, in dp. */
+    private fun mapWidth(bitmap:Bitmap)=bitmap.width*DisplayMetrics.DENSITY_DEFAULT/bitmap.density.toFloat()
 }

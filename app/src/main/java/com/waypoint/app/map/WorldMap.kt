@@ -431,39 +431,37 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
             val supportPoi=groupPoi("support")
             val otherPoi=not(any(essentialPoi,utilityPoi,discoveryPoi,communityPoi,supportPoi,socialPoi))
             val poiRank=coalesce(get("rank"),literal(0))
-            // Keep static map POIs readable without letting landmark artwork dominate nearby shops.
-            // Nearby results use a separate layer, so its scale curve below matches these symbols.
-            val readablePoiScale=art.poiScale.coerceAtLeast(1.1f)*1.2f
+            // Shares of POI_ICON_DP: about 22 dp when streets first appear and 31 dp close in, so places
+            // mark the map without hiding the roads. Results the traveller asked for are larger.
             fun poiIconSize(scale:Float)=interpolate(linear(),zoom(),
-                stop(12f,1.15f*scale),stop(14f,1.15f*scale),stop(16f,1.3f*scale),stop(18f,1.6f*scale),stop(20f,1.95f*scale),stop(22f,2.2f*scale))
-            // Nearby-result sprites used to be less than half the size of the static POI blips.
-            // Keep their artwork and labels in the same visual range as the player zooms in.
+                stop(12f,.5f*scale),stop(14f,.55f*scale),stop(16f,.65f*scale),stop(18f,.78f*scale),stop(20f,.9f*scale),stop(22f,1f*scale))
             fun nearbyIconSize()=interpolate(linear(),zoom(),
-                stop(13f,1.32f),stop(15f,1.5f),stop(17f,1.78f),stop(19f,2.14f),stop(21f,2.45f))
+                stop(13f,.75f),stop(15f,.8f),stop(17f,.9f),stop(19f,1f),stop(21f,1.1f))
             fun poiLayer(id:String, minZoom:Float, filter:org.maplibre.android.style.expressions.Expression, scale:Float)=
                 SymbolLayer(id,"openmaptiles").withSourceLayer("poi").apply{this.minZoom=minZoom}.withFilter(filter).withProperties(
-                    iconImage(poiIcon),iconSize(poiIconSize(scale)),iconAllowOverlap(false),iconPadding(5f),
+                    iconImage(poiIcon),iconSize(poiIconSize(scale)),iconAllowOverlap(false),iconPadding(10f),
                     textFont(arrayOf(world.mapFontName())),textField(poiLabel),textSize(mapLabelSize(POI_LABEL_SIZE_STOPS,initialLabelScale)),textOptional(true),
                     textColor(if(art.lightLabels)"#EEEEDF" else "#282E26"),
                     textHaloColor(if(art.lightLabels)"#18201C" else "#E3DABF"),textHaloWidth(1.5f),textOffset(arrayOf(0f,2f)))
             // Show ranked landmarks sooner, then add detail without crowding streets.
             style.addLayer(poiLayer("waypoint-other-places",18.6f,
-                otherPoi,readablePoiScale*.8f))
+                otherPoi,.8f))
             style.addLayer(poiLayer("waypoint-discovery-places",14.2f,
-                all(discoveryPoi,lte(poiRank,step(zoom(),literal(4),stop(15.5,literal(10)),stop(16.8,literal(24)),stop(17.8,literal(45)),stop(18.6,literal(999))))),readablePoiScale*.9f))
+                all(discoveryPoi,lte(poiRank,step(zoom(),literal(4),stop(15.5,literal(10)),stop(16.8,literal(24)),stop(17.8,literal(45)),stop(18.6,literal(999))))),.9f))
             style.addLayer(poiLayer("waypoint-utility-places",14f,
-                all(utilityPoi,lte(poiRank,step(zoom(),literal(10),stop(15.5,literal(35)),stop(17.5,literal(120)),stop(18.6,literal(999))))),readablePoiScale*.9f))
+                all(utilityPoi,lte(poiRank,step(zoom(),literal(10),stop(15.5,literal(35)),stop(17.5,literal(120)),stop(18.6,literal(999))))),.9f))
             style.addLayer(poiLayer("waypoint-community-places",14.8f,
-                all(communityPoi,lte(poiRank,step(zoom(),literal(3),stop(16f,literal(8)),stop(17.5,literal(25)),stop(18.6,literal(999))))),readablePoiScale*.9f))
+                all(communityPoi,lte(poiRank,step(zoom(),literal(3),stop(16f,literal(8)),stop(17.5,literal(25)),stop(18.6,literal(999))))),.9f))
             style.addLayer(poiLayer("waypoint-support-places",17.8f,
-                all(supportPoi,lte(poiRank,step(zoom(),literal(20),stop(18.6,literal(999))))),readablePoiScale*.8f))
+                all(supportPoi,lte(poiRank,step(zoom(),literal(20),stop(18.6,literal(999))))),.8f))
             style.addLayer(poiLayer("waypoint-social-places",14.8f,
-                all(socialPoi,lte(poiRank,step(zoom(),literal(80),stop(17.5,literal(160)),stop(18.6,literal(999))))),readablePoiScale))
+                all(socialPoi,lte(poiRank,step(zoom(),literal(80),stop(17.5,literal(160)),stop(18.6,literal(999))))),1f))
             style.addLayer(poiLayer("waypoint-essential-places",13.2f,
-                all(essentialPoi,lte(poiRank,step(zoom(),literal(2),stop(14.5,literal(12)),stop(16f,literal(36)),stop(17.5,literal(100)),stop(18.6,literal(999))))),readablePoiScale))
+                all(essentialPoi,lte(poiRank,step(zoom(),literal(2),stop(14.5,literal(12)),stop(16f,literal(36)),stop(17.5,literal(100)),stop(18.6,literal(999))))),1f))
             style.addSource(GeoJsonSource("route",FeatureCollection.fromFeatures(emptyArray<Feature>())))
             style.addRouteLayerBelowBuildings(LineLayer("route-casing","route").withProperties(lineColor(currentState.world.routeCasingColor(mapNight)),lineWidth(routeWidthAtZoom(art.routeWidth,4f)),lineDasharray(currentState.world.routeLineDash(currentState.mode,currentState.navigating)),lineJoin(Property.LINE_JOIN_ROUND),lineCap(Property.LINE_CAP_ROUND)))
             style.addRouteLayerBelowBuildings(LineLayer("route-line","route").withProperties(lineColor(currentState.world.routeColor),lineWidth(routeWidthAtZoom(art.routeWidth,0f)),lineDasharray(currentState.world.routeLineDash(currentState.mode,currentState.navigating)),lineJoin(Property.LINE_JOIN_ROUND),lineCap(Property.LINE_CAP_ROUND)))
+            style.addRouteLayerOverBuildings(LineLayer("route-over-buildings","route").withProperties(lineColor(currentState.world.routeColor),lineWidth(routeWidthAtZoom(art.routeWidth,0f)),lineDasharray(currentState.world.routeLineDash(currentState.mode,currentState.navigating)),lineJoin(Property.LINE_JOIN_ROUND),lineCap(Property.LINE_CAP_ROUND)))
             // Other ways to the same place: quieter lines under the chosen route, tap one to take it.
             style.addSource(GeoJsonSource("route-alt",FeatureCollection.fromFeatures(emptyArray<Feature>())))
             style.addLayerBelow(LineLayer("route-alt-casing","route-alt").withProperties(lineColor(currentState.world.routeCasingColor(mapNight)),lineWidth(routeWidthAtZoom(art.routeWidth,3f)),lineOpacity(.85f),lineJoin(Property.LINE_JOIN_ROUND),lineCap(Property.LINE_CAP_ROUND)),"route-casing")
@@ -473,13 +471,13 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
                 textColor(if(art.lightLabels)"#EEEEDF" else "#282E26"),textHaloColor(if(art.lightLabels)"#18201C" else "#E3DABF"),textHaloWidth(2f),textAllowOverlap(true),textIgnorePlacement(true)))
             style.addSource(GeoJsonSource("quests",FeatureCollection.fromFeatures(emptyArray<Feature>())))
             style.addLayer(SymbolLayer("quest-pin","quests").withProperties(
-                iconImage("quest-marker"),iconSize(.6f),iconAnchor(Property.ICON_ANCHOR_BOTTOM),iconAllowOverlap(true),iconIgnorePlacement(true),
+                iconImage("quest-marker"),iconSize(1f),iconAnchor(Property.ICON_ANCHOR_BOTTOM),iconAllowOverlap(true),iconIgnorePlacement(true),
                 textField(get("title")),textFont(arrayOf(world.mapFontName())),textSize(mapLabelSize(NEARBY_LABEL_SIZE_STOPS,initialLabelScale)),textOptional(true),
                 textAnchor(Property.TEXT_ANCHOR_TOP),textOffset(arrayOf(0f,.25f)),textColor(if(art.lightLabels)"#EEEEDF" else "#282E26"),
                 textHaloColor(if(art.lightLabels)"#18201C" else "#E3DABF"),textHaloWidth(1.5f),
             ))
             style.addSource(GeoJsonSource("destination",FeatureCollection.fromFeatures(emptyArray<Feature>())))
-            style.addLayer(SymbolLayer("destination-dot","destination").withProperties(iconImage("destination-marker"),iconSize(.65f),iconAllowOverlap(true),iconIgnorePlacement(true)))
+            style.addLayer(SymbolLayer("destination-dot","destination").withProperties(iconImage("destination-marker"),iconSize(1f),iconAllowOverlap(true),iconIgnorePlacement(true)))
             style.addSource(GeoJsonSource("nearby-results",FeatureCollection.fromFeatures(emptyArray<Feature>())))
             style.addLayer(SymbolLayer("nearby-place-marker","nearby-results").withProperties(
                 iconImage(get("poi_icon")),iconSize(nearbyIconSize()),iconAllowOverlap(false),iconIgnorePlacement(false),
@@ -490,7 +488,7 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
             style.addSource(GeoJsonSource("position",FeatureCollection.fromFeatures(emptyArray<Feature>())))
             style.addSource(GeoJsonSource("accuracy",FeatureCollection.fromFeatures(emptyArray<Feature>())))
             style.addLayer(FillLayer("position-accuracy","accuracy").withProperties(fillColor("#9CCBD8"),fillOpacity(.10f),fillOutlineColor("#9CCBD8")))
-            style.addLayer(SymbolLayer("position-arrow","position").withProperties(iconImage("nav-arrow"),iconSize(playerIconSize(0.55f)),iconAnchor("center"),iconOffset(arrayOf(0f,0f)),iconAllowOverlap(true),iconIgnorePlacement(true),iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP),iconRotate(renderedBearing[0])))
+            style.addLayer(SymbolLayer("position-arrow","position").withProperties(iconImage("nav-arrow"),iconSize(playerIconSize()),iconAnchor("center"),iconOffset(arrayOf(0f,0f)),iconAllowOverlap(true),iconIgnorePlacement(true),iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP),iconRotate(renderedBearing[0])))
             if(initialLabelScale!=1f)parsedLabels.apply(style,initialLabelScale)
             lastLabelScale=initialLabelScale
             loadedStyleFile=requestedFile;styleReady=requestedEpoch
@@ -520,8 +518,17 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
         val dotted=state.world.routeGrammar(state.mode,state.navigating)==RouteGrammar.DOTS
         val routeColor=if(state.world==World.SAINTS && state.navigating)"#86D955" else state.world.routeColor
         val routeDash=state.world.routeLineDash(state.mode,state.navigating)
-        style.getLayerAs<LineLayer>("route-line")?.setProperties(lineColor(routeColor),lineOpacity(if(state.offRoute || state.routing && state.navigating).45f else 1f),lineDasharray(routeDash))
+        style.styleRouteLine("route-line","route-over-buildings",routeColor,routeDash,if(state.offRoute || state.routing && state.navigating).45f else 1f)
         style.getLayerAs<LineLayer>("route-casing")?.setProperties(lineColor(state.world.routeCasingColor(mapNight)),lineDasharray(routeDash),lineOpacity(if(dotted)0f else 1f))
+    }
+    // On the road only stops a driver may need stay on the map. Walkers keep every place, to find their way by them.
+    val clearOfPlaces=state.navigating && state.mode!=TravelMode.WALK
+    LaunchedEffect(active,styleReady,clearOfPlaces) {
+        if(!active || styleReady==0)return@LaunchedEffect
+        val style=map?.style ?: return@LaunchedEffect
+        PLACE_LAYERS_HIDDEN_WHILE_DRIVING.forEach {
+            style.getLayer(it)?.setProperties(visibility(if(clearOfPlaces)Property.NONE else Property.VISIBLE))
+        }
     }
     LaunchedEffect(active,styleReady,state.routeOptions,state.driveAlternatives,state.route,state.navigating) {
         if(!active || styleReady==0) return@LaunchedEffect
@@ -632,7 +639,7 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
                 var settling=false
                 if(followsPosition && currentState.navigating && navZoomTilt[0].isFinite() && navZoomTilt[1].isFinite()) {
                     val dt=if(navZoomTilt[2]>0.0)(now-navZoomTilt[2]).coerceIn(1.0,100.0) else 16.0
-                    val alpha=1.0-kotlin.math.exp(-dt/300.0)
+                    val alpha=1.0-kotlin.math.exp(-dt/NAV_ZOOM_SETTLE_MILLIS)
                     val zoom=m.cameraPosition.zoom;val tilt=m.cameraPosition.tilt
                     val zoomGap=navZoomTilt[0]-zoom;val tiltGap=navZoomTilt[1]-tilt
                     camera.zoom(if(kotlin.math.abs(zoomGap)<.005)navZoomTilt[0] else zoom+zoomGap*alpha)
@@ -829,7 +836,7 @@ private fun Coordinate.latLng()=LatLng(lat,lon)
 /** A model snapshot is pre-rotated for the camera tilt, so it always faces the viewport. */
 private fun SymbolLayer.showPlayerMarker(state: NavState, useModel: Boolean, directionReliable: Boolean=state.headingReliable)=setProperties(
     iconImage(if(useModel)CURSOR_MODEL_IMAGE else playerMarkerImage(state.world,state.mode,directionReliable)),
-    iconSize(playerIconSize(if(useModel)1f else .55f)),
+    if(state.navigating)iconSize(1f) else iconSize(playerIconSize()),
     iconPitchAlignment(if(!useModel && state.world!=World.NIGHT_CITY && state.mode==TravelMode.WALK)Property.ICON_PITCH_ALIGNMENT_MAP
         else Property.ICON_PITCH_ALIGNMENT_VIEWPORT))
 // Native MapLibre cannot accept a Feature whose geometry is null.
@@ -845,6 +852,13 @@ private fun MapLibreMap.awayFromUser(state: NavState, follow: MapFollowPolicy): 
     val paused=state.navigating && !follow.shouldFollow(true,state.selected!=null,SystemClock.elapsedRealtime())
     return cameraAwayFromUser(state.navigating,paused,gap,projection.getMetersPerPixelAtLatitude(target?.latitude ?: 0.0))
 }
+
+/** Shops, sights and nightlife make way for the road; food, fuel, parking and hospitals stay. */
+private val PLACE_LAYERS_HIDDEN_WHILE_DRIVING=
+    listOf("other","discovery","community","support","social").map { "waypoint-$it-places" }
+
+/** Zoom follows speed and turns slowly enough that the map seems to glide. */
+private const val NAV_ZOOM_SETTLE_MILLIS=700.0
 
 private class MapCameraMemory {
     var fix:Coordinate?=null

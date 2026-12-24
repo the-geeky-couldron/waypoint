@@ -338,6 +338,11 @@ final class NavigationModel: NSObject {
 
     var duration: Double { navigation?.currentProgress?.durationRemaining ?? route?.steps.reduce(0) { $0 + $1.duration } ?? 0 }
     var distance: Double { navigation?.currentProgress?.distanceRemaining ?? route?.distance ?? 0 }
+    /// Metres to the next turn, for bringing the map closer to it.
+    var metresToTurn: Double? {
+        if case .deviation = navigation?.currentDeviation { return nil }
+        return navigation?.currentProgress?.distanceToNextManeuver
+    }
     var instruction: String {
         if navigation?.isCalculatingNewRoute == true { return tr("Finding a new route") }
         if case .deviation = navigation?.currentDeviation { return tr("Checking your position for a new route") }

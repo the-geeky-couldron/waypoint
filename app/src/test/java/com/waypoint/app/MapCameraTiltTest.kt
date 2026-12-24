@@ -13,7 +13,7 @@ class MapCameraTiltTest {
     }
 
     @Test fun navigationAndGlobePreviewKeepTheirRequestedAngles() {
-        assertEquals(55.0,mapCameraTilt(World.SAN_ANDREAS,true,navigating=true),0.001)
+        assertEquals(45.0,mapCameraTilt(World.SAN_ANDREAS,true,navigating=true),0.001)
         assertEquals(0.0,mapCameraTilt(World.SAN_ANDREAS,false,navigating=true),0.001)
         assertEquals(48.0,mapCameraTilt(World.SAN_ANDREAS,false,previewTilt=48.0),0.001)
     }

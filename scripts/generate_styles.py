@@ -211,6 +211,9 @@ def symbol_layer(layer_id: str, source_layer: str, font: str, color: str, halo: 
         "symbol-placement": placement,
         "text-letter-spacing": letter_spacing,
     }
+    if placement == "line":
+        # Names follow the road but stand upright, so a tilted map does not squash them.
+        layout["text-pitch-alignment"] = "viewport"
     if transform:
         layout["text-transform"] = transform
     result = {

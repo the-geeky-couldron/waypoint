@@ -128,8 +128,7 @@ class NavigationUiTest {
                 separated(controls[i].first,controls[i].second,controls[j].first,controls[j].second)
             val trip=visibleControl("trip summary",By.descContains("remaining.").pkg(context.packageName))
             controls.forEach { (label,bounds) -> separated("trip summary",trip,label,bounds) }
-            // mapPlayer() is 96 px wide; the largest position-arrow iconSize is 0.55 * 1.1.
-            val playerHalfWidthPx=(96f*0.55f*1.1f/2f).toInt()
+            val playerHalfWidthPx=(PLAYER_ICON_DP*context.resources.displayMetrics.density/2f).toInt()
             assertTrue("Guidance strip should leave the centred player marker clear",
                 trip.left>device.displayWidth/2+playerHalfWidthPx+8)
             if(font=="200-narrow") {

@@ -27,7 +27,7 @@ from import_imagegen_poi_atlases import (
     transparent_cell,
     transparent_sprite_from_crop,
 )
-from import_imagegen_poi_cell_repairs import centered_sprite
+from import_imagegen_poi_cell_repairs import centered_sprite, layered_sprite
 from map_glyphs import draw_category_glyph
 from map_theme_catalog import THEMES
 
@@ -109,7 +109,7 @@ def place_glyph(
 
 
 def generate_override(
-    sheet: Image.Image,
+    sheet: Image.Image | None,
     world: str,
     category: str,
     recipe: dict,
@@ -129,6 +129,8 @@ def generate_override(
         if not (0 <= x0 < x1 <= SOURCE_SIZE[0] and 0 <= y0 < y1 <= SOURCE_SIZE[1]):
             raise ValueError(f"{label}: invalid sheet crop bounds")
         sprite = transparent_sprite_from_crop(sheet.crop((x0, y0, x1, y1)), label)
+    elif kind == "layered":
+        sprite = layered_sprite(recipe, label, repository)
     elif kind == "place_glyph":
         sprite = place_glyph(sheet, world, category, recipe, entry["column_bounds"], entry["row_bounds"])
     else:
@@ -163,13 +165,16 @@ def main() -> int:
         entry = manifest["worlds"][world]
         if not entry["overrides"]:
             continue
-        source = args.source_dir / f"{world}.png"
-        if not source.is_file() or sha256(source.read_bytes()).hexdigest() != entry["sheet_sha256"]:
-            raise ValueError(f"{world}: sheet is missing or differs from its reviewed SHA-256")
-        with Image.open(source) as opened:
-            if opened.size != SOURCE_SIZE:
-                raise ValueError(f"{world}: expected source size {SOURCE_SIZE}, found {opened.size}")
-            sheet = opened.convert("RGBA")
+        sheet = None
+        # Layered repairs use only tracked pictures; the others need the sheet.
+        if any(recipe["kind"] != "layered" for recipe in entry["overrides"].values()):
+            source = args.source_dir / f"{world}.png"
+            if not source.is_file() or sha256(source.read_bytes()).hexdigest() != entry["sheet_sha256"]:
+                raise ValueError(f"{world}: sheet is missing or differs from its reviewed SHA-256")
+            with Image.open(source) as opened:
+                if opened.size != SOURCE_SIZE:
+                    raise ValueError(f"{world}: expected source size {SOURCE_SIZE}, found {opened.size}")
+                sheet = opened.convert("RGBA")
         for category, recipe in entry["overrides"].items():
             sprite = generate_override(sheet, world, category, recipe, entry, ROOT)
             output = args.output_dir / f"{world}__{category}.png"

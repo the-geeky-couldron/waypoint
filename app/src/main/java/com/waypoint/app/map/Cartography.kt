@@ -2,6 +2,7 @@ package com.waypoint.app
 
 import android.content.Context
 import android.graphics.*
+import kotlin.math.roundToInt
 
 internal fun mapMaterial(context:Context,world:World,night:Boolean):Bitmap? = runCatching {
     context.assets.open("map-materials/${world.file}_${if(night)"night" else "day"}.png")
@@ -23,7 +24,7 @@ internal fun mapTextureKit(context:Context,world:World):Map<String,Bitmap> = run
 }.getOrDefault(emptyMap())
 
 /** Independent, geographic rendering rules; all points and building heights stay real. */
-data class MapArt(val tilt:Double,val zoom:Double,val routeWidth:Float,val poiScale:Float,val marker:MarkerArt,val player:PlayerArt,val lightLabels:Boolean)
+data class MapArt(val tilt:Double,val zoom:Double,val routeWidth:Float,val marker:MarkerArt,val player:PlayerArt,val lightLabels:Boolean)
 enum class MarkerArt { SILHOUETTE, INK, TECH, PIXEL, PHOSPHOR, PASTEL, SHEIKAH, SILVER, GOLD, RACING, DIAMOND, SURVEY }
 enum class PlayerArt { ARROW, TEARDROP, CHEVRON, PIXEL, POINTER, RING, CROSSHAIR, COMPASS, STAR, BEACON, SHIELD, ROUNDEL, DIAMOND, PDA, WEDGE, SQUARE }
 enum class RouteGrammar { SOLID, DASHED, DOTS, LONG_DASH, TICKED }
@@ -57,52 +58,52 @@ fun World.routeCasingColor(night:Boolean):String {
 }
 
 fun World.mapArt()=when(this) {
-    World.LOS_SANTOS->MapArt(0.0,16.2,5f,.55f,MarkerArt.SILHOUETTE,PlayerArt.ARROW,true)
-    World.OLD_WEST->MapArt(0.0,16.0,3.8f,.55f,MarkerArt.INK,PlayerArt.TEARDROP,false)
-    World.NIGHT_CITY->MapArt(45.0,16.2,3.8f,.55f,MarkerArt.TECH,PlayerArt.CHEVRON,true)
-    World.PIXEL->MapArt(42.0,17.0,5f,.6f,MarkerArt.PIXEL,PlayerArt.PIXEL,true)
-    World.GREEN_TERMINAL->MapArt(0.0,16.1,3f,.6f,MarkerArt.PHOSPHOR,PlayerArt.CROSSHAIR,true)
-    World.SAN_ANDREAS->MapArt(0.0,16.0,5f,.7f,MarkerArt.SILHOUETTE,PlayerArt.WEDGE,false)
-    World.HEAT->MapArt(0.0,15.8,4.5f,.65f,MarkerArt.RACING,PlayerArt.ARROW,true)
-    World.RIVIA->MapArt(0.0,15.6,3f,.58f,MarkerArt.GOLD,PlayerArt.COMPASS,false)
-    World.VICE_COAST->MapArt(0.0,16.0,5f,.7f,MarkerArt.SILHOUETTE,PlayerArt.ROUNDEL,true)
-    World.LIBERTY->MapArt(0.0,16.1,4.5f,.6f,MarkerArt.SILHOUETTE,PlayerArt.SQUARE,true)
-    World.CTOS->MapArt(0.0,16.0,4f,.62f,MarkerArt.PASTEL,PlayerArt.RING,false)
-    World.HYRULE->MapArt(0.0,15.7,2.5f,.55f,MarkerArt.SHEIKAH,PlayerArt.COMPASS,true)
-    World.SKYRIM->MapArt(35.0,15.5,2f,.62f,MarkerArt.SILVER,PlayerArt.TEARDROP,true)
-    World.LANDS_BETWEEN->MapArt(0.0,15.6,2.5f,.65f,MarkerArt.GOLD,PlayerArt.STAR,false)
-    World.HORIZON->MapArt(0.0,15.9,4.5f,.65f,MarkerArt.RACING,PlayerArt.ARROW,true)
-    World.ASSASSIN->MapArt(0.0,15.6,2.5f,.55f,MarkerArt.GOLD,PlayerArt.WEDGE,true)
-    World.FAR_CRY->MapArt(30.0,15.7,3.5f,.6f,MarkerArt.SILHOUETTE,PlayerArt.SHIELD,true)
-    World.GHOST->MapArt(0.0,15.6,2.5f,.55f,MarkerArt.DIAMOND,PlayerArt.STAR,false)
-    World.BRIDGES->MapArt(25.0,15.7,2.5f,.5f,MarkerArt.TECH,PlayerArt.BEACON,true)
-    World.HORIZON_WILDS->MapArt(0.0,15.6,3f,.55f,MarkerArt.SILVER,PlayerArt.DIAMOND,true)
-    World.SPIDER->MapArt(40.0,16.1,4f,.55f,MarkerArt.DIAMOND,PlayerArt.CHEVRON,true)
-    World.HOGWARTS->MapArt(25.0,15.5,2.5f,.6f,MarkerArt.GOLD,PlayerArt.STAR,true)
-    World.STARFIELD->MapArt(30.0,15.9,2.5f,.5f,MarkerArt.SURVEY,PlayerArt.POINTER,true)
-    World.KINGDOM->MapArt(0.0,15.6,3f,.65f,MarkerArt.INK,PlayerArt.TEARDROP,false)
-    World.SAINTS->MapArt(0.0,16.0,4f,.6f,MarkerArt.PASTEL,PlayerArt.ROUNDEL,true)
-    World.JUST_CAUSE->MapArt(0.0,15.6,3f,.55f,MarkerArt.DIAMOND,PlayerArt.POINTER,true)
-    World.MAFIA->MapArt(0.0,16.0,4f,.6f,MarkerArt.INK,PlayerArt.SQUARE,false)
-    World.DIVISION->MapArt(40.0,16.0,4f,.6f,MarkerArt.TECH,PlayerArt.SHIELD,true)
-    World.SEA_CHART->MapArt(0.0,15.6,3.5f,.65f,MarkerArt.INK,PlayerArt.TEARDROP,false)
-    World.DOS_ATLAS->MapArt(0.0,16.0,3f,.55f,MarkerArt.PHOSPHOR,PlayerArt.PDA,true)
-    World.AINCRAD->MapArt(0.0,15.8,3.5f,.6f,MarkerArt.GOLD,PlayerArt.RING,false)
-    World.COUNTER_STRIKE->MapArt(0.0,16.7,4f,.65f,MarkerArt.SILHOUETTE,PlayerArt.SHIELD,true)
-    World.DEFCON->MapArt(0.0,15.5,2.5f,.5f,MarkerArt.TECH,PlayerArt.CHEVRON,true)
-    World.FIELD_OPS->MapArt(0.0,16.2,3.5f,.6f,MarkerArt.SILHOUETTE,PlayerArt.BEACON,true)
-    World.RETRO_QUEST->MapArt(0.0,16.0,4f,.6f,MarkerArt.PIXEL,PlayerArt.PIXEL,false)
-    World.NIER->MapArt(42.0,16.0,4.5f,.6f,MarkerArt.DIAMOND,PlayerArt.RING,false)
-    World.STALKER->MapArt(0.0,15.8,4f,.6f,MarkerArt.PHOSPHOR,PlayerArt.PDA,true)
-    World.HOME_CONSOLE->MapArt(25.0,16.0,4f,.6f,MarkerArt.PASTEL,PlayerArt.ROUNDEL,false)
+    World.LOS_SANTOS->MapArt(0.0,16.2,5f,MarkerArt.SILHOUETTE,PlayerArt.ARROW,true)
+    World.OLD_WEST->MapArt(0.0,16.0,3.8f,MarkerArt.INK,PlayerArt.TEARDROP,false)
+    World.NIGHT_CITY->MapArt(45.0,16.2,3.8f,MarkerArt.TECH,PlayerArt.CHEVRON,true)
+    World.PIXEL->MapArt(42.0,17.0,5f,MarkerArt.PIXEL,PlayerArt.PIXEL,true)
+    World.GREEN_TERMINAL->MapArt(0.0,16.1,3f,MarkerArt.PHOSPHOR,PlayerArt.CROSSHAIR,true)
+    World.SAN_ANDREAS->MapArt(0.0,16.0,5f,MarkerArt.SILHOUETTE,PlayerArt.WEDGE,false)
+    World.HEAT->MapArt(0.0,15.8,4.5f,MarkerArt.RACING,PlayerArt.ARROW,true)
+    World.RIVIA->MapArt(0.0,15.6,3f,MarkerArt.GOLD,PlayerArt.COMPASS,false)
+    World.VICE_COAST->MapArt(0.0,16.0,5f,MarkerArt.SILHOUETTE,PlayerArt.ROUNDEL,true)
+    World.LIBERTY->MapArt(0.0,16.1,4.5f,MarkerArt.SILHOUETTE,PlayerArt.SQUARE,true)
+    World.CTOS->MapArt(0.0,16.0,4f,MarkerArt.PASTEL,PlayerArt.RING,false)
+    World.HYRULE->MapArt(0.0,15.7,2.5f,MarkerArt.SHEIKAH,PlayerArt.COMPASS,true)
+    World.SKYRIM->MapArt(35.0,15.5,2f,MarkerArt.SILVER,PlayerArt.TEARDROP,true)
+    World.LANDS_BETWEEN->MapArt(0.0,15.6,2.5f,MarkerArt.GOLD,PlayerArt.STAR,false)
+    World.HORIZON->MapArt(0.0,15.9,4.5f,MarkerArt.RACING,PlayerArt.ARROW,true)
+    World.ASSASSIN->MapArt(0.0,15.6,2.5f,MarkerArt.GOLD,PlayerArt.WEDGE,true)
+    World.FAR_CRY->MapArt(30.0,15.7,3.5f,MarkerArt.SILHOUETTE,PlayerArt.SHIELD,true)
+    World.GHOST->MapArt(0.0,15.6,2.5f,MarkerArt.DIAMOND,PlayerArt.STAR,false)
+    World.BRIDGES->MapArt(25.0,15.7,2.5f,MarkerArt.TECH,PlayerArt.BEACON,true)
+    World.HORIZON_WILDS->MapArt(0.0,15.6,3f,MarkerArt.SILVER,PlayerArt.DIAMOND,true)
+    World.SPIDER->MapArt(40.0,16.1,4f,MarkerArt.DIAMOND,PlayerArt.CHEVRON,true)
+    World.HOGWARTS->MapArt(25.0,15.5,2.5f,MarkerArt.GOLD,PlayerArt.STAR,true)
+    World.STARFIELD->MapArt(30.0,15.9,2.5f,MarkerArt.SURVEY,PlayerArt.POINTER,true)
+    World.KINGDOM->MapArt(0.0,15.6,3f,MarkerArt.INK,PlayerArt.TEARDROP,false)
+    World.SAINTS->MapArt(0.0,16.0,4f,MarkerArt.PASTEL,PlayerArt.ROUNDEL,true)
+    World.JUST_CAUSE->MapArt(0.0,15.6,3f,MarkerArt.DIAMOND,PlayerArt.POINTER,true)
+    World.MAFIA->MapArt(0.0,16.0,4f,MarkerArt.INK,PlayerArt.SQUARE,false)
+    World.DIVISION->MapArt(40.0,16.0,4f,MarkerArt.TECH,PlayerArt.SHIELD,true)
+    World.SEA_CHART->MapArt(0.0,15.6,3.5f,MarkerArt.INK,PlayerArt.TEARDROP,false)
+    World.DOS_ATLAS->MapArt(0.0,16.0,3f,MarkerArt.PHOSPHOR,PlayerArt.PDA,true)
+    World.AINCRAD->MapArt(0.0,15.8,3.5f,MarkerArt.GOLD,PlayerArt.RING,false)
+    World.COUNTER_STRIKE->MapArt(0.0,16.7,4f,MarkerArt.SILHOUETTE,PlayerArt.SHIELD,true)
+    World.DEFCON->MapArt(0.0,15.5,2.5f,MarkerArt.TECH,PlayerArt.CHEVRON,true)
+    World.FIELD_OPS->MapArt(0.0,16.2,3.5f,MarkerArt.SILHOUETTE,PlayerArt.BEACON,true)
+    World.RETRO_QUEST->MapArt(0.0,16.0,4f,MarkerArt.PIXEL,PlayerArt.PIXEL,false)
+    World.NIER->MapArt(42.0,16.0,4.5f,MarkerArt.DIAMOND,PlayerArt.RING,false)
+    World.STALKER->MapArt(0.0,15.8,4f,MarkerArt.PHOSPHOR,PlayerArt.PDA,true)
+    World.HOME_CONSOLE->MapArt(25.0,16.0,4f,MarkerArt.PASTEL,PlayerArt.ROUNDEL,false)
 }
 /**
- * Street-level camera distances. Locate and navigation both frame the vehicle closely enough to see which
- * road it is on and which side of a junction it has taken, without squinting. Vector tiles are
- * over-zoomed past 14, so these levels cost no extra tile data.
+ * Street-level camera distances, in MapLibre zooms, which look like the next higher zoom in Google Maps.
+ * Locate shows the streets around the traveller; slow driving shows the next few junctions. Vector tiles
+ * are over-zoomed past 14, so these levels cost no extra tile data.
  */
-internal const val LOCATE_ZOOM = 18.3
-internal const val NAV_ZOOM = 18.5
+internal const val LOCATE_ZOOM = 16.5
+internal const val NAV_ZOOM = 17.2
 
 /**
  * The route is drawn wider as the map zooms in, and always wider than the widest road at that zoom
@@ -121,10 +122,34 @@ internal fun routeWidthAtZoom(base: Float, extra: Float): org.maplibre.android.s
 internal fun drivePadding(map:org.maplibre.android.maps.MapLibreMap,navigating:Boolean)=
     doubleArrayOf(0.0,if(navigating)map.height*DRIVE_TOP_PADDING_FRACTION else 0.0,0.0,0.0)
 internal const val DRIVE_TOP_PADDING_FRACTION=0.46
-internal const val DRIVE_TILT=55.0
+/** The forward view while guiding, the same on the phone and in the car. */
+internal const val DRIVE_TILT=45.0
 internal fun mapCameraTilt(world:World,enabled:Boolean,navigating:Boolean=false,previewTilt:Double?=null):Double =
     previewTilt ?: if(!enabled) 0.0 else if(navigating) DRIVE_TILT else world.mapArt().tilt.takeIf { it>0.0 } ?: 45.0
 private fun color(hex:String)=Color.parseColor(hex)
+
+/** Widths of the marker pictures on the map, in dp, before a layer's own zoom scale. */
+internal const val POI_ICON_DP=40f
+internal const val PLAYER_ICON_DP=48f
+internal const val DESTINATION_ICON_DP=44f
+internal const val QUEST_ICON_DP=30f
+private const val UNKNOWN_POSITION_ICON_DP=40f
+/** Markers are drawn with this many pixels per design unit, so they stay sharp on dense screens. */
+internal const val MARKER_DETAIL=2
+
+/**
+ * MapLibre works out a picture's size from its density. A new bitmap has the phone's own density, which made the
+ * same marker a different size on each phone and in the car, so every marker states the density that gives its width.
+ */
+internal fun Bitmap.withMapWidth(dp:Float):Bitmap=also {
+    it.density=(it.width*android.util.DisplayMetrics.DENSITY_DEFAULT/dp).roundToInt()
+}
+/** Draws in design units and returns a picture that is [dp] wide on the map. */
+private fun marker(width:Int,height:Int,dp:Float,draw:(Canvas)->Unit):Bitmap {
+    val picture=Bitmap.createBitmap(width*MARKER_DETAIL,height*MARKER_DETAIL,Bitmap.Config.ARGB_8888).withMapWidth(dp)
+    draw(Canvas(picture).apply { scale(MARKER_DETAIL.toFloat(),MARKER_DETAIL.toFloat()) })
+    return picture
+}
 private fun World.markerInk()=when(mapArt().marker){MarkerArt.PHOSPHOR->color("#A4F780");MarkerArt.TECH,MarkerArt.SHEIKAH->color("#7DDDEC");MarkerArt.GOLD->color("#ECD797");else->Color.WHITE}
 private object PoiAtlas {
     private var loadedKey:String?=null
@@ -143,11 +168,11 @@ private object PoiAtlas {
         }
         val atlas=loaded ?: return null
         if(atlas.width!=MapPoiCategories.atlasWidth() || atlas.height<MapPoiCategories.atlasHeight(categories.size))return null
-        val tile=Bitmap.createBitmap(atlas,
-            (index%MapPoiCategories.columns())*MapPoiCategories.cellSize(),
-            (index/MapPoiCategories.columns())*MapPoiCategories.cellSize(),
-            MapPoiCategories.cellSize(),MapPoiCategories.cellSize())
-        return Bitmap.createScaledBitmap(tile,64,64,world!=World.PIXEL && world!=World.SAN_ANDREAS)
+        val size=MapPoiCategories.cellSize()
+        val tile=Bitmap.createBitmap(atlas,(index%MapPoiCategories.columns())*size,(index/MapPoiCategories.columns())*size,size,size)
+        // The map shrinks pictures without smoothing, so match the screen's own pixels first.
+        val pixels=(POI_ICON_DP*context.resources.displayMetrics.density).roundToInt().coerceIn(1,size)
+        return Bitmap.createScaledBitmap(tile,pixels,pixels,true)
     }
 }
 
@@ -216,21 +241,17 @@ private object LibertyBlips {
 }
 
 /**
- * Size of the position marker (car, bike, arrow) by zoom. The close-in size is unchanged; zoomed out it shrinks
- * so the marker stays proportionate to the roads instead of covering them.
+ * Size of the position marker (car, bike, arrow) by zoom while browsing. Zoomed out it shrinks so that it does not
+ * cover the streets. While guiding it keeps its full size, because the zoom then changes with speed and turns.
  */
-internal fun playerIconSize(base:Float):org.maplibre.android.style.expressions.Expression {
-    return org.maplibre.android.style.expressions.Expression.interpolate(
+internal fun playerIconSize():org.maplibre.android.style.expressions.Expression =
+    org.maplibre.android.style.expressions.Expression.interpolate(
         org.maplibre.android.style.expressions.Expression.linear(),org.maplibre.android.style.expressions.Expression.zoom(),
-        org.maplibre.android.style.expressions.Expression.stop(10f,base*.3f),
-        org.maplibre.android.style.expressions.Expression.stop(12f,base*.38f),
-        org.maplibre.android.style.expressions.Expression.stop(14f,base*.52f),
-        org.maplibre.android.style.expressions.Expression.stop(16f,base*.74f),
-        org.maplibre.android.style.expressions.Expression.stop(18f,base),
-        org.maplibre.android.style.expressions.Expression.stop(22f,base*1.1f))
-}
-internal fun mapPlayer(world:World):Bitmap {
-    val b=Bitmap.createBitmap(96,104,Bitmap.Config.ARGB_8888);val c=Canvas(b);val p=Paint(Paint.ANTI_ALIAS_FLAG);val ink=if(world==World.SAINTS)color("#FFDA45") else world.markerInk()
+        org.maplibre.android.style.expressions.Expression.stop(10f,.55f),
+        org.maplibre.android.style.expressions.Expression.stop(14f,.7f),
+        org.maplibre.android.style.expressions.Expression.stop(17f,1f))
+internal fun mapPlayer(world:World):Bitmap=marker(96,104,PLAYER_ICON_DP) { c ->
+    val p=Paint(Paint.ANTI_ALIAS_FLAG);val ink=if(world==World.SAINTS)color("#FFDA45") else world.markerInk()
     fun line(path:Path,color:Int,width:Float=7f) { p.color=Color.BLACK;p.style=Paint.Style.STROKE;p.strokeWidth=width+4f;p.strokeJoin=Paint.Join.ROUND;p.strokeCap=Paint.Cap.ROUND;c.drawPath(path,p);p.color=color;p.strokeWidth=width;c.drawPath(path,p) }
     fun shape(path:Path,fill:Int=ink) { p.style=Paint.Style.FILL;p.color=Color.BLACK;c.drawPath(path,p);p.color=fill;c.drawPath(path,p);p.style=Paint.Style.STROKE;p.color=Color.BLACK;p.strokeWidth=5f;p.strokeJoin=Paint.Join.ROUND;c.drawPath(path,p);p.style=Paint.Style.FILL }
     fun polygon(vararg points:Float)=Path().apply { moveTo(points[0],points[1]);for(i in 2 until points.size step 2)lineTo(points[i],points[i+1]);close() }
@@ -252,17 +273,19 @@ internal fun mapPlayer(world:World):Bitmap {
         PlayerArt.WEDGE -> { p.color=Color.BLACK;c.drawCircle(48f,56f,35f,p);p.color=ink;c.drawCircle(48f,56f,27f,p);shape(polygon(48f,7f,74f,86f,48f,68f,22f,86f),Color.WHITE);p.color=Color.BLACK;c.drawCircle(48f,55f,8f,p) }
         PlayerArt.SQUARE -> { p.style=Paint.Style.STROKE;p.color=Color.BLACK;p.strokeWidth=12f;c.drawRect(17f,20f,79f,82f,p);p.color=ink;p.strokeWidth=5f;c.drawRect(17f,20f,79f,82f,p);shape(polygon(48f,28f,68f,66f,48f,55f,28f,66f));p.color=Color.WHITE;c.drawCircle(48f,51f,5f,p) }
     }
-    return b
 }
 
 /** Night City uses one dedicated directional caret on phone, car display, and in the map key. */
 internal fun mapPlayer(context:Context,world:World):Bitmap =
     if(world==World.NIGHT_CITY) runCatching {
         context.assets.open("player-markers/night_city.png").use(BitmapFactory::decodeStream)
-    }.getOrNull()?.also { it.density=android.util.DisplayMetrics.DENSITY_DEFAULT } ?: mapPlayer(world)
+    }.getOrNull()?.withMapWidth(PLAYER_ICON_DP) ?: mapPlayer(world)
     else mapPlayer(world)
 
-internal fun mapPoi(context:Context,kind:String,world:World,night:Boolean=false):Bitmap {
+internal fun mapPoi(context:Context,kind:String,world:World,night:Boolean=false):Bitmap =
+    poiPicture(context,kind,world,night).withMapWidth(POI_ICON_DP)
+
+private fun poiPicture(context:Context,kind:String,world:World,night:Boolean):Bitmap {
     if(world==World.LIBERTY) LibertyBlips.icon(context,kind)?.let { return it }
     PoiAtlas.icon(context,kind,world,night)?.let { return it }
     if(world.mapArt().marker==MarkerArt.PIXEL && kind in setOf("food","stay"))
@@ -304,31 +327,28 @@ internal fun mapDestination(context:Context,world:World,night:Boolean):Bitmap = 
     val suffix=if(night)"_night" else ""
     val source=context.assets.open("map-markers/${world.file}$suffix.png").use(BitmapFactory::decodeStream)
         ?: return@runCatching null
-    Bitmap.createScaledBitmap(source,80,80,true).also { source.recycle() }
+    source.withMapWidth(DESTINATION_ICON_DP)
 }.getOrNull() ?: mapDestinationFallback(world)
 
-private fun mapDestinationFallback(world:World):Bitmap {
-    val b=Bitmap.createBitmap(80,80,Bitmap.Config.ARGB_8888);val c=Canvas(b);val p=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=color(world.routeColor);style=Paint.Style.STROKE;strokeWidth=5f}
+private fun mapDestinationFallback(world:World):Bitmap=marker(80,80,DESTINATION_ICON_DP) { c ->
+    val p=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=color(world.routeColor);style=Paint.Style.STROKE;strokeWidth=5f}
     if(world.mapArt().marker in listOf(MarkerArt.TECH,MarkerArt.SHEIKAH,MarkerArt.DIAMOND,MarkerArt.SURVEY)) {c.drawPath(Path().apply{moveTo(40f,8f);lineTo(72f,40f);lineTo(40f,72f);lineTo(8f,40f);close()},p);c.drawLine(40f,23f,40f,57f,p);c.drawLine(23f,40f,57f,40f,p)}
     else if(world.mapArt().marker==MarkerArt.INK){c.drawCircle(40f,40f,24f,p);c.drawLine(15f,15f,65f,65f,p);c.drawLine(15f,65f,65f,15f,p)}
     else {c.drawCircle(40f,40f,24f,p);p.style=Paint.Style.FILL;c.drawCircle(40f,40f,9f,p);p.style=Paint.Style.STROKE;p.strokeWidth=2f;c.drawCircle(40f,40f,31f,p)}
-    return b
 }
 
 /** A map pin with a quest mark, in the world's route colour. Its tip is the bottom centre of the bitmap. */
-internal fun mapQuestMarker(world:World):Bitmap {
-    val b=Bitmap.createBitmap(72,92,Bitmap.Config.ARGB_8888);val c=Canvas(b);val p=Paint(Paint.ANTI_ALIAS_FLAG)
+internal fun mapQuestMarker(world:World):Bitmap=marker(72,92,QUEST_ICON_DP) { c ->
+    val p=Paint(Paint.ANTI_ALIAS_FLAG)
     val outline=color("#10191D")
     val pin=Path().apply { moveTo(36f,88f);cubicTo(28f,70f,6f,58f,6f,35f);cubicTo(6f,17f,19f,5f,36f,5f);cubicTo(53f,5f,66f,17f,66f,35f);cubicTo(66f,58f,44f,70f,36f,88f);close() }
     p.style=Paint.Style.FILL;p.color=color(world.routeColor);c.drawPath(pin,p)
     p.style=Paint.Style.STROKE;p.strokeWidth=5f;p.strokeJoin=Paint.Join.ROUND;p.color=outline;c.drawPath(pin,p)
     p.style=Paint.Style.FILL;p.color=Color.WHITE;c.drawCircle(36f,35f,20f,p)
     p.color=outline;c.drawRoundRect(32f,21f,40f,39f,3f,3f,p);c.drawCircle(36f,46f,4.5f,p)
-    return b
 }
 
-internal fun mapUnknownPosition(world:World):Bitmap {
-    val b=Bitmap.createBitmap(64,64,Bitmap.Config.ARGB_8888);val c=Canvas(b)
+internal fun mapUnknownPosition(world:World):Bitmap=marker(64,64,UNKNOWN_POSITION_ICON_DP) { c ->
     val pixel=world==World.PIXEL || world==World.SAN_ANDREAS
     val p=Paint(if(pixel)0 else Paint.ANTI_ALIAS_FLAG).apply{style=Paint.Style.STROKE;strokeCap=if(pixel)Paint.Cap.SQUARE else Paint.Cap.ROUND;strokeJoin=Paint.Join.MITER}
     val corners=Path().apply {
@@ -339,5 +359,4 @@ internal fun mapUnknownPosition(world:World):Bitmap {
     }
     p.color=Color.BLACK;p.strokeWidth=9f;c.drawPath(corners,p)
     p.color=world.markerInk();p.strokeWidth=5f;c.drawPath(corners,p)
-    return b
 }

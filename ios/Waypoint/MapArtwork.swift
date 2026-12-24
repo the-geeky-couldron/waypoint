@@ -14,8 +14,9 @@ enum MapArtwork {
     static var categories: [Category] { sheet?.categories ?? [] }
     private static let sheet: IconSheet? = Bundle.main.url(forResource: "categories", withExtension: "json", subdirectory: "poi")
         .flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(IconSheet.self, from: $0) }
-    /// A 128-pixel icon cell covers about 24 points, the size Android draws before its zoom scale.
-    private static let iconScale: CGFloat = 16.0 / 3
+    /// Widths on the map in points, before a layer's own zoom scale: Android's, from Cartography.kt.
+    static let placeWidth: CGFloat = 40, playerWidth: CGFloat = 48
+    private static let destinationWidth: CGFloat = 44, questWidth: CGFloat = 30, unknownWidth: CGFloat = 40
 
     static func install(_ world: World, in style: MLNStyle) {
         for (id, icon) in placeIcons(world) { style.setImage(icon, forName: "poi-" + id) }
@@ -39,12 +40,12 @@ enum MapArtwork {
         var icons = [String: UIImage]()
         for (index, id) in sheet.categories.map(\.id).enumerated() {
             let cell = CGRect(x: index % sheet.columns * sheet.cell, y: index / sheet.columns * sheet.cell, width: sheet.cell, height: sheet.cell)
-            if let icon = atlas.cropping(to: cell) { icons[id] = UIImage(cgImage: icon, scale: iconScale, orientation: .up) }
+            if let icon = atlas.cropping(to: cell) { icons[id] = sized(icon, placeWidth) }
         }
         if world.id == "liberty" {
             for (id, name) in sheet.liberty {
                 guard let icon = file(name, folder: "poi/liberty_blips")?.cgImage else { continue }
-                icons[id] = UIImage(cgImage: icon, scale: CGFloat(icon.width) / 24, orientation: .up)
+                icons[id] = sized(icon, placeWidth)
             }
         }
         return icons
@@ -67,13 +68,19 @@ enum MapArtwork {
         default: return .white
         }
     }
-    private static func render(_ width: CGFloat, _ height: CGFloat, draw: (CGContext) -> Void) -> UIImage {
-        let format = UIGraphicsImageRendererFormat(); format.scale = 1
-        return UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format).image { draw($0.cgContext) }
+    /// The same pixels, `width` points wide on the map.
+    static func sized(_ image: CGImage, _ width: CGFloat) -> UIImage {
+        UIImage(cgImage: image, scale: CGFloat(image.width) / width, orientation: .up)
+    }
+    /// Draws in design units, with two pixels for each so that the marker stays sharp.
+    private static func render(_ width: CGFloat, _ height: CGFloat, on map: CGFloat, draw: (CGContext) -> Void) -> UIImage {
+        let format = UIGraphicsImageRendererFormat(); format.scale = 2
+        let image = UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format).image { draw($0.cgContext) }
+        return image.cgImage.map { sized($0, map) } ?? image
     }
     static func player(_ w: World) -> UIImage {
-        if w.id == "night_city", let image = file("player_night_city", folder: "markers") { return image }
-        return render(96, 104) { c in
+        if w.id == "night_city", let image = file("player_night_city", folder: "markers")?.cgImage { return sized(image, playerWidth) }
+        return render(96, 104, on: playerWidth) { c in
             let p = UIBezierPath()
             switch w.mapArt.player {
             case "TEARDROP":
@@ -94,7 +101,7 @@ enum MapArtwork {
         }
     }
     static func unknown(_ w: World) -> UIImage {
-        render(64, 64) { c in
+        render(64, 64, on: unknownWidth) { c in
             let p = UIBezierPath()
             for points in [[CGPoint(x:25,y:11),CGPoint(x:11,y:11),CGPoint(x:11,y:25)],[CGPoint(x:39,y:11),CGPoint(x:53,y:11),CGPoint(x:53,y:25)],[CGPoint(x:11,y:39),CGPoint(x:11,y:53),CGPoint(x:25,y:53)],[CGPoint(x:53,y:39),CGPoint(x:53,y:53),CGPoint(x:39,y:53)]] { p.move(to: points[0]); p.addLine(to: points[1]); p.addLine(to: points[2]) }
             UIColor.black.setStroke(); p.lineWidth = 9; p.stroke(); ink(w).setStroke(); p.lineWidth = 5; p.stroke()
@@ -102,10 +109,10 @@ enum MapArtwork {
     }
     static func destination(_ w: World) -> UIImage {
         guard let image = file(w.artFile, folder: "markers")?.cgImage else { return unknown(w) }
-        return UIImage(cgImage: image, scale: CGFloat(image.width) / 80, orientation: .up)
+        return sized(image, destinationWidth)
     }
     static func quest(_ w: World) -> UIImage {
-        render(72, 92) { c in
+        render(72, 92, on: questWidth) { c in
             let outline = UIColor(hex: "10191D")
             let pin = UIBezierPath()
             pin.move(to: CGPoint(x: 36, y: 88))

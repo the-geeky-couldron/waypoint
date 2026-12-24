@@ -31,13 +31,31 @@
 
 ---
 
-## What's new in 3.0.0
+## What's new in 3.0.1
 
-- **Waypoint on iPhone:** a first preview for iPhone and iPad, with all 38 worlds, spoken directions, transit, offline maps, Quests and eight languages. [How to install it →](ios/README.md)
-- **Los Santos directions fixed:** two voice clips that ran for 15 and 18 seconds are gone, and the good recordings play instead.
-- **Updated engines:** newer versions of the software behind 3D cursors and turn-by-turn navigation.
+- **The right zoom for your speed:** close on city streets, wider on fast roads, and closer again before a turn.
+- **Your route stays in sight:** it shows through 3D buildings, and street names stand upright on top of it.
+- **Less clutter:** while you ride or drive, only the stops you may need stay on the map.
+- **Repaired map artwork:** 148 icons fixed across 35 worlds, with sharper markers.
 
-[Full release notes →](docs/releases/current.html)
+Also on [the iPhone preview](ios/README.md). [Full release notes →](docs/releases/current.html)
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/images/promo/navigation-1-mobile.jpg" />
+  <img src="docs/images/promo/navigation-1.jpg" width="100%" alt="Navigation view in three worlds: Los Santos with a purple route, Night City with a yellow route showing through red 3D buildings, and Vice Coast with a pink route. The vehicle sits low on the screen and the street ahead fills the rest." />
+</picture>
+
+<details>
+<summary><strong>See Skyrim, Manhattan and Home Console</strong></summary>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/images/promo/navigation-2-mobile.jpg" />
+  <img src="docs/images/promo/navigation-2.jpg" width="100%" alt="Navigation view in three more worlds: Skyrim beside the Thames, Manhattan with blue 3D buildings around the Tower of London, and the pale Home Console map." />
+</picture>
+
+</details>
+
+<p><sub>Map previews of public London streets, drawn from Waypoint's own styles without the turn card and buttons. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, © <a href="https://openmaptiles.org/">OpenMapTiles</a>. <a href="docs/images/promo/README.md">Artwork notes</a>.</sub></p>
 
 ## Choose your 3D cursor
 
@@ -73,6 +91,7 @@ Waypoint began with 27 game-inspired map worlds and has grown to 38, alongside n
 | [2.8.3](https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.8.3) | Adaptive map label sizing, wider Android Auto routes and KingInstaller setup guide |
 | [2.9.0](https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.9.0) | Routing fix for Android 8 and 9, imported cursors, quest pins and six more languages |
 | [3.0.0](https://github.com/the-geeky-couldron/waypoint/releases/tag/v3.0.0) | First iPhone preview, Los Santos voice fixes and updated engines |
+| [3.0.1](https://github.com/the-geeky-couldron/waypoint/releases/tag/v3.0.1) | Clearer navigation view and repaired map icons in 35 worlds |
 
 **[Follow every release and see APK download growth →](docs/milestones.html)** Counts on the journey page are GitHub download events, not unique people or active installs.
 
@@ -244,7 +263,7 @@ These device screenshots are from the earlier 0.2.0 preview and show selected de
 
 Installed versions check for a newer stable GitHub release on foreground entry, at most once every 30 minutes; you can check manually in Settings at any time. If an update is available, an in-app prompt appears when the idle map is visible. Review the release notes, choose **Download update**, and confirm installation in Android.
 
-The APK is checked against its checksum, package, version and installed signing identity. Waypoint shows What’s New once after a compatible update and keeps saved places and settings. If you installed Waypoint via **KingInstaller** for Android Auto launcher visibility, install updates through KingInstaller too so Android preserves the install record. This source tree is **Waypoint 3.0.0**; see the [release notes](docs/releases/current.html) and [changelog](CHANGELOG.md).
+The APK is checked against its checksum, package, version and installed signing identity. Waypoint shows What’s New once after a compatible update and keeps saved places and settings. If you installed Waypoint via **KingInstaller** for Android Auto launcher visibility, install updates through KingInstaller too so Android preserves the install record. This source tree is **Waypoint 3.0.1**; see the [release notes](docs/releases/current.html) and [changelog](CHANGELOG.md).
 
 ## Build from source
 

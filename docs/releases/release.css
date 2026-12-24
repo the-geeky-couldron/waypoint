@@ -115,3 +115,16 @@
 @media(prefers-reduced-motion:reduce){.release-v300 .map-route{animation:none;stroke-dashoffset:0}}
 /* The dot map goes around the words, so these boxes are only as wide as their text. */
 .release-v300 .release-hero h1,.release-v300 .release-kicker,.release-v300 .release-hero .hero-actions{width:fit-content}
+
+/* Waypoint 3.0.1: the navigation view and repaired icons. */
+.release-v301 .release-nav nav a{display:inline-flex;min-height:2.75rem;align-items:center}
+.release-v301 .release-footer a{display:inline-flex;min-height:2.75rem;align-items:center}
+.release-v301 p{text-wrap:pretty}
+.release-v301 .credits-grid{grid-template-columns:1fr}
+@media(prefers-reduced-motion:no-preference){.release-v301 .map-route{animation:waypoint-release-route 1.1s cubic-bezier(.16,1,.3,1) 120ms both}}
+@media(prefers-reduced-motion:reduce){.release-v301 .map-route{animation:none;stroke-dashoffset:0}}
+/* The dot map goes around the words, so these boxes are only as wide as their text. */
+.release-v301 .release-hero h1,.release-v301 .release-kicker,.release-v301 .release-hero .hero-actions{width:fit-content}
+.release-v301 .release-shot{margin:0 0 clamp(1.5rem,3vw,2.5rem)}
+.release-v301 .release-shot img{width:100%;height:auto;border:1px solid var(--line-strong)}
+.release-v301 .release-shot figcaption{margin-top:.8rem;color:var(--quiet);font-size:var(--meta)}
