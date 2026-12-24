@@ -62,8 +62,11 @@ def release_payload(tag: str, release_url: str, notes: str) -> bytes:
     # Keep the ping explicit and allow only @everyone. Release-note text stays in
     # the embed and has other mention syntax neutralized.
     safe_notes = notes.strip().replace("@", "@\u200b")
+    iphone = tag.startswith("ios-v")
+    name = f"Waypoint for iPhone {tag.removeprefix('ios-')}" if iphone else f"Waypoint {tag}"
+    download = "unsigned preview" if iphone else "APK"
     if not safe_notes:
-        safe_notes = "The latest Waypoint release is ready. Open GitHub for the full notes and APK."
+        safe_notes = f"The latest Waypoint release is ready. Open GitHub for the full notes and {download}."
     if len(safe_notes) > 1500:
         safe_notes = safe_notes[:1499].rstrip() + "…"
 
@@ -72,14 +75,14 @@ def release_payload(tag: str, release_url: str, notes: str) -> bytes:
         "allowed_mentions": {"parse": ["everyone"]},
         "embeds": [
             {
-                "title": f"Waypoint {tag} is live",
+                "title": f"{name} is live",
                 "url": release_url,
                 "description": safe_notes,
                 "color": 0x5B9E8B,
                 "fields": [
                     {
-                        "name": "Release notes and APK",
-                        "value": f"[Open Waypoint {tag} on GitHub]({release_url})",
+                        "name": f"Release notes and {download}",
+                        "value": f"[Open {name} on GitHub]({release_url})",
                         "inline": False,
                     }
                 ],

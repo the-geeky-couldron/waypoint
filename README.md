@@ -21,6 +21,7 @@
 <p align="center">
   <a href="#your-map-your-world">Explore the worlds</a> ·
   <a href="#your-world-on-the-dashboard">Android Auto</a> ·
+  <a href="#ios-port-work-in-progress">iOS port</a> ·
   <a href="#get-waypoint">Install</a> ·
   <a href="#build-from-source">Build</a> ·
   <a href="#privacy-and-services">Privacy</a> ·
@@ -30,17 +31,11 @@
 
 ---
 
-## What's new in 2.9.0
+## What's new in 3.0.0
 
-- **Routing fixed on Android 8 and 9:** routes no longer fail with "Handshake failed", car routes have a backup server, and connection errors explain what to try.
-- **Import your own cursor:** use a PNG, JPEG or WebP picture, or a GLB 3D model, as the phone map's position cursor.
-- **Quest pins:** active quests with a place appear on the phone map; tap a pin to open its quest.
-- **Directions size on Android Auto:** choose Standard, Large or Extra large for the turn panel Waypoint draws.
-- **Light or dark maps:** choose Automatic, Light or Dark in Settings for the phone and Android Auto.
-- **Louder navigation voice:** processed spoken directions are louder without distorting.
-- **Six more languages:** Italian, Spanish, German, Portuguese (Brazil), Hindi and Chinese (Simplified) join English and French.
-- **Easier to use:** Settings is grouped under clear headings, Back asks before ending a trip, and removing a saved place offers **Undo**.
-- **More private:** spoken directions stay out of the phone's log, and web data from optional Google place photos is cleared after use.
+- **Waypoint on iPhone:** a first preview for iPhone and iPad, with all 38 worlds, spoken directions, transit, offline maps, Quests and eight languages. [How to install it →](ios/README.md)
+- **Los Santos directions fixed:** two voice clips that ran for 15 and 18 seconds are gone, and the good recordings play instead.
+- **Updated engines:** newer versions of the software behind 3D cursors and turn-by-turn navigation.
 
 [Full release notes →](docs/releases/current.html)
 
@@ -77,6 +72,7 @@ Waypoint began with 27 game-inspired map worlds and has grown to 38, alongside n
 | [2.8.2](https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.8.2) | Auto-expiring Christmas & New Year 2027 theme and faster CI |
 | [2.8.3](https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.8.3) | Adaptive map label sizing, wider Android Auto routes and KingInstaller setup guide |
 | [2.9.0](https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.9.0) | Routing fix for Android 8 and 9, imported cursors, quest pins and six more languages |
+| [3.0.0](https://github.com/the-geeky-couldron/waypoint/releases/tag/v3.0.0) | First iPhone preview, Los Santos voice fixes and updated engines |
 
 **[Follow every release and see APK download growth →](docs/milestones.html)** Counts on the journey page are GitHub download events, not unique people or active installs.
 
@@ -219,6 +215,22 @@ Android Auto keeps Google Maps available in the launcher. Open Waypoint there to
 
 <img src="docs/images/promo/identity.jpg" width="100%" alt="Waypoint's launcher emblem and compact navigation identity." />
 
+## iOS port (work in progress)
+
+A native iPhone and iPad app for iOS 17 or later is in [`ios/`](ios/README.md). It shares its version number with the Android app and has its phone features: all 38 worlds with day and night maps, spoken guidance for four travel modes, transit, nearby places, offline maps, imported cursors, Quests and eight languages.
+
+Previews are published on [GitHub Releases](https://github.com/the-geeky-couldron/waypoint/releases) under tags that start with `ios-v`. They are unsigned, so installing one needs SideStore, AltStore Classic or LiveContainer. CarPlay is not included. The [feature comparison](ios/PARITY.md) lists the other differences, and the [validation record](ios/VALIDATION.md) separates simulator results from checks that need a real iPhone. The promotional screenshots above show Android.
+
+These device screenshots are from the earlier 0.2.0 preview and show selected destinations in Night City and Los Santos:
+
+<p align="center">
+  <img src="docs/images/ios/night-city-apple-valley.png" width="30%" alt="iOS Night City map with Apple Valley selected and route preview controls." />
+  <img src="docs/images/ios/night-city-destination.png" width="30%" alt="iOS Night City map with a public destination in Ecuador selected." />
+  <img src="docs/images/ios/los-santos-destination.png" width="30%" alt="iOS Los Santos map showing the same destination and route preview controls." />
+</p>
+
+<p><sub>The captures show selected destinations, with no current-location view included. Status-bar items were removed without cropping, and metadata was stripped. <a href="docs/images/ios/README.md">Screenshot notes</a>.</sub></p>
+
 ## Get Waypoint
 
 **[Download Waypoint.apk from GitHub Releases →](https://github.com/the-geeky-couldron/waypoint/releases/latest)**
@@ -232,9 +244,15 @@ Android Auto keeps Google Maps available in the launcher. Open Waypoint there to
 
 Installed versions check for a newer stable GitHub release on foreground entry, at most once every 30 minutes; you can check manually in Settings at any time. If an update is available, an in-app prompt appears when the idle map is visible. Review the release notes, choose **Download update**, and confirm installation in Android.
 
-The APK is checked against its checksum, package, version and installed signing identity. Waypoint shows What’s New once after a compatible update and keeps saved places and settings. If you installed Waypoint via **KingInstaller** for Android Auto launcher visibility, install updates through KingInstaller too so Android preserves the install record. This source tree is **Waypoint 2.9.0**; see the [release notes](docs/releases/current.html) and [changelog](CHANGELOG.md).
+The APK is checked against its checksum, package, version and installed signing identity. Waypoint shows What’s New once after a compatible update and keeps saved places and settings. If you installed Waypoint via **KingInstaller** for Android Auto launcher visibility, install updates through KingInstaller too so Android preserves the install record. This source tree is **Waypoint 3.0.0**; see the [release notes](docs/releases/current.html) and [changelog](CHANGELOG.md).
 
 ## Build from source
+
+### iOS
+
+The [iOS build guide](ios/README.md#build) covers Xcode/XcodeGen and the user-folder xtool setup used for the preview IPA. Build outputs and signing material stay outside Git.
+
+### Android
 
 You need **JDK 17**, Android **SDK Platform 37.2** and **Build Tools 36.0.0**. Set `ANDROID_HOME` or put your SDK path in the ignored `local.properties` file.
 
@@ -275,7 +293,7 @@ The optional Ko-fi link opens Ko-fi in your browser. Waypoint does not process o
 | Google Maps link import and destination handoff | Google Maps, only when you choose either action |
 | New-release checks | GitHub Releases, automatically in the background and when checking in Settings; no location data |
 | Voice | Android text-to-speech, with pre-recorded Trevor navigation clips for Los Santos; no voice service receives audio or location data |
-| Guidance progress and rerouting | Ferrostar 0.59.0 using OSRM and Valhalla routes |
+| Guidance progress and rerouting | Ferrostar 0.61.0 (0.59.0 on iPhone) using OSRM and Valhalla routes |
 | Live traffic and traffic-adjusted ETA | Not configured; remaining ETA is based on the selected OSRM or Valhalla route through Ferrostar |
 
 ### Practical limits

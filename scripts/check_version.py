@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keep Android, release notes, README and changelog on the same release."""
+"""Keep Android, iPhone, release notes, README and changelog on the same release."""
 from pathlib import Path
 import os
 import re
@@ -39,6 +39,18 @@ latest_change = re.search(r'^## ([0-9]+\.[0-9]+\.[0-9]+)\s*$', changelog, re.MUL
 assert latest_change and latest_change.group(1) == name, 'The newest changelog section must match VERSION_NAME.'
 latest_body = changelog[latest_change.end():].split('\n## ', 1)[0]
 assert re.search(r'^- \S', latest_body, re.MULTILINE), 'The newest changelog section needs release-specific changes.'
+
+assert re.search(r'^### iPhone\n+- \S', latest_body, re.MULTILINE), 'The newest changelog section needs an iPhone part.'
+
+# The iPhone app has the same version as the Android app, and release notes of its own.
+project = Path('ios/project.yml').read_text()
+assert re.findall(r'^\s*MARKETING_VERSION:\s*(\S+)\s*$', project, re.MULTILINE) == [name], 'MARKETING_VERSION in ios/project.yml must match VERSION_NAME.'
+assert re.findall(r'^\s*CURRENT_PROJECT_VERSION:\s*(\S+)\s*$', project, re.MULTILINE) == [str(code)], 'CURRENT_PROJECT_VERSION in ios/project.yml must match VERSION_CODE.'
+ios_notes = {tuple(map(int, path.stem.split('.'))): path.read_text(encoding='utf-8') for path in Path('ios/releases').glob('*.md')}
+assert max(ios_notes, default=None) == (major, minor, patch), 'Add the iPhone release notes at ios/releases/<VERSION_NAME>.md.'
+assert ios_notes[major, minor, patch].startswith(f'# Waypoint for iOS {name}\n'), 'iPhone release notes must start with the current VERSION_NAME.'
+ios_bodies = [text.split('\n', 1)[1].strip() for _, text in sorted(ios_notes.items())]
+assert ios_bodies[-1] and ios_bodies[-1] not in ios_bodies[:-1], 'Write new iPhone release notes; a previous body was reused.'
 
 readme = Path('README.md').read_text()
 readme_heading = re.findall(r"^## What['’]s new in ([0-9]+\.[0-9]+\.[0-9]+)\s*$", readme, re.MULTILINE)
