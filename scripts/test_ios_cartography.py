@@ -43,6 +43,11 @@ class AndroidContractTests(unittest.TestCase):
         self.assertEqual([value for stop in LABEL_STOPS for value in map(float, stop)], [
             float(value) for stop in re.findall(r"([\d.]+)f to ([\d.]+)f", labels) for value in stop])
 
+    def test_route_shows_through_buildings_equally_in_both_apps(self):
+        android = re.search(r"ROUTE_BEHIND_BUILDINGS_OPACITY = ([.\d]+)f", kotlin(ROOT, "MapLayerStack.kt")).group(1)
+        iphone = re.search(r"behindBuildingsOpacity = ([.\d]+)", (ROOT / "ios/Waypoint/WorldMap.swift").read_text(encoding="utf-8")).group(1)
+        self.assertEqual(float(android), float(iphone))
+
     def test_every_android_category_has_an_icon_and_a_layer(self):
         categories = poi_categories(ROOT)
         groups = {category["group"] for category in categories if category["classes"]}

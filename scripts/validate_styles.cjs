@@ -12,6 +12,12 @@ for (const file of files) {
   const errors = validateStyleMin(style);
   for (const error of errors) console.error(`${file}: ${error.message}`);
   total += errors.length;
+  for (const layer of style.layers) {
+    if (layer.type === 'symbol' && layer.layout?.['symbol-placement'] === 'line' && layer.layout['text-pitch-alignment'] !== 'viewport') {
+      console.error(`${file}: ${layer.id} lies flat, so a tilted map squashes its names`);
+      total += 1;
+    }
+  }
 }
 
 function structure(style) {

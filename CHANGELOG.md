@@ -5,6 +5,8 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 ## Unreleased
 
 - The map now behaves more like Google Maps while you navigate. It zooms out as you drive faster, moves closer before a turn, always points the way you are travelling and uses a gentler tilt. Walking and cycling stay closer in. The phone and Android Auto use the same settings.
+- Your route now shows through 3D buildings, so a tower no longer hides the next turn. Street names and place symbols stay on top of the route instead of disappearing under it.
+- Street and river names stand upright when the map is tilted, so they are no longer squashed.
 - Place, destination, quest and position markers now have the same size on every phone, and are drawn sharply. Before, their size depended on the screen. Your position keeps one size while you navigate.
 - Shops, sights and other places you are unlikely to need at the wheel are hidden while you navigate by car, motorcycle, bicycle or transit. They stay visible when you walk and return when the trip ends.
 - Repaired 148 map icons across 35 worlds that had no frame, a cut-off frame or a frame of another size, showed scraps of a neighbouring icon, or were drawn in another style. In CTOS, the ferry, car repair and office icons were in the wrong places.
@@ -12,7 +14,7 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 
 ### iPhone
 
-- The iPhone app has the same navigation view, marker sizes and repaired icons.
+- The iPhone app has the same navigation view, route, street names, marker sizes and repaired icons.
 
 ## 3.0.0
 

@@ -217,6 +217,8 @@ internal class WaypointCarLiveMap(
                     lineColor(world.routeCasingColor(effectiveNight)),lineWidth(routeWidthAtZoom(art.routeWidth,4f)),lineDasharray(world.routeLineDash(state.mode,state.navigating)),lineJoin(Property.LINE_JOIN_ROUND),lineCap(Property.LINE_CAP_ROUND)))
                 style.addRouteLayerBelowBuildings(LineLayer("car-route-line","car-route").withProperties(
                     lineColor(world.routeColor),lineWidth(routeWidthAtZoom(art.routeWidth,0f)),lineDasharray(world.routeLineDash(state.mode,state.navigating)),lineJoin(Property.LINE_JOIN_ROUND),lineCap(Property.LINE_CAP_ROUND)))
+                style.addRouteLayerOverBuildings(LineLayer("car-route-over-buildings","car-route").withProperties(
+                    lineColor(world.routeColor),lineWidth(routeWidthAtZoom(art.routeWidth,0f)),lineDasharray(world.routeLineDash(state.mode,state.navigating)),lineJoin(Property.LINE_JOIN_ROUND),lineCap(Property.LINE_CAP_ROUND)))
                 style.addLayer(SymbolLayer("car-route-alt-label","car-route-alt-labels").withProperties(
                     textField(get("label")),textFont(arrayOf(world.mapFontName())),textSize(14f),
                     textColor(if(art.lightLabels)"#EEEEDF" else "#282E26"),textHaloColor(if(art.lightLabels)"#18201C" else "#E3DABF"),
@@ -269,10 +271,9 @@ internal class WaypointCarLiveMap(
             Feature.fromGeometry(LineString.fromLngLats(points.map { Point.fromLngLat(it.lon,it.lat) })))
         val dotted=state.world.routeGrammar(state.mode,state.navigating)==RouteGrammar.DOTS
         val routeDash=state.world.routeLineDash(state.mode,state.navigating)
-        style.getLayerAs<LineLayer>("car-route-line")?.setProperties(
-            lineColor(if(state.world==World.SAINTS && state.navigating)"#86D955" else state.world.routeColor),
-            lineOpacity(if(state.offRoute || state.routing && state.navigating).45f else 1f),
-            lineDasharray(routeDash))
+        style.styleRouteLine("car-route-line","car-route-over-buildings",
+            if(state.world==World.SAINTS && state.navigating)"#86D955" else state.world.routeColor,
+            routeDash,if(state.offRoute || state.routing && state.navigating).45f else 1f)
         style.getLayerAs<LineLayer>("car-route-casing")?.setProperties(
             lineColor(state.world.routeCasingColor(styleNight)),
             lineDasharray(routeDash),lineOpacity(if(dotted)0f else 1f))

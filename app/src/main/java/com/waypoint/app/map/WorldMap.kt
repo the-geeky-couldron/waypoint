@@ -461,6 +461,7 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
             style.addSource(GeoJsonSource("route",FeatureCollection.fromFeatures(emptyArray<Feature>())))
             style.addRouteLayerBelowBuildings(LineLayer("route-casing","route").withProperties(lineColor(currentState.world.routeCasingColor(mapNight)),lineWidth(routeWidthAtZoom(art.routeWidth,4f)),lineDasharray(currentState.world.routeLineDash(currentState.mode,currentState.navigating)),lineJoin(Property.LINE_JOIN_ROUND),lineCap(Property.LINE_CAP_ROUND)))
             style.addRouteLayerBelowBuildings(LineLayer("route-line","route").withProperties(lineColor(currentState.world.routeColor),lineWidth(routeWidthAtZoom(art.routeWidth,0f)),lineDasharray(currentState.world.routeLineDash(currentState.mode,currentState.navigating)),lineJoin(Property.LINE_JOIN_ROUND),lineCap(Property.LINE_CAP_ROUND)))
+            style.addRouteLayerOverBuildings(LineLayer("route-over-buildings","route").withProperties(lineColor(currentState.world.routeColor),lineWidth(routeWidthAtZoom(art.routeWidth,0f)),lineDasharray(currentState.world.routeLineDash(currentState.mode,currentState.navigating)),lineJoin(Property.LINE_JOIN_ROUND),lineCap(Property.LINE_CAP_ROUND)))
             // Other ways to the same place: quieter lines under the chosen route, tap one to take it.
             style.addSource(GeoJsonSource("route-alt",FeatureCollection.fromFeatures(emptyArray<Feature>())))
             style.addLayerBelow(LineLayer("route-alt-casing","route-alt").withProperties(lineColor(currentState.world.routeCasingColor(mapNight)),lineWidth(routeWidthAtZoom(art.routeWidth,3f)),lineOpacity(.85f),lineJoin(Property.LINE_JOIN_ROUND),lineCap(Property.LINE_CAP_ROUND)),"route-casing")
@@ -517,7 +518,7 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
         val dotted=state.world.routeGrammar(state.mode,state.navigating)==RouteGrammar.DOTS
         val routeColor=if(state.world==World.SAINTS && state.navigating)"#86D955" else state.world.routeColor
         val routeDash=state.world.routeLineDash(state.mode,state.navigating)
-        style.getLayerAs<LineLayer>("route-line")?.setProperties(lineColor(routeColor),lineOpacity(if(state.offRoute || state.routing && state.navigating).45f else 1f),lineDasharray(routeDash))
+        style.styleRouteLine("route-line","route-over-buildings",routeColor,routeDash,if(state.offRoute || state.routing && state.navigating).45f else 1f)
         style.getLayerAs<LineLayer>("route-casing")?.setProperties(lineColor(state.world.routeCasingColor(mapNight)),lineDasharray(routeDash),lineOpacity(if(dotted)0f else 1f))
     }
     // On the road only stops a driver may need stay on the map. Walkers keep every place, to find their way by them.

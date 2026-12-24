@@ -270,6 +270,7 @@ struct WorldMap: UIViewRepresentable {
             line.lineJoin = NSExpression(forConstantValue: "round")
             line.lineCap = NSExpression(forConstantValue: "round")
             addBelowBuildings(line, to: style)
+            addRouteOverBuildings(source, to: style)
             addQuestLayer(to: style)
             addPlaceLayer(to: style)
             for (name, icon, size) in [("ios-destination", "destination-marker", NSExpression(forConstantValue: 1)),
@@ -309,10 +310,22 @@ struct WorldMap: UIViewRepresentable {
             DispatchQueue.main.async { [weak self] in self?.reportView() }
         }
 
-        /// The route stays over the roads but passes behind 3D buildings.
+        /// The route covers the roads, but passes behind 3D buildings and under every name and place symbol.
         private func addBelowBuildings(_ layer: MLNStyleLayer, to style: MLNStyle) {
-            if let building = style.layers.first(where: { $0 is MLNFillExtrusionStyleLayer }) { style.insertLayer(layer, below: building) }
+            if let above = style.layers.first(where: { $0 is MLNFillExtrusionStyleLayer || $0 is MLNSymbolStyleLayer }) { style.insertLayer(layer, below: above) }
             else { style.addLayer(layer) }
+        }
+        /// How strongly the route shows through a building that stands in front of it.
+        private static let behindBuildingsOpacity = 0.6
+        /// A second, fainter route line over the buildings, so a tower never hides the next turn. It has the colour of
+        /// the route line, so it only shows where a building covers that line.
+        private func addRouteOverBuildings(_ source: MLNShapeSource, to style: MLNStyle) {
+            guard let building = style.layers.last(where: { $0 is MLNFillExtrusionStyleLayer }) else { return }
+            let line = MLNLineStyleLayer(identifier: "ios-route-over-buildings", source: source)
+            line.lineWidth = Self.routeWidth(model.world.mapArt.routeWidth, extra: 0)
+            line.lineJoin = NSExpression(forConstantValue: "round")
+            line.lineCap = NSExpression(forConstantValue: "round")
+            style.insertLayer(line, above: building)
         }
         /// The position marker shrinks with the streets while browsing, and keeps its full size while guiding.
         private static let markerScale = byZoom([(10, 0.55), (14, 0.7), (17, 1)])
@@ -497,12 +510,14 @@ struct WorldMap: UIViewRepresentable {
             clearPlaces(in: style)
             renderOtherRoutes(in: style)
             let drawn = model.world.routeLine(model.mode, navigating: model.navigating)
-            let line = style.layer(withIdentifier: "ios-route-line") as? MLNLineStyleLayer
-            line?.lineColor = NSExpression(forConstantValue: drawn.color)
-            line?.lineDashPattern = NSExpression(forConstantValue: drawn.dash)
             var opacity = model.navigation?.isCalculatingNewRoute == true ? 0.45 : 1.0
             if case .deviation = model.navigation?.currentDeviation { opacity = 0.45 }
-            line?.lineOpacity = NSExpression(forConstantValue: opacity)
+            for (name, strength) in [("ios-route-line", 1), ("ios-route-over-buildings", Self.behindBuildingsOpacity)] {
+                let line = style.layer(withIdentifier: name) as? MLNLineStyleLayer
+                line?.lineColor = NSExpression(forConstantValue: drawn.color)
+                line?.lineDashPattern = NSExpression(forConstantValue: drawn.dash)
+                line?.lineOpacity = NSExpression(forConstantValue: opacity * strength)
+            }
             (style.layer(withIdentifier: "ios-route-casing") as? MLNLineStyleLayer)?.lineOpacity = NSExpression(forConstantValue: opacity)
             var hasher = Hasher()
             hasher.combine(model.route)
