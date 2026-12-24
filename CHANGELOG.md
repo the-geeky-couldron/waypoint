@@ -2,14 +2,14 @@
 
 For the full notes and community acknowledgements, see the [Waypoint release page](docs/releases/current.html) or [Markdown release notes](docs/releases/current.md). Published releases are available on [GitHub Releases](https://github.com/the-geeky-couldron/waypoint/releases).
 
-## Unreleased
+## 3.0.1
 
 - The map now behaves more like Google Maps while you navigate. It zooms out as you drive faster, moves closer before a turn, always points the way you are travelling and uses a gentler tilt. Walking and cycling stay closer in. The phone and Android Auto use the same settings.
 - Your route now shows through 3D buildings, so a tower no longer hides the next turn. Street names and place symbols stay on top of the route instead of disappearing under it.
 - Street and river names stand upright when the map is tilted, so they are no longer squashed.
 - Place, destination, quest and position markers now have the same size on every phone, and are drawn sharply. Before, their size depended on the screen. Your position keeps one size while you navigate.
 - Shops, sights and other places you are unlikely to need at the wheel are hidden while you navigate by car, motorcycle, bicycle or transit. They stay visible when you walk and return when the trip ends.
-- Repaired 148 map icons across 35 worlds that had no frame, a cut-off frame or a frame of another size, showed scraps of a neighbouring icon, or were drawn in another style. In CTOS, the ferry, car repair and office icons were in the wrong places.
+- Repaired 148 map icons across 35 worlds that had no frame, a cut-off frame or a frame of another size, showed scraps of a neighbouring icon, or were drawn in another style. In Nudle Maps, the ferry, car repair and office icons were in the wrong places.
 - At night, every icon in a world now has the same frame colour.
 
 ### iPhone

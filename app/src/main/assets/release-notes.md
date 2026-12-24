@@ -1,24 +1,25 @@
-# Waypoint 3.0.0
+# Waypoint 3.0.1
 
-Waypoint comes to iPhone as a first preview. On Android, this update removes two faulty Los Santos voice clips and updates the 3D cursor and navigation engines.
+The map is easier to read while you navigate. It picks the right zoom for your speed, keeps your route in sight, and has repaired icons in 35 worlds.
 
-## Waypoint on iPhone
+## Navigation view
 
-- **A first preview:** Waypoint now has an iPhone and iPad app for iOS 17 or later, written in Swift. It has all 38 worlds, spoken directions for four travel modes, transit, nearby places, offline maps, imported cursors, Quests and eight languages.
-- **Installing it:** The iPhone app isn't on the App Store. You install it with SideStore, AltStore Classic or LiveContainer. The [install guide](https://github.com/the-geeky-couldron/waypoint/blob/main/ios/README.md) explains how.
-- **What to expect:** It has been tested in Apple's iPhone simulator, but this version hasn't been confirmed on a real iPhone yet. CarPlay isn't included.
-- **One version number:** The Android and iPhone apps now share the same version number.
+- **The right zoom for your speed:** The map stays close on city streets, pulls back on fast roads and moves in again before a turn. It always faces the way you're travelling, with a gentler tilt.
+- **Your route stays in sight:** The route now shows through 3D buildings, so a tower no longer hides the next turn.
+- **Readable street names:** Names stand upright when the map is tilted, and stay on top of your route instead of disappearing under it.
+- **Less clutter:** Shops, sights and other places you're unlikely to need are hidden while you navigate. They stay visible when you walk, and come back when the trip ends.
 
-## Los Santos directions
+Android Auto has the same zoom, route and street names. Its map never showed shops and sights.
 
-- **Two faulty clips removed:** The recordings for "in 150 meters, slight right" and "in 500 feet, take the fourth exit" ran for 15 and 18 seconds. Waypoint now always uses the other recording for each.
+## Map artwork
 
-## Under the hood
+- **Repaired icons:** 148 map icons across 35 worlds had missing, cut-off or mismatched frames, or scraps of a neighbouring icon. All are repaired.
+- **Nudle Maps:** The ferry, car repair and office icons are back in the right places.
+- **Even frames at night:** Every icon in a world now has the same frame colour after dark.
+- **Sharper markers:** Place, destination, quest and position markers are drawn sharply and have the same size on every phone.
 
-- Updated the engines behind 3D cursors and turn-by-turn navigation, and the tools that build the app.
+## iPhone preview
 
-## Credits
-
-- **sanskarjaiswal2001** — started the iPhone app in [PR #13](https://github.com/the-geeky-couldron/waypoint/pull/13).
+- The iPhone app has the same navigation view and repaired artwork. It has its own [download and notes](https://github.com/the-geeky-couldron/waypoint/releases/tag/ios-v3.0.1).
 
 Compatible updates preserve saved places, quests and settings.
