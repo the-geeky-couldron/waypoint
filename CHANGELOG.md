@@ -2,6 +2,19 @@
 
 For the full notes and community acknowledgements, see the [Waypoint release page](docs/releases/current.html) or [Markdown release notes](docs/releases/current.md). Published releases are available on [GitHub Releases](https://github.com/the-geeky-couldron/waypoint/releases).
 
+## 3.0.0
+
+- Removed two faulty Los Santos recordings that ran for 15 and 18 seconds: "in 150 meters, slight right" and "in 500 feet, take the fourth exit". Each direction keeps its other recording.
+- Updated Gradle (`9.9.4`), Filament (`1.82.0`), Ferrostar (`0.61.0`), `@maplibre/maplibre-gl-style-spec` (`27.4.0`), and the ESLint, Prettier and type packages used for the motion source ([#124](https://github.com/the-geeky-couldron/waypoint/pull/124), [#128](https://github.com/the-geeky-couldron/waypoint/pull/128)).
+- The Android and iPhone apps now share one version number and this changelog.
+- The website's landing, release journey and 3.0.0 pages have a street map made of dots, where a route follows your pointer or finger. It stays still when your device asks for reduced motion. The page header is no longer cut off on phones.
+
+### iPhone
+
+- Added the first public preview of Waypoint for iPhone and iPad: a native Swift app for iOS 17 or later with all 38 worlds, spoken guidance, transit, nearby places, offline maps, imported cursors, Quests and eight languages. It is unsigned and installs through SideStore, AltStore Classic or LiveContainer. See the [iPhone release notes](ios/releases/3.0.0.md) and the [feature comparison](ios/PARITY.md).
+- iPhone previews are published through the same gates as the Android app: tests, build attestation, a version check and the owner's approval.
+- Credited **sanskarjaiswal2001**, who started the iPhone app in [PR #13](https://github.com/the-geeky-couldron/waypoint/pull/13).
+
 ## 2.9.0
 
 - Fixed routing on Android 8 and 9, where every route failed with "Handshake failed". The public routing servers now require TLS 1.3, so Waypoint bundles the Conscrypt TLS library for those versions ([#83](https://github.com/the-geeky-couldron/waypoint/issues/83)).

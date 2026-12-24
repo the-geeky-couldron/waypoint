@@ -181,7 +181,7 @@ No private signing material is included in the source.
 - Motorcycle and walking routes: Valhalla public demo.
 - Posted speed limits: [Overpass API](https://overpass-api.de/) reading OpenStreetMap `maxspeed` tags near the car, only while guiding by car with Speed limit warning on.
 - Bus and transit trips: [Transitous](https://transitous.org/), a MOTIS service built on open timetable feeds, only when you open Bus & transit for a destination.
-- Guidance progress, maneuvers, rerouting and spoken cue selection: [Ferrostar](https://stadiamaps.github.io/ferrostar/) 0.59.0. Ferrostar consumes routes from the providers above; it does not provide the basemap, search or routing server.
+- Guidance progress, maneuvers, rerouting and spoken cue selection: [Ferrostar](https://stadiamaps.github.io/ferrostar/) 0.61.0 (0.59.0 on iPhone). Ferrostar consumes routes from the providers above; it does not provide the basemap, search or routing server.
 - Voice: Android's installed text-to-speech engine, with pre-recorded Trevor navigation clips for Los Santos and TTS fallback for uncovered instructions.
 
 The public endpoints are suitable for evaluation and can be throttled or unavailable.

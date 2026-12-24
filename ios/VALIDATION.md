@@ -1,10 +1,10 @@
 # iOS validation
 
-This record covers the iOS preview **0.4.0**, compared with Android **2.9.0**. Android's results in [the existing validation record](../docs/validation.md) apply to Android. Nothing here was checked on a real iPhone unless it says so.
+This record covers the iOS preview **3.0.0**. Android's results in [the existing validation record](../docs/validation.md) apply to Android. Nothing here was checked on a real iPhone unless it says so.
 
 ## Automated checks
 
-GitHub's macOS runners check every change to the iPhone app. The [iOS workflow](https://github.com/the-geeky-couldron/waypoint/actions/workflows/ios.yml) keeps the result for each revision, and 0.4.0 is merged only after all of these pass.
+GitHub's macOS runners check every change to the iPhone app. The [iOS workflow](https://github.com/the-geeky-couldron/waypoint/actions/workflows/ios.yml) keeps the result for each revision, and a version can be released only after all of these pass.
 
 | Check | What it covers |
 | --- | --- |
@@ -33,13 +33,13 @@ Trips, timetables and nearby places in these tests are made up, so they do not s
 
 The first runs failed and led to fixes in the app: map code that the compiler on Intel Macs could not finish, button names that VoiceOver read in English in every language, the first spoken direction losing its world's effect, a question about notifications that never appeared, and hidden MapLibre buttons offered to VoiceOver.
 
-The Intel runner has no graphics chip and is much slower. Its last full run before 0.4.0 passed 36 of 39 native and screen tests. The other three ran out of time or were disturbed by a late GPS warning, and now allow for that. Use the Apple silicon runner for a result that counts.
+The Intel runner has no graphics chip and is much slower. In December 2026, a full run there passed 36 of 39 native and screen tests. The other three ran out of time or were disturbed by a late GPS warning, and now allow for that. Use the Apple silicon runner for a result that counts.
 
 ## Device report
 
-No device result exists for 0.4.0. On 5 November 2026, the device tester reported navigation working on an iPhone installed through LiveContainer with the earlier 0.2.0 preview. The supplied screenshots show the themed phone UI and rendered maps for Night City and Los Santos, with selected destinations and route preview controls. They are included in the [README](../README.md#ios-port-work-in-progress), with [capture and editing notes](../docs/images/ios/README.md).
+No device result exists for 3.0.0. On 5 November 2026, the device tester reported navigation working on an iPhone installed through LiveContainer with the earlier 0.2.0 preview. The supplied screenshots show the themed phone UI and rendered maps for Night City and Los Santos, with selected destinations and route preview controls. They are included in the [README](../README.md#ios-port-work-in-progress), with [capture and editing notes](../docs/images/ios/README.md).
 
-The reported device is an iPhone 18 Pro on iOS 27.0.1, using LiveContainer. Its host version was not supplied. This is a user report without a recorded route or test checklist. The screenshots show destination selection rather than active guidance. They do not establish spoken output, rerouting, arrival, background use or full Android parity. No current-location capture was supplied. The 0.4.0 device checks remain pending.
+The reported device is an iPhone 18 Pro on iOS 27.0.1, using LiveContainer. Its host version was not supplied. This is a user report without a recorded route or test checklist. The screenshots show destination selection rather than active guidance. They do not establish spoken output, rerouting, arrival, background use or full Android parity. No current-location capture was supplied. The 3.0.0 device checks remain pending.
 
 ## Still to check on an iPhone
 

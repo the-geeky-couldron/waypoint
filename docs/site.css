@@ -14,7 +14,7 @@
   --label:.75rem;--meta:.8125rem;--support:.875rem;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:6.5rem;background:var(--page);scrollbar-color:var(--lime) var(--page);scrollbar-width:thin}
+html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:6.5rem;background:var(--page);scrollbar-color:var(--lime) var(--page);scrollbar-width:thin}
 body{min-width:20rem;margin:0;overflow-x:clip;color:var(--paper);background:var(--page);font-family:var(--body);font-size:1rem;line-height:1.6;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
 ::selection{color:var(--lime-ink);background:var(--lime)}
 :focus-visible{outline:2px solid var(--lime);outline-offset:4px}
@@ -624,3 +624,14 @@ html:not(.js) .dn-hint,html:not(.js) .dn-worlds{display:none}
 .car-tags{position:static;display:flex;flex-wrap:wrap;gap:.5rem;padding:.9rem 0 0}
 .tag{position:static;opacity:1!important}.tag i{display:none}
 .tag b{position:static;display:block;translate:none!important;animation:none;font-size:.9rem}
+
+/* ───────── Dot-matrix map (dots.js) ─────────
+   The canvas sits behind the copy. The drawn routes below stay in the markup and show if the script fails. */
+.dots{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+.has-dots{touch-action:pan-y pinch-zoom}
+.has-dots .hero-route,.has-dots .hero-map,.has-dots .dl-route,.has-dots>.spot{display:none}
+.download-section{isolation:isolate}
+@media(max-width:39rem){.hero-panel.has-dots .phones{margin-top:8.5rem}}
+@media(min-width:39.01rem) and (max-width:62rem){.chip-b{bottom:7.5rem}}
+.journey-hero>.dots{-webkit-mask-image:linear-gradient(180deg,transparent 1rem,#000 9rem,#000 88%,transparent);mask-image:linear-gradient(180deg,transparent 1rem,#000 9rem,#000 88%,transparent)}
+@media print{.dots{display:none}}
