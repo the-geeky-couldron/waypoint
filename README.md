@@ -39,6 +39,29 @@
 
 [Full release notes →](docs/releases/current.html)
 
+## Coming in the next update: a clearer navigation view
+
+- **The right zoom for your speed:** close on city streets, wider on fast roads, and closer again before a turn.
+- **Your route stays in sight:** it shows through 3D buildings, and street names stand upright on top of it.
+- **Less clutter:** while you ride or drive, only the stops you may need stay on the map.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/images/promo/navigation-1-mobile.jpg" />
+  <img src="docs/images/promo/navigation-1.jpg" width="100%" alt="Navigation view in three worlds: Los Santos with a purple route, Night City with a yellow route showing through red 3D buildings, and Vice Coast with a pink route. The vehicle sits low on the screen and the street ahead fills the rest." />
+</picture>
+
+<details>
+<summary><strong>See Skyrim, Manhattan and Home Console</strong></summary>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/images/promo/navigation-2-mobile.jpg" />
+  <img src="docs/images/promo/navigation-2.jpg" width="100%" alt="Navigation view in three more worlds: Skyrim beside the Thames, Manhattan with blue 3D buildings around the Tower of London, and the pale Home Console map." />
+</picture>
+
+</details>
+
+<p><sub>Map previews of public London streets, drawn from Waypoint's own styles without the turn card and buttons. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, © <a href="https://openmaptiles.org/">OpenMapTiles</a>. <a href="docs/images/promo/README.md">Artwork notes</a>.</sub></p>
+
 ## Choose your 3D cursor
 
 Choose a bundled **Car**, **Motorcycle** or **Bicycle** for the phone map. The model follows your travel direction while map tilt stays a separate control. Settings previews show each vehicle upright from a three-quarter front angle. Android Auto keeps its standard marker.

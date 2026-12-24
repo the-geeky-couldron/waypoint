@@ -281,6 +281,16 @@ details[open] .world-entry{animation:rise .8s var(--ease) both;animation-delay:c
 .dn-copy h3{max-width:14ch;line-height:1.02}.dn-copy p{max-width:36rem;color:var(--muted)}
 
 /* ───────── 3D position cursor ───────── */
+.nav-view{background:var(--deep)}
+.nav-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(.6rem,1.4vw,1.25rem);margin:0;padding:0;list-style:none}
+.nav-strip figure{margin:0}
+.nav-strip img{width:100%;height:auto;border:1px solid var(--line-strong);border-radius:1.1rem;background:var(--surface);box-shadow:0 1.4rem 2.5rem rgba(0,0,0,.35)}
+.nav-strip figcaption{padding:.8rem .15rem 0;color:var(--paper);font-family:var(--display);font-size:clamp(1.05rem,1.5vw,1.3rem);letter-spacing:.04em;text-align:center;text-transform:uppercase}
+.nav-note{max-width:46rem;margin:1.8rem 0 0;color:var(--quiet);font-size:var(--meta)}
+@media(max-width:62rem){
+  .nav-strip{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(62vw,15rem);margin-inline:calc(var(--gutter)*-1);padding:.2rem var(--gutter) 1.2rem;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:var(--gutter);scrollbar-width:thin}
+  .nav-strip li{scroll-snap-align:start}
+}
 .cursor-section{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(2rem,6vw,6rem)}
 .cursor-copy{padding-left:1.4rem;border-left:1px solid var(--lime)}
 .cursor-kicker{margin:0 0 .9rem;color:var(--lime);font-family:var(--display);font-size:1rem;letter-spacing:.1em;text-transform:uppercase}
