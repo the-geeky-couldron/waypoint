@@ -282,6 +282,7 @@ final class WaypointUITests: XCTestCase {
         let end = CLLocationCoordinate2D(latitude: 51.502, longitude: -0.118)
         let app = previewTrip(from: start)
         keepScreenshot(app, "Route preview")
+        standStill(at: start, in: app)
         app.buttons["Start navigation"].tap()
 
         let turnRight = guidance(app, "Turn right onto Example Road")
@@ -315,7 +316,8 @@ final class WaypointUITests: XCTestCase {
 
     func testOtherRoutesAndTransitCanBeChosen() {
         continueAfterFailure = false
-        let app = previewTrip(from: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.12))
+        let start = CLLocationCoordinate2D(latitude: 51.5, longitude: -0.12)
+        let app = previewTrip(from: start)
         let other = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Alternative'")).firstMatch
         XCTAssertTrue(other.waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertTrue(other.label.contains("Sample"), other.label)
@@ -323,16 +325,13 @@ final class WaypointUITests: XCTestCase {
         other.tap()
         XCTAssertTrue(other.isSelected)
         keepScreenshot(app, "Other route chosen")
-        // A warning about an old position would move the buttons, so report the position again as a phone does.
-        let old = app.staticTexts["GPS position is stale. Waiting for a fresh location."]
-        for attempt in 0..<5 where attempt == 0 || old.exists {
-            place(at: CLLocationCoordinate2D(latitude: 51.5 + Double(attempt) * 0.00001, longitude: -0.12), course: 0, speed: 0)
-            _ = old.waitForNonExistence(timeout: 3)
-        }
+        // A warning about an old position would move the buttons.
+        standStill(at: start, in: app)
         app.buttons["Bus & transit"].tap()
         XCTAssertTrue(app.staticTexts["Take Bus 12 toward Example Square"].waitForExistence(timeout: 10), app.debugDescription)
         keepScreenshot(app, "Transit")
         app.buttons["Done"].tap()
+        standStill(at: start, in: app)
         app.buttons["Start navigation"].tap()
         XCTAssertTrue(guidance(app, "Turn left onto Sample Lane").waitForExistence(timeout: 15), app.debugDescription)
     }
@@ -555,6 +554,16 @@ final class WaypointUITests: XCTestCase {
     private func place(at coordinate: CLLocationCoordinate2D, course: Double, speed: Double) {
         XCUIDevice.shared.location = XCUILocation(location: CLLocation(coordinate: coordinate, altitude: 10, horizontalAccuracy: 5, verticalAccuracy: 5,
                                                                       course: course, speed: speed, timestamp: Date()))
+    }
+    /// A phone that stands still keeps reporting its position. The simulator reports it once, and the app
+    /// refuses to start from a position older than 15 seconds, which slow Macs can take between two steps.
+    private func standStill(at coordinate: CLLocationCoordinate2D, in app: XCUIApplication) {
+        let old = app.staticTexts["GPS position is stale. Waiting for a fresh location."]
+        for attempt in 0..<5 where attempt == 0 || old.exists {
+            place(at: CLLocationCoordinate2D(latitude: coordinate.latitude + Double(attempt) * 0.00001, longitude: coordinate.longitude), course: 0, speed: 0)
+            Thread.sleep(forTimeInterval: 1)
+            _ = old.waitForNonExistence(timeout: 3)
+        }
     }
     private func travel(from start: CLLocationCoordinate2D, to end: CLLocationCoordinate2D, course: Double, speed: Double = 11) {
         let length = CLLocation(latitude: start.latitude, longitude: start.longitude).distance(from: CLLocation(latitude: end.latitude, longitude: end.longitude))
