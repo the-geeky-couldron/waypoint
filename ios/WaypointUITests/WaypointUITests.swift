@@ -147,7 +147,12 @@ final class WaypointUITests: XCTestCase {
         // The simulator's home screen can stall when it first appears, and looking at it then fails the test.
         _ = XCTWaiter.wait(for: [XCTestExpectation(description: "Most of the focus time")], timeout: 35)
         let alert = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Short read'")).firstMatch
-        XCTAssertTrue(alert.waitForExistence(timeout: 90), springboard.debugDescription)
+        if !alert.waitForExistence(timeout: 60) {
+            // The simulator sometimes delivers an alert without showing its banner, so look where a person would.
+            springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.002))
+                .press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.9)))
+        }
+        XCTAssertTrue(alert.waitForExistence(timeout: 30), springboard.debugDescription)
         keepScreenshot(springboard, "Focus alert")
         alert.tap()
         XCTAssertTrue(app.staticTexts["Time well spent"].waitForExistence(timeout: 15))
