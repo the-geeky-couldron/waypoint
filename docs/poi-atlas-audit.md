@@ -18,9 +18,30 @@ with `python3 scripts/generate_poi_contact_sheets.py`.
 
 The 36 ImageGen world sheets have reviewed row and column boundaries in
 [`poi-crop-manifest.json`](../tools/imagegen/poi-crop-manifest.json). It also
-records the original sheet SHA-256 hashes and provenance for 92 cell overrides.
+records the original sheet SHA-256 hashes and provenance for 164 cell overrides.
 The override PNGs are tracked in [`poi-overrides`](../tools/imagegen/poi-overrides).
 Machine Atlas and Night City use their dedicated generators.
+
+## Frame repairs
+
+An earlier review let through icons that looked fine alone but wrong beside
+their neighbors: symbols with no frame, frames of another size or shape, frames
+cut off at the bottom, and scraps of a neighboring icon. In CTOS, the last three
+icons were also one place off, so ferry terminals showed a bus. 148 icons are now
+built from two tracked pictures: the world's empty frame in
+[`poi-frames`](../tools/imagegen/poi-frames) and a symbol in
+[`poi-symbols`](../tools/imagegen/poi-symbols). The manifest lists both, says
+where each symbol came from, and keeps the recipe it replaces. Every symbol
+comes from Waypoint's own sheets.
+
+`validate_map_assets.py` now compares each icon's outline with the usual one in
+its sheet and refuses icons that differ too much. The few symbols that reach past
+their frame on purpose are listed there. Horizon Wilds, Machine Atlas and Night
+City are drawn without one shared frame, so they are left out of that check.
+
+Night sheets now turn the colors of a whole sheet by one small amount. Before,
+each icon was turned separately, which gave the icons of one world red, yellow
+and green frames at night.
 
 Install the pinned renderer with
 `python3 -m pip install -r tools/imagegen/requirements.txt`. To check the

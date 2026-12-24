@@ -4,17 +4,18 @@ import UIKit
 enum VehicleArtwork {
     static func image(_ livery: VehicleLivery, kind: String) -> UIImage {
         let format = UIGraphicsImageRendererFormat(); format.scale = 1
-        let size = livery.pixel ? CGSize(width: 24, height: 26) : CGSize(width: 96, height: 104)
+        let full = CGSize(width: 192, height: 208), size = livery.pixel ? CGSize(width: 24, height: 26) : full
         let image = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
-            if livery.pixel { renderer.cgContext.scaleBy(x: 0.25, y: 0.25) }
+            renderer.cgContext.scaleBy(x: size.width / 96, y: size.height / 104)
             let painter = Painter(context: renderer.cgContext, livery: livery)
             painter.draw(kind)
         }
-        guard livery.pixel else { return image }
-        return UIGraphicsImageRenderer(size: CGSize(width: 96, height: 104), format: format).image { renderer in
+        // Pixel worlds are drawn on a coarse grid and then enlarged with hard edges.
+        let drawn = !livery.pixel ? image : UIGraphicsImageRenderer(size: full, format: format).image { renderer in
             renderer.cgContext.interpolationQuality = .none
-            image.draw(in: CGRect(x: 0, y: 0, width: 96, height: 104))
+            image.draw(in: CGRect(origin: .zero, size: full))
         }
+        return drawn.cgImage.map { MapArtwork.sized($0, MapArtwork.playerWidth) } ?? drawn
     }
     private final class Painter {
         let c: CGContext

@@ -13,7 +13,6 @@ struct MapArt: Decodable, Hashable {
     let tilt: Double
     let zoom: Double
     let routeWidth: Double
-    let poiScale: Double
     let marker: String
     let player: String
     let lightLabels: Bool

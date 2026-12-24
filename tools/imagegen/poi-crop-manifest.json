@@ -35,7 +35,38 @@
         2363,
         2560
       ],
-      "overrides": {}
+      "overrides": {
+        "bus_stop": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/aincrad.png",
+          "symbol": "tools/imagegen/poi-symbols/aincrad__bus_stop.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
+        },
+        "car_repair": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/aincrad.png",
+          "symbol": "tools/imagegen/poi-symbols/aincrad__car_repair.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
+        },
+        "ferry_terminal": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/aincrad.png",
+          "symbol": "tools/imagegen/poi-symbols/aincrad__ferry_terminal.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
+        },
+        "office": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/aincrad.png",
+          "symbol": "tools/imagegen/poi-symbols/aincrad__office.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
+        },
+        "train_station": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/aincrad.png",
+          "symbol": "tools/imagegen/poi-symbols/aincrad__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        }
+      }
     },
     "assassin": {
       "sheet_sha256": "cf136404c645c24d28c0e5142ca62bf1b39bf169f73de1937ee8b8c87cf3f3fa",
@@ -61,6 +92,12 @@
         2560
       ],
       "overrides": {
+        "bus_stop": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/assassin.png",
+          "symbol": "tools/imagegen/poi-symbols/assassin__bus_stop.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
+        },
         "car_repair": {
           "kind": "sheet_crop",
           "source_index": 42,
@@ -70,6 +107,12 @@
             763,
             2404
           ]
+        },
+        "ferry_terminal": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/assassin.png",
+          "symbol": "tools/imagegen/poi-symbols/assassin__ferry_terminal.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
         },
         "fire_station": {
           "kind": "sheet_crop",
@@ -93,46 +136,64 @@
           ]
         },
         "sports": {
-          "kind": "place_glyph",
-          "base_category": "place",
-          "shape": "ellipse",
-          "cover_box": [
-            34,
-            30,
-            94,
-            90
-          ],
-          "cover_fill": "#F4DEAA",
-          "ink": "#302718",
-          "accent": "#C79B49"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/assassin.png",
+          "symbol": "tools/imagegen/poi-symbols/assassin__sports.png",
+          "origin": "The sports symbol from field_ops, recoloured.",
+          "replaces": {
+            "kind": "place_glyph",
+            "base_category": "place",
+            "shape": "ellipse",
+            "cover_box": [
+              34,
+              30,
+              94,
+              90
+            ],
+            "cover_fill": "#F4DEAA",
+            "ink": "#302718",
+            "accent": "#C79B49"
+          }
         },
         "stadium": {
-          "kind": "place_glyph",
-          "base_category": "place",
-          "shape": "ellipse",
-          "cover_box": [
-            34,
-            30,
-            94,
-            90
-          ],
-          "cover_fill": "#F4DEAA",
-          "ink": "#302718",
-          "accent": "#C79B49"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/assassin.png",
+          "symbol": "tools/imagegen/poi-symbols/assassin__stadium.png",
+          "origin": "The stadium symbol from sea_chart, recoloured.",
+          "replaces": {
+            "kind": "place_glyph",
+            "base_category": "place",
+            "shape": "ellipse",
+            "cover_box": [
+              34,
+              30,
+              94,
+              90
+            ],
+            "cover_fill": "#F4DEAA",
+            "ink": "#302718",
+            "accent": "#C79B49"
+          }
         },
         "train_station": {
-          "kind": "place_glyph",
-          "base_category": "place",
-          "shape": "ellipse",
-          "cover_box": [
-            34,
-            30,
-            94,
-            90
-          ],
-          "cover_fill": "#F4DEAA",
-          "ink": "#302718",
-          "accent": "#C79B49"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/assassin.png",
+          "symbol": "tools/imagegen/poi-symbols/assassin__train_station.png",
+          "origin": "The train_station symbol from field_ops, recoloured.",
+          "replaces": {
+            "kind": "place_glyph",
+            "base_category": "place",
+            "shape": "ellipse",
+            "cover_box": [
+              34,
+              30,
+              94,
+              90
+            ],
+            "cover_fill": "#F4DEAA",
+            "ink": "#302718",
+            "accent": "#C79B49"
+          }
         }
       }
     },
@@ -159,7 +220,38 @@
         2383,
         2560
       ],
-      "overrides": {}
+      "overrides": {
+        "bus_stop": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/bridges.png",
+          "symbol": "tools/imagegen/poi-symbols/bridges__bus_stop.png",
+          "origin": "The bus_stop symbol from just_cause, recoloured."
+        },
+        "car_repair": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/bridges.png",
+          "symbol": "tools/imagegen/poi-symbols/bridges__car_repair.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "ferry_terminal": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/bridges.png",
+          "symbol": "tools/imagegen/poi-symbols/bridges__ferry_terminal.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "office": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/bridges.png",
+          "symbol": "tools/imagegen/poi-symbols/bridges__office.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "train_station": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/bridges.png",
+          "symbol": "tools/imagegen/poi-symbols/bridges__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        }
+      }
     },
     "counter_strike": {
       "sheet_sha256": "4bc69002c9c9c718ee0c554e55ca3468b6b84c544510600d8bfceba11336e237",
@@ -185,16 +277,46 @@
         2560
       ],
       "overrides": {
+        "bus_stop": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/counter_strike.png",
+          "symbol": "tools/imagegen/poi-symbols/counter_strike__bus_stop.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "car_repair": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/counter_strike.png",
+          "symbol": "tools/imagegen/poi-symbols/counter_strike__car_repair.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "ferry_terminal": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/counter_strike.png",
+          "symbol": "tools/imagegen/poi-symbols/counter_strike__ferry_terminal.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "office": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/counter_strike.png",
+          "symbol": "tools/imagegen/poi-symbols/counter_strike__office.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
         "train_station": {
-          "kind": "sheet_crop",
-          "source_index": 44,
-          "bounds": [
-            1015,
-            2119,
-            1280,
-            2374
-          ],
-          "keep_primary_component": true
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/counter_strike.png",
+          "symbol": "tools/imagegen/poi-symbols/counter_strike__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame.",
+          "replaces": {
+            "kind": "sheet_crop",
+            "source_index": 44,
+            "bounds": [
+              1015,
+              2119,
+              1280,
+              2374
+            ],
+            "keep_primary_component": true
+          }
         }
       }
     },
@@ -221,7 +343,38 @@
         2311,
         2560
       ],
-      "overrides": {}
+      "overrides": {
+        "car_repair": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/ctos.png",
+          "symbol": "tools/imagegen/poi-symbols/ctos__car_repair.png",
+          "origin": "The original sheet showed this symbol one place late, under office."
+        },
+        "ferry_terminal": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/ctos.png",
+          "symbol": "tools/imagegen/poi-symbols/ctos__ferry_terminal.png",
+          "origin": "The original sheet showed this symbol one place late, under car_repair."
+        },
+        "office": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/ctos.png",
+          "symbol": "tools/imagegen/poi-symbols/ctos__office.png",
+          "origin": "The office symbol from aincrad."
+        },
+        "place": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/ctos.png",
+          "symbol": "tools/imagegen/poi-symbols/ctos__place.png",
+          "origin": "The original symbol in a clean frame."
+        },
+        "train_station": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/ctos.png",
+          "symbol": "tools/imagegen/poi-symbols/ctos__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        }
+      }
     },
     "defcon": {
       "sheet_sha256": "6dc872081c7166447f81f4f9eacfadc2922abec7e5c44ac557188f46e2ec4a83",
@@ -246,7 +399,62 @@
         2366,
         2560
       ],
-      "overrides": {}
+      "overrides": {
+        "bus_stop": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/defcon.png",
+          "symbol": "tools/imagegen/poi-symbols/defcon__bus_stop.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
+        },
+        "car_repair": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/defcon.png",
+          "symbol": "tools/imagegen/poi-symbols/defcon__car_repair.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
+        },
+        "ferry_terminal": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/defcon.png",
+          "symbol": "tools/imagegen/poi-symbols/defcon__ferry_terminal.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
+        },
+        "office": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/defcon.png",
+          "symbol": "tools/imagegen/poi-symbols/defcon__office.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
+        },
+        "place_of_worship": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/defcon.png",
+          "symbol": "tools/imagegen/poi-symbols/defcon__place_of_worship.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "post_office": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/defcon.png",
+          "symbol": "tools/imagegen/poi-symbols/defcon__post_office.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "sports": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/defcon.png",
+          "symbol": "tools/imagegen/poi-symbols/defcon__sports.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "stadium": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/defcon.png",
+          "symbol": "tools/imagegen/poi-symbols/defcon__stadium.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "train_station": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/defcon.png",
+          "symbol": "tools/imagegen/poi-symbols/defcon__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        }
+      }
     },
     "division": {
       "sheet_sha256": "6b76dc5e670ae1e5a54e8ed81c13aec39bc93d53d7f1f62b8574148526cacdca",
@@ -273,18 +481,24 @@
       ],
       "overrides": {
         "train_station": {
-          "kind": "place_glyph",
-          "base_category": "place",
-          "shape": "ellipse",
-          "cover_box": [
-            34,
-            31,
-            94,
-            91
-          ],
-          "cover_fill": "#25383F",
-          "ink": "#D7E5E4",
-          "accent": "#63AFBC"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/division.png",
+          "symbol": "tools/imagegen/poi-symbols/division__train_station.png",
+          "origin": "The train_station symbol from field_ops, recoloured.",
+          "replaces": {
+            "kind": "place_glyph",
+            "base_category": "place",
+            "shape": "ellipse",
+            "cover_box": [
+              34,
+              31,
+              94,
+              91
+            ],
+            "cover_fill": "#25383F",
+            "ink": "#D7E5E4",
+            "accent": "#63AFBC"
+          }
         }
       }
     },
@@ -313,18 +527,24 @@
       ],
       "overrides": {
         "bus_stop": {
-          "kind": "place_glyph",
-          "base_category": "place",
-          "shape": "rectangle",
-          "cover_box": [
-            34,
-            33,
-            94,
-            94
-          ],
-          "cover_fill": "#0E0D08",
-          "ink": "#F6BB3D",
-          "accent": "#D68A19"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/dos_atlas.png",
+          "symbol": "tools/imagegen/poi-symbols/dos_atlas__bus_stop.png",
+          "origin": "The bus_stop symbol from green_terminal, recoloured.",
+          "replaces": {
+            "kind": "place_glyph",
+            "base_category": "place",
+            "shape": "rectangle",
+            "cover_box": [
+              34,
+              33,
+              94,
+              94
+            ],
+            "cover_fill": "#0E0D08",
+            "ink": "#F6BB3D",
+            "accent": "#D68A19"
+          }
         },
         "car_repair": {
           "kind": "sheet_crop",
@@ -337,18 +557,24 @@
           ]
         },
         "ferry_terminal": {
-          "kind": "place_glyph",
-          "base_category": "place",
-          "shape": "rectangle",
-          "cover_box": [
-            34,
-            33,
-            94,
-            94
-          ],
-          "cover_fill": "#0E0D08",
-          "ink": "#F6BB3D",
-          "accent": "#D68A19"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/dos_atlas.png",
+          "symbol": "tools/imagegen/poi-symbols/dos_atlas__ferry_terminal.png",
+          "origin": "The ferry_terminal symbol from green_terminal, recoloured.",
+          "replaces": {
+            "kind": "place_glyph",
+            "base_category": "place",
+            "shape": "rectangle",
+            "cover_box": [
+              34,
+              33,
+              94,
+              94
+            ],
+            "cover_fill": "#0E0D08",
+            "ink": "#F6BB3D",
+            "accent": "#D68A19"
+          }
         },
         "office": {
           "kind": "sheet_crop",
@@ -381,18 +607,24 @@
           ]
         },
         "sports": {
-          "kind": "place_glyph",
-          "base_category": "place",
-          "shape": "rectangle",
-          "cover_box": [
-            34,
-            33,
-            94,
-            94
-          ],
-          "cover_fill": "#0E0D08",
-          "ink": "#F6BB3D",
-          "accent": "#D68A19"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/dos_atlas.png",
+          "symbol": "tools/imagegen/poi-symbols/dos_atlas__sports.png",
+          "origin": "The sports symbol from green_terminal, recoloured.",
+          "replaces": {
+            "kind": "place_glyph",
+            "base_category": "place",
+            "shape": "rectangle",
+            "cover_box": [
+              34,
+              33,
+              94,
+              94
+            ],
+            "cover_fill": "#0E0D08",
+            "ink": "#F6BB3D",
+            "accent": "#D68A19"
+          }
         },
         "stadium": {
           "kind": "place_glyph",
@@ -409,18 +641,24 @@
           "accent": "#D68A19"
         },
         "train_station": {
-          "kind": "place_glyph",
-          "base_category": "place",
-          "shape": "rectangle",
-          "cover_box": [
-            34,
-            33,
-            94,
-            94
-          ],
-          "cover_fill": "#0E0D08",
-          "ink": "#F6BB3D",
-          "accent": "#D68A19"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/dos_atlas.png",
+          "symbol": "tools/imagegen/poi-symbols/dos_atlas__train_station.png",
+          "origin": "The train_station symbol from green_terminal, recoloured.",
+          "replaces": {
+            "kind": "place_glyph",
+            "base_category": "place",
+            "shape": "rectangle",
+            "cover_box": [
+              34,
+              33,
+              94,
+              94
+            ],
+            "cover_fill": "#0E0D08",
+            "ink": "#F6BB3D",
+            "accent": "#D68A19"
+          }
         }
       }
     },
@@ -449,34 +687,70 @@
       ],
       "overrides": {
         "car_repair": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/far_cry__car_repair.png",
-          "source_sha256": "b59e639a9db5a8c00872c84a7c07184d5ca77bf8c1338fb4187519a3699d1edc"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/far_cry.png",
+          "symbol": "tools/imagegen/poi-symbols/far_cry__car_repair.png",
+          "origin": "The car_repair symbol from los_santos, recoloured.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/far_cry__car_repair.png",
+            "source_sha256": "b59e639a9db5a8c00872c84a7c07184d5ca77bf8c1338fb4187519a3699d1edc"
+          }
         },
         "fire_station": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/far_cry__fire_station.png",
-          "source_sha256": "8cbe855c248bd57816c78301321b80b51a49817444dd895967ed36c91fc68dc7"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/far_cry.png",
+          "symbol": "tools/imagegen/poi-symbols/far_cry__fire_station.png",
+          "origin": "The fire_station symbol from field_ops, recoloured.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/far_cry__fire_station.png",
+            "source_sha256": "8cbe855c248bd57816c78301321b80b51a49817444dd895967ed36c91fc68dc7"
+          }
         },
         "office": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/far_cry__office.png",
-          "source_sha256": "e8112a445f85843c96bc0e7ed7257ad21ec1e8f202e8ffdb57d14a3ce9f1f923"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/far_cry.png",
+          "symbol": "tools/imagegen/poi-symbols/far_cry__office.png",
+          "origin": "The office symbol from los_santos, recoloured.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/far_cry__office.png",
+            "source_sha256": "e8112a445f85843c96bc0e7ed7257ad21ec1e8f202e8ffdb57d14a3ce9f1f923"
+          }
         },
         "police": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/far_cry__police.png",
-          "source_sha256": "1c7e02d543e1ef21781980f2b8e758afd247d616242f37e9c5968653b9405020"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/far_cry.png",
+          "symbol": "tools/imagegen/poi-symbols/far_cry__police.png",
+          "origin": "The police symbol from field_ops, recoloured.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/far_cry__police.png",
+            "source_sha256": "1c7e02d543e1ef21781980f2b8e758afd247d616242f37e9c5968653b9405020"
+          }
         },
         "sports": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/far_cry__sports.png",
-          "source_sha256": "65c328d03e4e4bb7f4c0ea2c838866f7807f54fa051d59fa66ef9bbe6473a7ba"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/far_cry.png",
+          "symbol": "tools/imagegen/poi-symbols/far_cry__sports.png",
+          "origin": "The sports symbol from field_ops, recoloured.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/far_cry__sports.png",
+            "source_sha256": "65c328d03e4e4bb7f4c0ea2c838866f7807f54fa051d59fa66ef9bbe6473a7ba"
+          }
         },
         "train_station": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/far_cry__train_station.png",
-          "source_sha256": "c8e3f81f5be5ccbfb6fb904f51cadc95eab512156c27733c10dd16295a87275e"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/far_cry.png",
+          "symbol": "tools/imagegen/poi-symbols/far_cry__train_station.png",
+          "origin": "The train_station symbol from field_ops, recoloured.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/far_cry__train_station.png",
+            "source_sha256": "c8e3f81f5be5ccbfb6fb904f51cadc95eab512156c27733c10dd16295a87275e"
+          }
         }
       }
     },
@@ -505,20 +779,32 @@
       ],
       "overrides": {
         "office": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/field_ops__office.png",
-          "source_sha256": "88c9a8bf6275ffce734f16c31bfcd295899fef3a7419e9dd2b7277a0616e7936"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/field_ops.png",
+          "symbol": "tools/imagegen/poi-symbols/field_ops__office.png",
+          "origin": "The office symbol from los_santos, recoloured.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/field_ops__office.png",
+            "source_sha256": "88c9a8bf6275ffce734f16c31bfcd295899fef3a7419e9dd2b7277a0616e7936"
+          }
         },
         "train_station": {
-          "kind": "sheet_crop",
-          "source_index": 44,
-          "bounds": [
-            995,
-            2033,
-            1280,
-            2282
-          ],
-          "keep_primary_component": true
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/field_ops.png",
+          "symbol": "tools/imagegen/poi-symbols/field_ops__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame.",
+          "replaces": {
+            "kind": "sheet_crop",
+            "source_index": 44,
+            "bounds": [
+              995,
+              2033,
+              1280,
+              2282
+            ],
+            "keep_primary_component": true
+          }
         }
       }
     },
@@ -545,7 +831,14 @@
         2341,
         2560
       ],
-      "overrides": {}
+      "overrides": {
+        "train_station": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/ghost.png",
+          "symbol": "tools/imagegen/poi-symbols/ghost__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        }
+      }
     },
     "green_terminal": {
       "sheet_sha256": "eec41280af2608a76d68e4fd27dda3affe7449eaa65ab08b33a1274fbbd7df64",
@@ -572,15 +865,21 @@
       ],
       "overrides": {
         "train_station": {
-          "kind": "sheet_crop",
-          "source_index": 44,
-          "bounds": [
-            992,
-            2077,
-            1280,
-            2317
-          ],
-          "keep_primary_component": true
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/green_terminal.png",
+          "symbol": "tools/imagegen/poi-symbols/green_terminal__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame.",
+          "replaces": {
+            "kind": "sheet_crop",
+            "source_index": 44,
+            "bounds": [
+              992,
+              2077,
+              1280,
+              2317
+            ],
+            "keep_primary_component": true
+          }
         }
       }
     },
@@ -607,7 +906,14 @@
         2283,
         2560
       ],
-      "overrides": {}
+      "overrides": {
+        "train_station": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/heat.png",
+          "symbol": "tools/imagegen/poi-symbols/heat__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        }
+      }
     },
     "hogwarts": {
       "sheet_sha256": "71559f949253ef6866081a669d6f051fe53fe0fda5d032a2aa0a156226c0e59d",
@@ -632,7 +938,14 @@
         2319,
         2560
       ],
-      "overrides": {}
+      "overrides": {
+        "train_station": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/hogwarts.png",
+          "symbol": "tools/imagegen/poi-symbols/hogwarts__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        }
+      }
     },
     "home_console": {
       "sheet_sha256": "0ed749bb3e4cc1a6a91d36af0abbe053545d53190d120ec8390bedfe872f08cd",
@@ -658,40 +971,130 @@
         2560
       ],
       "overrides": {
+        "bus_stop": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/home_console.png",
+          "symbol": "tools/imagegen/poi-symbols/home_console__bus_stop.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "car_repair": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/home_console.png",
+          "symbol": "tools/imagegen/poi-symbols/home_console__car_repair.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "ferry_terminal": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/home_console.png",
+          "symbol": "tools/imagegen/poi-symbols/home_console__ferry_terminal.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
         "fire_station": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/home_console__fire_station.png",
-          "source_sha256": "b471f73402a313e3aac1f45cac846a90da7abc638b37dcf36114231adaf3ca08"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/home_console.png",
+          "symbol": "tools/imagegen/poi-symbols/home_console__fire_station.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/home_console__fire_station.png",
+            "source_sha256": "b471f73402a313e3aac1f45cac846a90da7abc638b37dcf36114231adaf3ca08"
+          }
         },
         "garden": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/home_console__garden.png",
-          "source_sha256": "cdd2ea3af23fcf6f0cbac457c30158b055cafaf88bd9dfbfc5691602392eef0c"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/home_console.png",
+          "symbol": "tools/imagegen/poi-symbols/home_console__garden.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/home_console__garden.png",
+            "source_sha256": "cdd2ea3af23fcf6f0cbac457c30158b055cafaf88bd9dfbfc5691602392eef0c"
+          }
         },
         "monument": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/home_console__monument.png",
-          "source_sha256": "9eced48707c7f03a50d6048c96a51cdf5802c02ed76740a4e7d851b488009a9e"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/home_console.png",
+          "symbol": "tools/imagegen/poi-symbols/home_console__monument.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/home_console__monument.png",
+            "source_sha256": "9eced48707c7f03a50d6048c96a51cdf5802c02ed76740a4e7d851b488009a9e"
+          }
+        },
+        "office": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/home_console.png",
+          "symbol": "tools/imagegen/poi-symbols/home_console__office.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "place_of_worship": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/home_console.png",
+          "symbol": "tools/imagegen/poi-symbols/home_console__place_of_worship.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
         },
         "playground": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/home_console__playground.png",
-          "source_sha256": "42527342b1291e53994ee65c1be2a7504a23eb38d9e391af23914a49719154a9"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/home_console.png",
+          "symbol": "tools/imagegen/poi-symbols/home_console__playground.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/home_console__playground.png",
+            "source_sha256": "42527342b1291e53994ee65c1be2a7504a23eb38d9e391af23914a49719154a9"
+          }
         },
         "police": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/home_console__police.png",
-          "source_sha256": "84a03902df8dd8b2745aa59b39da1d4d27479b62f468bda84f47f3a2e7531e06"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/home_console.png",
+          "symbol": "tools/imagegen/poi-symbols/home_console__police.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/home_console__police.png",
+            "source_sha256": "84a03902df8dd8b2745aa59b39da1d4d27479b62f468bda84f47f3a2e7531e06"
+          }
+        },
+        "post_office": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/home_console.png",
+          "symbol": "tools/imagegen/poi-symbols/home_console__post_office.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "sports": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/home_console.png",
+          "symbol": "tools/imagegen/poi-symbols/home_console__sports.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "stadium": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/home_console.png",
+          "symbol": "tools/imagegen/poi-symbols/home_console__stadium.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
         },
         "train_station": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/home_console__train_station.png",
-          "source_sha256": "d893830247bac3373954d6f0ae0fdfba13dc0352b0072a7b329bea4113763dc4"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/home_console.png",
+          "symbol": "tools/imagegen/poi-symbols/home_console__train_station.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/home_console__train_station.png",
+            "source_sha256": "d893830247bac3373954d6f0ae0fdfba13dc0352b0072a7b329bea4113763dc4"
+          }
         },
         "university": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/home_console__university.png",
-          "source_sha256": "f8f5b8a9e05d62133bf4a9517f97949f93b35486b13b1121297431f099a8ebfc"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/home_console.png",
+          "symbol": "tools/imagegen/poi-symbols/home_console__university.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/home_console__university.png",
+            "source_sha256": "f8f5b8a9e05d62133bf4a9517f97949f93b35486b13b1121297431f099a8ebfc"
+          }
         }
       }
     },
@@ -720,9 +1123,15 @@
       ],
       "overrides": {
         "office": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/horizon__office.png",
-          "source_sha256": "4d96aea1346d908e0db3d8618ac78a7163872ceec39bf81020da8546d39773a0"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/horizon.png",
+          "symbol": "tools/imagegen/poi-symbols/horizon__office.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/horizon__office.png",
+            "source_sha256": "4d96aea1346d908e0db3d8618ac78a7163872ceec39bf81020da8546d39773a0"
+          }
         }
       }
     },
@@ -751,40 +1160,56 @@
       ],
       "overrides": {
         "office": {
-          "kind": "sheet_crop",
-          "source_index": 48,
-          "bounds": [
-            757,
-            2327,
-            1008,
-            2560
-          ],
-          "keep_primary_component": true
+          "kind": "layered",
+          "symbol": "tools/imagegen/poi-symbols/horizon_wilds__office.png",
+          "origin": "The original icon with its own frame, enlarged to the usual size.",
+          "replaces": {
+            "kind": "sheet_crop",
+            "source_index": 48,
+            "bounds": [
+              757,
+              2327,
+              1008,
+              2560
+            ],
+            "keep_primary_component": true
+          }
         },
         "sports": {
-          "kind": "sheet_crop",
-          "source_index": 43,
-          "bounds": [
-            757,
-            2084,
-            1008,
-            2327
-          ],
-          "keep_primary_component": true
+          "kind": "layered",
+          "symbol": "tools/imagegen/poi-symbols/horizon_wilds__sports.png",
+          "origin": "The original icon with its own frame, enlarged to the usual size.",
+          "replaces": {
+            "kind": "sheet_crop",
+            "source_index": 43,
+            "bounds": [
+              757,
+              2084,
+              1008,
+              2327
+            ],
+            "keep_primary_component": true
+          }
         },
         "train_station": {
-          "kind": "place_glyph",
-          "base_category": "place",
-          "shape": "ellipse",
-          "cover_box": [
-            34,
-            31,
-            94,
-            91
-          ],
-          "cover_fill": "#24352F",
-          "ink": "#E8D8AF",
-          "accent": "#A78647"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/horizon_wilds.png",
+          "symbol": "tools/imagegen/poi-symbols/horizon_wilds__train_station.png",
+          "origin": "The train_station symbol from los_santos, recoloured.",
+          "replaces": {
+            "kind": "place_glyph",
+            "base_category": "place",
+            "shape": "ellipse",
+            "cover_box": [
+              34,
+              31,
+              94,
+              91
+            ],
+            "cover_fill": "#24352F",
+            "ink": "#E8D8AF",
+            "accent": "#A78647"
+          }
         }
       }
     },
@@ -813,17 +1238,29 @@
       ],
       "overrides": {
         "office": {
-          "kind": "sheet_crop",
-          "source_index": 48,
-          "bounds": [
-            764,
-            2300,
-            1020,
-            2560
-          ],
-          "keep_primary_component": true,
-          "component_threshold": 32,
-          "component_diagonal": false
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/hyrule.png",
+          "symbol": "tools/imagegen/poi-symbols/hyrule__office.png",
+          "origin": "The original icon, resized and moved to line up with the frame.",
+          "replaces": {
+            "kind": "sheet_crop",
+            "source_index": 48,
+            "bounds": [
+              764,
+              2300,
+              1020,
+              2560
+            ],
+            "keep_primary_component": true,
+            "component_threshold": 32,
+            "component_diagonal": false
+          }
+        },
+        "train_station": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/hyrule.png",
+          "symbol": "tools/imagegen/poi-symbols/hyrule__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
         }
       }
     },
@@ -852,15 +1289,21 @@
       ],
       "overrides": {
         "train_station": {
-          "kind": "sheet_crop",
-          "source_index": 44,
-          "bounds": [
-            1008,
-            2027,
-            1280,
-            2275
-          ],
-          "keep_primary_component": true
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/just_cause.png",
+          "symbol": "tools/imagegen/poi-symbols/just_cause__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame.",
+          "replaces": {
+            "kind": "sheet_crop",
+            "source_index": 44,
+            "bounds": [
+              1008,
+              2027,
+              1280,
+              2275
+            ],
+            "keep_primary_component": true
+          }
         }
       }
     },
@@ -889,14 +1332,32 @@
       ],
       "overrides": {
         "car_repair": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/kingdom__car_repair.png",
-          "source_sha256": "7624f12d6df692291528c1447bb28cf27ca169767f6412db7829d9e1624fbcb4"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/kingdom.png",
+          "symbol": "tools/imagegen/poi-symbols/kingdom__car_repair.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/kingdom__car_repair.png",
+            "source_sha256": "7624f12d6df692291528c1447bb28cf27ca169767f6412db7829d9e1624fbcb4"
+          }
         },
         "office": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/kingdom__office.png",
-          "source_sha256": "10c9dabbf30ee15bd02c6092a1400c7c1132cdf9388c5236e7756f414f7991b8"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/kingdom.png",
+          "symbol": "tools/imagegen/poi-symbols/kingdom__office.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/kingdom__office.png",
+            "source_sha256": "10c9dabbf30ee15bd02c6092a1400c7c1132cdf9388c5236e7756f414f7991b8"
+          }
+        },
+        "train_station": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/kingdom.png",
+          "symbol": "tools/imagegen/poi-symbols/kingdom__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
         }
       }
     },
@@ -925,26 +1386,38 @@
       ],
       "overrides": {
         "office": {
-          "kind": "sheet_crop",
-          "source_index": 48,
-          "bounds": [
-            766,
-            2308,
-            1021,
-            2560
-          ],
-          "keep_primary_component": true
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/lands_between.png",
+          "symbol": "tools/imagegen/poi-symbols/lands_between__office.png",
+          "origin": "The original icon, resized and moved to line up with the frame.",
+          "replaces": {
+            "kind": "sheet_crop",
+            "source_index": 48,
+            "bounds": [
+              766,
+              2308,
+              1021,
+              2560
+            ],
+            "keep_primary_component": true
+          }
         },
         "train_station": {
-          "kind": "sheet_crop",
-          "source_index": 44,
-          "bounds": [
-            1021,
-            2054,
-            1280,
-            2308
-          ],
-          "keep_primary_component": true
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/lands_between.png",
+          "symbol": "tools/imagegen/poi-symbols/lands_between__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame.",
+          "replaces": {
+            "kind": "sheet_crop",
+            "source_index": 44,
+            "bounds": [
+              1021,
+              2054,
+              1280,
+              2308
+            ],
+            "keep_primary_component": true
+          }
         }
       }
     },
@@ -972,6 +1445,54 @@
         2560
       ],
       "overrides": {
+        "bus_stop": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/liberty.png",
+          "symbol": "tools/imagegen/poi-symbols/liberty__bus_stop.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
+        },
+        "car_repair": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/liberty.png",
+          "symbol": "tools/imagegen/poi-symbols/liberty__car_repair.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
+        },
+        "ferry_terminal": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/liberty.png",
+          "symbol": "tools/imagegen/poi-symbols/liberty__ferry_terminal.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
+        },
+        "office": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/liberty.png",
+          "symbol": "tools/imagegen/poi-symbols/liberty__office.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
+        },
+        "place_of_worship": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/liberty.png",
+          "symbol": "tools/imagegen/poi-symbols/liberty__place_of_worship.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "post_office": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/liberty.png",
+          "symbol": "tools/imagegen/poi-symbols/liberty__post_office.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "sports": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/liberty.png",
+          "symbol": "tools/imagegen/poi-symbols/liberty__sports.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "stadium": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/liberty.png",
+          "symbol": "tools/imagegen/poi-symbols/liberty__stadium.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
         "train_station": {
           "kind": "place_glyph",
           "base_category": "place",
@@ -1044,7 +1565,14 @@
         2305,
         2560
       ],
-      "overrides": {}
+      "overrides": {
+        "train_station": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/los_santos.png",
+          "symbol": "tools/imagegen/poi-symbols/los_santos__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        }
+      }
     },
     "mafia": {
       "sheet_sha256": "5d65b90c2e46a57fdf7ce162cce40030b7a60c958f118b4ef8b67baf9e87fea5",
@@ -1071,80 +1599,134 @@
       ],
       "overrides": {
         "bus_stop": {
-          "kind": "place_glyph",
-          "base_category": "place",
-          "shape": "ellipse",
-          "cover_box": [
-            34,
-            31,
-            94,
-            91
-          ],
-          "cover_fill": "#26302A",
-          "ink": "#E8C083",
-          "accent": "#AA793D"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/mafia.png",
+          "symbol": "tools/imagegen/poi-symbols/mafia__bus_stop.png",
+          "origin": "The bus_stop symbol from just_cause, recoloured.",
+          "replaces": {
+            "kind": "place_glyph",
+            "base_category": "place",
+            "shape": "ellipse",
+            "cover_box": [
+              34,
+              31,
+              94,
+              91
+            ],
+            "cover_fill": "#26302A",
+            "ink": "#E8C083",
+            "accent": "#AA793D"
+          }
         },
         "car_repair": {
-          "kind": "place_glyph",
-          "base_category": "place",
-          "shape": "ellipse",
-          "cover_box": [
-            34,
-            31,
-            94,
-            91
-          ],
-          "cover_fill": "#26302A",
-          "ink": "#E8C083",
-          "accent": "#AA793D"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/mafia.png",
+          "symbol": "tools/imagegen/poi-symbols/mafia__car_repair.png",
+          "origin": "The car_repair symbol from los_santos, recoloured.",
+          "replaces": {
+            "kind": "place_glyph",
+            "base_category": "place",
+            "shape": "ellipse",
+            "cover_box": [
+              34,
+              31,
+              94,
+              91
+            ],
+            "cover_fill": "#26302A",
+            "ink": "#E8C083",
+            "accent": "#AA793D"
+          }
         },
         "ferry_terminal": {
-          "kind": "place_glyph",
-          "base_category": "place",
-          "shape": "ellipse",
-          "cover_box": [
-            34,
-            31,
-            94,
-            91
-          ],
-          "cover_fill": "#26302A",
-          "ink": "#E8C083",
-          "accent": "#AA793D"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/mafia.png",
+          "symbol": "tools/imagegen/poi-symbols/mafia__ferry_terminal.png",
+          "origin": "The ferry_terminal symbol from los_santos, recoloured.",
+          "replaces": {
+            "kind": "place_glyph",
+            "base_category": "place",
+            "shape": "ellipse",
+            "cover_box": [
+              34,
+              31,
+              94,
+              91
+            ],
+            "cover_fill": "#26302A",
+            "ink": "#E8C083",
+            "accent": "#AA793D"
+          }
         },
         "office": {
-          "kind": "place_glyph",
-          "base_category": "place",
-          "shape": "ellipse",
-          "cover_box": [
-            34,
-            31,
-            94,
-            91
-          ],
-          "cover_fill": "#26302A",
-          "ink": "#E8C083",
-          "accent": "#AA793D"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/mafia.png",
+          "symbol": "tools/imagegen/poi-symbols/mafia__office.png",
+          "origin": "The office symbol from los_santos, recoloured.",
+          "replaces": {
+            "kind": "place_glyph",
+            "base_category": "place",
+            "shape": "ellipse",
+            "cover_box": [
+              34,
+              31,
+              94,
+              91
+            ],
+            "cover_fill": "#26302A",
+            "ink": "#E8C083",
+            "accent": "#AA793D"
+          }
         },
         "place_of_worship": {
-          "kind": "sheet_crop",
-          "source_index": 41,
-          "bounds": [
-            252,
-            2222,
-            506,
-            2440
-          ]
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/mafia.png",
+          "symbol": "tools/imagegen/poi-symbols/mafia__place_of_worship.png",
+          "origin": "The original icon, resized and moved to line up with the frame.",
+          "replaces": {
+            "kind": "sheet_crop",
+            "source_index": 41,
+            "bounds": [
+              252,
+              2222,
+              506,
+              2440
+            ]
+          }
         },
         "post_office": {
-          "kind": "sheet_crop",
-          "source_index": 40,
-          "bounds": [
-            0,
-            2222,
-            252,
-            2440
-          ]
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/mafia.png",
+          "symbol": "tools/imagegen/poi-symbols/mafia__post_office.png",
+          "origin": "The original icon, resized and moved to line up with the frame.",
+          "replaces": {
+            "kind": "sheet_crop",
+            "source_index": 40,
+            "bounds": [
+              0,
+              2222,
+              252,
+              2440
+            ]
+          }
+        },
+        "sports": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/mafia.png",
+          "symbol": "tools/imagegen/poi-symbols/mafia__sports.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "stadium": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/mafia.png",
+          "symbol": "tools/imagegen/poi-symbols/mafia__stadium.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "train_station": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/mafia.png",
+          "symbol": "tools/imagegen/poi-symbols/mafia__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
         }
       }
     },
@@ -1171,7 +1753,26 @@
         2341,
         2560
       ],
-      "overrides": {}
+      "overrides": {
+        "ferry_terminal": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/old_west.png",
+          "symbol": "tools/imagegen/poi-symbols/old_west__ferry_terminal.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "office": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/old_west.png",
+          "symbol": "tools/imagegen/poi-symbols/old_west__office.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "train_station": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/old_west.png",
+          "symbol": "tools/imagegen/poi-symbols/old_west__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        }
+      }
     },
     "pixel": {
       "sheet_sha256": "8f3fe42586c18aedb43fc1f641fbbfe282cb99de91cbabcdf7d64713e565bf36",
@@ -1228,9 +1829,15 @@
           ]
         },
         "fire_station": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/pixel__fire_station.png",
-          "source_sha256": "539d5a2354044e14d1cb1bfe81c2a38dda86f249415d4aa5f16aa02d07a5e492"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/pixel.png",
+          "symbol": "tools/imagegen/poi-symbols/pixel__fire_station.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/pixel__fire_station.png",
+            "source_sha256": "539d5a2354044e14d1cb1bfe81c2a38dda86f249415d4aa5f16aa02d07a5e492"
+          }
         },
         "office": {
           "kind": "sheet_crop",
@@ -1243,32 +1850,44 @@
           ]
         },
         "place_of_worship": {
-          "kind": "place_glyph",
-          "base_category": "place",
-          "shape": "rectangle",
-          "cover_box": [
-            35,
-            32,
-            93,
-            91
-          ],
-          "cover_fill": "#204520",
-          "ink": "#FFF4CC",
-          "accent": "#5DAFD7"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/pixel.png",
+          "symbol": "tools/imagegen/poi-symbols/pixel__place_of_worship.png",
+          "origin": "The place_of_worship symbol from just_cause, recoloured.",
+          "replaces": {
+            "kind": "place_glyph",
+            "base_category": "place",
+            "shape": "rectangle",
+            "cover_box": [
+              35,
+              32,
+              93,
+              91
+            ],
+            "cover_fill": "#204520",
+            "ink": "#FFF4CC",
+            "accent": "#5DAFD7"
+          }
         },
         "post_office": {
-          "kind": "place_glyph",
-          "base_category": "place",
-          "shape": "rectangle",
-          "cover_box": [
-            35,
-            32,
-            93,
-            91
-          ],
-          "cover_fill": "#204520",
-          "ink": "#FFF4CC",
-          "accent": "#5DAFD7"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/pixel.png",
+          "symbol": "tools/imagegen/poi-symbols/pixel__post_office.png",
+          "origin": "The post_office symbol from los_santos, recoloured.",
+          "replaces": {
+            "kind": "place_glyph",
+            "base_category": "place",
+            "shape": "rectangle",
+            "cover_box": [
+              35,
+              32,
+              93,
+              91
+            ],
+            "cover_fill": "#204520",
+            "ink": "#FFF4CC",
+            "accent": "#5DAFD7"
+          }
         },
         "sports": {
           "kind": "place_glyph",
@@ -1299,9 +1918,15 @@
           "accent": "#5DAFD7"
         },
         "train_station": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/pixel__train_station.png",
-          "source_sha256": "ef176e1e3e5946492c9cb19024ee7a935a5e251b59c56fc81fc1f777a1874afb"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/pixel.png",
+          "symbol": "tools/imagegen/poi-symbols/pixel__train_station.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/pixel__train_station.png",
+            "source_sha256": "ef176e1e3e5946492c9cb19024ee7a935a5e251b59c56fc81fc1f777a1874afb"
+          }
         }
       }
     },
@@ -1329,18 +1954,48 @@
         2560
       ],
       "overrides": {
+        "bus_stop": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/retro_quest.png",
+          "symbol": "tools/imagegen/poi-symbols/retro_quest__bus_stop.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
+        },
+        "car_repair": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/retro_quest.png",
+          "symbol": "tools/imagegen/poi-symbols/retro_quest__car_repair.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
+        },
+        "ferry_terminal": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/retro_quest.png",
+          "symbol": "tools/imagegen/poi-symbols/retro_quest__ferry_terminal.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
+        },
+        "office": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/retro_quest.png",
+          "symbol": "tools/imagegen/poi-symbols/retro_quest__office.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
+        },
         "train_station": {
-          "kind": "sheet_crop",
-          "source_index": 44,
-          "bounds": [
-            1001,
-            2096,
-            1280,
-            2350
-          ],
-          "keep_primary_component": true,
-          "component_threshold": 32,
-          "component_diagonal": false
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/retro_quest.png",
+          "symbol": "tools/imagegen/poi-symbols/retro_quest__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame.",
+          "replaces": {
+            "kind": "sheet_crop",
+            "source_index": 44,
+            "bounds": [
+              1001,
+              2096,
+              1280,
+              2350
+            ],
+            "keep_primary_component": true,
+            "component_threshold": 32,
+            "component_diagonal": false
+          }
         }
       }
     },
@@ -1367,7 +2022,14 @@
         2363,
         2560
       ],
-      "overrides": {}
+      "overrides": {
+        "train_station": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/rivia.png",
+          "symbol": "tools/imagegen/poi-symbols/rivia__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        }
+      }
     },
     "saints": {
       "sheet_sha256": "c28efbc00a97c11caafc77ecd43560942335d431ca91e26ae1c37b18de134cfe",
@@ -1393,46 +2055,124 @@
         2560
       ],
       "overrides": {
+        "bus_stop": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/saints.png",
+          "symbol": "tools/imagegen/poi-symbols/saints__bus_stop.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
+        },
+        "car_repair": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/saints.png",
+          "symbol": "tools/imagegen/poi-symbols/saints__car_repair.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
+        },
+        "ferry_terminal": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/saints.png",
+          "symbol": "tools/imagegen/poi-symbols/saints__ferry_terminal.png",
+          "origin": "The original unframed symbol, reduced to fit the frame."
+        },
         "fire_station": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/saints__fire_station.png",
-          "source_sha256": "8e2cbb8e7c02d3c1b0af1ae3f9bfc8f6d39a31ce46f00f471ab2c0cf187fda8f"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/saints.png",
+          "symbol": "tools/imagegen/poi-symbols/saints__fire_station.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/saints__fire_station.png",
+            "source_sha256": "8e2cbb8e7c02d3c1b0af1ae3f9bfc8f6d39a31ce46f00f471ab2c0cf187fda8f"
+          }
         },
         "garden": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/saints__garden.png",
-          "source_sha256": "384e98559668648e652c92742d453ef5cacd38ab57ba31990fd88a9a5f825f2b"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/saints.png",
+          "symbol": "tools/imagegen/poi-symbols/saints__garden.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/saints__garden.png",
+            "source_sha256": "384e98559668648e652c92742d453ef5cacd38ab57ba31990fd88a9a5f825f2b"
+          }
         },
         "hospital": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/saints__hospital.png",
-          "source_sha256": "42e7fea16c9b95d97f0c22986052f87347514fd3db9fcdd3e9b72a5b7f923745"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/saints.png",
+          "symbol": "tools/imagegen/poi-symbols/saints__hospital.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/saints__hospital.png",
+            "source_sha256": "42e7fea16c9b95d97f0c22986052f87347514fd3db9fcdd3e9b72a5b7f923745"
+          }
         },
         "office": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/saints__office.png",
-          "source_sha256": "b88a32cafa1f146e032a814a5d37550a854712a6b716f30728c0d6aab359dbd3"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/saints.png",
+          "symbol": "tools/imagegen/poi-symbols/saints__office.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/saints__office.png",
+            "source_sha256": "b88a32cafa1f146e032a814a5d37550a854712a6b716f30728c0d6aab359dbd3"
+          }
+        },
+        "place_of_worship": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/saints.png",
+          "symbol": "tools/imagegen/poi-symbols/saints__place_of_worship.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
         },
         "playground": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/saints__playground.png",
-          "source_sha256": "d39a492c7a5ade5724c4a485986b76c99b2bf5c17241746ffc8d013ce5898c92"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/saints.png",
+          "symbol": "tools/imagegen/poi-symbols/saints__playground.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/saints__playground.png",
+            "source_sha256": "d39a492c7a5ade5724c4a485986b76c99b2bf5c17241746ffc8d013ce5898c92"
+          }
+        },
+        "post_office": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/saints.png",
+          "symbol": "tools/imagegen/poi-symbols/saints__post_office.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
         },
         "sports": {
-          "kind": "sheet_crop",
-          "source_index": 43,
-          "bounds": [
-            743,
-            2180,
-            986,
-            2415
-          ],
-          "keep_primary_component": true
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/saints.png",
+          "symbol": "tools/imagegen/poi-symbols/saints__sports.png",
+          "origin": "The original icon, resized and moved to line up with the frame.",
+          "replaces": {
+            "kind": "sheet_crop",
+            "source_index": 43,
+            "bounds": [
+              743,
+              2180,
+              986,
+              2415
+            ],
+            "keep_primary_component": true
+          }
+        },
+        "stadium": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/saints.png",
+          "symbol": "tools/imagegen/poi-symbols/saints__stadium.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
         },
         "train_station": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/saints__train_station.png",
-          "source_sha256": "04c6d950937b9fb68c7e6a86dce5ea79e6ef9e346d65a755b6044f69fbccd286"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/saints.png",
+          "symbol": "tools/imagegen/poi-symbols/saints__train_station.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/saints__train_station.png",
+            "source_sha256": "04c6d950937b9fb68c7e6a86dce5ea79e6ef9e346d65a755b6044f69fbccd286"
+          }
         }
       }
     },
@@ -1486,39 +2226,81 @@
       ],
       "overrides": {
         "fire_station": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/sea_chart__fire_station.png",
-          "source_sha256": "230a234e8b157c81d177b946a1f0dedd6dd297b85bcd0ea8ce2ce73cfac7478d"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/sea_chart.png",
+          "symbol": "tools/imagegen/poi-symbols/sea_chart__fire_station.png",
+          "origin": "The fire_station symbol from assassin, recoloured.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/sea_chart__fire_station.png",
+            "source_sha256": "230a234e8b157c81d177b946a1f0dedd6dd297b85bcd0ea8ce2ce73cfac7478d"
+          }
         },
         "garden": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/sea_chart__garden.png",
-          "source_sha256": "e0f710af5ab58e49e2b7639b3e06faf8bb8df3177074028277f1424de5381a50"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/sea_chart.png",
+          "symbol": "tools/imagegen/poi-symbols/sea_chart__garden.png",
+          "origin": "The garden symbol from assassin, recoloured.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/sea_chart__garden.png",
+            "source_sha256": "e0f710af5ab58e49e2b7639b3e06faf8bb8df3177074028277f1424de5381a50"
+          }
         },
         "hospital": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/sea_chart__hospital.png",
-          "source_sha256": "5b547fadd84034fa540f4c3755c7e2bc785affd13eb46fdf2307c04d2865d05d"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/sea_chart.png",
+          "symbol": "tools/imagegen/poi-symbols/sea_chart__hospital.png",
+          "origin": "The hospital symbol from assassin, recoloured.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/sea_chart__hospital.png",
+            "source_sha256": "5b547fadd84034fa540f4c3755c7e2bc785affd13eb46fdf2307c04d2865d05d"
+          }
         },
         "monument": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/sea_chart__monument.png",
-          "source_sha256": "846e6282e5772973acf8afbb711ad2741321266480d25f6ca2e7fd420ae2ef49"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/sea_chart.png",
+          "symbol": "tools/imagegen/poi-symbols/sea_chart__monument.png",
+          "origin": "The monument symbol from assassin, recoloured.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/sea_chart__monument.png",
+            "source_sha256": "846e6282e5772973acf8afbb711ad2741321266480d25f6ca2e7fd420ae2ef49"
+          }
         },
         "sports": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/sea_chart__sports.png",
-          "source_sha256": "fa6bab1091bafb5487b415ca5ab454e52a5d3968e4d3980d922226a01b27ee8c"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/sea_chart.png",
+          "symbol": "tools/imagegen/poi-symbols/sea_chart__sports.png",
+          "origin": "The sports symbol from field_ops, recoloured.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/sea_chart__sports.png",
+            "source_sha256": "fa6bab1091bafb5487b415ca5ab454e52a5d3968e4d3980d922226a01b27ee8c"
+          }
         },
         "train_station": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/sea_chart__train_station.png",
-          "source_sha256": "c897bff3602c91331890c31768306e5bd9f50b6c310d5fc1da581076bf9d654e"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/sea_chart.png",
+          "symbol": "tools/imagegen/poi-symbols/sea_chart__train_station.png",
+          "origin": "The train_station symbol from field_ops, recoloured.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/sea_chart__train_station.png",
+            "source_sha256": "c897bff3602c91331890c31768306e5bd9f50b6c310d5fc1da581076bf9d654e"
+          }
         },
         "university": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/sea_chart__university.png",
-          "source_sha256": "3a4875e1ad4490be640dd9293e8d51a92031bbfbb28bb1a466ad1bdf926ad121"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/sea_chart.png",
+          "symbol": "tools/imagegen/poi-symbols/sea_chart__university.png",
+          "origin": "The university symbol from assassin, recoloured.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/sea_chart__university.png",
+            "source_sha256": "3a4875e1ad4490be640dd9293e8d51a92031bbfbb28bb1a466ad1bdf926ad121"
+          }
         }
       }
     },
@@ -1547,15 +2329,21 @@
       ],
       "overrides": {
         "train_station": {
-          "kind": "sheet_crop",
-          "source_index": 44,
-          "bounds": [
-            1010,
-            2061,
-            1280,
-            2306
-          ],
-          "keep_primary_component": true
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/skyrim.png",
+          "symbol": "tools/imagegen/poi-symbols/skyrim__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame.",
+          "replaces": {
+            "kind": "sheet_crop",
+            "source_index": 44,
+            "bounds": [
+              1010,
+              2061,
+              1280,
+              2306
+            ],
+            "keep_primary_component": true
+          }
         }
       }
     },
@@ -1582,7 +2370,20 @@
         2319,
         2560
       ],
-      "overrides": {}
+      "overrides": {
+        "car_repair": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/spider.png",
+          "symbol": "tools/imagegen/poi-symbols/spider__car_repair.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        },
+        "stadium": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/spider.png",
+          "symbol": "tools/imagegen/poi-symbols/spider__stadium.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        }
+      }
     },
     "stalker": {
       "sheet_sha256": "3290fe8e6c4c7be2ecb052e030c020eae54148108e8bd7d9e295cb491b3549d1",
@@ -1609,15 +2410,21 @@
       ],
       "overrides": {
         "train_station": {
-          "kind": "sheet_crop",
-          "source_index": 44,
-          "bounds": [
-            962,
-            2043,
-            1280,
-            2295
-          ],
-          "keep_primary_component": true
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/stalker.png",
+          "symbol": "tools/imagegen/poi-symbols/stalker__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame.",
+          "replaces": {
+            "kind": "sheet_crop",
+            "source_index": 44,
+            "bounds": [
+              962,
+              2043,
+              1280,
+              2295
+            ],
+            "keep_primary_component": true
+          }
         }
       }
     },
@@ -1644,7 +2451,14 @@
         2317,
         2560
       ],
-      "overrides": {}
+      "overrides": {
+        "train_station": {
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/starfield.png",
+          "symbol": "tools/imagegen/poi-symbols/starfield__train_station.png",
+          "origin": "The original icon, resized and moved to line up with the frame."
+        }
+      }
     },
     "vice_coast": {
       "sheet_sha256": "fe60a905956b50e7c534104bc868676e464087d8b9a8ba7d6c308cbe174e6414",
@@ -1671,78 +2485,138 @@
       ],
       "overrides": {
         "bus_stop": {
-          "kind": "place_glyph",
-          "base_category": "place",
-          "shape": "ellipse",
-          "cover_box": [
-            34,
-            37,
-            94,
-            92
-          ],
-          "cover_fill": "#72418F",
-          "ink": "#F8DBB8",
-          "accent": "#4BB7C8"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/vice_coast.png",
+          "symbol": "tools/imagegen/poi-symbols/vice_coast__bus_stop.png",
+          "origin": "The bus_stop symbol from just_cause, recoloured.",
+          "replaces": {
+            "kind": "place_glyph",
+            "base_category": "place",
+            "shape": "ellipse",
+            "cover_box": [
+              34,
+              37,
+              94,
+              92
+            ],
+            "cover_fill": "#72418F",
+            "ink": "#F8DBB8",
+            "accent": "#4BB7C8"
+          }
         },
         "car_repair": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/vice_coast__car_repair.png",
-          "source_sha256": "69c60c732f11329a2a693735891ad09cbbe714ac60a1289c55014bb245e903e1"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/vice_coast.png",
+          "symbol": "tools/imagegen/poi-symbols/vice_coast__car_repair.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/vice_coast__car_repair.png",
+            "source_sha256": "69c60c732f11329a2a693735891ad09cbbe714ac60a1289c55014bb245e903e1"
+          }
         },
         "ferry_terminal": {
-          "kind": "place_glyph",
-          "base_category": "place",
-          "shape": "ellipse",
-          "cover_box": [
-            34,
-            37,
-            94,
-            92
-          ],
-          "cover_fill": "#72418F",
-          "ink": "#F8DBB8",
-          "accent": "#4BB7C8"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/vice_coast.png",
+          "symbol": "tools/imagegen/poi-symbols/vice_coast__ferry_terminal.png",
+          "origin": "The ferry_terminal symbol from los_santos, recoloured.",
+          "replaces": {
+            "kind": "place_glyph",
+            "base_category": "place",
+            "shape": "ellipse",
+            "cover_box": [
+              34,
+              37,
+              94,
+              92
+            ],
+            "cover_fill": "#72418F",
+            "ink": "#F8DBB8",
+            "accent": "#4BB7C8"
+          }
         },
         "fire_station": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/vice_coast__fire_station.png",
-          "source_sha256": "53eafde1f207d7adb5b7ce5ca4403129e41d76b7485dc77f030e87530230e19e"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/vice_coast.png",
+          "symbol": "tools/imagegen/poi-symbols/vice_coast__fire_station.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/vice_coast__fire_station.png",
+            "source_sha256": "53eafde1f207d7adb5b7ce5ca4403129e41d76b7485dc77f030e87530230e19e"
+          }
         },
         "garden": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/vice_coast__garden.png",
-          "source_sha256": "5a6c436fbd0d3d7a29c3aff04f9aeabdd292a9f62802b2fd5d15c569b3478f7f"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/vice_coast.png",
+          "symbol": "tools/imagegen/poi-symbols/vice_coast__garden.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/vice_coast__garden.png",
+            "source_sha256": "5a6c436fbd0d3d7a29c3aff04f9aeabdd292a9f62802b2fd5d15c569b3478f7f"
+          }
         },
         "hospital": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/vice_coast__hospital.png",
-          "source_sha256": "646af912854b6b1dcfd26735d5b037edf981babd13183f4a938ff37c3d6de6cf"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/vice_coast.png",
+          "symbol": "tools/imagegen/poi-symbols/vice_coast__hospital.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/vice_coast__hospital.png",
+            "source_sha256": "646af912854b6b1dcfd26735d5b037edf981babd13183f4a938ff37c3d6de6cf"
+          }
         },
         "monument": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/vice_coast__monument.png",
-          "source_sha256": "7a67c72a607a517a5bfdcecd532d15793cee45c2a5e9406f1b49fd8c38e457a8"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/vice_coast.png",
+          "symbol": "tools/imagegen/poi-symbols/vice_coast__monument.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/vice_coast__monument.png",
+            "source_sha256": "7a67c72a607a517a5bfdcecd532d15793cee45c2a5e9406f1b49fd8c38e457a8"
+          }
         },
         "office": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/vice_coast__office.png",
-          "source_sha256": "e348a9b00232c4477e68990c3f29424996ffc749bc030bcd5f67975e333cdc3e"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/vice_coast.png",
+          "symbol": "tools/imagegen/poi-symbols/vice_coast__office.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/vice_coast__office.png",
+            "source_sha256": "e348a9b00232c4477e68990c3f29424996ffc749bc030bcd5f67975e333cdc3e"
+          }
         },
         "place_of_worship": {
-          "kind": "sheet_crop",
-          "source_index": 41,
-          "bounds": [
-            259,
-            2240,
-            506,
-            2495
-          ],
-          "keep_primary_component": true
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/vice_coast.png",
+          "symbol": "tools/imagegen/poi-symbols/vice_coast__place_of_worship.png",
+          "origin": "The original icon, resized and moved to line up with the frame.",
+          "replaces": {
+            "kind": "sheet_crop",
+            "source_index": 41,
+            "bounds": [
+              259,
+              2240,
+              506,
+              2495
+            ],
+            "keep_primary_component": true
+          }
         },
         "police": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/vice_coast__police.png",
-          "source_sha256": "d9b7b6721e98224bee28b63e262e842c1662ad02f157a86b75942effc8e47020"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/vice_coast.png",
+          "symbol": "tools/imagegen/poi-symbols/vice_coast__police.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/vice_coast__police.png",
+            "source_sha256": "d9b7b6721e98224bee28b63e262e842c1662ad02f157a86b75942effc8e47020"
+          }
         },
         "post_office": {
           "kind": "sheet_crop",
@@ -1755,24 +2629,48 @@
           ]
         },
         "sports": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/vice_coast__sports.png",
-          "source_sha256": "5d7eaacc852e14110d9f696732443d545dd9e6922f5a292230a191d26231d224"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/vice_coast.png",
+          "symbol": "tools/imagegen/poi-symbols/vice_coast__sports.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/vice_coast__sports.png",
+            "source_sha256": "5d7eaacc852e14110d9f696732443d545dd9e6922f5a292230a191d26231d224"
+          }
         },
         "stadium": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/vice_coast__stadium.png",
-          "source_sha256": "08f10e96c27cc050a93b3b014e0af0434474ac47253295f4beb62cb84da03946"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/vice_coast.png",
+          "symbol": "tools/imagegen/poi-symbols/vice_coast__stadium.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/vice_coast__stadium.png",
+            "source_sha256": "08f10e96c27cc050a93b3b014e0af0434474ac47253295f4beb62cb84da03946"
+          }
         },
         "train_station": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/vice_coast__train_station.png",
-          "source_sha256": "50db09ee2b757287eac33f0bf2bf4f6cf2f3f003111d407b1cd67bb070af0557"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/vice_coast.png",
+          "symbol": "tools/imagegen/poi-symbols/vice_coast__train_station.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/vice_coast__train_station.png",
+            "source_sha256": "50db09ee2b757287eac33f0bf2bf4f6cf2f3f003111d407b1cd67bb070af0557"
+          }
         },
         "university": {
-          "kind": "standalone",
-          "source": "output/imagegen/poi-cell-repairs/vice_coast__university.png",
-          "source_sha256": "e9abeff08c02e3cd8debab307813c7de2e66420912f575c2a7417454f8e3106b"
+          "kind": "layered",
+          "frame": "tools/imagegen/poi-frames/vice_coast.png",
+          "symbol": "tools/imagegen/poi-symbols/vice_coast__university.png",
+          "origin": "The middle of the original icon, which had a different frame.",
+          "replaces": {
+            "kind": "standalone",
+            "source": "output/imagegen/poi-cell-repairs/vice_coast__university.png",
+            "source_sha256": "e9abeff08c02e3cd8debab307813c7de2e66420912f575c2a7417454f8e3106b"
+          }
         }
       }
     }

@@ -12,22 +12,35 @@ import kotlin.math.tan
 /** The follow-camera pose for a driving navigation view. */
 internal data class NavigationCameraPose(val zoom: Double, val tilt: Double, val bearing: Double)
 
-private const val NAV_FAST_ZOOM = 16.2
-private const val NAV_SPEED_LIMIT_MPS = 30.0
-private const val NAV_TURN_ZOOM_FLOOR = 14.5
+/**
+ * Zoom by speed in metres per second, close to what Google Maps shows while driving. MapLibre counts zoom in
+ * 512 px tiles, so each level here looks like the next higher level in Google Maps.
+ */
+private val NAV_SPEED_ZOOMS = listOf(5.5 to NAV_ZOOM, 14.0 to 16.6, 22.0 to 15.9, 31.0 to 15.2)
+private const val NAV_WALK_ZOOM = 17.8
+/** How close the camera comes at a turn, and how far it may move in from the zoom for the current speed. */
+private const val NAV_TURN_ZOOM = 17.6
+private const val NAV_TURN_ZOOM_GAIN = 1.2
 private const val NAV_TURN_MARGIN_DP = 72.0
-private const val NAV_TURN_YAW_CAP_DEGREES = 90.0
-private const val NAV_TURN_YAW_BLEND_LEVELS = 1.0
 private const val NAV_WORLD_PIXELS_AT_ZOOM_ZERO = 512.0
 private const val NAV_EARTH_CIRCUMFERENCE_METERS = 40_075_016.686
 private const val NAV_CAMERA_FOV_RADIANS = 0.6435011087932844 // 36.87 degrees
 private val NON_ACTIONABLE_CAMERA_STEPS = setOf("depart", "continue", "new name")
 
-/** Pull back gently with speed while keeping the road closer in the car viewport. */
+/** Streets stay close in slow traffic, and faster roads show more of what is ahead. */
 internal fun navigationSpeedZoom(speedMetersPerSecond: Double): Double {
-    if (!speedMetersPerSecond.isFinite()) return NAV_ZOOM
-    val fraction = (speedMetersPerSecond / NAV_SPEED_LIMIT_MPS).coerceIn(0.0, 1.0)
-    return NAV_ZOOM + (NAV_FAST_ZOOM - NAV_ZOOM) * fraction
+    if (!speedMetersPerSecond.isFinite() || speedMetersPerSecond <= NAV_SPEED_ZOOMS.first().first) return NAV_ZOOM
+    for ((slow, fast) in NAV_SPEED_ZOOMS.zipWithNext()) if (speedMetersPerSecond < fast.first) {
+        return slow.second + (fast.second - slow.second) * (speedMetersPerSecond - slow.first) / (fast.first - slow.first)
+    }
+    return NAV_SPEED_ZOOMS.last().second
+}
+
+/** The zoom between turns: by speed on the road, and steady while cycling or walking. */
+internal fun navigationBaseZoom(mode: TravelMode, speedMetersPerSecond: Double): Double = when (mode) {
+    TravelMode.CAR, TravelMode.MOTORCYCLE -> navigationSpeedZoom(speedMetersPerSecond)
+    TravelMode.BICYCLE -> NAV_ZOOM
+    TravelMode.WALK -> NAV_WALK_ZOOM
 }
 
 /** Navigation zoom can change with speed and turns; keep the requested pitch steady between fixes. */
@@ -36,8 +49,8 @@ internal fun navigationTilt(wantedTilt: Double = DRIVE_TILT): Double =
 
 /**
  * Zoom level that brings a maneuver to just below the turn card. Distances are projected through
- * the same pitched camera geometry as the map, so the camera zooms out for a far turn and back in
- * as it approaches. Returns NaN when the available viewport cannot frame the point safely.
+ * the same pitched camera geometry as the map, so the result grows as the turn comes closer.
+ * Returns NaN when the available viewport cannot frame the point safely.
  */
 internal fun navigationTurnZoom(
     groundMeters: Double,
@@ -67,23 +80,10 @@ internal fun navigationTurnZoom(
     return log2(scale * groundAheadDp / (NAV_WORLD_PIXELS_AT_ZOOM_ZERO * groundMeters))
 }
 
-/** Apply a floor and let the speed zoom win again close to the maneuver. */
-internal fun navigationZoomForTurn(speedZoom: Double, turnZoom: Double): Double =
-    if (!turnZoom.isFinite()) speedZoom else min(speedZoom, max(turnZoom, NAV_TURN_ZOOM_FLOOR))
-
-/** The distant turn can gently pull the heading toward its road; that yaw fades before arrival. */
-internal fun navigationBearingTowardTurn(
-    headingDegrees: Double,
-    turnDegrees: Double,
-    speedZoom: Double,
-    turnZoom: Double,
-): Double {
-    if (!headingDegrees.isFinite() || !turnDegrees.isFinite() || !turnZoom.isFinite())
-        return wrappedBearing(headingDegrees)
-    val difference = ((turnDegrees - headingDegrees + 540.0) % 360.0) - 180.0
-    val weight = ((speedZoom - turnZoom) / NAV_TURN_YAW_BLEND_LEVELS).coerceIn(0.0, 1.0)
-    return wrappedBearing(headingDegrees + difference.coerceIn(-NAV_TURN_YAW_CAP_DEGREES, NAV_TURN_YAW_CAP_DEGREES) * weight)
-}
+/** Move in as a turn comes into view, so its lanes and side roads are clear. A turn that is still far off changes nothing. */
+internal fun navigationZoomForTurn(baseZoom: Double, turnZoom: Double): Double =
+    if (!turnZoom.isFinite()) baseZoom
+    else max(baseZoom, min(turnZoom, min(NAV_TURN_ZOOM, baseZoom + NAV_TURN_ZOOM_GAIN)))
 
 /** Build a stable follow pose from the active route and measured navigation viewport. */
 internal fun navigationCameraPose(
@@ -95,35 +95,25 @@ internal fun navigationCameraPose(
     wantedTilt: Double,
     headingOverride: Float? = null,
 ): NavigationCameraPose {
-    val baseBearing = when {
+    // The map faces the way the traveller is going. It never swings ahead towards the next road.
+    val bearing = when {
         state.keepMapNorthUp -> 0.0
         headingOverride != null && headingOverride.isFinite() -> headingOverride.toDouble()
         else -> mapCameraBearing(state, currentBearing).toDouble()
     }
-    if (state.mode != TravelMode.CAR) {
-        val zoom = NAV_ZOOM
-        return NavigationCameraPose(zoom, navigationTilt(wantedTilt), baseBearing)
-    }
-
-    val speedZoom = navigationSpeedZoom(state.speed.toDouble())
     val turn = if (!state.keepMapNorthUp && !state.routing && !state.offRoute) {
         nextCameraManeuver(state.route, state.progress?.nextStep ?: 0)
     } else null
     val origin = state.fix
-    val rawTurnZoom = if (turn != null && origin != null) {
+    val turnZoom = if (turn != null && origin != null) {
         navigationTurnZoom(
             groundMeters = distance(origin, turn.point), latitude = origin.lat,
             mapHeightPx = mapHeightPx, density = density, chromeBottomPx = chromeBottomPx,
             wantedTilt = wantedTilt,
         )
     } else Double.NaN
-    val zoom = navigationZoomForTurn(speedZoom, rawTurnZoom)
-    val bearing = if (turn != null && origin != null && rawTurnZoom.isFinite()) {
-        navigationBearingTowardTurn(
-            baseBearing, bearingBetween(origin, turn.point).toDouble(), speedZoom, rawTurnZoom,
-        )
-    } else baseBearing
-    return NavigationCameraPose(zoom, navigationTilt(wantedTilt), bearing)
+    val zoom = navigationZoomForTurn(navigationBaseZoom(state.mode, state.speed.toDouble()), turnZoom)
+    return NavigationCameraPose(zoom, navigationTilt(wantedTilt), wrappedBearing(bearing))
 }
 
 private fun nextCameraManeuver(route: RoadRoute?, index: Int): Maneuver? {

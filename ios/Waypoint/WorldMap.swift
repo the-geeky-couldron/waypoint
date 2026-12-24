@@ -76,7 +76,7 @@ struct WorldMap: UIViewRepresentable {
         }
         map.showsUserLocation = false
         // While guiding, the traveller sits below the middle so more of the road ahead is visible.
-        let inset = model.navigating && model.followLocation ? UIEdgeInsets(top: map.bounds.height * 0.46, left: 0, bottom: 0, right: 0) : .zero
+        let inset = model.navigating && model.followLocation ? UIEdgeInsets(top: map.bounds.height * NavigationCamera.topInset, left: 0, bottom: 0, right: 0) : .zero
         if map.contentInset != inset { map.contentInset = inset }
         if coordinator.ready { coordinator.renderRoute() }
         if coordinator.choosingArea != model.choosingArea {
@@ -93,8 +93,11 @@ struct WorldMap: UIViewRepresentable {
         } else if model.followLocation, let location = coordinator.position() {
             let camera = map.camera
             camera.centerCoordinate = location
-            camera.pitch = model.tilted ? (model.navigating ? 55 : model.world.artTilt) : 0
+            camera.pitch = model.tilted ? (model.navigating ? NavigationCamera.tilt : model.world.artTilt) : 0
             camera.heading = model.northUp ? 0 : model.bearing ?? camera.heading
+            if let zoom = coordinator.guidanceZoom(tilt: camera.pitch) {
+                camera.altitude = MLNAltitudeForZoomLevel(zoom, camera.pitch, location.latitude, map.bounds.size)
+            }
             map.setCamera(camera, animated: true)
         } else if model.northUp, !coordinator.northUp {
             let camera = map.camera
@@ -130,6 +133,8 @@ struct WorldMap: UIViewRepresentable {
         private var labels = MapLabelSizes(style: Data())
         private var labelScale: Double?
         private var cursor: Cursors.Drawing?
+        private var fullSizeMarker = false
+        private var clearOfPlaces = false
         private var pitchStep = 0
         private var renderedRoute: [CLLocationCoordinate2D] = []
         private var userGesture = false
@@ -151,6 +156,16 @@ struct WorldMap: UIViewRepresentable {
             let position = CLLocationCoordinate2D(latitude: drawn.latitude, longitude: drawn.longitude)
             shown = (reading, position)
             return position
+        }
+        /// How close the map should be while guiding, or nil when the traveller chose the zoom.
+        func guidanceZoom(tilt: Double) -> Double? {
+            guard model.navigating, let map, let fix = model.fix else { return nil }
+            var turn: Double?
+            if !model.northUp, model.navigation?.isCalculatingNewRoute != true, let metres = model.metresToTurn {
+                turn = NavigationCamera.zoom(toShowTurn: metres, latitude: fix.coordinate.latitude, mapHeight: map.bounds.height,
+                                             cardBottom: map.bounds.height > map.bounds.width ? map.bounds.height * 0.2 : 0, tilt: tilt)
+            }
+            return NavigationCamera.zoom(mode: model.mode, speed: fix.speed, turn: turn)
         }
         private func road(near point: Coordinate, accuracy: Double) -> Coordinate? {
             guard ready, let map, let style = map.style else { return nil }
@@ -257,7 +272,7 @@ struct WorldMap: UIViewRepresentable {
             addBelowBuildings(line, to: style)
             addQuestLayer(to: style)
             addPlaceLayer(to: style)
-            for (name, icon, size) in [("ios-destination", "destination-marker", NSExpression(forConstantValue: 0.45)),
+            for (name, icon, size) in [("ios-destination", "destination-marker", NSExpression(forConstantValue: 1)),
                                        ("ios-position", "nav-arrow", Self.markerScale)] {
                 let source = MLNShapeSource(identifier: name, shape: nil, options: nil)
                 style.addSource(source)
@@ -283,6 +298,8 @@ struct WorldMap: UIViewRepresentable {
             labels = MapLabelSizes(style: mapView.styleURL.flatMap { try? Data(contentsOf: $0) } ?? Data())
             labelScale = nil
             cursor = nil
+            fullSizeMarker = false
+            clearOfPlaces = false
             routeKey = nil
             destinationID = nil
             questPins = nil
@@ -297,8 +314,8 @@ struct WorldMap: UIViewRepresentable {
             if let building = style.layers.first(where: { $0 is MLNFillExtrusionStyleLayer }) { style.insertLayer(layer, below: building) }
             else { style.addLayer(layer) }
         }
-        private static let markerScale = byZoom([(10, 0.2), (14, 0.26), (16, 0.3), (18, 0.34), (22, 0.38)])
-        private static let cursorScale = byZoom([(10, 0.3), (12, 0.38), (14, 0.52), (16, 0.74), (18, 1), (22, 1.1)])
+        /// The position marker shrinks with the streets while browsing, and keeps its full size while guiding.
+        private static let markerScale = byZoom([(10, 0.55), (14, 0.7), (17, 1)])
         private static let placeNames = [(13.0, 11.0), (15, 12), (17, 13), (19, 14), (21, 15)]
         /// Sizes map names for this screen, starting from the style's own sizes every time.
         private func sizeLabels(in style: MLNStyle) {
@@ -398,7 +415,6 @@ struct WorldMap: UIViewRepresentable {
             style.addSource(source)
             let layer = MLNSymbolStyleLayer(identifier: "ios-quests", source: source)
             layer.iconImageName = NSExpression(forConstantValue: "quest-marker")
-            layer.iconScale = NSExpression(forConstantValue: 0.5)
             layer.iconAnchor = NSExpression(forConstantValue: "bottom")
             layer.iconAllowsOverlap = NSExpression(forConstantValue: true)
             layer.iconIgnoresPlacement = NSExpression(forConstantValue: true)
@@ -426,7 +442,7 @@ struct WorldMap: UIViewRepresentable {
             let layer = MLNSymbolStyleLayer(identifier: "ios-places", source: source)
             let light = model.world.mapArt.lightLabels || model.world.night
             layer.iconImageName = NSExpression(forKeyPath: "icon")
-            layer.iconScale = Self.byZoom([(13, 1.32), (15, 1.5), (17, 1.78), (19, 2.14), (21, 2.45)])
+            layer.iconScale = Self.byZoom([(13, 0.75), (15, 0.8), (17, 0.9), (19, 1), (21, 1.1)])
             layer.text = NSExpression(forKeyPath: "name")
             layer.textFontNames = NSExpression(forConstantValue: model.world.mapFont)
             layer.textFontSize = Self.byZoom(Self.placeNames)
@@ -443,6 +459,16 @@ struct WorldMap: UIViewRepresentable {
             guard placePins != pins else { return }
             placePins = pins
             Self.show(pins.map { Self.point($0.coordinate, ["place_id": $0.id, "name": $0.name, "icon": "poi-" + $0.mapIcon]) }, as: "ios-places", in: style)
+        }
+
+        /// On the road only stops a driver may need stay on the map. Walkers keep every place, to find their way by them.
+        private func clearPlaces(in style: MLNStyle) {
+            let clear = model.navigating && model.mode != .walk
+            guard clearOfPlaces != clear else { return }
+            clearOfPlaces = clear
+            for group in ["other", "discovery", "community", "support", "social"] {
+                style.layer(withIdentifier: "waypoint-\(group)-places")?.isVisible = !clear
+            }
         }
 
         func mapViewDidFinishLoadingMap(_ mapView: MLNMapView) {
@@ -468,6 +494,7 @@ struct WorldMap: UIViewRepresentable {
             sizeLabels(in: style)
             renderQuests(in: style)
             renderPlaces(in: style)
+            clearPlaces(in: style)
             renderOtherRoutes(in: style)
             let drawn = model.world.routeLine(model.mode, navigating: model.navigating)
             let line = style.layer(withIdentifier: "ios-route-line") as? MLNLineStyleLayer
@@ -509,8 +536,11 @@ struct WorldMap: UIViewRepresentable {
                     let marker = model.mode == .walk ? "nav-arrow" : "nav-\(model.mode.rawValue)"
                     let chosen = known ? model.cursors.mapDrawing(tilt: map.camera.pitch) : nil
                     if let chosen, chosen != cursor { style.setImage(chosen.picture, forName: "cursor") }
+                    if fullSizeMarker != model.navigating {
+                        fullSizeMarker = model.navigating
+                        layer.iconScale = model.navigating ? NSExpression(forConstantValue: 1) : Self.markerScale
+                    }
                     if (chosen == nil) != (cursor == nil) {
-                        layer.iconScale = chosen == nil ? Self.markerScale : Self.cursorScale
                         // A model is already drawn for the map's tilt.
                         layer.iconPitchAlignment = NSExpression(forConstantValue: chosen == nil ? "auto" : "viewport")
                     }
@@ -537,7 +567,7 @@ struct WorldMap: UIViewRepresentable {
                 map.setCenter(CLLocationCoordinate2D(latitude: place.coordinate.latitude, longitude: place.coordinate.longitude),
                               zoomLevel: 15, animated: true)
             } else if let fix = model.fix {
-                map.setCenter(fix.coordinate, zoomLevel: model.navigating ? 18.5 : 18.3, animated: true)
+                map.setCenter(fix.coordinate, zoomLevel: guidanceZoom(tilt: map.camera.pitch) ?? NavigationCamera.locateZoom, animated: true)
             }
         }
 

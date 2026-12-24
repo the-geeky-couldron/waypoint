@@ -274,10 +274,9 @@ def treatments(root, worlds):
     """Map framing, route line, vehicle and voice for each world."""
     cartography = kotlin(root, "Cartography.kt")
     decimal = r'([0-9]*\.?[0-9]+)f?'
-    art = {name: dict(tilt=number(tilt), zoom=number(zoom), routeWidth=number(width), poiScale=number(scale),
-                      marker=marker, player=player, lightLabels=light == "true")
-           for name, tilt, zoom, width, scale, marker, player, light in re.findall(
-               rf'World\.(\w+)->MapArt\({decimal},{decimal},{decimal},{decimal},MarkerArt\.(\w+),PlayerArt\.(\w+),(true|false)\)', cartography)}
+    art = {name: dict(tilt=number(tilt), zoom=number(zoom), routeWidth=number(width), marker=marker, player=player, lightLabels=light == "true")
+           for name, tilt, zoom, width, marker, player, light in re.findall(
+               rf'World\.(\w+)->MapArt\({decimal},{decimal},{decimal},MarkerArt\.(\w+),PlayerArt\.(\w+),(true|false)\)', cartography)}
     grammar = by_world(cartography.split("fun World.routeGrammar(", 1)[1].split("\n}", 1)[0], r'RouteGrammar\.(\w+)')
     dash_source = cartography.split("fun World.routeLineDash(", 1)[1].split("\n}", 1)[0]
     dashes = {name: [number(value) for value in values.split(",")]

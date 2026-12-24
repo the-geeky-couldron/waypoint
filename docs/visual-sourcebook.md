@@ -93,10 +93,10 @@ record the exact source pages, hashes, permission context, and
 other generator exception: `generate_map_assets.py` draws its original ink
 diamonds, monochrome POI glyphs, and destination targets procedurally.
 A day/night review of all 38 atlases found shifted crop lines, missing or
-reordered cells, and neighboring fragments. Reviewed bounds for the 36 ImageGen
-worlds and 92 tracked cell overrides are recorded in the
-[`crop manifest`](../tools/imagegen/poi-crop-manifest.json); 43 of those repairs
-use the isolated artwork prompted in
+reordered cells, neighboring fragments and mismatched frames. Reviewed bounds
+for the 36 ImageGen worlds and 164 tracked cell overrides are recorded in the
+[`crop manifest`](../tools/imagegen/poi-crop-manifest.json); 43 repairs in the
+first review used the isolated artwork prompted in
 [`poi-cell-repairs.jsonl`](../tools/imagegen/poi-cell-repairs.jsonl).
 The [contact sheets](poi-atlas-audit.md) show every final day/night pair. Night
 glows render within each cell independently.
