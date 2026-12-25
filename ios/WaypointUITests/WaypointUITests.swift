@@ -372,6 +372,51 @@ final class WaypointUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Example Coffee House"].exists)
         keepScreenshot(app, "Place pins")
     }
+    func testProbeMenuPicks() {
+        continueAfterFailure = true
+        executionTimeAllowance = 1800
+        let here = CLLocationCoordinate2D(latitude: 51.5, longitude: -0.12)
+        place(at: here, course: 0, speed: 0)
+        let app = XCUIApplication()
+        app.resetAuthorizationStatus(for: .location)
+        var picks = [String: Int](), lost = [String: Int]()
+        for (round, busy) in [false, false, true, false, true].enumerated() {
+            for old in [true, false] {
+                app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-waypoint-nearby-fixture", "-world", "division", "-mapAppearance", "light"] + (old ? ["-probe-old"] : [])
+                app.launch()
+                let locate = app.buttons["Locate"].firstMatch
+                guard locate.waitForExistence(timeout: 20) else { print("PROBE no map"); continue }
+                locate.tap()
+                let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow While Using App"]
+                if allow.waitForExistence(timeout: round == 0 && old ? 10 : 2) { allow.tap() }
+                place(at: here, course: 0, speed: 0)
+                app.buttons["Settings"].firstMatch.tap()
+                let key = (old ? "old" : "new") + (busy ? " busy" : "")
+                func row(_ name: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ",")).firstMatch }
+                reveal(app, row("Side"))
+                for turn in 0..<8 {
+                    for (name, value) in [("Size", ["Large", "Standard"][turn % 2]), ("Side", ["Left", "Right", "Original"][turn % 3])] {
+                        reveal(app, row(name)).tap()
+                        let option = app.buttons[value].firstMatch
+                        guard option.waitForExistence(timeout: 5) else { print("PROBE \(key) \(name) \(value): the menu did not open; row=\(row(name).label)"); lost[key, default: 0] += 1; picks[key, default: 0] += 1; continue }
+                        let first = Self.describe(option.frame), begin = Date()
+                        if busy { place(at: here, course: 0, speed: 0) }
+                        option.tap()
+                        let tapped = Date().timeIntervalSince(begin)
+                        picks[key, default: 0] += 1
+                        if row(name).waitForExistence(timeout: 2), row(name).label.hasSuffix(value) { continue }
+                        let still = option.exists
+                        print("PROBE \(key) \(name) \(value) LOST after \(String(format: "%.1f", tapped)) s: row=\(row(name).exists ? row(name).label : "-") menuOpen=\(still) optionBefore=\(first) optionNow=\(still ? Self.describe(option.frame) : "-") options=\(app.buttons.allElementsBoundByIndex.suffix(4).map { $0.label + Self.describe($0.frame) })")
+                        lost[key, default: 0] += 1
+                        if still { option.tap(); print("PROBE second tap: row=\(row(name).waitForExistence(timeout: 2) ? row(name).label : "-") menuOpen=\(option.exists)") }
+                    }
+                }
+                print("PROBE round \(round) \(key): picks=\(picks[key] ?? 0) lost=\(lost[key] ?? 0) reading=\(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Last reading,'")).firstMatch.label)")
+                app.terminate()
+            }
+        }
+        print("PROBE RESULT picks=\(picks) lost=\(lost)")
+    }
     func testCursorAndMapControlsCanBeChanged() {
         continueAfterFailure = false
         place(at: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.12), course: 0, speed: 0)

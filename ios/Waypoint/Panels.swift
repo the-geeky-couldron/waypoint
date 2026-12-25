@@ -162,6 +162,24 @@ struct RouteStepsView: View {
     }
 }
 
+/// On its own, because every position and compass reading redraws it. In the page itself, each reading
+/// would also redraw the menus of the other settings while someone picks from them.
+private struct LocationSection: View {
+    let model: NavigationModel
+    var body: some View {
+        Section("Location") {
+            LabeledContent("Status", value: model.fixLabel)
+            if let fix = model.fix { LabeledContent("Accuracy", value: "±\(Int(fix.horizontalAccuracy.rounded())) m"); LabeledContent("Last reading", value: String(localized: "\(max(0, Int(-fix.timestamp.timeIntervalSinceNow))) seconds ago")) }
+            LabeledContent("Heading", value: model.bearing.map { "\(Int($0.rounded()))°" } ?? tr("Unavailable"))
+            LabeledContent("Heading source", value: tr(model.headingSource == .course ? "GPS course" : model.headingSource == .compass ? "Compass" : "Waiting for sensors"))
+            LabeledContent("Provider", value: "Core Location")
+            if let problem = model.locationProblem { Text(tr(problem)).font(.footnote) }
+            Button("Find my location", action: model.locate)
+            Link("Open location settings", destination: URL(string: UIApplication.openSettingsURLString)!)
+        }
+    }
+}
+
 struct SettingsView: View {
     @Bindable var model: NavigationModel
     let replayIntroduction: () -> Void
@@ -215,6 +233,7 @@ struct SettingsView: View {
                     }.accessibilityIdentifier("app-language")
                     Text("Change the language in iOS Settings. Spoken directions stay in English.").font(.footnote).foregroundStyle(.secondary)
                 }
+                if CommandLine.arguments.contains("-probe-old") {
                 Section("Location") {
                     LabeledContent("Status", value: model.fixLabel)
                     if let fix = model.fix { LabeledContent("Accuracy", value: "±\(Int(fix.horizontalAccuracy.rounded())) m"); LabeledContent("Last reading", value: String(localized: "\(max(0, Int(-fix.timestamp.timeIntervalSinceNow))) seconds ago")) }
@@ -225,6 +244,7 @@ struct SettingsView: View {
                     Button("Find my location", action: model.locate)
                     Link("Open location settings", destination: URL(string: UIApplication.openSettingsURLString)!)
                 }
+                } else { LocationSection(model: model) }
                 Section("Your places and worlds") {
                     Button("Replay introduction") { replayIntroduction(); dismiss() }
                     Button("Clear saved places and history", role: .destructive) { clearConfirm = true }
