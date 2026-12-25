@@ -372,61 +372,21 @@ final class WaypointUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Example Coffee House"].exists)
         keepScreenshot(app, "Place pins")
     }
-    func testProbeMenuPicks() {
-        continueAfterFailure = true
-        executionTimeAllowance = 2400
-        let begin = Date(), app = XCUIApplication()
-        var picks = [String: Int](), lost = [String: Int]()
-        func log(_ text: String) { print("PROBE \(Int(Date().timeIntervalSince(begin))) s \(text)") }
-        // A snapshot throws where the usual questions would end the test when a menu has just closed.
-        func row(_ name: String) -> (label: String, frame: CGRect)? {
-            guard let found = try? app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ",")).firstMatch.snapshot() else { return nil }
-            return (found.label, found.frame)
+    func testMenusWorkWhileReadingsArrive() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-waypoint-trip-fixture", "-waypoint-busy-location", "-world", "los_santos", "-mapAppearance", "light"]
+        app.launch()
+        let clear = app.buttons["Clear destination"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 15))
+        choose(app, "Travel mode", "Bicycle")
+        clear.tap()
+        app.buttons["Settings"].firstMatch.tap()
+        for (size, side) in [("Large", "Left"), ("Standard", "Right")] {
+            choose(app, "Size", size)
+            choose(app, "Side", side)
         }
-        func option(_ name: String) -> CGRect? { (try? app.buttons[name].firstMatch.snapshot())?.frame }
-        func touch(_ frame: CGRect) { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap() }
-        for round in 0..<8 {
-            for (rate, old) in [("10", true), ("10", false), ("1", true), ("1", false)] where Date().timeIntervalSince(begin) < 1300 {
-                app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-waypoint-nearby-fixture", "-world", "division", "-mapAppearance", "light", "-probe-rate", rate] + (old ? ["-probe-old"] : [])
-                app.launch()
-                guard app.buttons["Settings"].firstMatch.waitForExistence(timeout: 20) else { log("no map"); continue }
-                app.buttons["Settings"].firstMatch.tap()
-                let key = "\(old ? "old" : "new") \(rate)/s"
-                let high = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.42)), low = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.78))
-                var drags = 0
-                while drags < 14, !(row("Side").map { $0.frame.midY > 200 && $0.frame.midY < 640 } ?? false) {
-                    low.press(forDuration: 0.05, thenDragTo: high, withVelocity: .fast, thenHoldForDuration: 0.1); drags += 1
-                }
-                for turn in 0..<4 {
-                    for (name, value) in [("Size", ["Large", "Standard"][turn % 2]), ("Side", ["Left", "Right", "Original"][turn % 3])] {
-                        guard let place = row(name) else { log("\(key) \(name): row not on screen"); continue }
-                        touch(place.frame)
-                        picks[key, default: 0] += 1
-                        let opened = Date()
-                        var spot = option(value)
-                        while spot == nil, Date().timeIntervalSince(opened) < 5 { spot = option(value) }
-                        guard let spot else { log("\(key) \(name) \(value) LOST: no menu after 5 s"); lost[key, default: 0] += 1; continue }
-                        touch(spot)
-                        let took = String(format: "%.1f", Date().timeIntervalSince(opened)), tapped = Date()
-                        var now = row(name)
-                        while now?.label != "\(name), \(value)", Date().timeIntervalSince(tapped) < 4 { now = row(name) }
-                        if now?.label == "\(name), \(value)" { continue }
-                        lost[key, default: 0] += 1
-                        let after = option(value)
-                        log("\(key) \(name) \(value) LOST, tapped \(took) s after opening at \(Self.describe(spot)): row=\(now?.label ?? "-") menu=\(after.map(Self.describe) ?? "closed")")
-                        if let after {
-                            touch(after)
-                            Thread.sleep(forTimeInterval: 1)
-                            log("second tap: row=\(row(name)?.label ?? "-") menu=\(option(value).map(Self.describe) ?? "closed")")
-                            if option(value) != nil { touch(CGRect(x: 200, y: 100, width: 2, height: 2)) }
-                        }
-                    }
-                }
-                log("round \(round) \(key): picks=\(picks[key] ?? 0) lost=\(lost[key] ?? 0) drags=\(drags)")
-                app.terminate()
-            }
-        }
-        log("RESULT picks=\(picks) lost=\(lost)")
+        keepScreenshot(app, "Menus while readings arrive")
     }
     func testCursorAndMapControlsCanBeChanged() {
         continueAfterFailure = false
@@ -471,7 +431,8 @@ final class WaypointUITests: XCTestCase {
     @discardableResult
     private func reveal(_ app: XCUIApplication, _ element: XCUIElement, up: Bool = false, toTap: Bool = true) -> XCUIElement {
         let high = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.42)), low = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.78))
-        for _ in 0..<24 where !isShown(app, element, toTap: toTap) {
+        for _ in 0..<24 {
+            if isShown(app, element, toTap: toTap) { break }
             (up ? high : low).press(forDuration: 0.05, thenDragTo: up ? low : high, withVelocity: .fast, thenHoldForDuration: 0.1)
         }
         return element
@@ -522,6 +483,8 @@ final class WaypointUITests: XCTestCase {
         let option = app.buttons[value].firstMatch
         XCTAssertTrue(option.waitForExistence(timeout: 5), app.debugDescription)
         option.tap()
+        let chosen = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label ENDSWITH %@", setting, value)).firstMatch
+        XCTAssertTrue(chosen.waitForExistence(timeout: 5), "\(setting) did not change to \(value)")
     }
     func testSavedAreaWorksWithoutAConnection() {
         continueAfterFailure = false

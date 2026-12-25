@@ -1,5 +1,4 @@
 import AVFoundation
-import CoreLocation
 import SwiftUI
 import WaypointKit
 
@@ -16,7 +15,7 @@ struct SearchView: View {
     var body: some View {
         NavigationStack {
             List {
-                Picker("Travel mode", selection: Binding(get: { model.mode }, set: model.changeMode)) { ForEach(TravelMode.allCases, id: \.self) { Text(tr($0.title)).tag($0) } }.pickerStyle(.menu)
+                TravelModePicker(model: model).pickerStyle(.menu)
                 if query.isEmpty {
                     Section("Nearby") { HStack { ForEach(["Coffee","Food","Fuel","Parking"], id: \.self) { value in Button(tr(value)) { query = value }.buttonStyle(.bordered) } } }
                 }
@@ -163,8 +162,14 @@ struct RouteStepsView: View {
     }
 }
 
-/// On its own, because every position and compass reading redraws it. In the page itself, each reading
-/// would also redraw the menus of the other settings while someone picks from them.
+// Redrawing a page closes a menu that is open on it, or loses the tap on an option. A phone reports its position and
+// compass many times a second, so what shows those readings and what opens a menu are views of their own.
+struct TravelModePicker: View {
+    let model: NavigationModel
+    var body: some View {
+        Picker("Travel mode", selection: Binding(get: { model.mode }, set: model.changeMode)) { ForEach(TravelMode.allCases, id: \.self) { Text(tr($0.title)).tag($0) } }
+    }
+}
 private struct LocationSection: View {
     let model: NavigationModel
     var body: some View {
@@ -201,7 +206,7 @@ struct SettingsView: View {
                     Toggle("Speed limit warning", isOn: $model.speedWarning)
                     Text("Shows the road's posted limit while you drive, and says so once if you go over it. Limits come from OpenStreetMap and can be missing or out of date.").font(.footnote).foregroundStyle(.secondary)
                     Toggle("Miles and feet", isOn: $model.imperial)
-                    Picker("Travel mode", selection: Binding(get: { model.mode }, set: model.changeMode)) { ForEach(TravelMode.allCases, id: \.self) { Text(tr($0.title)).tag($0) } }.disabled(model.navigating)
+                    TravelModePicker(model: model).disabled(model.navigating)
                     Text("Background location and the screen-awake state are used only during active navigation.").font(.footnote).foregroundStyle(.secondary)
                 }
                 Section("Map") {
@@ -234,18 +239,7 @@ struct SettingsView: View {
                     }.accessibilityIdentifier("app-language")
                     Text("Change the language in iOS Settings. Spoken directions stay in English.").font(.footnote).foregroundStyle(.secondary)
                 }
-                if CommandLine.arguments.contains("-probe-old") {
-                Section("Location") {
-                    LabeledContent("Status", value: model.fixLabel)
-                    if let fix = model.fix { LabeledContent("Accuracy", value: "±\(Int(fix.horizontalAccuracy.rounded())) m"); LabeledContent("Last reading", value: String(localized: "\(max(0, Int(-fix.timestamp.timeIntervalSinceNow))) seconds ago")) }
-                    LabeledContent("Heading", value: model.bearing.map { "\(Int($0.rounded()))°" } ?? tr("Unavailable"))
-                    LabeledContent("Heading source", value: tr(model.headingSource == .course ? "GPS course" : model.headingSource == .compass ? "Compass" : "Waiting for sensors"))
-                    LabeledContent("Provider", value: "Core Location")
-                    if let problem = model.locationProblem { Text(tr(problem)).font(.footnote) }
-                    Button("Find my location", action: model.locate)
-                    Link("Open location settings", destination: URL(string: UIApplication.openSettingsURLString)!)
-                }
-                } else { LocationSection(model: model) }
+                LocationSection(model: model)
                 Section("Your places and worlds") {
                     Button("Replay introduction") { replayIntroduction(); dismiss() }
                     Button("Clear saved places and history", role: .destructive) { clearConfirm = true }
@@ -281,13 +275,6 @@ struct SettingsView: View {
                     Text("Waypoint is independent and is not affiliated with the games or their publishers.").font(.footnote).foregroundStyle(.secondary)
                 }
             }.navigationTitle("Settings").toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
-            .task {
-                let rate = UserDefaults.standard.double(forKey: "probe-rate")
-                while rate > 0, !Task.isCancelled {
-                    model.fix = CLLocation(coordinate: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.12), altitude: 10, horizontalAccuracy: Double.random(in: 3...9), verticalAccuracy: 5, timestamp: Date())
-                    try? await Task.sleep(for: .seconds(1 / rate))
-                }
-            }
                 .confirmationDialog("Clear your places?", isPresented: $clearConfirm, titleVisibility: .visible) { Button("Clear places", role: .destructive) { model.clearPlaces() } } message: { Text("This removes your saved destinations and recent navigation history from this phone.") }
         }
     }

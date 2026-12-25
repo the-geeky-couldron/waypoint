@@ -284,6 +284,15 @@ final class NavigationModel: NSObject {
         }
         if ProcessInfo.processInfo.arguments.contains("-waypoint-trip-fixture") { select(TripFixture.destination) }
         if ProcessInfo.processInfo.arguments.contains("-waypoint-skip-intro") { showWelcome = false; releaseNotesPending = false }
+        if ProcessInfo.processInfo.arguments.contains("-waypoint-busy-location") {
+            // Ten readings a second, as a phone sends them. The simulator reports only a position that changes.
+            Task { [weak self] in
+                while let self {
+                    self.fix = CLLocation(coordinate: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.12), altitude: 10, horizontalAccuracy: .random(in: 3...9), verticalAccuracy: 5, timestamp: Date())
+                    try? await Task.sleep(for: .milliseconds(100))
+                }
+            }
+        }
         if ProcessInfo.processInfo.arguments.contains("-waypoint-places-fixture") && !ProcessInfo.processInfo.arguments.contains("-waypoint-preserve-preferences") {
             let museum = Place(id: "public-museum", name: "Example public museum", address: "Public demonstration", coordinate: Coordinate(latitude: 51.5, longitude: -0.12))
             saved = [museum]

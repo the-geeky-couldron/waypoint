@@ -11,7 +11,7 @@ GitHub's macOS runners check every change to the iPhone app. The [iOS workflow](
 | 150 core tests | Routing, guidance rules, transit, nearby and offline places, cursors, voices, quests, imports and saved data |
 | 31 staging tests | Android's worlds, maps, fonts, recordings and translations arrive complete and match the originals |
 | 23 native tests | Fonts, artwork, recordings, map styles, 3D models, voice effects, alerts and photos, inside the app on iOS |
-| 17 screen tests | The flows listed below, in an iPhone simulator |
+| 18 screen tests | The flows listed below, in an iPhone simulator |
 | Device build | A release build for arm64 iPhones, packaged without a signature and inspected (114 MiB) |
 
 The core and staging tests also run on Linux. All 78 staged map styles pass the official MapLibre style validator, which is run by hand as shown below.
@@ -31,7 +31,7 @@ Trips, timetables and nearby places in these tests are made up, so they do not s
 
 ## Problems these tests found
 
-The first runs failed and led to fixes in the app: map code that the compiler on Intel Macs could not finish, button names that VoiceOver read in English in every language, the first spoken direction losing its world's effect, a question about notifications that never appeared, hidden MapLibre buttons offered to VoiceOver, and a focus alert that was lost when the app noticed the end of the timer before iOS had shown it.
+The first runs failed and led to fixes in the app: map code that the compiler on Intel Macs could not finish, button names that VoiceOver read in English in every language, the first spoken direction losing its world's effect, a question about notifications that never appeared, hidden MapLibre buttons offered to VoiceOver, a focus alert that was lost when the app noticed the end of the timer before iOS had shown it, and menus that closed or lost a tap whenever a position reading redrew the page. With ten readings a second the old settings page lost 24 of 24 picks, and with one a second 6 of 24. The new page lost none of 48.
 
 The Intel runner has no graphics chip and is much slower. In December 2026, a full run there passed 36 of 39 native and screen tests. The other three ran out of time or were disturbed by a late GPS warning, and now allow for that. Use the Apple silicon runner for a result that counts.
 
