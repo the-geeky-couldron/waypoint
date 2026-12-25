@@ -153,7 +153,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO > ios/build-tests.log 2>&1 || status=$?
           grep -E "error:|warning: .*ios/Waypoint|^Test (Case|Suite)|\\*\\* TEST|Executed" ios/build-tests.log | cut -c1-600 || true
           # What was on screen when a tap or a check failed.
-          grep -A 65 -E "error: -\\[" ios/build-tests.log | grep -vE "^ +t = " | cut -c1-240 | head -n 500 || true
+          grep -A 400 -E "error: -\\[" ios/build-tests.log | grep -vE "^ +t = " | cut -c1-240 | head -n 1500 || true
           if [ "$status" -ne 0 ]; then tail -n 60 ios/build-tests.log | cut -c1-600; fi
           exit "$status"
       - name: Save simulator test results
