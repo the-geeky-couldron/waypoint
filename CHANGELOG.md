@@ -16,6 +16,7 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 
 - The iPhone app has the same navigation view, route, street names, marker sizes and repaired icons.
 - Fixed the focus timer sometimes giving no alert when Waypoint was still running in the background as the time ran out.
+- Fixed the menus in Settings closing or losing your choice while the phone reported its position and compass.
 
 ## 3.0.0
 

@@ -372,6 +372,22 @@ final class WaypointUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Example Coffee House"].exists)
         keepScreenshot(app, "Place pins")
     }
+    func testMenusWorkWhileReadingsArrive() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-waypoint-trip-fixture", "-waypoint-busy-location", "-world", "los_santos", "-mapAppearance", "light"]
+        app.launch()
+        let clear = app.buttons["Clear destination"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 15))
+        choose(app, "Travel mode", "Bicycle")
+        clear.tap()
+        app.buttons["Settings"].firstMatch.tap()
+        for (size, side) in [("Large", "Left"), ("Standard", "Right")] {
+            choose(app, "Size", size)
+            choose(app, "Side", side)
+        }
+        keepScreenshot(app, "Menus while readings arrive")
+    }
     func testCursorAndMapControlsCanBeChanged() {
         continueAfterFailure = false
         place(at: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.12), course: 0, speed: 0)
@@ -415,7 +431,8 @@ final class WaypointUITests: XCTestCase {
     @discardableResult
     private func reveal(_ app: XCUIApplication, _ element: XCUIElement, up: Bool = false, toTap: Bool = true) -> XCUIElement {
         let high = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.42)), low = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.78))
-        for _ in 0..<24 where !isShown(app, element, toTap: toTap) {
+        for _ in 0..<24 {
+            if isShown(app, element, toTap: toTap) { break }
             (up ? high : low).press(forDuration: 0.05, thenDragTo: up ? low : high, withVelocity: .fast, thenHoldForDuration: 0.1)
         }
         return element
@@ -466,6 +483,8 @@ final class WaypointUITests: XCTestCase {
         let option = app.buttons[value].firstMatch
         XCTAssertTrue(option.waitForExistence(timeout: 5), app.debugDescription)
         option.tap()
+        let chosen = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label ENDSWITH %@", setting, value)).firstMatch
+        XCTAssertTrue(chosen.waitForExistence(timeout: 5), "\(setting) did not change to \(value)")
     }
     func testSavedAreaWorksWithoutAConnection() {
         continueAfterFailure = false

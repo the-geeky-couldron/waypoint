@@ -15,7 +15,7 @@ struct SearchView: View {
     var body: some View {
         NavigationStack {
             List {
-                Picker("Travel mode", selection: Binding(get: { model.mode }, set: model.changeMode)) { ForEach(TravelMode.allCases, id: \.self) { Text(tr($0.title)).tag($0) } }.pickerStyle(.menu)
+                TravelModePicker(model: model).pickerStyle(.menu)
                 if query.isEmpty {
                     Section("Nearby") { HStack { ForEach(["Coffee","Food","Fuel","Parking"], id: \.self) { value in Button(tr(value)) { query = value }.buttonStyle(.bordered) } } }
                 }
@@ -162,6 +162,30 @@ struct RouteStepsView: View {
     }
 }
 
+// Redrawing a page closes a menu that is open on it, or loses the tap on an option. A phone reports its position and
+// compass many times a second, so what shows those readings and what opens a menu are views of their own.
+struct TravelModePicker: View {
+    let model: NavigationModel
+    var body: some View {
+        Picker("Travel mode", selection: Binding(get: { model.mode }, set: model.changeMode)) { ForEach(TravelMode.allCases, id: \.self) { Text(tr($0.title)).tag($0) } }
+    }
+}
+private struct LocationSection: View {
+    let model: NavigationModel
+    var body: some View {
+        Section("Location") {
+            LabeledContent("Status", value: model.fixLabel)
+            if let fix = model.fix { LabeledContent("Accuracy", value: "±\(Int(fix.horizontalAccuracy.rounded())) m"); LabeledContent("Last reading", value: String(localized: "\(max(0, Int(-fix.timestamp.timeIntervalSinceNow))) seconds ago")) }
+            LabeledContent("Heading", value: model.bearing.map { "\(Int($0.rounded()))°" } ?? tr("Unavailable"))
+            LabeledContent("Heading source", value: tr(model.headingSource == .course ? "GPS course" : model.headingSource == .compass ? "Compass" : "Waiting for sensors"))
+            LabeledContent("Provider", value: "Core Location")
+            if let problem = model.locationProblem { Text(tr(problem)).font(.footnote) }
+            Button("Find my location", action: model.locate)
+            Link("Open location settings", destination: URL(string: UIApplication.openSettingsURLString)!)
+        }
+    }
+}
+
 struct SettingsView: View {
     @Bindable var model: NavigationModel
     let replayIntroduction: () -> Void
@@ -182,7 +206,7 @@ struct SettingsView: View {
                     Toggle("Speed limit warning", isOn: $model.speedWarning)
                     Text("Shows the road's posted limit while you drive, and says so once if you go over it. Limits come from OpenStreetMap and can be missing or out of date.").font(.footnote).foregroundStyle(.secondary)
                     Toggle("Miles and feet", isOn: $model.imperial)
-                    Picker("Travel mode", selection: Binding(get: { model.mode }, set: model.changeMode)) { ForEach(TravelMode.allCases, id: \.self) { Text(tr($0.title)).tag($0) } }.disabled(model.navigating)
+                    TravelModePicker(model: model).disabled(model.navigating)
                     Text("Background location and the screen-awake state are used only during active navigation.").font(.footnote).foregroundStyle(.secondary)
                 }
                 Section("Map") {
@@ -215,16 +239,7 @@ struct SettingsView: View {
                     }.accessibilityIdentifier("app-language")
                     Text("Change the language in iOS Settings. Spoken directions stay in English.").font(.footnote).foregroundStyle(.secondary)
                 }
-                Section("Location") {
-                    LabeledContent("Status", value: model.fixLabel)
-                    if let fix = model.fix { LabeledContent("Accuracy", value: "±\(Int(fix.horizontalAccuracy.rounded())) m"); LabeledContent("Last reading", value: String(localized: "\(max(0, Int(-fix.timestamp.timeIntervalSinceNow))) seconds ago")) }
-                    LabeledContent("Heading", value: model.bearing.map { "\(Int($0.rounded()))°" } ?? tr("Unavailable"))
-                    LabeledContent("Heading source", value: tr(model.headingSource == .course ? "GPS course" : model.headingSource == .compass ? "Compass" : "Waiting for sensors"))
-                    LabeledContent("Provider", value: "Core Location")
-                    if let problem = model.locationProblem { Text(tr(problem)).font(.footnote) }
-                    Button("Find my location", action: model.locate)
-                    Link("Open location settings", destination: URL(string: UIApplication.openSettingsURLString)!)
-                }
+                LocationSection(model: model)
                 Section("Your places and worlds") {
                     Button("Replay introduction") { replayIntroduction(); dismiss() }
                     Button("Clear saved places and history", role: .destructive) { clearConfirm = true }
