@@ -2,6 +2,10 @@
 
 For the full notes and community acknowledgements, see the [Waypoint release page](docs/releases/current.html) or [Markdown release notes](docs/releases/current.md). Published releases are available on [GitHub Releases](https://github.com/the-geeky-couldron/waypoint/releases).
 
+## Unreleased
+
+- Updated the AndroidX Car App Library (`1.9.0-alpha04`), KSP (`2.3.16`), `@maplibre/maplibre-gl-style-spec` (`27.6.0`), the `org.json` test library (`20261213`), and the Gradle setup and Pages upload actions.
+
 ## 3.0.1
 
 - The map now behaves more like Google Maps while you navigate. It zooms out as you drive faster, moves closer before a turn, always points the way you are travelling and uses a gentler tilt. Walking and cycling stay closer in. The phone and Android Auto use the same settings.

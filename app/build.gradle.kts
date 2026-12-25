@@ -93,15 +93,15 @@ dependencies {
     // TLS 1.3 for Android 8 and 9, which the public routing servers require.
     implementation("org.conscrypt:conscrypt-android:2.10.0")
     implementation("com.google.android.gms:play-services-location:21.4.0")
-    implementation("androidx.car.app:app:1.9.0-alpha03")
-    implementation("androidx.car.app:app-projected:1.9.0-alpha03")
+    implementation("androidx.car.app:app:1.9.0-alpha04")
+    implementation("androidx.car.app:app-projected:1.9.0-alpha04")
     testImplementation("junit:junit:4.13.2")
     testImplementation("com.squareup.okhttp3:mockwebserver:5.5.1")
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test.uiautomator:uiautomator:2.4.1")
-    androidTestImplementation("androidx.car.app:app-testing:1.9.0-alpha03") {
+    androidTestImplementation("androidx.car.app:app-testing:1.9.0-alpha04") {
         // Robolectric belongs to local JVM tests. On a device it causes
         // ActivityScenario to select ShadowLooper without a sandbox.
         exclude(group = "org.robolectric")
