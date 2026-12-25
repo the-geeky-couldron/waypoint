@@ -94,7 +94,7 @@ dependencies {
     implementation("org.conscrypt:conscrypt-android:2.10.0")
     implementation("com.google.android.gms:play-services-location:21.4.0")
     implementation("androidx.car.app:app:1.9.0-alpha03")
-    implementation("androidx.car.app:app-projected:1.9.0-alpha03")
+    implementation("androidx.car.app:app-projected:1.9.0-alpha04")
     testImplementation("junit:junit:4.13.2")
     testImplementation("com.squareup.okhttp3:mockwebserver:5.5.1")
     testImplementation("org.json:json:20260814")
