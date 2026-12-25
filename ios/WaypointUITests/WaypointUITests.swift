@@ -378,32 +378,51 @@ final class WaypointUITests: XCTestCase {
         let begin = Date(), app = XCUIApplication()
         var picks = [String: Int](), lost = [String: Int]()
         func log(_ text: String) { print("PROBE \(Int(Date().timeIntervalSince(begin))) s \(text)") }
-        func row(_ name: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ",")).firstMatch }
-        for round in 0..<6 {
-            for (rate, old) in [("10", true), ("10", false), ("1", true), ("1", false)] where Date().timeIntervalSince(begin) < 1500 {
+        // A snapshot throws where the usual questions would end the test when a menu has just closed.
+        func row(_ name: String) -> (label: String, frame: CGRect)? {
+            guard let found = try? app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ",")).firstMatch.snapshot() else { return nil }
+            return (found.label, found.frame)
+        }
+        func option(_ name: String) -> CGRect? { (try? app.buttons[name].firstMatch.snapshot())?.frame }
+        func touch(_ frame: CGRect) { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap() }
+        for round in 0..<8 {
+            for (rate, old) in [("10", true), ("10", false), ("1", true), ("1", false)] where Date().timeIntervalSince(begin) < 1300 {
                 app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-waypoint-nearby-fixture", "-world", "division", "-mapAppearance", "light", "-probe-rate", rate] + (old ? ["-probe-old"] : [])
                 app.launch()
                 guard app.buttons["Settings"].firstMatch.waitForExistence(timeout: 20) else { log("no map"); continue }
                 app.buttons["Settings"].firstMatch.tap()
-                reveal(app, row("Side"))
                 let key = "\(old ? "old" : "new") \(rate)/s"
+                let high = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.42)), low = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.78))
+                var drags = 0
+                while drags < 14, !(row("Side").map { $0.frame.midY > 200 && $0.frame.midY < 640 } ?? false) {
+                    low.press(forDuration: 0.05, thenDragTo: high, withVelocity: .fast, thenHoldForDuration: 0.1); drags += 1
+                }
                 for turn in 0..<4 {
                     for (name, value) in [("Size", ["Large", "Standard"][turn % 2]), ("Side", ["Left", "Right", "Original"][turn % 3])] {
-                        guard row(name).exists else { log("\(key) \(name): row not on screen"); continue }
-                        row(name).tap()
-                        let option = app.buttons[value].firstMatch, opened = Date()
+                        guard let place = row(name) else { log("\(key) \(name): row not on screen"); continue }
+                        touch(place.frame)
                         picks[key, default: 0] += 1
-                        guard option.waitForExistence(timeout: 5) else { log("\(key) \(name) \(value) LOST: the menu did not stay open"); lost[key, default: 0] += 1; continue }
-                        option.tap()
-                        let took = String(format: "%.1f", Date().timeIntervalSince(opened))
-                        if app.buttons["\(name), \(value)"].firstMatch.waitForExistence(timeout: 3) { continue }
+                        let opened = Date()
+                        var spot = option(value)
+                        while spot == nil, Date().timeIntervalSince(opened) < 5 { spot = option(value) }
+                        guard let spot else { log("\(key) \(name) \(value) LOST: no menu after 5 s"); lost[key, default: 0] += 1; continue }
+                        touch(spot)
+                        let took = String(format: "%.1f", Date().timeIntervalSince(opened)), tapped = Date()
+                        var now = row(name)
+                        while now?.label != "\(name), \(value)", Date().timeIntervalSince(tapped) < 4 { now = row(name) }
+                        if now?.label == "\(name), \(value)" { continue }
                         lost[key, default: 0] += 1
-                        let still = option.exists, now = row(name)
-                        log("\(key) \(name) \(value) LOST, tap done after \(took) s: row=\(now.exists ? now.label : "-") menuOpen=\(still) option=\(still ? Self.describe(option.frame) : "-")")
-                        if still { option.tap(); log("second tap: \(app.buttons["\(name), \(value)"].firstMatch.waitForExistence(timeout: 3))") }
+                        let after = option(value)
+                        log("\(key) \(name) \(value) LOST, tapped \(took) s after opening at \(Self.describe(spot)): row=\(now?.label ?? "-") menu=\(after.map(Self.describe) ?? "closed")")
+                        if let after {
+                            touch(after)
+                            Thread.sleep(forTimeInterval: 1)
+                            log("second tap: row=\(row(name)?.label ?? "-") menu=\(option(value).map(Self.describe) ?? "closed")")
+                            if option(value) != nil { touch(CGRect(x: 200, y: 100, width: 2, height: 2)) }
+                        }
                     }
                 }
-                log("round \(round) \(key): picks=\(picks[key] ?? 0) lost=\(lost[key] ?? 0)")
+                log("round \(round) \(key): picks=\(picks[key] ?? 0) lost=\(lost[key] ?? 0) drags=\(drags)")
                 app.terminate()
             }
         }
