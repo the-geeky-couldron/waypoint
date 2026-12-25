@@ -37,6 +37,38 @@ final class QuestAlertTests: XCTestCase {
         waiting = await center.pendingNotificationRequests()
         XCTAssertEqual(waiting.count, 0)
     }
+    /// The app can still be running when the time is up. It must then leave the alert for the phone to show.
+    @MainActor func testAnAlertThatIsDueIsNotTakenAway() async throws {
+        let center = UNUserNotificationCenter.current(), now = Date()
+        _ = try await center.requestAuthorization(options: [.provisional, .alert, .sound])
+        var book = QuestBook(), read = Quest(title: "Read", focusMinutes: 10), call = Quest(title: "Call home")
+        read.hasFocus = true
+        call.reminder = now.addingTimeInterval(3600)
+        for quest in [read, call] { try book.save(quest) }
+        XCTAssertTrue(book.startFocus(read.id, alerts: true, uptime: 100, now: now, bootID: "boot"))
+        let reminders = QuestReminders(), focus = QuestReminders.focus(read.id), reminder = QuestReminders.reminder(call.id)
+        func waiting(_ book: QuestBook, uptime: TimeInterval, now: Date) async -> Set<String> {
+            reminders.sync(book, quiet: false, uptime: uptime, now: now, bootID: "boot")
+            return Set(await center.pendingNotificationRequests().map(\.identifier))
+        }
+        var ids = await waiting(book, uptime: 100, now: now)
+        XCTAssertEqual(ids, [focus, reminder])
+        var settled = book
+        settled.settleFocus(uptime: 700, now: now, bootID: "boot")
+        XCTAssertEqual(settled.focus?.status, .finished)
+        ids = await waiting(settled, uptime: 700, now: call.reminder!.addingTimeInterval(1))
+        XCTAssertEqual(ids, [focus, reminder], "both are due and not shown yet")
+        book.focus?.pause(uptime: 400, now: now, bootID: "boot")
+        ids = await waiting(book, uptime: 400, now: now)
+        XCTAssertEqual(ids, [reminder], "a paused timer has no alert")
+        book.focus?.resume(uptime: 500, now: now, bootID: "boot")
+        ids = await waiting(book, uptime: 500, now: now)
+        XCTAssertEqual(ids, [focus, reminder])
+        book.finishFocus(confirm: false, uptime: 500, now: now, bootID: "boot")
+        book.delete(call.id)
+        ids = await waiting(book, uptime: 500, now: now)
+        XCTAssertEqual(ids, [])
+    }
     func testPhotosBecomeSmallSquaresAndOldOnesAreRemoved() throws {
         let photos = QuestPhotos(folder: folder), format = UIGraphicsImageRendererFormat()
         format.scale = 1

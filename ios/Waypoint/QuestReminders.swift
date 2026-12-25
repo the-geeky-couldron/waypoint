@@ -7,6 +7,8 @@ import WaypointKit
     private static let category = "quest", complete = "complete", snooze = "snooze"
     private let center = UNUserNotificationCenter.current()
     private var answer: (Choice, UUID) -> Void = { _, _ in }
+    /// The alerts that may be waiting. Unknown until the first sync, because an earlier launch may have left some.
+    private var waiting: Set<String>?
 
     /// Must run before the app finishes launching, so a tapped alert that opened the app still arrives.
     func start(answer: @escaping (Choice, UUID) -> Void) {
@@ -18,19 +20,24 @@ import WaypointKit
         ], intentIdentifiers: [])])
     }
 
-    /// Replaces every waiting alert with what the quests need now. Alerts make no sound while someone is being guided.
+    /// Matches the waiting alerts to what the quests need now. Alerts make no sound while someone is being guided.
     func sync(_ book: QuestBook, quiet: Bool, uptime: TimeInterval, now: Date, bootID: String) {
-        center.removeAllPendingNotificationRequests()
-        let due = book.quests.filter { $0.completedAt == nil && ($0.reminder ?? .distantPast) > now }.sorted { $0.reminder! < $1.reminder! }
-        // iOS keeps 64 waiting alerts for an app.
-        for quest in due.prefix(60) {
+        let due = book.quests.filter { $0.completedAt == nil && ($0.reminder ?? .distantPast) > now }.sorted { $0.reminder! < $1.reminder! }.prefix(60) // iOS keeps 64 waiting alerts for an app.
+        let focus = book.focusAlert(uptime: uptime, now: now, bootID: bootID), focused = book.quests.first { $0.id == book.focus?.questID }
+        var needed = Set(due.map { Self.reminder($0.id) })
+        // An alert that is due right now is not shown yet, so it has to stay. The app can still be running at that moment.
+        needed.formUnion(book.quests.filter { $0.completedAt == nil && $0.reminder.map { $0 <= now && $0 > now.addingTimeInterval(-60) } == true }.map { Self.reminder($0.id) })
+        if let focused, focus != .none { needed.insert(Self.focus(focused.id)) }
+        let known = waiting ?? Set(book.quests.flatMap { [Self.reminder($0.id), Self.focus($0.id)] })
+        center.removePendingNotificationRequests(withIdentifiers: Array(known.subtracting(needed)))
+        waiting = needed
+        for quest in due {
             var moment = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: quest.reminder!)
             moment.timeZone = .current
             add(quest, id: Self.reminder(quest.id), text: tr("A little reminder for your quest."), quiet: quiet, trigger: UNCalendarNotificationTrigger(dateMatching: moment, repeats: false))
         }
-        if let focus = book.focus, focus.alerts == true, focus.status == .running, let quest = book.quests.first(where: { $0.id == focus.questID }) {
-            let left = focus.secondsLeft(uptime: uptime, now: now, bootID: bootID)
-            add(quest, id: Self.focus(quest.id), text: tr("Your focus time is finished. Ready to complete this quest?"), quiet: quiet, trigger: UNTimeIntervalNotificationTrigger(timeInterval: max(left, 1), repeats: false))
+        if let focused, case .schedule(let left) = focus {
+            add(focused, id: Self.focus(focused.id), text: tr("Your focus time is finished. Ready to complete this quest?"), quiet: quiet, trigger: UNTimeIntervalNotificationTrigger(timeInterval: max(left, 1), repeats: false))
         }
     }
     /// Takes away alerts already shown for a quest that no longer needs them.

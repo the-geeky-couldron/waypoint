@@ -213,7 +213,7 @@ struct ContentView: View {
                     Button { model.toggleSaved(place) } label: { Image(systemName: model.saved.contains(where: { $0.id == place.id }) ? "bookmark.fill" : "bookmark").frame(width: 44, height: 44) }.accessibilityLabel("Save destination")
                     Button { model.clearDestination() } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }.accessibilityLabel("Clear destination")
                 }
-                Picker("Travel mode", selection: Binding(get: { model.mode }, set: model.changeMode)) { ForEach(TravelMode.allCases, id: \.self) { Text(tr($0.title)).tag($0) } }.pickerStyle(.menu)
+                TravelModePicker(model: model).pickerStyle(.menu)
                 Button { panel = .transit } label: { Label("Bus & transit", systemImage: "bus") }
                 Button("Add a quest here") { model.questPlaceDraft = place; selectedQuest = nil; panel = .quests }
                 ShareLink("Share destination", item: NavigationSharing.mapURL(for: place, mode: model.mode))
