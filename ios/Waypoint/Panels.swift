@@ -280,6 +280,13 @@ struct SettingsView: View {
                     Text("Waypoint is independent and is not affiliated with the games or their publishers.").font(.footnote).foregroundStyle(.secondary)
                 }
             }.navigationTitle("Settings").toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .task {
+                let rate = UserDefaults.standard.double(forKey: "probe-rate")
+                while rate > 0, !Task.isCancelled {
+                    model.fix = CLLocation(coordinate: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.12), altitude: 10, horizontalAccuracy: Double.random(in: 3...9), verticalAccuracy: 5, timestamp: Date())
+                    try? await Task.sleep(for: .seconds(1 / rate))
+                }
+            }
                 .confirmationDialog("Clear your places?", isPresented: $clearConfirm, titleVisibility: .visible) { Button("Clear places", role: .destructive) { model.clearPlaces() } } message: { Text("This removes your saved destinations and recent navigation history from this phone.") }
         }
     }

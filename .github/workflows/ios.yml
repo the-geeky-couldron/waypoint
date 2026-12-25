@@ -149,8 +149,9 @@ jobs:
           simulator_id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices.values())) for d in runtime if d["name"].startswith("iPhone")))')
           xcrun simctl boot "$simulator_id" || true
           xcodebuild test -project ios/Waypoint.xcodeproj -scheme Waypoint -destination "platform=iOS Simulator,id=$simulator_id" -onlyUsePackageVersionsFromResolvedFile -derivedDataPath ios/build/DerivedData CODE_SIGNING_ALLOWED=NO \
-            -parallel-testing-enabled NO -test-timeouts-enabled YES -maximum-test-execution-time-allowance 1800 -only-testing:WaypointUITests/WaypointUITests/testProbeMenuPicks > ios/build-tests.log 2>&1 || true
+            -parallel-testing-enabled NO -test-timeouts-enabled YES -maximum-test-execution-time-allowance 2400 -only-testing:WaypointUITests/WaypointUITests/testProbeMenuPicks > ios/build-tests.log 2>&1 || true
           grep -E "PROBE|Test Case .*(passed|failed)|error:" ios/build-tests.log | cut -c1-600 || true
+          grep -E "^ +t = " ios/build-tests.log | head -n 70 | cut -c1-170 || true
           tail -n 5 ios/build-tests.log | cut -c1-300
       - name: Run native and simulator tests
         if: ${{ !inputs.probe }}
