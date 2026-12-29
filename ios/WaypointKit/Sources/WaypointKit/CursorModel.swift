@@ -46,7 +46,8 @@ public struct CursorModel: Sendable {
         /// Linear red, green, blue and opacity.
         public var color = SIMD4<Float>(1, 1, 1, 1)
         public var metallic: Float = 1, roughness: Float = 1, glow = SIMD3<Float>(0, 0, 0)
-        public var texture: Data?
+        /// The place of this surface's picture in the model's `pictures`.
+        public var texture: Int?
         public var doubleSided = false, transparent = false
     }
     public struct Part: Sendable {
@@ -58,6 +59,8 @@ public struct CursorModel: Sendable {
     private static let maxVertices = 3_000_000, maxDrawn = 1_000_000, maxTextureSide = 4096, maxTexturePixels = 32 * 1024 * 1024
 
     public let parts: [Part]
+    /// The pictures the parts use, each held once however many parts share it.
+    public let pictures: [Int: Data]
     let center: SIMD3<Float>, half: SIMD3<Float>
 
     public static func isGLB(_ data: Data) -> Bool { data.prefix(4).elementsEqual([0x67, 0x6C, 0x54, 0x46]) }
@@ -66,7 +69,7 @@ public struct CursorModel: Sendable {
     public init(glb: Data, imageSize: (Data) -> (width: Int, height: Int)?) throws {
         guard glb.count <= Self.maxBytes else { throw CursorProblem.size }
         do {
-            parts = try File(glb, imageSize: imageSize).parts()
+            (parts, pictures) = try File(glb, imageSize: imageSize).parts()
             var low = SIMD3<Float>(repeating: .infinity), high = -low
             for part in parts { for point in part.positions { low = pointwiseMin(low, point); high = pointwiseMax(high, point) } }
             center = (low + high) / 2
@@ -147,9 +150,13 @@ public struct CursorModel: Sendable {
                 try check((1...252).contains(stride) && (0...views[index].byteLength).contains(offset))
                 try check(offset + (accessor.count - 1) * stride + width * size <= views[index].byteLength)
             }
-            var pixels = 0
+            var pixels = 0, pictureBytes = 0
             for image in document.images ?? [] {
-                guard let index = image.bufferView, views.indices.contains(index), let size = imageSize(content(views[index])) else { throw CursorProblem.model }
+                guard let index = image.bufferView, views.indices.contains(index) else { throw CursorProblem.model }
+                // Many small entries could otherwise all name the same large piece of the file.
+                pictureBytes += views[index].byteLength
+                try check(pictureBytes <= CursorModel.maxBytes)
+                guard let size = imageSize(content(views[index])) else { throw CursorProblem.model }
                 try check((1...CursorModel.maxTextureSide).contains(size.width) && (1...CursorModel.maxTextureSide).contains(size.height))
                 pixels += size.width * size.height
                 try check(pixels <= CursorModel.maxTexturePixels)
@@ -194,16 +201,26 @@ public struct CursorModel: Sendable {
             return result
         }
 
-        func parts() throws -> [Part] {
+        /// How many corners reading this part takes, whether or not anything of it shows.
+        private func work(_ primitive: Document.Primitive) -> Int {
+            [primitive.attributes?["POSITION"], primitive.indices].compactMap { $0 }.reduce(1) { sum, index in
+                sum + (document.accessors.flatMap { $0.indices.contains(index) ? $0[index].count : nil } ?? 0)
+            }
+        }
+        func parts() throws -> ([Part], [Int: Data]) {
             let nodes = document.nodes ?? []
-            var parts = [Part](), drawn = 0
+            var parts = [Part](), pictures = [Int: Data](), drawn = 0, read = 0
             func draw(_ mesh: Int, _ place: Transform) throws {
                 guard let meshes = document.meshes, meshes.indices.contains(mesh) else { throw CursorProblem.model }
                 for primitive in meshes[mesh].primitives ?? [] {
+                    // Counted before reading, because parts that show nothing cost as much as those that do.
+                    read += work(primitive)
+                    guard read <= CursorModel.maxDrawn * 4 else { throw CursorProblem.model }
                     guard let part = try part(primitive, place) else { continue }
                     drawn += part.positions.count + part.triangles.count
                     guard drawn <= CursorModel.maxDrawn * 4, parts.count < 4096 else { throw CursorProblem.model }
                     parts.append(part)
+                    if let source = part.material.texture, pictures[source] == nil { pictures[source] = content(document.bufferViews![document.images![source].bufferView!]) }
                 }
             }
             if nodes.isEmpty {
@@ -222,7 +239,7 @@ public struct CursorModel: Sendable {
                 }
             }
             guard !parts.isEmpty else { throw CursorProblem.model }
-            return parts
+            return (parts, pictures)
         }
         private static func transform(_ node: Document.Node) throws -> Transform {
             func vector(_ values: [Float]?, _ standard: [Float]) throws -> [Float] {
@@ -274,7 +291,7 @@ public struct CursorModel: Sendable {
                 part.material.transparent = paint.alphaMode == "BLEND" || paint.alphaMode == "MASK"
                 if let use = surface?.baseColorTexture, let textures = document.textures, textures.indices.contains(use.index), let source = textures[use.index].source,
                    let images = document.images, images.indices.contains(source), let coordinates = attributes["TEXCOORD_\(use.texCoord ?? 0)"] {
-                    part.material.texture = content(document.bufferViews![images[source].bufferView!])
+                    part.material.texture = source
                     let uv = try values(coordinates, width: 2, count: count)
                     part.texture = (0..<count).map { SIMD2(uv[$0 * 2], uv[$0 * 2 + 1]) }
                 }

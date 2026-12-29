@@ -57,7 +57,7 @@ internal object JsonSafety {
                     } else require(escaped in "\"\\/bfnrt") { "Invalid service response." }
                 }
             }
-            error("Incomplete service response.")
+            throw IllegalArgumentException("Incomplete service response.")
         }
     }
     private val number = Regex("-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?")
