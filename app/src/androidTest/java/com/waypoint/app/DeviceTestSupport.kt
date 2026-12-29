@@ -90,11 +90,18 @@ internal fun ActivityScenario<*>.recreateAndWait(device: UiDevice) {
 
 /** Scrolls the open page down to [text]: a sheet opens at half height, so lower rows start off the screen. */
 internal fun scrollTo(device: UiDevice, text: String) {
-    repeat(16) {
-        if (device.wait(Until.hasObject(By.text(text)), 1000)) return
-        retryWhenRedrawn { device.findObject(By.scrollable(true))?.scroll(Direction.DOWN, .6f) }
+    val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+    fun shown(): Boolean {
+        // From Android 13 on, the test can otherwise keep looking at the page as it was before the scroll.
+        if (Build.VERSION.SDK_INT >= 33) automation.clearCache()
+        return device.wait(Until.hasObject(By.text(text)), 1000)
     }
-    assertTrue("$text is on the page", device.hasObject(By.text(text)))
+    // Half a page at a time, with a moment to settle, so that nothing slips past unseen.
+    repeat(16) {
+        if (shown()) return
+        retryWhenRedrawn { device.findObject(By.scrollable(true))?.scroll(Direction.DOWN, .5f) }
+    }
+    assertTrue("$text is on the page", shown())
 }
 
 /**
