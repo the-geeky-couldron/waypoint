@@ -96,6 +96,8 @@ final class ProbeTests: XCTestCase {
             seen = lines(since: begin)
             if let up = seen.last(where: { $0.text.hasPrefix("TOUCH up") })?.time, seen.contains(where: { $0.text == "GESTURE end" && $0.time >= up - 0.02 }) { break }
         }
+        // The app writes its camera ten times a second.
+        Thread.sleep(forTimeInterval: 0.4)
         guard let up = seen.last(where: { $0.text.hasPrefix("TOUCH") && !$0.text.hasPrefix("TOUCH down") })?.time else { check(false, "\(name): the touch reached the map"); shot("\(name) failed"); return }
         let settled = seen.last(where: { $0.text == "GESTURE end" })?.time ?? up
         note("\(name): touches " + seen.filter { $0.text.hasPrefix("TOUCH") || $0.text.hasPrefix("GESTURE") }.map { String(format: "%.1f s ", $0.time - begin) + $0.text }.joined(separator: ", "))
@@ -440,7 +442,7 @@ final class ProbeTests: XCTestCase {
         let near = landed.contains { p in p.count == 2 && paths.contains { abs($0.0.x - p[0]) < 30 && abs($0.0.y - p[1]) < 30 } }
         guard landscape, !near else { return }
         note("   landscape touches landed at \(landed), so they are sent again in portrait coordinates")
-        for _ in 0..<11 { Thread.sleep(forTimeInterval: 1) }
+        for _ in 0..<11 { if let reported { place(reported) }; Thread.sleep(forTimeInterval: 1) }
         let width = min(app.frame.width, app.frame.height)
         func turned(_ p: CGPoint) -> CGPoint { CGPoint(x: width - p.y, y: p.x) }
         synthesize(paths.map { (turned($0.0), turned($0.1)) }, orientation: 1, seconds: seconds)
