@@ -85,6 +85,8 @@ class UpdateAlertsTest {
                 assertTrue("A simulated newer release posts one alert",alerts.notifyIfNew(release))
                 assertFalse("The same version never reposts",alerts.notifyIfNew(release))
             }
+            // Android posts the alert a moment after it is handed over.
+            waitFor("The alert is posted",10_000) { manager.activeNotifications.any{it.id==UpdateAlerts.NOTIFICATION_ID} }
             val notification=manager.activeNotifications.single{it.id==UpdateAlerts.NOTIFICATION_ID}.notification
             assertEquals("Waypoint $version is available",notification.extras.getString("android.title"))
             assertEquals(context.packageName,notification.contentIntent.creatorPackage)

@@ -7,6 +7,8 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 - Fixed the recorded Los Santos voice saying the wrong direction when a road name contains one, such as "left" for "Turn right onto Left Bank Road".
 - Importing a damaged or deliberately harmful 3D cursor can no longer close the app. Such files are refused with a message.
 - Fixed damaged place data being able to stop a search for nearby places.
+- Fixed the app sometimes staying empty after Android rebuilt its screen, as it does when you turn the phone or change the text size.
+- Fixed saved places being too dark to read in worlds with a light panel, such as Machine Atlas.
 - Updated the AndroidX Car App Library (`1.9.0-alpha04`), KSP (`2.3.16`), `@maplibre/maplibre-gl-style-spec` (`27.6.0`), the `org.json` test library (`20261213`), and the Gradle setup and Pages upload actions.
 
 ### iPhone

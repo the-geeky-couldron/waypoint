@@ -42,7 +42,10 @@ class UpdateUiTest {
         retryWhenRedrawn { shown(checks)?.click() }
         waitFor("The update check ends", 45_000) { shown(ends) != null }
         SystemClock.sleep(500);device.takeScreenshot(File(output,"updates-live-check.png"))
-        device.pressBack()
+        // Back first returns the full-height sheet to half height, then closes it.
+        val title = By.text(context.getString(R.string.settings_title))
+        repeat(2) { if (device.hasObject(title)) { device.pressBack(); device.wait(Until.gone(title), 2000) } }
+        assertFalse("Back closes the settings", device.hasObject(title))
         assertTrue(device.wait(Until.hasObject(By.text("Worlds")), 4000))
         } finally {
             prefs.edit().putBoolean("onboardingCompleted",oldOnboarding)

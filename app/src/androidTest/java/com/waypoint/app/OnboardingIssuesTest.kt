@@ -68,7 +68,8 @@ class OnboardingIssuesTest {
                 val finish = device.wait(Until.findObject(By.text("Continue without location")), 3000)
                     ?: device.wait(Until.findObject(By.text("Open map")), 3000)
                 assertNotNull(finish); finish!!.click()
-                assertTrue(device.wait(Until.hasObject(By.text("Worlds")), 5000))
+                // The first map opens here, which keeps a slow emulator busy for several seconds.
+                waitFor("The map opens after the welcome pages", 30_000) { device.hasObject(By.text("Worlds")) }
                 assertEquals(listOf(World.PIXEL, World.OLD_WEST), controller.favoriteWorlds())
                 assertEquals(World.PIXEL, controller.state.value.world)
             }

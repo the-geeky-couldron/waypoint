@@ -12,6 +12,11 @@ Directions no longer mistake a street name for a turn, and the iPhone map stays 
 - **Nearby places:** One damaged entry in the place data no longer stops a search.
 - **Checked builds:** GitHub publishes a download only if it was built from Waypoint's own release code. More tests now run for every change.
 
+## Android screens
+
+- **No more empty screen:** The app could stay blank after Android rebuilt its screen, as it does when you turn the phone or change the text size.
+- **Saved places:** Names and addresses are readable in worlds with a light panel, such as Machine Atlas.
+
 ## iPhone preview
 
 - The turn arrow follows the direction, not the street name. Ramps and exits have their own cues when the route service sends none.

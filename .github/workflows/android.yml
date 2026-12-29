@@ -328,7 +328,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [contracts, screens]
+        group: [contracts, screens, maps]
+        include:
+          - group: contracts
+            build: debug
+          # These tests change settings, permissions and quests, so they use the separate Preview copy of the app.
+          - group: screens
+            build: preview
+          - group: maps
+            build: preview
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -348,15 +356,22 @@ jobs:
           if [ ! -d "$ANDROID_HOME/platforms/android-37.2" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
             sdkmanager 'platforms;android-37.2' 'build-tools;36.0.0'
           fi
-      # Compiling while the emulator runs starves Android's system process, which then crashes mid-test.
-      - name: Build the app and device tests before starting the emulator
-        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
-      - name: Enable emulator acceleration
-        run: sudo chmod 666 /dev/kvm
-      - name: Choose this emulator's tests
+      - name: Choose this emulator's tests and copy of the app
         env:
           GROUP: ${{ matrix.group }}
-        run: echo "DEVICE_TESTS=$(python3 scripts/device_tests.py list "$GROUP")" >> "$GITHUB_ENV"
+          BUILD: ${{ matrix.build }}
+        run: |
+          tests=$(python3 scripts/device_tests.py list "$GROUP")
+          {
+            echo "DEVICE_TESTS=$tests"
+            echo "ORG_GRADLE_PROJECT_testBuildType=$BUILD"
+            echo "VARIANT=${BUILD^}"
+          } >> "$GITHUB_ENV"
+      # Compiling while the emulator runs starves Android's system process, which then crashes mid-test.
+      - name: Build the app and device tests before starting the emulator
+        run: ./gradlew --no-daemon ":app:assemble$VARIANT" ":app:assemble${VARIANT}AndroidTest"
+      - name: Enable emulator acceleration
+        run: sudo chmod 666 /dev/kvm
       - name: Run the device tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
@@ -370,7 +385,8 @@ jobs:
           emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: |
             adb logcat -v time > "$RUNNER_TEMP/device.log" 2>&1 &
-            ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class="$DEVICE_TESTS"
+            if [ "$VARIANT" = Preview ]; then adb shell wm size 720x1520; adb shell wm density 280; fi
+            ./gradlew --no-daemon ":app:connected${VARIANT}AndroidTest" -Pandroid.testInstrumentationRunnerArguments.class="$DEVICE_TESTS"
       - name: Name the failed device tests
         if: failure()
         run: python3 scripts/print_device_test_failures.py app/build/outputs/androidTest-results/connected

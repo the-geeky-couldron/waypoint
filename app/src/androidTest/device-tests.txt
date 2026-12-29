@@ -12,56 +12,62 @@ com.waypoint.app.places.OfflinePlacesStoreTest
 com.waypoint.app.SearchAliasStorageTest
 com.waypoint.app.MainScreenBehaviourTest
 
+# On the Preview copy. The first test needs a copy that may not show notifications, so it stays first.
+[screens]
+com.waypoint.app.QuestPermissionFallbackTest
+com.waypoint.app.UpdateAlertsTest
+com.waypoint.app.QuestBackgroundTest
+com.waypoint.app.HudPreferencesStorageTest
+com.waypoint.app.LauncherIconTest
+com.waypoint.app.QuestImagesTest
+com.waypoint.app.AppMotionTest
+com.waypoint.app.QuestAdaptiveTest
+com.waypoint.app.LibraryScrollTest
+com.waypoint.app.HorseOnboardingTest
+com.waypoint.app.WelcomeUiTest
+com.waypoint.app.OnboardingIssuesTest
+com.waypoint.app.LanguageSettingsTest
+com.waypoint.app.UpdateUiTest
+com.waypoint.app.WorldsScrollPositionTest
+com.waypoint.app.AndroidTwoFeaturesTest
+com.waypoint.app.QuestUiFlowTest
+com.waypoint.app.AndroidAutoSettingsUiTest
+
+# On the Preview copy. The last test allows location, which others on this emulator do without.
+[maps]
+com.waypoint.app.VehicleMarkerTest
+com.waypoint.app.CarMapRenderingTest
+com.waypoint.app.CarPermissionRecoveryTest
+com.waypoint.app.MapTiltWorldsTest
+com.waypoint.app.TiltRecentreTest
+com.waypoint.app.AdaptiveMapRenderingTest
+com.waypoint.app.LocateZoomTest
+com.waypoint.app.MapLocateWorldsTest
+com.waypoint.app.MapFollowingTest
+com.waypoint.app.CarMotionContinuityTest
+com.waypoint.app.NavigationJourneyTest
+
 [by hand]
-com.waypoint.app.AdaptiveMapRenderingTest to be sorted
-com.waypoint.app.AlternateRoutesTest to be sorted
-com.waypoint.app.AndroidAutoSettingsUiTest to be sorted
-com.waypoint.app.AndroidTwoFeaturesTest to be sorted
-com.waypoint.app.AppMotionTest to be sorted
-com.waypoint.app.AtlasSmokeTest to be sorted
-com.waypoint.app.BicycleRouteDeviceTest to be sorted
-com.waypoint.app.CarCameraComparisonTest to be sorted
-com.waypoint.app.CarHostJourneyTest to be sorted
-com.waypoint.app.CarMapRenderingTest to be sorted
-com.waypoint.app.CarMotionContinuityTest to be sorted
-com.waypoint.app.CarPermissionRecoveryTest to be sorted
-com.waypoint.app.CarReadmeCaptureTest to be sorted
-com.waypoint.app.DriveAlternativesTest to be sorted
-com.waypoint.app.GlobalScenariosTest to be sorted
-com.waypoint.app.GuidanceVoiceDeviceTest to be sorted
-com.waypoint.app.HorseOnboardingTest to be sorted
-com.waypoint.app.HudPreferencesStorageTest to be sorted
-com.waypoint.app.LanguageSettingsTest to be sorted
-com.waypoint.app.LauncherIconTest to be sorted
-com.waypoint.app.LibraryScrollTest to be sorted
-com.waypoint.app.LocateZoomTest to be sorted
-com.waypoint.app.MapFollowingTest to be sorted
-com.waypoint.app.MapLocateWorldsTest to be sorted
-com.waypoint.app.MapTiltWorldsTest to be sorted
-com.waypoint.app.ModernTlsTest to be sorted
-com.waypoint.app.NavAllWorldsTest to be sorted
-com.waypoint.app.NavDriveTest to be sorted
-com.waypoint.app.NavRecentreTest to be sorted
-com.waypoint.app.NavigationJourneyTest to be sorted
-com.waypoint.app.NavigationUiTest to be sorted
-com.waypoint.app.OnboardingIssuesTest to be sorted
-com.waypoint.app.PoiScaleTest to be sorted
-com.waypoint.app.QuestAdaptiveTest to be sorted
-com.waypoint.app.QuestBackgroundTest to be sorted
-com.waypoint.app.QuestImagesTest to be sorted
-com.waypoint.app.QuestPermissionFallbackTest to be sorted
-com.waypoint.app.QuestProcessRecoveryTest to be sorted
-com.waypoint.app.QuestUiFlowTest to be sorted
-com.waypoint.app.ReadmeScreenshotsTest to be sorted
-com.waypoint.app.SearchCoverageTest to be sorted
-com.waypoint.app.SimulatedWorldDriveTest to be sorted
-com.waypoint.app.TiltRecentreTest to be sorted
-com.waypoint.app.UpdateAlertsTest to be sorted
-com.waypoint.app.UpdateDownloadTest to be sorted
-com.waypoint.app.UpdateUiTest to be sorted
-com.waypoint.app.VehicleMarkerTest to be sorted
-com.waypoint.app.WelcomeUiTest to be sorted
-com.waypoint.app.WorldPreviewGenerationTest to be sorted
-com.waypoint.app.WorldsScrollPositionTest to be sorted
-com.waypoint.app.ZoomPanGlitchTest to be sorted
+com.waypoint.app.AlternateRoutesTest asks a live route service and takes pictures to look at
+com.waypoint.app.AtlasSmokeTest goes through every world, which takes an emulator too long
+com.waypoint.app.BicycleRouteDeviceTest asks a live route service
+com.waypoint.app.CarCameraComparisonTest takes pictures in Google's car simulator
+com.waypoint.app.CarHostJourneyTest needs someone at Google's car simulator
 com.waypoint.app.CarHostSignatureTest needs a phone with Android Auto installed
+com.waypoint.app.CarReadmeCaptureTest takes pictures in Google's car simulator
+com.waypoint.app.DriveAlternativesTest needs GPS and a live route service
+com.waypoint.app.GlobalScenariosTest asks live services about 50 places
+com.waypoint.app.GuidanceVoiceDeviceTest needs a speech engine, which the emulator lacks
+com.waypoint.app.ModernTlsTest asks live route services; run it on Android 8 or 9 as well
+com.waypoint.app.NavAllWorldsTest needs GPS and a live route service, and takes pictures to look at
+com.waypoint.app.NavDriveTest needs GPS and a live route service
+com.waypoint.app.NavRecentreTest needs GPS and a live route service
+com.waypoint.app.NavigationUiTest needs GPS and a saved place nearby
+com.waypoint.app.PoiScaleTest takes pictures to look at
+com.waypoint.app.QuestProcessRecoveryTest needs the app stopped between its two parts
+com.waypoint.app.ReadmeScreenshotsTest takes pictures for the README
+com.waypoint.app.SearchCoverageTest asks live search services
+com.waypoint.app.SimulatedWorldDriveTest needs GPS and a live route service
+com.waypoint.app.UpdateDownloadTest downloads a published release
+com.waypoint.app.WorldPreviewGenerationTest makes the preview pictures
+com.waypoint.app.ZoomPanGlitchTest goes through every world and takes pictures to look at

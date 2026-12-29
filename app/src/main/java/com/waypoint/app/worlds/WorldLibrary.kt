@@ -164,7 +164,7 @@ private const val INSETS_WAIT_MILLIS = 400L
     // Nothing reports that the two sources have come to agree, and with animations off they may never do so.
     // The page is held back only for a moment and never becomes empty again.
     var show by remember(view) { mutableStateOf(false) }
-    LaunchedEffect(view) { delay(INSETS_WAIT_MILLIS); show = true;android.util.Log.w("WaypointInsets","after wait actual=${ViewCompat.getRootWindowInsets(view)?.getInsets(WindowInsetsCompat.Type.systemBars())}") }
+    LaunchedEffect(view) { delay(INSETS_WAIT_MILLIS); show = true }
     // A restored lazy list must not measure against the transient edge-to-edge
     // viewport before Android dispatches system bars: that clamps a bottom anchor
     // irreversibly. Read both inset sources during layout, Compose's own first: only its changes lay the page out again.
@@ -173,7 +173,6 @@ private const val INSETS_WAIT_MILLIS = 400L
         val bottom = systemBars.getBottom(this)
         val actual = ViewCompat.getRootWindowInsets(view)?.getInsets(WindowInsetsCompat.Type.systemBars())
         if (!show && (actual == null || top != actual.top || bottom != actual.bottom)) {
-            android.util.Log.w("WaypointInsets","held compose=$top/$bottom actual=$actual attached=${view.isAttachedToWindow}")
             layout(constraints.maxWidth, constraints.maxHeight) {}
         } else {
             val child = measurable.measure(constraints)
