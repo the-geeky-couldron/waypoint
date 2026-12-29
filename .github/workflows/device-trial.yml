@@ -33,7 +33,7 @@ jobs:
           fi
       # Compiling while the emulator runs starves Android's system process, which then crashes mid-test.
       - name: Build the app and device tests before starting the emulator
-        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+        run: ./gradlew -PtestBuildType=preview :app:assemblePreview :app:assemblePreviewAndroidTest
       - name: Enable emulator acceleration
         run: sudo chmod 666 /dev/kvm
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
@@ -52,29 +52,3 @@ jobs:
           name: device-trial-${{ matrix.shard }}
           path: ${{ runner.temp }}/trial/
           retention-days: 3
-  proof:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      attestations: read
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-    steps:
-      - name: Try the stricter build proof on the published 3.0.1 files
-        run: |
-          gh release download v3.0.1 -p Waypoint.apk
-          gh release download ios-v3.0.1 -p '*.ipa' -O app.ipa
-          sha="$(gh api "repos/$GH_REPO/commits/v3.0.1" --jq .sha)"
-          try() {
-            local want=$1 file=$2 flow=$3 ref=$4 digest=$5 got=pass
-            gh attestation verify "$file" --repo "$GH_REPO" --signer-workflow "$GH_REPO/.github/workflows/$flow" \
-              --source-ref "$ref" --source-digest "$digest" --deny-self-hosted-runners > out.txt 2>&1 || got=refuse
-            echo "PROOF want=$want got=$got $file $flow $ref ${digest:0:7} $(tail -n 1 out.txt | cut -c1-160)"
-          }
-          try pass Waypoint.apk android.yml refs/heads/main "$sha"
-          try pass app.ipa ios.yml refs/heads/main "$sha"
-          try refuse Waypoint.apk ios.yml refs/heads/main "$sha"
-          try refuse Waypoint.apk android.yml refs/heads/dev "$sha"
-          try refuse Waypoint.apk android.yml refs/heads/main 0000000000000000000000000000000000000000
