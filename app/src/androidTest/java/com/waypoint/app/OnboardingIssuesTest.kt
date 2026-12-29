@@ -69,7 +69,7 @@ class OnboardingIssuesTest {
                     ?: device.wait(Until.findObject(By.text("Open map")), 3000)
                 assertNotNull(finish); finish!!.click()
                 // The first map opens here, which keeps a slow emulator busy for several seconds.
-                waitFor("The map opens after the welcome pages", 30_000) { device.hasObject(By.text("Worlds")) }
+                stuckTrial(device)
                 assertEquals(listOf(World.PIXEL, World.OLD_WEST), controller.favoriteWorlds())
                 assertEquals(World.PIXEL, controller.state.value.world)
             }

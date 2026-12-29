@@ -137,3 +137,37 @@ internal fun requireLocationOff() {
         .any { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
     assertFalse("Location must be off for this test: run it on a fresh install, before the tests that allow location", allowed)
 }
+
+/** Temporary: waits for the map and tells what every thread does while it is not there. */
+internal fun stuckTrial(device: UiDevice) {
+    val tag = "WaypointStuck"
+    val start = SystemClock.elapsedRealtime()
+    val inst = InstrumentationRegistry.getInstrumentation()
+    val app = inst.targetContext.applicationContext as WaypointApplication
+    var done = false
+    val watcher = Thread {
+        for (at in longArrayOf(2500, 5000, 9000, 15000, 25000)) {
+            while (!done && SystemClock.elapsedRealtime() - start < at) SystemClock.sleep(50)
+            if (done) return@Thread
+            android.util.Log.w(tag, "AT $at onboardingDone=${app.navigation.hasCompletedOnboarding()}")
+            Thread.getAllStackTraces().filterKeys { it.name == "main" || it.name.startsWith("GLThread") || it.name.contains("ender") || it.name.contains("Map") }
+                .forEach { (thread, stack) -> android.util.Log.w(tag, "STACK ${thread.name} ${thread.state}: " + stack.take(16).joinToString(" < ") { it.className.substringAfterLast('.') + "." + it.methodName + ":" + it.lineNumber }) }
+        }
+    }.apply { start() }
+    var told = 0
+    var open = false
+    while (!open && SystemClock.elapsedRealtime() - start < 30_000) {
+        open = device.hasObject(By.text("Worlds"))
+        val waited = SystemClock.elapsedRealtime() - start
+        if (!open && waited > 6000L * (told + 1)) {
+            told++
+            fun texts() = device.findObjects(By.pkg(inst.targetContext.packageName)).mapNotNull { runCatching { it.text ?: it.contentDescription }.getOrNull() }.distinct().take(14)
+            android.util.Log.w(tag, "SEES at $waited: ${texts()}")
+            if (told == 2) { inst.uiAutomation.clearCache(); android.util.Log.w(tag, "SEES after clearing the cache: ${texts()}") }
+        }
+        SystemClock.sleep(50)
+    }
+    done = true
+    android.util.Log.w(tag, "OPEN=$open after ${SystemClock.elapsedRealtime() - start} ms, told=$told")
+    assertTrue("The map opens after the welcome pages", open)
+}
