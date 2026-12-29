@@ -138,36 +138,39 @@ internal fun requireLocationOff() {
     assertFalse("Location must be off for this test: run it on a fresh install, before the tests that allow location", allowed)
 }
 
-/** Temporary: waits for the map and tells what every thread does while it is not there. */
+private const val TRIAL = "WaypointStuck"
+
+/** Temporary: which window has the focus and where Android's own bar is. */
+private fun windowsNow(device: UiDevice): String {
+    val dump = device.executeShellCommand("dumpsys window")
+    return dump.lines().map(String::trim).filter {
+        it.startsWith("mCurrentFocus") || it.startsWith("mFocusedApp") || (it.startsWith("InsetsSource ") && "navigationBars" in it && "visible=" in it)
+    }.distinct().joinToString(" | ") { it.take(230) }
+}
+
+/** Temporary: taps the last welcome button and writes down what is under it. */
+internal fun tapTrial(device: UiDevice, button: androidx.test.uiautomator.UiObject2) {
+    val name = button.text
+    val found = button.visibleBounds
+    android.util.Log.w(TRIAL, "TAP $name found at $found of ${device.displayWidth}x${device.displayHeight}; ${windowsNow(device)}")
+    button.click()
+    android.util.Log.w(TRIAL, "TAPPED, now ${windowsNow(device)}")
+}
+
+/** Temporary: waits for the map and tells what is in front while it is not there. */
 internal fun stuckTrial(device: UiDevice) {
-    val tag = "WaypointStuck"
     val start = SystemClock.elapsedRealtime()
-    val inst = InstrumentationRegistry.getInstrumentation()
-    val app = inst.targetContext.applicationContext as WaypointApplication
-    var done = false
-    val watcher = Thread {
-        for (at in longArrayOf(2500, 5000, 9000, 15000, 25000)) {
-            while (!done && SystemClock.elapsedRealtime() - start < at) SystemClock.sleep(50)
-            if (done) return@Thread
-            android.util.Log.w(tag, "AT $at onboardingDone=${app.navigation.hasCompletedOnboarding()}")
-            Thread.getAllStackTraces().filterKeys { it.name == "main" || it.name.startsWith("GLThread") || it.name.contains("ender") || it.name.contains("Map") }
-                .forEach { (thread, stack) -> android.util.Log.w(tag, "STACK ${thread.name} ${thread.state}: " + stack.take(16).joinToString(" < ") { it.className.substringAfterLast('.') + "." + it.methodName + ":" + it.lineNumber }) }
-        }
-    }.apply { start() }
-    var told = 0
+    val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as WaypointApplication
+    var told = false
     var open = false
-    while (!open && SystemClock.elapsedRealtime() - start < 30_000) {
+    while (!open && SystemClock.elapsedRealtime() - start < 15_000) {
         open = device.hasObject(By.text("Worlds"))
-        val waited = SystemClock.elapsedRealtime() - start
-        if (!open && waited > 6000L * (told + 1)) {
-            told++
-            fun texts() = device.findObjects(By.pkg(inst.targetContext.packageName)).mapNotNull { runCatching { it.text ?: it.contentDescription }.getOrNull() }.distinct().take(14)
-            android.util.Log.w(tag, "SEES at $waited: ${texts()}")
-            if (told == 2) { inst.uiAutomation.clearCache(); android.util.Log.w(tag, "SEES after clearing the cache: ${texts()}") }
+        if (!open && !told && SystemClock.elapsedRealtime() - start > 5000) {
+            told = true
+            android.util.Log.w(TRIAL, "STILL CLOSED after 5 s, welcome finished=${app.navigation.hasCompletedOnboarding()}, in front ${device.currentPackageName}; ${windowsNow(device)}")
         }
         SystemClock.sleep(50)
     }
-    done = true
-    android.util.Log.w(tag, "OPEN=$open after ${SystemClock.elapsedRealtime() - start} ms, told=$told")
+    android.util.Log.w(TRIAL, "OPEN=$open after ${SystemClock.elapsedRealtime() - start} ms")
     assertTrue("The map opens after the welcome pages", open)
 }

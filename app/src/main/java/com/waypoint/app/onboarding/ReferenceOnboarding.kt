@@ -195,6 +195,8 @@ fun ReferenceOnboarding(
     onOpenAppSettings: () -> Unit,
 ) {
     val activity = LocalContext.current as? Activity
+    // Android can bring the bar back at any time, so everything at the bottom of a page still leaves room for it.
+    // Otherwise a tap on the lowest button presses Android's Home button.
     DisposableEffect(activity) {
         val controller = activity?.let { WindowCompat.getInsetsController(it.window, it.window.decorView) }
         controller?.hide(WindowInsetsCompat.Type.navigationBars())
@@ -288,7 +290,7 @@ private fun IntroStoryPage(
             1f to holidayPage,
         )))
         Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding()
                 .padding(horizontal = 20.dp).padding(bottom = 119.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -364,7 +366,7 @@ private fun BoxScope.OnboardingAction(
     val shape = CircleShape
     val gradient = Brush.verticalGradient(listOf(WaypointColors.accentHover, WaypointColors.accent))
     Box(
-        Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+        Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding()
             .padding(horizontal = 24.dp).padding(bottom = bottomPadding)
             .height(55.dp).shadow(8.dp, shape)
             .background(if (enabled) gradient else Brush.verticalGradient(listOf(Color(0xFF3B4537), Color(0xFF2D362B))), shape)
@@ -557,7 +559,7 @@ private fun PhoneHero(modifier: Modifier) {
 @Composable
 private fun ReferralPage(selected: String, onSelect: (String) -> Unit, onContinue: () -> Unit) {
     Box(Modifier.fillMaxSize().background(introBackground()).statusBarsPadding()) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 24.dp).padding(top = 22.dp, bottom = 115.dp),
+        Column(Modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = 24.dp).padding(top = 22.dp, bottom = 115.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(R.string.onboarding_referral), color = introWhite, fontFamily = introFont,
                 fontWeight = FontWeight.ExtraBold, fontSize = 33.sp, lineHeight = 41.sp,
@@ -596,7 +598,7 @@ private fun ReferralPage(selected: String, onSelect: (String) -> Unit, onContinu
 private fun FavoriteGamesPage(selected: Set<String>, onToggle: (World) -> Unit, onContinue: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().background(introBackground()).statusBarsPadding()) {
         val headingSize = if (maxWidth < 360.dp) 31.sp else 34.sp
-        Column(Modifier.fillMaxSize().padding(horizontal = 24.dp).padding(top = 22.dp, bottom = 105.dp),
+        Column(Modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = 24.dp).padding(top = 22.dp, bottom = 105.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(R.string.favorite_games_question), color = introWhite, fontFamily = introFont,
                 fontWeight = FontWeight.ExtraBold, fontSize = headingSize,
@@ -686,7 +688,7 @@ private fun OnboardingMapCarousel(
             Text(stringResource(R.string.onboarding_start), color = Color.White, fontFamily = introFont,
                 fontWeight = FontWeight.ExtraBold, fontSize = 39.sp)
         }
-        Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 23.dp, vertical = 133.dp),
+        Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = 23.dp, vertical = 133.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             CarouselArrow(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.onboarding_previous)) { onMove(-1) }
             val gameIcon = waypointWorldCardArtworkFor(world)
@@ -704,7 +706,7 @@ private fun OnboardingMapCarousel(
         }
         val positionDescription = stringResource(R.string.onboarding_world_position, index + 1, worldCount)
         Text("${index + 1} / $worldCount",
-            Modifier.align(Alignment.BottomCenter).padding(bottom = 106.dp)
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 106.dp)
                 .semantics { contentDescription = positionDescription },
             color = Color.White.copy(alpha = .8f), fontFamily = introFont,
             fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -739,7 +741,7 @@ private fun OnboardingLocationPage(
             0f to Color(0xB8000902), .52f to Color.Transparent,
             .73f to Color(0xB9000702), 1f to Color(0xFF020903),
         )))
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding()
             .padding(horizontal = 20.dp).padding(bottom = 120.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             IntroHeading(stringResource(R.string.onboarding_allow_for), 33)
@@ -760,7 +762,7 @@ private fun OnboardingLocationPage(
             if (hasPermission) onContinue else onAllow, bottomPadding = if (hasPermission) 30.dp else 61.dp)
         if (!hasPermission) {
             Text(stringResource(R.string.onboarding_without_location), Modifier.align(Alignment.BottomCenter)
-                .padding(bottom = 14.dp).clickable(role = Role.Button, onClick = onContinue)
+                .navigationBarsPadding().padding(bottom = 14.dp).clickable(role = Role.Button, onClick = onContinue)
                 .padding(7.dp), color = introWhite, fontFamily = introFont, fontSize = 13.sp)
         }
     }

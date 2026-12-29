@@ -71,7 +71,7 @@ class WelcomeUiTest {
             continuePage();assertTrue(device.wait(Until.hasObject(By.text("Allow location for")),5000))
             val finish=device.wait(Until.findObject(By.text("Open map")),1000)
                 ?: device.wait(Until.findObject(By.text("Continue without location")),4000)
-            assertNotNull(finish);finish!!.click()
+            assertNotNull(finish);tapTrial(device,finish!!)
             // The first map opens here, which keeps a slow emulator busy for several seconds.
             stuckTrial(device)
             assertEquals(World.OLD_WEST,(context.applicationContext as WaypointApplication).navigation.state.value.world)
