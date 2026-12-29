@@ -151,8 +151,18 @@ private fun windowsNow(device: UiDevice): String {
 /** Temporary: taps the last welcome button and writes down what is under it. */
 internal fun tapTrial(device: UiDevice, button: androidx.test.uiautomator.UiObject2) {
     val name = button.text
+    val file = java.io.File(InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null), "tap.png")
+    device.takeScreenshot(file)
+    // Android's Back and Overview symbols stand left and right of the button.
+    val bright = android.graphics.BitmapFactory.decodeFile(file.path)?.let { shot ->
+        var count = 0
+        for (y in shot.height - 80 until shot.height) for (x in (60 until 205) + (515 until 660)) {
+            val c = shot.getPixel(x, y); if (android.graphics.Color.green(c) > 150) count++
+        }
+        count
+    }
     val found = button.visibleBounds
-    android.util.Log.w(TRIAL, "TAP $name found at $found of ${device.displayWidth}x${device.displayHeight}; ${windowsNow(device)}")
+    android.util.Log.w(TRIAL, "TAP $name barPixels=$bright found at $found of ${device.displayWidth}x${device.displayHeight}; ${windowsNow(device)}")
     button.click()
     android.util.Log.w(TRIAL, "TAPPED, now ${windowsNow(device)}")
 }
@@ -163,7 +173,7 @@ internal fun stuckTrial(device: UiDevice) {
     val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as WaypointApplication
     var told = false
     var open = false
-    while (!open && SystemClock.elapsedRealtime() - start < 15_000) {
+    while (!open && SystemClock.elapsedRealtime() - start < 40_000) {
         open = device.hasObject(By.text("Worlds"))
         if (!open && !told && SystemClock.elapsedRealtime() - start > 5000) {
             told = true

@@ -4,6 +4,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 
 import android.app.Activity
+import android.os.Build
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import android.graphics.SurfaceTexture
 import android.media.MediaPlayer
 import android.net.Uri
@@ -40,6 +43,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -92,6 +96,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -109,7 +114,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import kotlin.math.abs
 
 private val introFont = FontFamily(Font(R.font.nunito))
@@ -195,12 +199,22 @@ fun ReferenceOnboarding(
     onOpenAppSettings: () -> Unit,
 ) {
     val activity = LocalContext.current as? Activity
-    // Android can bring the bar back at any time, so everything at the bottom of a page still leaves room for it.
-    // Otherwise a tap on the lowest button presses Android's Home button.
+    // The pages are dark in every phone theme, so Android's own bars get light icons and no backdrop. The bar at the
+    // bottom stays visible: a hidden bar can still take taps, and "Continue without location" then pressed Home.
     DisposableEffect(activity) {
-        val controller = activity?.let { WindowCompat.getInsetsController(it.window, it.window.decorView) }
-        controller?.hide(WindowInsetsCompat.Type.navigationBars())
-        onDispose { controller?.show(WindowInsetsCompat.Type.navigationBars()) }
+        val window = activity?.window ?: return@DisposableEffect onDispose {}
+        val bars = WindowCompat.getInsetsController(window, window.decorView)
+        val lightStatus = bars.isAppearanceLightStatusBars
+        val lightNavigation = bars.isAppearanceLightNavigationBars
+        val backdrop = Build.VERSION.SDK_INT >= 29 && window.isNavigationBarContrastEnforced
+        bars.isAppearanceLightStatusBars = false
+        bars.isAppearanceLightNavigationBars = false
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
+        onDispose {
+            bars.isAppearanceLightStatusBars = lightStatus
+            bars.isAppearanceLightNavigationBars = lightNavigation
+            if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = backdrop
+        }
     }
 
     var step by rememberSaveable { mutableIntStateOf(0) }
@@ -652,6 +666,12 @@ private fun carouselName(world: World): String = when (world) {
     else -> world.title
 }
 
+/** Below this size, as on a phone held sideways, a page leaves its globe out. */
+private val SMALLEST_GLOBE = 96.dp
+
+@Composable
+private fun navigationBarHeight(): Dp = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
 @Composable
 private fun OnboardingMapCarousel(
     world: World,
@@ -663,9 +683,10 @@ private fun OnboardingMapCarousel(
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF020903))) {
         // The reference presents a close view of a sphere. Keep the surface
         // inside a viewport above the controls so its native layer cannot
-        // cover the arrows or Continue button.
-        val globeViewportHeight = (maxHeight * .56f).coerceAtMost(450.dp)
-        Box(Modifier.align(Alignment.TopCenter).offset(y = 170.dp)
+        // cover the arrows or Continue button. The controls need 190 dp above Android's bar.
+        val globeTop = 170.dp
+        val globeViewportHeight = minOf(maxHeight * .56f, 450.dp, maxHeight - globeTop - 190.dp - navigationBarHeight())
+        if (globeViewportHeight >= SMALLEST_GLOBE) Box(Modifier.align(Alignment.TopCenter).offset(y = globeTop)
             .fillMaxWidth().height(globeViewportHeight).clipToBounds()) {
             OnboardingGlobe(world, Modifier.fillMaxSize(), closeUp = true)
             Box(Modifier.fillMaxSize().pointerInput(world) {
@@ -733,8 +754,11 @@ private fun OnboardingLocationPage(
     onContinue: () -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF020903))) {
-        val diameter = maxWidth.coerceAtMost(500.dp)
-        Box(Modifier.align(Alignment.TopCenter).offset(y = 60.dp).size(diameter).clip(CircleShape)) {
+        // The globe's own layer covers whatever it overlaps, so it ends above the text, which grows with the phone's text size.
+        val globeTop = 60.dp
+        val textHeight = with(LocalDensity.current) { 200.sp.toDp() }
+        val diameter = minOf(maxWidth, 500.dp, maxHeight - globeTop - textHeight - 120.dp - navigationBarHeight())
+        if (diameter >= SMALLEST_GLOBE) Box(Modifier.align(Alignment.TopCenter).offset(y = globeTop).size(diameter).clip(CircleShape)) {
             OnboardingGlobe(world, Modifier.fillMaxSize(), startAtMs = 12000)
         }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
