@@ -3,13 +3,13 @@
 set -u
 shard=$1; of=$2; out="$RUNNER_TEMP/trial"; mkdir -p "$out"
 adb logcat -v time > "$out/device.log" 2>&1 &
-mapfile -t classes < <(awk -v s="$shard" -v n="$of" 'NR%n==s' .github/device-trial.txt)
+mapfile -t classes < <(awk -v s="$shard" '$1==s {print $2}' .github/device-trial.txt)
 adb shell wm size 720x1520; adb shell wm density 280
 results=app/build/outputs/androidTest-results/connected
 run() {
   local class=$1 round=$2 start=$SECONDS code
   rm -rf "$results"; touch "$out/start"
-  timeout 1500 ./gradlew --console=plain -PtestBuildType=preview -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true :app:connectedPreviewAndroidTest -Pandroid.testInstrumentationRunnerArguments.class="$class" > "$out/$class.$round.log" 2>&1
+  timeout 1500 ./gradlew --console=plain -PtestBuildType=preview -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true :app:connectedPreviewAndroidTest -Pandroid.testInstrumentationRunnerArguments.class="$class" > "$out/${class:0:60}.$round.log" 2>&1
   code=$?
   python3 - "$class" "$round" "$code" $((SECONDS-start)) "$results" <<'P'
 import sys
@@ -24,7 +24,7 @@ for report in Path(root).rglob('*.xml'):
         total+=1
         problems=case.findall('failure')+case.findall('error')
         if case.find('skipped') is not None: skipped+=1
-        if problems: bad+=1; why.append(case.get('name')+': '+' '.join((problems[0].text or problems[0].get('message') or '').split())[:420])
+        if problems: bad+=1; why.append(case.get('classname','').split('.')[-1]+'.'+case.get('name')+': '+' '.join((problems[0].text or problems[0].get('message') or '').split())[:420])
 print(f"TRIAL round {round_} {'PASS' if code=='0' and total and not bad else 'FAIL'} {name.removeprefix('com.waypoint.app.')} tests={total} failed={bad} skipped={skipped} exit={code} {took}s",flush=True)
 for line in why: print('TRIAL    why',line,flush=True)
 P
@@ -64,4 +64,5 @@ for class in "${classes[@]}"; do
   if run "$class" 1; then run "$class" 2 || watched "$class"; else watched "$class"; fi
   adb wait-for-device
 done
+grep -aoE 'WaypointInsets.*' "$out/device.log" | sed -E 's/\( *[0-9]+\)//' | sort | uniq -c | sort -rn | head -8 | sed 's/^/TRIAL INSETS /'
 exit 0

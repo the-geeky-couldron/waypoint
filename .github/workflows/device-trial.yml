@@ -31,6 +31,9 @@ jobs:
           if [ ! -d "$ANDROID_HOME/platforms/android-37.2" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
             sdkmanager 'platforms;android-37.2' 'build-tools;36.0.0'
           fi
+      - name: Put the old page code back to prove the new test
+        if: matrix.shard == 8
+        run: cp .github/old-library.txt app/src/main/java/com/waypoint/app/worlds/WorldLibrary.kt
       # Compiling while the emulator runs starves Android's system process, which then crashes mid-test.
       - name: Build the app and device tests before starting the emulator
         run: ./gradlew -PtestBuildType=preview :app:assemblePreview :app:assemblePreviewAndroidTest
