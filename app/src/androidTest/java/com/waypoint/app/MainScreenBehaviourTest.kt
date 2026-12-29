@@ -65,11 +65,16 @@ class MainScreenBehaviourTest {
     /** The sheet opens at half height, so lower rows need a scroll and a moment to settle. */
     private fun findRow(list: UiObject2, text: String): UiObject2 {
         val row = By.text(text)
-        repeat(8) {
+        fun look(): UiObject2? {
             if (Build.VERSION.SDK_INT >= 33) inst.uiAutomation.clearCache()
-            device.wait(Until.findObject(row), 1_500)?.let { return it }
+            return device.wait(Until.findObject(row), 1_500)
+        }
+        look()?.let { return it }
+        // A slow emulator can shorten a swipe, so allow spare ones and look again after every one.
+        repeat(16) {
             // The default margins are relative, so the swipe stays long enough on a small screen.
             list.scroll(Direction.DOWN, .6f)
+            look()?.let { return it }
         }
         val seen = device.findObjects(By.pkg(context.packageName)).mapNotNull { runCatching { it.text }.getOrNull() }
         throw AssertionError("$text is missing. List: ${runCatching { list.visibleBounds }.getOrNull()}. On screen: $seen")
