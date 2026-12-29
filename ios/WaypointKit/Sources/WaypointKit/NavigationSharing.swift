@@ -11,15 +11,20 @@ public enum NavigationSharing {
         return parts.url
     }
     public static func isDestinationInput(_ value: String) -> Bool {
-        value.hasPrefix("geo:") || value.hasPrefix("google.navigation:") || value.lowercased().contains("https://") || value.range(of: #"^[+\-0-9.]+\s*,"#, options: .regularExpression) != nil
+        let text = value.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return text.hasPrefix("geo:") || text.hasPrefix("google.navigation:") ||
+            text.hasPrefix("http:") || text.hasPrefix("https:") || text.contains("https://") || text.contains("http://") ||
+            NavigationImport.looksLikeCoordinates(text)
     }
     public static func parseText(_ value: String) -> NavigationImport? {
         guard value.count <= 4096, !value.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) && !CharacterSet.whitespacesAndNewlines.contains($0) }) else { return nil }
         let text = value.trimmingCharacters(in: .whitespacesAndNewlines)
         if text.hasPrefix("geo:") || text.hasPrefix("google.navigation:") { return NavigationImport.parse(text) }
+        let lower = text.lowercased()
+        guard !lower.hasPrefix("geo:"), !lower.hasPrefix("google.navigation:"), !lower.contains("http://") else { return nil }
         let regex = try! NSRegularExpression(pattern: #"https://[^\s<>]+"#, options: .caseInsensitive)
         let matches = regex.matches(in: text, range: NSRange(text.startIndex..., in: text))
-        if !matches.isEmpty || text.lowercased().hasPrefix("http") {
+        if !matches.isEmpty || lower.hasPrefix("http") {
             guard matches.count == 1, let range = Range(matches[0].range, in: text),
                   let url = supportedURL(String(text[range]).trimmingCharacters(in: CharacterSet(charactersIn: ".,)]"))) else { return nil }
             let parts = URLComponents(url: url, resolvingAgainstBaseURL: false)!

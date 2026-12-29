@@ -16,6 +16,11 @@ final class ClipPlanTests: XCTestCase {
         ClipPlan.plan(text, available: all, triggerMetres: trigger, imperial: imperial)
     }
 
+    func testRampDirectionComesFromTheManoeuvreNotTheRoadName() {
+        XCTAssertEqual(plan("Take the exit right onto Left Bank Road"), ["dist_now", "man_exit_right"])
+        XCTAssertNil(plan("Take the ramp onto Right Lane"))
+    }
+
     func testDistancesAreTheRealOnesAndStreetNamesAreDropped() {
         XCTAssertEqual(plan("In 200 meters, turn left onto Baker Street"), ["dist_m_200", "man_left"])
         XCTAssertEqual(plan("In 180 meters, Turn right"), ["dist_m_180", "man_right"])

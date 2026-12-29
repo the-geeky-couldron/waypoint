@@ -13,6 +13,21 @@ final class NavigationSharingTests: XCTestCase {
         XCTAssertFalse(NavigationSharing.isDestinationInput("Example Museum"))
         XCTAssertTrue(NavigationSharing.isDestinationInput("51.5,-0.12"))
     }
+    func testPastedDestinationsStayOutOfPlaceSearch() {
+        for value in ["geo:51.5,-0.12", "google.navigation:q=Example+Museum", "51.5,-0.12 (Example Museum)"] {
+            let paste = " \t\(value)\n"
+            XCTAssertTrue(NavigationSharing.isDestinationInput(paste), value)
+            XCTAssertNotNil(NavigationSharing.parseText(value))
+            XCTAssertEqual(NavigationSharing.parseText(paste), NavigationSharing.parseText(value))
+        }
+        for value in ["  91,0", "\ngeo:", " http://www.google.com/maps?q=Example", " https:/maps.app.goo.gl/example", " http:/example.invalid",
+                      "GEO:51.5,-0.12", "Google.Navigation:q=Example", "Map: http://example.invalid/"] {
+            XCTAssertTrue(NavigationSharing.isDestinationInput(value), value)
+            XCTAssertNil(NavigationSharing.parseText(value))
+        }
+        XCTAssertFalse(NavigationSharing.isDestinationInput("  Example Museum\n"))
+    }
+
     func testAmbiguousInvalidAndUntrustedLinksAreRejected() {
         for value in ["https://www.google.com/maps/?q=First&q=Second", "https://www.google.com/maps/?destination=First&q=Second", "https://evil.invalid/maps?q=Example", "https://www.google.com.evil.invalid/maps?q=Example", "https://user@www.google.com/maps?q=Example", "https://www.google.com:444/maps?q=Example", "http://www.google.com/maps?q=Example", "https://www.google.com/search?q=Example", "91,0", "51.5,invalid", "https://www.google.com/maps?q=place_id:123"] {
             XCTAssertNil(NavigationSharing.parseText(value), value)

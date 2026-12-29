@@ -2,6 +2,8 @@
 
 This record covers the iOS preview **3.0.1**. Android's results in [the existing validation record](../docs/validation.md) apply to Android. Nothing here was checked on a real iPhone unless it says so.
 
+Pending on iPhone: preview a route with large text and check the details and route choices remain reachable. Start guidance, pan, pinch and tilt in both orientations. The banner should stay put and follow should resume eight seconds after release.
+
 ## Automated checks
 
 GitHub's macOS runners check every change to the iPhone app. The [iOS workflow](https://github.com/the-geeky-couldron/waypoint/actions/workflows/ios.yml) keeps the result for each revision, and a version can be released only after all of these pass.
@@ -16,8 +18,15 @@ GitHub's macOS runners check every change to the iPhone app. The [iOS workflow](
 
 The core and staging tests also run on Linux. All 78 staged map styles pass the official MapLibre style validator, which is run by hand as shown below.
 
+### Search and guidance regressions since 3.0.1
+
+Five additional core tests cover pasted destinations, provider calls, numbered street addresses and aliases, generated ramp prompts in both unit systems and road names that contain a direction. The 150 tests above describe the released preview.
+
+For a native check, paste a `geo:` URI with a leading space and verify that search waits for confirmation. On a synthetic route with no provider prompts, take a right exit onto Left Bank Road. Check the banner and listen for a right exit, not a left turn or a straight-ahead cue.
+
 ## What the simulator tests do
 
+- **Portrait map:** drag the map during guidance, verify following stays paused through a new GPS fix, then tap Locate before the eight-second timeout.
 - **Trip:** ask for permission, preview a made-up route, start it, take a wrong turn, get a new route, go to the background and arrive.
 - **Other routes and transit:** choose another route on the map and plan a made-up bus trip.
 - **Offline maps:** save a small area, turn off the app's connection, then find a saved place.
