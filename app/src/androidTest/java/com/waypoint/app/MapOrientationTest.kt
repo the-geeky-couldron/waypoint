@@ -1,9 +1,6 @@
 package com.waypoint.app
 
-import android.view.View
-import android.view.ViewGroup
 import androidx.compose.foundation.layout.Box
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
@@ -17,17 +14,9 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.maps.MapView
 import kotlin.math.abs
 
 class MapOrientationTest {
-    private fun findMap(view: View): MapView? {
-        if (view is MapView) return view
-        if (view is ViewGroup) for (index in 0 until view.childCount)
-            findMap(view.getChildAt(index))?.let { return it }
-        return null
-    }
-
     private fun waitUntil(timeoutMs: Long, condition: () -> Boolean): Boolean {
         val deadline = android.os.SystemClock.elapsedRealtime() + timeoutMs
         while (android.os.SystemClock.elapsedRealtime() < deadline) {
@@ -54,8 +43,6 @@ class MapOrientationTest {
             accuracy = 4f,
             tilted = false,
         ))
-        var map: MapLibreMap? = null
-        val mapView = arrayOfNulls<MapView>(1)
         val actions = AtlasActions({}, {}, {}, {}, {}, {}, {}, {}, toggleMapOrientation = {
             val current = model.value
             model.value = current.copy(keepMapNorthUp = !current.keepMapNorthUp,
@@ -63,22 +50,12 @@ class MapOrientationTest {
         })
 
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            scenario.onActivity { activity ->
-                (activity.application as WaypointApplication).navigation.setVisible(false)
-                activity.setContent {
-                    Box(Modifier.fillMaxSize()) {
-                        WorldMap(model.value, {}, {}, Modifier.fillMaxSize())
-                        MapChrome(model.value, model.value.bearing, actions, Modifier.fillMaxSize())
-                    }
+            val (_, liveMap) = scenario.showMap {
+                Box(Modifier.fillMaxSize()) {
+                    WorldMap(model.value, {}, {}, Modifier.fillMaxSize())
+                    MapChrome(model.value, model.value.bearing, actions, Modifier.fillMaxSize())
                 }
             }
-            assertTrue("MapView was not composed", waitUntil(10000) {
-                scenario.onActivity { activity -> mapView[0] = findMap(activity.window.decorView) }
-                mapView[0] != null
-            })
-            scenario.onActivity { mapView[0]!!.getMapAsync { map = it } }
-            assertTrue("MapLibre did not initialize", waitUntil(15000) { map?.style != null })
-            val liveMap = requireNotNull(map)
             assertTrue("Heading-up did not follow the stationary phone compass", waitForBearing(liveMap, 90f))
             android.os.SystemClock.sleep(1000)
 

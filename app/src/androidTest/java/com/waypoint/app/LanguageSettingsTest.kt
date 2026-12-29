@@ -21,6 +21,19 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class LanguageSettingsTest {
+    /** Android restarts the screen in the new language a moment later, and that would replace a page shown before it. */
+    private fun ActivityScenario<MainActivity>.useLanguage(tag: String) {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+        }
+        waitFor("The app restarts in $tag", 20_000) {
+            var current = ""
+            onActivity { if (!it.isChangingConfigurations) current = it.getString(R.string.language_tag) }
+            current == tag
+        }
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+    }
+
     @Test fun remainingScreensFollowTheAppLanguageWithoutTranslatingPlaceNames() {
         val inst = InstrumentationRegistry.getInstrumentation()
         val context = inst.targetContext
@@ -47,8 +60,7 @@ class LanguageSettingsTest {
             }
             try {
                 for (language in listOf("fr", "en")) {
-                    inst.runOnMainSync { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language)) }
-                    inst.waitForIdleSync()
+                    scenario.useLanguage(language)
                     val french = language == "fr"
                     show { FeedbackSheet(World.NIGHT_CITY, {}, {}) }
                     visible(if (french) "Envoyer un avis" else "Send feedback")
@@ -114,8 +126,7 @@ class LanguageSettingsTest {
             var previous = LocaleListCompat.getEmptyLocaleList()
             scenario.onActivity { previous = AppCompatDelegate.getApplicationLocales() }
             try {
-                inst.runOnMainSync { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("fr")) }
-                inst.waitForIdleSync()
+                scenario.useLanguage("fr")
                 val application = context.applicationContext as WaypointApplication
                 fun show(snapshot: QuestSnapshot) {
                     scenario.onActivity { activity ->

@@ -1,7 +1,5 @@
 package com.waypoint.app
 
-import android.Manifest
-import android.content.pm.PackageManager
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
@@ -30,17 +28,13 @@ class MapLocateWorldsTest {
         val device=UiDevice.getInstance(inst)
         val context=inst.targetContext
         (context.applicationContext as WaypointApplication).apply { markWhatsNewSeen();updateAlerts.markExplained() }
-        val originalFine=context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED
-        val originalCoarse=context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED
-        if(originalFine)inst.uiAutomation.revokeRuntimePermission(context.packageName,Manifest.permission.ACCESS_FINE_LOCATION)
-        if(originalCoarse)inst.uiAutomation.revokeRuntimePermission(context.packageName,Manifest.permission.ACCESS_COARSE_LOCATION)
+        requireLocationOff()
         context.getSharedPreferences("waypoint",0).edit()
             .putBoolean("onboardingCompleted",true).putBoolean("mapOpened",true)
             .putInt("welcomeShownVersion",BuildConfig.VERSION_CODE)
             .putString("world",World.LOS_SANTOS.name).commit()
         val start=Coordinate(22.5726,88.3639)
         val latest=Coordinate(22.5727,88.3640)
-        try {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             var map:MapLibreMap?=null
             lateinit var controller:NavigationController
@@ -93,10 +87,6 @@ class MapLocateWorldsTest {
                     assertTrue("Could not capture the recentered map",device.takeScreenshot(screenshot))
                 }
             }
-        }
-        } finally {
-            if(originalCoarse)inst.uiAutomation.grantRuntimePermission(context.packageName,Manifest.permission.ACCESS_COARSE_LOCATION)
-            if(originalFine)inst.uiAutomation.grantRuntimePermission(context.packageName,Manifest.permission.ACCESS_FINE_LOCATION)
         }
     }
 

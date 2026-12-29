@@ -2,8 +2,6 @@ package com.waypoint.app
 
 import android.view.View
 import android.view.ViewGroup
-import android.Manifest
-import android.content.pm.PackageManager
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
@@ -39,24 +37,20 @@ class LocateZoomTest {
         app.markWhatsNewSeen()
         val controller = app.navigation
         app.updateAlerts.markExplained()
-        val originalFine = context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        val originalCoarse = context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        if (originalFine) instrumentation.uiAutomation.revokeRuntimePermission(context.packageName, Manifest.permission.ACCESS_FINE_LOCATION)
-        if (originalCoarse) instrumentation.uiAutomation.revokeRuntimePermission(context.packageName, Manifest.permission.ACCESS_COARSE_LOCATION)
+        requireLocationOff()
         // Public city-center fixture; never commit coordinates from a tester's device.
         val actualFix = Coordinate(22.5726, 88.3639)
         lateinit var flow: MutableStateFlow<NavState>
-        try {
-            instrumentation.runOnMainSync {
-                controller.completeOnboarding(listOf(World.SKYRIM))
-                controller.markMapOpened()
-                val stateField = controller.javaClass.getDeclaredField("_state").apply { isAccessible = true }
-                @Suppress("UNCHECKED_CAST")
-                flow = stateField.get(controller) as MutableStateFlow<NavState>
-                flow.value = flow.value.copy(world = World.SKYRIM, fix = actualFix, gpsReady = true, accuracy = 4f)
-            }
+        instrumentation.runOnMainSync {
+            controller.completeOnboarding(listOf(World.SKYRIM))
+            controller.markMapOpened()
+            val stateField = controller.javaClass.getDeclaredField("_state").apply { isAccessible = true }
+            @Suppress("UNCHECKED_CAST")
+            flow = stateField.get(controller) as MutableStateFlow<NavState>
+            flow.value = flow.value.copy(world = World.SKYRIM, fix = actualFix, gpsReady = true, accuracy = 4f)
+        }
 
-            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val device = UiDevice.getInstance(instrumentation)
             val locate = device.wait(Until.findObject(By.desc("Use my location")), 10000)
             val visibleState=listOf("Continue","What's new","Worlds","Settings","Locate")
@@ -132,10 +126,6 @@ class LocateZoomTest {
                 }
                 there
             }
-            }
-        } finally {
-            if (originalCoarse) instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.ACCESS_COARSE_LOCATION)
-            if (originalFine) instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.ACCESS_FINE_LOCATION)
         }
     }
 }

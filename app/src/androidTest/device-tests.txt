@@ -33,16 +33,16 @@ com.waypoint.app.AndroidTwoFeaturesTest
 com.waypoint.app.QuestUiFlowTest
 com.waypoint.app.AndroidAutoSettingsUiTest
 
-# On the Preview copy. The last test allows location, which others on this emulator do without.
+# On the Preview copy. The first two need location off, and later tests allow it, so the two stay first.
 [maps]
+com.waypoint.app.LocateZoomTest
+com.waypoint.app.MapLocateWorldsTest
 com.waypoint.app.VehicleMarkerTest
 com.waypoint.app.CarMapRenderingTest
 com.waypoint.app.CarPermissionRecoveryTest
 com.waypoint.app.MapTiltWorldsTest
 com.waypoint.app.TiltRecentreTest
 com.waypoint.app.AdaptiveMapRenderingTest
-com.waypoint.app.LocateZoomTest
-com.waypoint.app.MapLocateWorldsTest
 com.waypoint.app.MapFollowingTest
 com.waypoint.app.CarMotionContinuityTest
 com.waypoint.app.NavigationJourneyTest
