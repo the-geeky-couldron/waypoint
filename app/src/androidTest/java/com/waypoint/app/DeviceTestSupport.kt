@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
@@ -79,4 +80,13 @@ internal fun ActivityScenario<*>.recreateAndWait(device: UiDevice) {
     // From Android 13 on, the test can otherwise keep looking at the window that is gone.
     if (Build.VERSION.SDK_INT >= 33) inst.uiAutomation.clearCache()
     assertTrue("The recreated screen appears", device.wait(Until.hasObject(By.pkg(inst.targetContext.packageName)), 10_000))
+}
+
+/** Scrolls the open page down to [text]: a sheet opens at half height, so lower rows start off the screen. */
+internal fun scrollTo(device: UiDevice, text: String) {
+    repeat(16) {
+        if (device.wait(Until.hasObject(By.text(text)), 1000)) return
+        retryWhenRedrawn { device.findObject(By.scrollable(true))?.scroll(Direction.DOWN, .6f) }
+    }
+    assertTrue("$text is on the page", device.hasObject(By.text(text)))
 }

@@ -32,7 +32,7 @@ class MapFollowingTest {
         val start=Coordinate(51.5081,-.128)
         val model=mutableStateOf(NavState(fix=start,gpsReady=true,headingReliable=true,headingSource=HeadingSource.COURSE,bearing=90f,accuracy=4f,tilted=false))
         var map:MapLibreMap?=null
-        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+        withAnimations(device) { ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 (activity.application as WaypointApplication).navigation.setVisible(false)
                 activity.setContent { WorldMap(model.value,{},{},Modifier.fillMaxSize()) }
@@ -77,6 +77,6 @@ class MapFollowingTest {
             SystemClock.sleep(2500)
             inst.runOnMainSync { model.value=model.value.copy(fix=Coordinate(51.5081,-.125)) }
             SystemClock.sleep(1000)
-        }
+        } }
     }
 }

@@ -30,20 +30,17 @@ class UpdateUiTest {
         val settings = device.wait(Until.findObject(By.desc("Settings")), 5000)
             ?: device.wait(Until.findObject(By.text("Settings")),5000)
         assertNotNull(settings); settings!!.click()
-        repeat(12) {
-            if (!device.wait(Until.hasObject(By.text("App updates")), 1000))
-                retryWhenRedrawn { device.findObject(By.scrollable(true))?.scroll(Direction.DOWN, .6f) }
-        }
-        assertTrue(device.hasObject(By.text("App updates")))
-        assertTrue(device.hasObject(By.text("Waypoint ${BuildConfig.VERSION_NAME}")))
+        scrollTo(device, context.getString(R.string.update_title))
+        assertTrue(device.hasObject(By.text(context.getString(R.string.update_installed, BuildConfig.VERSION_NAME))))
         val output = File(context.getExternalFilesDir(null), "readme").apply { mkdirs() }
         device.takeScreenshot(File(output,"updates-settings.png"))
-        val check = device.findObject(By.text("Check for updates"))
-            ?: device.findObject(By.text("Try again"))
-        assertNotNull(check); check.click()
-        val deadline = SystemClock.elapsedRealtime() + 45000
-        while (SystemClock.elapsedRealtime() < deadline && !device.hasObject(By.text("You're up to date.")) && !device.hasObject(By.text("Try again")) && !device.hasObject(By.text("Download update"))) SystemClock.sleep(200)
-        assertTrue(device.hasObject(By.text("You're up to date.")) || device.hasObject(By.text("Try again")) || device.hasObject(By.text("Download update")))
+        // Opening the app already asks GitHub once, so the button may offer a second check. Offline, the check ends with an error.
+        val checks = listOf(R.string.update_check, R.string.update_check_again).map(context::getString)
+        val ends = checks.drop(1) + listOf(R.string.update_current, R.string.update_download).map(context::getString)
+        fun shown(labels: List<String>) = labels.firstNotNullOfOrNull { device.findObject(By.text(it)) }
+        waitFor("Settings offers an update check") { shown(checks) != null }
+        retryWhenRedrawn { shown(checks)?.click() }
+        waitFor("The update check ends", 45_000) { shown(ends) != null }
         SystemClock.sleep(500);device.takeScreenshot(File(output,"updates-live-check.png"))
         device.pressBack()
         assertTrue(device.wait(Until.hasObject(By.text("Worlds")), 4000))

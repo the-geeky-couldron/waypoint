@@ -42,7 +42,7 @@ internal fun savedPlaceName(value: String): String? = value.trim().takeIf {
         items(state.saved, key = { it.id }) { place ->
             var menu by remember { mutableStateOf(false) }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) { PlaceRow(place, state, onSelect) }
+                Box(Modifier.weight(1f)) { PlaceRow(place, state, onSelect, surface = MaterialTheme.colorScheme.background) }
                 Box {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.saved_options, place.name), tint = Cream) }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {

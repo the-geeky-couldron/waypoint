@@ -80,6 +80,18 @@ class MainScreenBehaviourTest {
         throw AssertionError("$text is missing. List: ${runCatching { list.visibleBounds }.getOrNull()}. On screen: $seen")
     }
 
+    /** A new screen once waited for the system bars without end and stayed empty, for example after the text size changed. */
+    @Test fun theRecreatedScreenIsNotEmpty() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            val settings = By.desc(context.getString(R.string.nav_settings)).pkg(context.packageName)
+            find(settings, "Settings button")
+            repeat(3) {
+                scenario.recreateAndWait(device)
+                find(settings, "Settings button after the screen was recreated")
+            }
+        }
+    }
+
     @Test fun backAsksBeforeEndingATrip() {
         val end = Coordinate(51.5014, -0.1419)
         ActivityScenario.launch(MainActivity::class.java).use {

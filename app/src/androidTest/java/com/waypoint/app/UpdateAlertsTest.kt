@@ -93,7 +93,8 @@ class UpdateAlertsTest {
             assertTrue(device.openNotification())
             val alert=device.wait(Until.findObject(By.text("Waypoint $version is available")),7000)
             assertNotNull("The alert is in the notification shade",alert);alert!!.click()
-            assertTrue(device.wait(Until.hasObject(By.text("App updates")),7000))
+            assertTrue(device.wait(Until.hasObject(By.text(context.getString(R.string.settings_title))),7000))
+            scrollTo(device,"App updates")
             assertTrue(device.takeScreenshot(File(output,"update-details.png")))
             assertFalse("Opening the alert never downloads an APK",app.updater.state.value is UpdateStatus.Downloading)
         } finally {
