@@ -39,7 +39,6 @@ class HorseOnboardingTest {
                 }
             }
             assertTrue(device.wait(Until.hasObject(By.desc("Continue")), 5000))
-            closeFullScreenHint(device)
             device.findObject(By.desc("Continue")).click()
             assertTrue(device.wait(Until.hasObject(By.text("Favorite Game")), 5000))
             SystemClock.sleep(400)

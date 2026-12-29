@@ -68,11 +68,6 @@ internal fun withAnimations(device: UiDevice, block: () -> Unit) {
     }
 }
 
-/** Android covers the first full-screen page on a new device with its own "Viewing full screen" hint. */
-internal fun closeFullScreenHint(device: UiDevice) {
-    if (device.wait(Until.hasObject(By.text("Viewing full screen")), 2000)) device.findObject(By.text("Got it"))?.click()
-}
-
 /** Tries again when the screen redraws between finding a control and using it. */
 internal fun <T> retryWhenRedrawn(action: () -> T): T {
     repeat(4) { try { return action() } catch (_: StaleObjectException) { SystemClock.sleep(150) } }
@@ -136,51 +131,4 @@ internal fun requireLocationOff() {
     val allowed = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         .any { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
     assertFalse("Location must be off for this test: run it on a fresh install, before the tests that allow location", allowed)
-}
-
-private const val TRIAL = "WaypointStuck"
-
-/** Temporary: which window has the focus and where Android's own bar is. */
-private fun windowsNow(device: UiDevice): String {
-    val dump = device.executeShellCommand("dumpsys window")
-    return dump.lines().map(String::trim).filter {
-        it.startsWith("mCurrentFocus") || it.startsWith("mFocusedApp") || (it.startsWith("InsetsSource ") && "navigationBars" in it && "visible=" in it)
-    }.distinct().joinToString(" | ") { it.take(230) }
-}
-
-/** Temporary: taps the last welcome button and writes down what is under it. */
-internal fun tapTrial(device: UiDevice, button: androidx.test.uiautomator.UiObject2) {
-    val name = button.text
-    val file = java.io.File(InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null), "tap.png")
-    device.takeScreenshot(file)
-    // Android's Back and Overview symbols stand left and right of the button.
-    val bright = android.graphics.BitmapFactory.decodeFile(file.path)?.let { shot ->
-        var count = 0
-        for (y in shot.height - 80 until shot.height) for (x in (60 until 205) + (515 until 660)) {
-            val c = shot.getPixel(x, y); if (android.graphics.Color.green(c) > 150) count++
-        }
-        count
-    }
-    val found = button.visibleBounds
-    android.util.Log.w(TRIAL, "TAP $name barPixels=$bright found at $found of ${device.displayWidth}x${device.displayHeight}; ${windowsNow(device)}")
-    button.click()
-    android.util.Log.w(TRIAL, "TAPPED, now ${windowsNow(device)}")
-}
-
-/** Temporary: waits for the map and tells what is in front while it is not there. */
-internal fun stuckTrial(device: UiDevice) {
-    val start = SystemClock.elapsedRealtime()
-    val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as WaypointApplication
-    var told = false
-    var open = false
-    while (!open && SystemClock.elapsedRealtime() - start < 40_000) {
-        open = device.hasObject(By.text("Worlds"))
-        if (!open && !told && SystemClock.elapsedRealtime() - start > 5000) {
-            told = true
-            android.util.Log.w(TRIAL, "STILL CLOSED after 5 s, welcome finished=${app.navigation.hasCompletedOnboarding()}, in front ${device.currentPackageName}; ${windowsNow(device)}")
-        }
-        SystemClock.sleep(50)
-    }
-    android.util.Log.w(TRIAL, "OPEN=$open after ${SystemClock.elapsedRealtime() - start} ms")
-    assertTrue("The map opens after the welcome pages", open)
 }

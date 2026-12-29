@@ -43,7 +43,6 @@ class OnboardingIssuesTest {
                 .putInt("welcomeShownVersion", 0).remove("favoriteWorlds").commit()
             inst.runOnMainSync { controller.clearDestination() }
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                closeFullScreenHint(device)
                 steps(scenario, device)
             }
         } catch (failure: Throwable) {
@@ -106,14 +105,14 @@ class OnboardingIssuesTest {
         device.continuePage(); device.continuePage()
         val finish = device.wait(Until.findObject(By.text("Continue without location")), 3000)
             ?: device.wait(Until.findObject(By.text("Open map")), 3000)
-        assertNotNull(finish); tapTrial(device, finish!!)
+        assertNotNull(finish); finish!!.click()
         // The first map opens here, which keeps a slow emulator busy for several seconds.
-        stuckTrial(device)
+        waitFor("The map opens after the welcome pages", 30_000) { device.hasObject(By.text("Worlds")) }
         assertEquals(listOf(World.PIXEL, World.OLD_WEST), controller.favoriteWorlds())
         assertEquals(World.PIXEL, controller.state.value.world)
     }
 
-    /** Android's own bar can come back at any time. A button under it would press Home instead. */
+    /** A tap where Android's own bar stands presses Home, so no button may reach down to it. */
     @Test fun welcomeButtonsStayAboveAndroidsNavigationBar() = onFirstWelcomePage { scenario, device ->
         fun showBarAndCheck(button: BySelector): UiObject2 {
             scenario.onActivity { WindowCompat.getInsetsController(it.window, it.window.decorView).show(WindowInsetsCompat.Type.navigationBars()) }
@@ -137,8 +136,8 @@ class OnboardingIssuesTest {
         showBarAndCheck(By.desc("Continue")).click()
         val withoutLocation = context.getString(R.string.onboarding_without_location)
         val last = if (device.wait(Until.hasObject(By.text(withoutLocation)), 3000)) withoutLocation else context.getString(R.string.onboarding_open_map)
-        tapTrial(device, showBarAndCheck(By.text(last)))
-        stuckTrial(device)
+        showBarAndCheck(By.text(last)).click()
+        waitFor("The map opens after the welcome pages", 30_000) { device.hasObject(By.text("Worlds")) }
     }
 
     // Assert the announced state directly: older UiAutomator versions only read

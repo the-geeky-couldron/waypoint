@@ -34,7 +34,7 @@ class WelcomeUiTest {
                 .putInt("welcomeShownVersion",0).putString("favoriteWorlds",World.NIGHT_CITY.name).commit()
             inst.runOnMainSync{(context.applicationContext as WaypointApplication).navigation.clearDestination()}
             context.startActivity(context.packageManager.getLaunchIntentForPackage(context.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK))
-            assertTrue(device.wait(Until.hasObject(By.desc("Continue")),10000));closeFullScreenHint(device);SystemClock.sleep(700)
+            assertTrue(device.wait(Until.hasObject(By.desc("Continue")),10000));SystemClock.sleep(700)
             device.takeScreenshot(File(output,"welcome.png"))
             device.executeShellCommand("settings put system font_scale 1.3");SystemClock.sleep(1000)
             device.takeScreenshot(File(output,"welcome-large-text.png"))
@@ -71,9 +71,9 @@ class WelcomeUiTest {
             continuePage();assertTrue(device.wait(Until.hasObject(By.text("Allow location for")),5000))
             val finish=device.wait(Until.findObject(By.text("Open map")),1000)
                 ?: device.wait(Until.findObject(By.text("Continue without location")),4000)
-            assertNotNull(finish);tapTrial(device,finish!!)
+            assertNotNull(finish);finish!!.click()
             // The first map opens here, which keeps a slow emulator busy for several seconds.
-            stuckTrial(device)
+            waitFor("The map opens after the welcome pages",30_000) { device.hasObject(By.text("Worlds")) }
             assertEquals(World.OLD_WEST,(context.applicationContext as WaypointApplication).navigation.state.value.world)
         } catch(error:Throwable) {
             device.takeScreenshot(File(output,"welcome-failure.png"));device.dumpWindowHierarchy(File(output,"welcome-failure.xml"));throw error
