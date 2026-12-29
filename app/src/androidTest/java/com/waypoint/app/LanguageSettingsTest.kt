@@ -146,9 +146,10 @@ class LanguageSettingsTest {
                     }
                 }
                 fun find(text: String) {
-                    repeat(10) {
-                        if (device.hasObject(By.text(text))) return
-                        retryWhenRedrawn { device.findObject(By.scrollable(true))?.scroll(Direction.DOWN, .7f) }
+                    // Half a page at a time, with a moment to settle, so that no line slips past unseen.
+                    repeat(16) {
+                        if (device.wait(Until.hasObject(By.text(text)), 1000)) return
+                        retryWhenRedrawn { device.findObject(By.scrollable(true))?.scroll(Direction.DOWN, .5f) }
                     }
                     assertTrue("Missing French journey text: $text", device.hasObject(By.text(text)))
                 }

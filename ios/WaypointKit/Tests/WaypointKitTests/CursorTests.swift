@@ -134,7 +134,8 @@ final class CursorTests: XCTestCase {
         // Thousands of pictures that are all the whole file.
         let pictures = Array(repeating: #"{"bufferView":0}"#, count: 20_000).joined(separator: ",")
         assertRefused(glb(#"{"asset":{"version":"2.0"},"meshes":[{}],"images":[\#(pictures)],\#(list)}"#, points), (1, 1))
-        XCTAssertLessThan(Date().timeIntervalSince(started), 20)
+        // The largest part of this is reading the lists of names. Reading the geometry as well took over 20 seconds here.
+        XCTAssertLessThan(Date().timeIntervalSince(started), 5)
     }
     /// Damage at any place may be refused or read, but must never stop the app.
     func testDamagedModelsNeverStopTheApp() throws {

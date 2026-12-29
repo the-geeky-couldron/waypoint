@@ -209,18 +209,17 @@ public struct CursorModel: Sendable {
         }
         func parts() throws -> ([Part], [Int: Data]) {
             let nodes = document.nodes ?? []
-            var parts = [Part](), pictures = [Int: Data](), drawn = 0, read = 0
+            var waitingParts = [(Document.Primitive, Transform)](), work = 0
+            // Counts the work of the whole file before any of it is read, so that a file asking for too much is refused at once.
             func draw(_ mesh: Int, _ place: Transform) throws {
                 guard let meshes = document.meshes, meshes.indices.contains(mesh) else { throw CursorProblem.model }
                 for primitive in meshes[mesh].primitives ?? [] {
-                    // Counted before reading, because parts that show nothing cost as much as those that do.
-                    read += work(primitive)
-                    guard read <= CursorModel.maxDrawn * 4 else { throw CursorProblem.model }
-                    guard let part = try part(primitive, place) else { continue }
-                    drawn += part.positions.count + part.triangles.count
-                    guard drawn <= CursorModel.maxDrawn * 4, parts.count < 4096 else { throw CursorProblem.model }
-                    parts.append(part)
-                    if let source = part.material.texture, pictures[source] == nil { pictures[source] = content(document.bufferViews![document.images![source].bufferView!]) }
+                    work += self.work(primitive)
+                    guard work <= CursorModel.maxDrawn * 4 else { throw CursorProblem.model }
+                    // Points and lines do not show at this size.
+                    guard (4...6).contains(primitive.mode ?? 4), primitive.attributes?["POSITION"] != nil else { continue }
+                    guard waitingParts.count < 4096 else { throw CursorProblem.model }
+                    waitingParts.append((primitive, place))
                 }
             }
             if nodes.isEmpty {
@@ -237,6 +236,14 @@ public struct CursorModel: Sendable {
                     if let mesh = nodes[index].mesh { try draw(mesh, place) }
                     waiting += (nodes[index].children ?? []).map { ($0, place) }
                 }
+            }
+            var parts = [Part](), pictures = [Int: Data](), drawn = 0
+            for (primitive, place) in waitingParts {
+                guard let part = try part(primitive, place) else { continue }
+                drawn += part.positions.count + part.triangles.count
+                guard drawn <= CursorModel.maxDrawn * 4 else { throw CursorProblem.model }
+                parts.append(part)
+                if let source = part.material.texture, pictures[source] == nil { pictures[source] = content(document.bufferViews![document.images![source].bufferView!]) }
             }
             guard !parts.isEmpty else { throw CursorProblem.model }
             return (parts, pictures)
@@ -257,7 +264,6 @@ public struct CursorModel: Sendable {
 
         private func part(_ primitive: Document.Primitive, _ place: Transform) throws -> Part? {
             let mode = primitive.mode ?? 4
-            // Points and lines do not show at this size.
             guard (4...6).contains(mode), let attributes = primitive.attributes, let position = attributes["POSITION"] else { return nil }
             let raw = try values(position, width: 3), count = raw.count / 3
             guard count <= CursorModel.maxDrawn else { throw CursorProblem.model }
