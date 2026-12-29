@@ -76,7 +76,8 @@ struct WorldMap: UIViewRepresentable {
         }
         map.showsUserLocation = false
         // While guiding, the traveller sits below the middle so more of the road ahead is visible.
-        let inset = model.navigating && model.followLocation ? UIEdgeInsets(top: map.bounds.height * NavigationCamera.topInset, left: 0, bottom: 0, right: 0) : .zero
+        // The inset also stays during a gesture, because changing it moves the map under the finger.
+        let inset = model.navigating ? UIEdgeInsets(top: map.bounds.height * NavigationCamera.topInset, left: 0, bottom: 0, right: 0) : .zero
         if map.contentInset != inset { map.contentInset = inset }
         if coordinator.ready { coordinator.renderRoute() }
         if coordinator.choosingArea != model.choosingArea {

@@ -15,6 +15,9 @@ struct ContentView: View {
     @State private var replayIntroPending = false
     @State private var showImportConfirmation = false
     @State private var introPresented = false
+    /// The largest text for the controls over the map. Any larger, and Start navigation leaves a small screen.
+    /// Place details keep growing, and so do directions and notices when the phone is upright.
+    private static let controlText = ...DynamicTypeSize.xxxLarge
 
     var body: some View {
         ZStack {
@@ -28,10 +31,18 @@ struct ContentView: View {
                 GeometryReader { size in
                     if size.size.width > size.size.height && size.size.height < 500 {
                         HStack(alignment: .top, spacing: 12) {
-                            VStack(spacing: 8) { routeHeader; if model.navigating { guidance }; notices; Spacer(minLength: 0); routeControls }
+                            VStack(spacing: 8) {
+                                // There is little height here. Larger text would push the turn arrow out of sight,
+                                // and on a small phone long directions scroll so that the controls stay on the screen.
+                                ViewThatFits(in: .vertical) {
+                                    directions.fixedSize(horizontal: false, vertical: true)
+                                    ScrollView { directions }.scrollBounceBehavior(.basedOnSize)
+                                }.dynamicTypeSize(Self.controlText).frame(maxHeight: .infinity, alignment: .top)
+                                routeControls
+                            }
                             VStack(spacing: 10) {
                                 if !model.navigating, let destination = model.destination { ScrollView { destinationDetails(destination) } }
-                                destinationActions
+                                destinationActions.fixedSize(horizontal: false, vertical: true)
                             }.frame(width: min(340, size.size.width * 0.43))
                         }.padding(12)
                     } else {
@@ -137,13 +148,16 @@ struct ContentView: View {
         }
         return value + "\n" + tr("Waypoint will look up this place or preview a route after you continue.")
     }
+    private var directions: some View {
+        VStack(spacing: 8) { routeHeader; if model.navigating { guidance }; notices }
+    }
     private var routeControls: some View {
         HStack(alignment: .bottom) {
             if model.navigating {
                 VStack(spacing: 0) {
                     Text(model.speedText).font(model.world.font(30)).foregroundStyle(model.overSpeedLimit ? Color(hex: "FF2D1F") : model.world.theme.foreground)
                     Text(model.imperial ? "mph" : "km/h").font(.caption)
-                }.padding(12).atlasPanel(model.world)
+                }.padding(12).atlasPanel(model.world).dynamicTypeSize(Self.controlText)
                 if let limit = model.speedLimit { SpeedLimitSign(limit: SpeedLimit.display(limit, imperial: model.imperial), over: model.overSpeedLimit) }
             }
             Spacer()
@@ -177,7 +191,7 @@ struct ContentView: View {
             }.buttonStyle(.plain).accessibilityLabel("Worlds")
             Spacer(minLength: 0)
             control("Settings", "slider.horizontal.3") { panel = .settings }
-        }.atlasPanel(model.world)
+        }.atlasPanel(model.world).dynamicTypeSize(Self.controlText)
     }
     private var guidance: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -233,7 +247,7 @@ struct ContentView: View {
                     }.frame(maxWidth: .infinity, alignment: .leading)
                     Button { panel = .steps } label: { VStack(spacing: 4) { Image(systemName: "list.bullet"); Text("Steps").font(.caption) }.frame(minWidth: 44, minHeight: 44) }.accessibilityLabel("Route steps")
                     if model.navigating { Button { model.toggleMute() } label: { Image(systemName: model.voiceEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill").frame(width: 44, height: 44) }.accessibilityLabel(model.voiceEnabled ? "Mute guidance" : "Unmute guidance") }
-                }
+                }.lineLimit(1).minimumScaleFactor(0.5)
             }
             if !model.navigating {
                 if model.routing { HStack { ProgressView(); Text(tr(model.mode.findingRoute)) }.frame(maxWidth: .infinity).padding(8) }
@@ -242,7 +256,7 @@ struct ContentView: View {
                         .font(model.world.font(21)).frame(maxWidth: .infinity, minHeight: 50).foregroundStyle(Color(hex: model.world.theme.panelHex)).background(model.world.theme.accent).clipShape(AtlasShape(cut: model.world.id == "night_city" ? 10 : 0))
                 }
             }
-        }.padding(14).atlasPanel(model.world)
+        }.padding(14).atlasPanel(model.world).dynamicTypeSize(Self.controlText)
     }
     private var attribution: some View {
         HStack(spacing: 10) {
@@ -257,7 +271,7 @@ struct ContentView: View {
     }
     private func control(_ title: String, _ icon: String, _ perform: @escaping () -> Void) -> some View {
         let side: CGFloat = model.controlSize == .compact ? 48 : model.controlSize == .large ? 66 : 56
-        return Button(action: perform) { VStack(spacing: 4) { Image(systemName: icon).font(.system(size: side * 0.36)); Text(tr(title)).font(SharedArt.font("roboto_condensed", 12)) }.frame(minWidth: side, minHeight: side) }.buttonStyle(.plain).atlasPanel(model.world).accessibilityLabel(tr(title))
+        return Button(action: perform) { VStack(spacing: 4) { Image(systemName: icon).font(.system(size: side * 0.36)); Text(tr(title)).font(SharedArt.font("roboto_condensed", 12)) }.frame(minWidth: side, minHeight: side) }.buttonStyle(.plain).atlasPanel(model.world).dynamicTypeSize(Self.controlText).accessibilityLabel(tr(title))
     }
 }
 

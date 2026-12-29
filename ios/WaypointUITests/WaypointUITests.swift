@@ -62,6 +62,27 @@ final class WaypointUITests: XCTestCase {
         app.swipeUp()
         XCTAssertTrue(preview.isHittable)
     }
+    func testLargestTextKeepsRouteAndGuidanceControlsReachable() {
+        continueAfterFailure = false
+        let start = CLLocationCoordinate2D(latitude: 51.5, longitude: -0.12)
+        let app = previewTrip(from: start, arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        for name in ["Clear destination", "Settings", "Locate", "Start navigation"] { XCTAssertTrue(app.buttons[name].isHittable, name) }
+        keepScreenshot(app, "Largest text, route")
+        standStill(at: start, in: app)
+        app.buttons["Start navigation"].tap()
+        XCTAssertTrue(app.buttons["End navigation"].waitForExistence(timeout: 15))
+        for name in ["End navigation", "Mute guidance", "Settings", "Locate"] { XCTAssertTrue(app.buttons[name].isHittable, name) }
+        keepScreenshot(app, "Largest text, guidance")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let sideways = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in app.frame.width > app.frame.height }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [sideways], timeout: 10), .completed)
+        Thread.sleep(forTimeInterval: 1)
+        for name in ["End navigation", "Mute guidance", "Settings", "Locate"] { XCTAssertTrue(app.buttons[name].isHittable, "\(name), sideways") }
+        let directions = app.buttons.matching(NSPredicate(format: "label ENDSWITH 'Show route steps'")).firstMatch
+        XCTAssertLessThan(directions.frame.maxY, app.buttons["Locate"].frame.minY, "the whole direction shows without scrolling")
+        keepScreenshot(app, "Largest text, guidance sideways")
+    }
     func testQuestsExplicitCompletionUndoAndSavedRenameSurviveRelaunch() {
         let app = XCUIApplication()
         app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-waypoint-places-fixture"]
@@ -552,11 +573,11 @@ final class WaypointUITests: XCTestCase {
             app.terminate()
         }
     }
-    private func previewTrip(from start: CLLocationCoordinate2D) -> XCUIApplication {
+    private func previewTrip(from start: CLLocationCoordinate2D, arguments: [String] = []) -> XCUIApplication {
         place(at: start, course: 0, speed: 0)
         let app = XCUIApplication()
         app.resetAuthorizationStatus(for: .location)
-        app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-waypoint-trip-fixture", "-world", "los_santos", "-mapAppearance", "light"]
+        app.launchArguments = ["-waypoint-ui-testing", "-waypoint-skip-intro", "-waypoint-trip-fixture", "-world", "los_santos", "-mapAppearance", "light"] + arguments
         app.launch()
         let preview = app.buttons["Preview route"]
         XCTAssertTrue(preview.waitForExistence(timeout: 15))
