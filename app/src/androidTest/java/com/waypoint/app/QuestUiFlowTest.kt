@@ -59,7 +59,7 @@ class QuestUiFlowTest {
             assertTrue(device.takeScreenshot(File(folder, "$name.png")))
         }
         try {
-            app.markWhatsNewSeen()
+            app.markWhatsNewSeen();app.updateAlerts.markExplained()
             inst.runOnMainSync {
                 navigation.completeOnboarding(listOf(World.DIVISION)); navigation.clearDestination(); navigation.changeWorld(World.DIVISION)
                 if (navigation.state.value.saved.none { it.id == saved.id }) navigation.toggleSaved(saved)

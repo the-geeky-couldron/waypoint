@@ -49,12 +49,15 @@ class MapFollowingTest {
                 val positions=map!!.style!!.getSourceAs<GeoJsonSource>("position")!!.querySourceFeatures(null)
                 assertTrue("Pointer and camera drifted during motion",positions.any { val p=it.geometry() as? Point;p!=null && distance(Coordinate(target.latitude,target.longitude),Coordinate(p.latitude(),p.longitude()))<8 })
             }
-            SystemClock.sleep(1120)
-            inst.runOnMainSync {
-                val target=map!!.cameraPosition.target!!
-                assertTrue("Idle camera did not follow GPS",distance(moved,Coordinate(target.latitude,target.longitude))<10)
-                val positions=map!!.style!!.getSourceAs<GeoJsonSource>("position")!!.querySourceFeatures(null)
-                assertTrue("Native pointer did not move",positions.any { val p=it.geometry() as? Point;p!=null && distance(moved,Coordinate(p.latitude(),p.longitude()))<3 })
+            waitFor("The idle map and its pointer follow GPS") {
+                var there=false
+                inst.runOnMainSync {
+                    val target=map!!.cameraPosition.target!!
+                    val positions=map!!.style!!.getSourceAs<GeoJsonSource>("position")!!.querySourceFeatures(null)
+                    there=distance(moved,Coordinate(target.latitude,target.longitude))<10 &&
+                        positions.any { val p=it.geometry() as? Point;p!=null && distance(moved,Coordinate(p.latitude(),p.longitude()))<3 }
+                }
+                there
             }
             val end=Coordinate(51.5081,-.118)
             val road=RoadRoute(listOf(start,moved,end),listOf(Maneuver(start,"depart","straight","Demo Street",800.0,100.0),Maneuver(end,"arrive","","",0.0,0.0)),800.0,100.0)

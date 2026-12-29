@@ -14,10 +14,14 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import org.junit.Assert.*
+import org.junit.FixMethodOrder
 import org.junit.Test
+import org.junit.runners.MethodSorters
 import java.io.File
 import java.util.concurrent.TimeUnit
 
+// The first test needs a copy that was never allowed to notify; the second one then allows it.
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class UpdateAlertsTest {
     @Test fun declinedNotificationsLeaveDefaultChecksAndTheAppUsable() {
         val inst=InstrumentationRegistry.getInstrumentation()
@@ -60,6 +64,7 @@ class UpdateAlertsTest {
             assertEquals(TimeUnit.HOURS.toMillis(12),job.intervalMillis)
             val service=context.packageManager.getServiceInfo(ComponentName(context,UpdateCheckJob::class.java),0)
             assertEquals("android.permission.BIND_JOB_SERVICE",service.permission)
+            allowPreviewNotifications()
             assertTrue("Only isolated Preview with notifications already allowed",alerts.allowed())
             prefs.edit().putBoolean("permissionsExplained",false).putInt("lastNotifiedVersion",0).commit()
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->

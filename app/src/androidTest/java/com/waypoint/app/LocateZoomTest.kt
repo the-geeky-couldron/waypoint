@@ -83,12 +83,13 @@ class LocateZoomTest {
             }
 
             scenario.onActivity { controller.recenter() }
-            Thread.sleep(1300)
-            scenario.onActivity {
-                val camera = map!!.cameraPosition
-                assertTrue("Locate should restore street-level zoom: ${camera.zoom}", camera.zoom >= 18.0)
-                assertEquals(actualFix.lat, camera.target!!.latitude, 0.0005)
-                assertEquals(actualFix.lon, camera.target!!.longitude, 0.0005)
+            waitFor("Locate returns to the street") {
+                var there = false
+                scenario.onActivity {
+                    val camera = map!!.cameraPosition
+                    there = kotlin.math.abs(camera.zoom - LOCATE_ZOOM) < 0.1 && distance(actualFix, Coordinate(camera.target!!.latitude, camera.target!!.longitude)) < 50
+                }
+                there
             }
 
             val destination = Coordinate(22.58, 88.37)
@@ -122,12 +123,13 @@ class LocateZoomTest {
                 ))
             }
             scenario.onActivity { controller.recenter() }
-            Thread.sleep(1300)
-            scenario.onActivity {
-                val camera = map!!.cameraPosition
-                assertTrue("Route preview Locate should restore street-level zoom: ${camera.zoom}", camera.zoom >= 18.0)
-                assertEquals(actualFix.lat, camera.target!!.latitude, 0.0005)
-                assertEquals(actualFix.lon, camera.target!!.longitude, 0.0005)
+            waitFor("Locate returns to the street") {
+                var there = false
+                scenario.onActivity {
+                    val camera = map!!.cameraPosition
+                    there = kotlin.math.abs(camera.zoom - LOCATE_ZOOM) < 0.1 && distance(actualFix, Coordinate(camera.target!!.latitude, camera.target!!.longitude)) < 50
+                }
+                there
             }
             }
         } finally {

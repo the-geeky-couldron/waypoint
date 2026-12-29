@@ -29,8 +29,12 @@ class QuestAdaptiveTest {
         Configurator.getInstance().waitForIdleTimeout = 350
         val quest = repo.save(QuestRecord(title = "Pick up groceries", notes = "Vegetables, bread and a little treat.", hasFocus = true, focusMinutes = 25))
         fun click(label: String) {
-            val node = device.wait(Until.findObject(By.desc(label)), 2000) ?: device.wait(Until.findObject(By.text(label)), 2000)
-            assertNotNull(label, node); node!!.click()
+            repeat(4) {
+                val node = device.wait(Until.findObject(By.desc(label)), 1500) ?: device.wait(Until.findObject(By.text(label)), 1500)
+                // The list can redraw between finding the button and pressing it.
+                if (node != null) try { node.click(); return } catch (_: androidx.test.uiautomator.StaleObjectException) { SystemClock.sleep(150) }
+            }
+            fail("Missing control: $label")
         }
         fun capture(name: String) { SystemClock.sleep(1000); assertEquals(context.packageName, device.currentPackageName); assertTrue(device.takeScreenshot(File(folder, "$name.png"))) }
         fun intent() = Intent(context, MainActivity::class.java).setAction("OPEN_QUEST").setData(android.net.Uri.parse("waypoint://quest/${quest.id}"))

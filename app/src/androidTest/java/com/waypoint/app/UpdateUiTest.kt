@@ -23,6 +23,7 @@ class UpdateUiTest {
         prefs.edit().putBoolean("onboardingCompleted",true).putBoolean("mapOpened",true)
             .putInt("welcomeShownVersion",BuildConfig.VERSION_CODE).commit()
         try {
+        skipFirstRunScreens()
         device.wakeUp()
         context.startActivity(context.packageManager.getLaunchIntentForPackage(context.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         assertTrue(device.wait(Until.hasObject(By.pkg(context.packageName)),10000))

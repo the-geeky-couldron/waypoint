@@ -76,11 +76,14 @@ class MapLocateWorldsTest {
                 } else scenario.onActivity { controller.recenter() }
                 SystemClock.sleep(100)
                 scenario.onActivity { stateFlow.value=stateFlow.value.copy(fix=latest) }
-                SystemClock.sleep(1200)
                 var camera:CameraPosition?=null
-                scenario.onActivity { camera=map?.cameraPosition }
+                waitUntil(6000) {
+                    scenario.onActivity { camera=map?.cameraPosition }
+                    camera!=null && kotlin.math.abs(camera!!.zoom-LOCATE_ZOOM)<.1 &&
+                        distance(Coordinate(camera!!.target!!.latitude,camera!!.target!!.longitude),latest)<100.0
+                }
                 assertNotNull("${world.name} camera is missing",camera)
-                assertTrue("${world.name} stayed zoomed out: ${camera!!.zoom}",camera!!.zoom>=16.9)
+                assertTrue("${world.name} stayed zoomed out: ${camera!!.zoom}",kotlin.math.abs(camera!!.zoom-LOCATE_ZOOM)<.1)
                 val center=camera!!.target
                 assertTrue("${world.name} did not center on the synthetic fix: $center",center!=null &&
                     distance(Coordinate(center.latitude,center.longitude),latest)<100.0)

@@ -62,7 +62,7 @@ class NavigationJourneyTest {
     private fun fix(controller:NavigationController,point:Coordinate,ageMs:Long=0,accuracy:Float=4f) {
         inst.runOnMainSync {
             val location=Location("gps").apply { latitude=point.lat;longitude=point.lon;this.accuracy=accuracy;speed=8f;bearing=90f;elapsedRealtimeNanos=SystemClock.elapsedRealtimeNanos()-ageMs*1_000_000;time=System.currentTimeMillis()-ageMs }
-            controller.javaClass.getDeclaredMethod("receiveLocation",Location::class.java).apply{isAccessible=true}.invoke(controller,location)
+            controller.injectTestLocation(location)
         }
     }
     private fun fixture(block:(NavigationController,FakeRepository)->Unit) {

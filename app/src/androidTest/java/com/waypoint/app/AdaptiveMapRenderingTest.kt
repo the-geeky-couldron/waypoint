@@ -45,7 +45,11 @@ class AdaptiveMapRenderingTest {
                 (activity.application as WaypointApplication).navigation.setVisible(false)
                 activity.setContent { WorldMap(state.value, {}, {}, Modifier.fillMaxSize()) }
             }
-            scenario.onActivity { activity -> findMap(activity.window.decorView)!!.getMapAsync { map = it } }
+            await("the map view") {
+                var view: MapView? = null
+                scenario.onActivity { activity -> view = findMap(activity.window.decorView); view?.getMapAsync { map = it } }
+                view != null
+            }
             var before: String? = null
             var poiBefore:String?=null
             var nearbyBefore:String?=null
