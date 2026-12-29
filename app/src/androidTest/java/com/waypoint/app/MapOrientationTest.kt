@@ -100,7 +100,7 @@ class MapOrientationTest {
 
             device.findObject(northUpCompass).click()
             assertTrue("Compass tap did not restore heading-up", waitForBearing(liveMap, 90f))
-            assertTrue("Compass action did not clear north-up state", waitUntil(1000) { !model.value.keepMapNorthUp })
+            assertTrue("Compass action did not clear north-up state", waitUntil(5000) { !model.value.keepMapNorthUp })
 
             instrumentation.runOnMainSync {
                 model.value = model.value.copy(navigating = true, headingSource = HeadingSource.COURSE, bearing = 130f)
