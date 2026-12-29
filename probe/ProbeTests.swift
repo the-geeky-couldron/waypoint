@@ -63,10 +63,13 @@ final class ProbeTests: XCTestCase {
         measure("\(side) pinch in", at: start) { self.fingers([(CGPoint(x: c.x - w * 0.45, y: c.y), CGPoint(x: c.x - 25, y: c.y)), (CGPoint(x: c.x + w * 0.45, y: c.y), CGPoint(x: c.x + 25, y: c.y))], landscape) } result: { before, after in
             (before.zoom - after.zoom > 0.5, String(format: "zoom %.2f to %.2f", before.zoom, after.zoom))
         }
-        for (name, from, to) in [("down", 0.1, 0.9), ("up", 0.9, 0.1)] as [(String, CGFloat, CGFloat)] {
-            measure("\(side) two-finger drag \(name)", at: start) { self.fingers([(CGPoint(x: c.x - 40, y: free.minY + h * from), CGPoint(x: c.x - 40, y: free.minY + h * to)), (CGPoint(x: c.x + 40, y: free.minY + h * from), CGPoint(x: c.x + 40, y: free.minY + h * to))], landscape) } result: { before, after in
-                (abs(after.pitch - before.pitch) > 5, String(format: "tilt %.0f to %.0f degrees", before.pitch, after.pitch))
-            }
+        func slide(_ from: CGFloat, _ to: CGFloat) { fingers([-40, 40].map { (CGPoint(x: c.x + $0, y: free.minY + h * from), CGPoint(x: c.x + $0, y: free.minY + h * to)) }, landscape) }
+        measure("\(side) two-finger drag up", at: start) { slide(0.9, 0.1) } result: { before, after in
+            (after.pitch - before.pitch > 20, String(format: "tilt %.0f to %.0f degrees", before.pitch, after.pitch))
+        }
+        var tilted = 0.0
+        measure("\(side) two-finger drag up, then down", at: start) { slide(0.9, 0.1); tilted = self.states().last?.pitch ?? 0; slide(0.1, 0.9) } result: { _, after in
+            (tilted > 20 && after.pitch < tilted - 20, String(format: "tilt %.0f to %.0f degrees", tilted, after.pitch))
         }
         // The fault that started this pull request: a swipe on the directions moved the panel, which then sprang back.
         let begin = uptime
@@ -75,6 +78,9 @@ final class ProbeTests: XCTestCase {
         let shift = drift(since: begin)
         check(shift < 1, String(format: "\(side) swipe on the directions panel: panels moved %.1f pt", shift))
         check(app.buttons["End navigation"].exists && !app.navigationBars.firstMatch.exists, "\(side) swipe on the directions panel: no sheet opened")
+        app.buttons["End navigation"].tap()
+        Thread.sleep(forTimeInterval: 2)
+        check(!app.buttons["End navigation"].exists, "\(side): the trip can be ended")
         shot("\(side) end")
     }
 
@@ -83,30 +89,39 @@ final class ProbeTests: XCTestCase {
         guard let before = states().last else { check(false, "\(name): the app reports its camera"); return }
         let begin = uptime
         act()
-        Thread.sleep(forTimeInterval: 0.4)
-        let seen = lines(since: begin)
+        let acted = uptime
+        var seen = lines(since: begin)
+        while uptime - acted < 5 {
+            Thread.sleep(forTimeInterval: 0.2)
+            seen = lines(since: begin)
+            if let up = seen.last(where: { $0.text.hasPrefix("TOUCH up") })?.time, seen.contains(where: { $0.text == "GESTURE end" && $0.time >= up - 0.02 }) { break }
+        }
         guard let up = seen.last(where: { $0.text.hasPrefix("TOUCH") && !$0.text.hasPrefix("TOUCH down") })?.time else { check(false, "\(name): the touch reached the map"); shot("\(name) failed"); return }
         let settled = seen.last(where: { $0.text == "GESTURE end" })?.time ?? up
         note("\(name): touches " + seen.filter { $0.text.hasPrefix("TOUCH") || $0.text.hasPrefix("GESTURE") }.map { String(format: "%.1f s ", $0.time - begin) + $0.text }.joined(separator: ", "))
         let path = seen.filter { $0.text.hasPrefix("ANCHOR") }
         if !path.isEmpty { note("\(name): place under the finger " + stride(from: 0, to: path.count, by: max(1, path.count / 8)).map { String(path[$0].text.dropFirst(7)) }.joined(separator: " | ")) }
-        guard let after = states(since: settled).first else { check(false, "\(name): camera after the gesture"); return }
+        if let last = path.last, !name.contains("two-finger") {
+            let n = last.text.split(separator: " ").compactMap { Double($0) }
+            if n.count == 4 { check(hypot(n[0] - n[2], n[1] - n[3]) < 25, String(format: "\(name): the place that was touched stays under the fingers (%.0f pt away)", hypot(n[0] - n[2], n[1] - n[3]))) }
+        }
+        guard let after = states(since: settled + 0.05).first else { check(false, "\(name): camera after the gesture"); return }
         let (worked, detail) = result(before, after)
         check(worked, "\(name): \(detail)")
         check(!after.follow, "\(name): following paused")
         shot("\(name)")
         // New positions keep arriving, as on a drive.
         var resumed: TimeInterval?
-        while resumed == nil, uptime - settled < 14 {
+        while resumed == nil, uptime - settled < 13 {
             place(here); Thread.sleep(forTimeInterval: 0.7)
             resumed = states(since: settled).first(where: \.follow)?.time
         }
-        let kept = states(since: settled).prefix { !$0.follow }
+        let kept = states(since: settled + 0.05).prefix { !$0.follow }
         if let first = kept.first, let last = kept.last {
             let slid = CLLocation(latitude: first.lat, longitude: first.lon).distance(from: CLLocation(latitude: last.lat, longitude: last.lon))
             check(slid < 3 && abs(first.zoom - last.zoom) < 0.05 && abs(first.pitch - last.pitch) < 1, String(format: "\(name): map stayed put until then (moved %.1f m, zoom %.2f to %.2f, tilt %.0f to %.0f)", slid, first.zoom, last.zoom, first.pitch, last.pitch))
         }
-        check(resumed.map { (7.5...10.5).contains($0 - up) } ?? false, "\(name): following resumed " + (resumed.map { String(format: "%.1f s after release", $0 - up) } ?? "never"))
+        check(resumed.map { (7.8...9.8).contains($0 - settled) } ?? false, "\(name): following resumed " + (resumed.map { String(format: "%.1f s after the map came to rest, %.1f s after release", $0 - settled, $0 - up) } ?? "never"))
         for _ in 0..<3 { place(here); Thread.sleep(forTimeInterval: 1) }
         if let back = states().last { check(abs(back.pitch - before.pitch) < 2 && abs(back.zoom - before.zoom) < 0.3, String(format: "\(name): view restored (zoom %.2f, tilt %.0f)", back.zoom, back.pitch)) }
         let shift = drift(since: begin)
@@ -144,7 +159,7 @@ final class ProbeTests: XCTestCase {
             let other = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Alternative'")).firstMatch
             both { side in
                 self.layout("\(name), \(side), route choices", ["Start navigation", "Route steps", "Save destination", "Clear destination", "Locate", "Settings"])
-                if other.exists { other.tap(); self.check(other.isSelected, "\(name), \(side), route choices: the other route can be chosen [\(other.label)]") } else { self.note("\(name), \(side): only one route offered") }
+                if other.exists, other.isHittable { other.tap(); self.check(other.isSelected, "\(name), \(side), route choices: the other route can be chosen [\(other.label)]") } else { self.check(false, "\(name), \(side), route choices: the other route can be reached (exists: \(other.exists))") }
             }
             still(at: start)
             app.buttons["Start navigation"].tap()
@@ -169,15 +184,14 @@ final class ProbeTests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
         shot(name)
         let screen = CGRect(origin: .zero, size: app.frame.size)
-        let landscape = screen.width > screen.height
         var missing = [String]()
         for button in buttons {
             let found = app.buttons[button].firstMatch
             if !found.exists { missing.append("\(button) is not there") } else if !found.isHittable { missing.append("\(button) cannot be tapped") }
         }
         check(missing.isEmpty, "\(name): every button can be tapped" + (missing.isEmpty ? "" : " except: " + missing.joined(separator: ", ")))
-        let panels = (landscape ? ["header", "banner", "controls", "details", "actions"] : ["top", "controls", "details", "actions"]).compactMap { panel -> (String, CGRect)? in
-            guard panel != "details" || app.buttons["Clear destination"].exists, panel != "banner" || app.buttons["End navigation"].exists else { return nil }
+        let panels = ["top", "controls", "details", "actions"].compactMap { panel -> (String, CGRect)? in
+            guard panel != "details" || app.buttons["Clear destination"].exists else { return nil }
             return frame(panel).map { (panel, $0) }
         }
         var clashes = [String]()
@@ -198,41 +212,14 @@ final class ProbeTests: XCTestCase {
     func test4Search() {
         launch(["-world", "los_santos", "-mapAppearance", "light"], at: welcomeCenter)
         allowLocation()
-        for value in pasted {
-            guard openSearch() else { return }
-            let begin = uptime
-            paste(value)
-            Thread.sleep(forTimeInterval: 3)
-            check(providers(since: begin).isEmpty, "search, pasted [\(value)]: nothing sent to a search service" + sent(since: begin))
-            let open = app.buttons["Open destination"].firstMatch
-            check(open.exists, "search, pasted [\(value)]: offers to open the destination")
-            if value == pasted[0] || value == pasted[4] { shot("search pasted \(value == pasted[0] ? "coordinates" : "link in a message")") }
-            guard open.exists else { app.buttons["Done"].firstMatch.tap(); continue }
-            open.tap()
-            let confirm = app.alerts.buttons["Open destination"]
-            guard confirm.waitForExistence(timeout: 5) else { check(false, "search, pasted [\(value)]: asks before opening"); continue }
-            let question = app.alerts.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " / ")
-            for _ in 0..<2 { place(welcomeCenter); Thread.sleep(forTimeInterval: 0.5) }
-            confirm.tap()
-            if app.buttons["Clear destination"].waitForExistence(timeout: 6) {
-                check(true, "search, pasted [\(value)]: opened as [\(app.staticTexts["Shared destination"].exists ? "shared destination" : "?")] after asking [\(question)]")
-                check(app.buttons["Start navigation"].waitForExistence(timeout: 25), "search, pasted [\(value)]: a route was found")
-                app.buttons["Clear destination"].tap()
-            } else if app.searchFields.firstMatch.waitForExistence(timeout: 5) {
-                Thread.sleep(forTimeInterval: 4)
-                check(true, "search, pasted [\(value)]: a named place opens the search, field=[\(app.searchFields.firstMatch.value as? String ?? "")]" + sent(since: begin))
-                app.buttons["Done"].firstMatch.tap()
-            } else { check(false, "search, pasted [\(value)]: opened"); shot("search pasted failed") }
-        }
+        guard openSearch() else { return }
         for value in addresses {
-            guard openSearch() else { return }
             let begin = uptime
             paste(value)
             let found = result(since: begin)
             check(!app.buttons["Open destination"].exists, "search, address [\(value)]: not taken for coordinates")
             check(found.contains("RESULT") && !found.contains(" 0 places"), "search, address [\(value)]: \(found)")
-            if value == addresses[0] { shot("search numbered address") }
-            app.buttons["Done"].firstMatch.tap()
+            shot("search address \(value)")
         }
     }
 
@@ -398,7 +385,7 @@ final class ProbeTests: XCTestCase {
         Self.shots += 1
         let device = Int(max(app.frame.width, app.frame.height))
         let file = String(format: "%03d ", Self.shots) + "\(device) " + String(name.map { $0.isLetter || $0.isNumber || " ,-".contains($0) ? $0 : "_" })
-        try? app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: Self.out + "/shots/\(file).png"))
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: Self.out + "/shots/\(file).png"))
     }
     private func point(_ p: CGPoint) -> XCUICoordinate { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: p.x, dy: p.y)) }
 

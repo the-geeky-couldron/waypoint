@@ -11,18 +11,23 @@ def edit(name, pairs):
     path.write_text(text, encoding="utf-8")
 
 edit("WorldMap.swift", [("        context.coordinator.map = map\n", "        context.coordinator.map = map\n        Probe.begin(map, model)\n")])
-edit("ContentView.swift", [
-    ("VStack(spacing: 8) { routeHeader; if model.navigating { guidance }; notices; Spacer(minLength: 0); routeControls }",
-     'VStack(spacing: 8) { routeHeader.probed("header"); if model.navigating { guidance.probed("banner") }; notices.probed("notices"); Spacer(minLength: 0); routeControls.probed("controls") }'),
-    ("ScrollView { destinationDetails(destination) } }", 'ScrollView { destinationDetails(destination) }.probed("details") }'),
-    ("                                destinationActions\n", '                                destinationActions.probed("actions")\n'),
-    ("                                    routeHeader\n                                    if model.navigating { guidance }\n                                    notices\n                                }\n                            }\n",
-     '                                    routeHeader.probed("header")\n                                    if model.navigating { guidance.probed("banner") }\n                                    notices.probed("notices")\n                                }\n                            }.probed("top")\n'),
-    ("                            routeControls\n", '                            routeControls.probed("controls")\n'),
-    ("fittingPanel { destinationDetails(destination) }\n", 'fittingPanel { destinationDetails(destination) }.probed("details")\n'),
-    ("destinationActions.fixedSize(horizontal: false, vertical: true)\n", 'destinationActions.fixedSize(horizontal: false, vertical: true).probed("actions")\n'),
-    ("ScrollView { content() }.scrollBounceBehavior(.basedOnSize)", 'ScrollView { content() }.scrollBounceBehavior(.basedOnSize).probed("scrolling")'),
-])
+import re
+path = app / "ContentView.swift"
+text = path.read_text(encoding="utf-8")
+for pattern, new in [
+    (r"VStack\(spacing: 8\) \{ routeHeader; if model\.navigating \{ guidance \}; notices \}", 'VStack(spacing: 8) { routeHeader.probed("header"); if model.navigating { guidance.probed("banner") }; notices.probed("notices") }'),
+    (r"(?m)^( {32}\})\.frame\(maxHeight: \.infinity, alignment: \.top\)$", r'\1.probed("top").frame(maxHeight: .infinity, alignment: .top)'),
+    (r"(?m)^( {32})routeControls$", r'\1routeControls.probed("controls")'),
+    (r"ScrollView \{ destinationDetails\(destination\) \} \}", 'ScrollView { destinationDetails(destination) }.probed("details") }'),
+    (r"(?m)^( {32})destinationActions$", r'\1destinationActions.probed("actions")'),
+    (r"(?m)^( {36})routeHeader\n( {36})if model\.navigating \{ guidance \}\n( {36})notices\n( {32}\})\n( {28}\})$", r'\1routeHeader.probed("header")\n\2if model.navigating { guidance.probed("banner") }\n\3notices.probed("notices")\n\4\n\5.probed("top")'),
+    (r"(?m)^( {28})routeControls$", r'\1routeControls.probed("controls")'),
+    (r"fittingPanel \{ destinationDetails\(destination\) \}\n", 'fittingPanel { destinationDetails(destination) }.probed("details")\n'),
+    (r"destinationActions\.fixedSize\(horizontal: false, vertical: true\)", 'destinationActions.fixedSize(horizontal: false, vertical: true).probed("actions")'),
+]:
+    text, count = re.subn(pattern, new, text)
+    assert count == 1, (count, pattern)
+path.write_text(text, encoding="utf-8")
 edit("NavigationModel.swift", [
     ("func search(_ query: String, expanded: Bool = false) async throws -> PlaceSearchResult {\n",
      'func search(_ query: String, expanded: Bool = false) async throws -> PlaceSearchResult {\n        Probe.log("SEARCH [\\(query)]")\n'),
