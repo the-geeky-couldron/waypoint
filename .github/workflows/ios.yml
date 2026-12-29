@@ -53,6 +53,10 @@ on:
         type: choice
         options: [macos-26, macos-15-intel]
         default: macos-26
+      probe:
+        description: Temporary. Run only the phone checks of pull request 154
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -65,6 +69,7 @@ concurrency:
 jobs:
   build:
     name: Test and build unsigned IPA
+    if: ${{ !inputs.probe }}
     runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 45
     steps:
@@ -113,8 +118,78 @@ jobs:
           path: ios/Waypoint.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
           if-no-files-found: ignore
 
+  probe:
+    name: Pull request 154 phone checks
+    if: ${{ inputs.probe }}
+    runs-on: ${{ inputs.runner || 'macos-26' }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the reviewed commit of the pull request
+        run: |
+          git fetch --depth 1 https://github.com/the-geeky-couldron/waypoint.git refs/pull/154/head
+          test "$(git rev-parse FETCH_HEAD)" = fb2271b119eab16f7b28d21134a8efc2400484f8
+          git worktree add --detach "$RUNNER_TEMP/pr" FETCH_HEAD
+          python3 probe/patch.py "$RUNNER_TEMP/pr"
+          cp probe/Probe.swift "$RUNNER_TEMP/pr/ios/Waypoint/"
+          cp probe/ProbeTests.swift "$RUNNER_TEMP/pr/ios/WaypointUITests/"
+      - name: Build
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: |
+          xcode_app=$(find /Applications -maxdepth 1 -name 'Xcode_*.app' | sort -V | tail -n 1)
+          sudo xcode-select -s "$xcode_app/Contents/Developer"
+          brew install xcodegen
+          cd "$RUNNER_TEMP/pr"
+          python3 scripts/prepare_ios.py
+          xcodegen generate --spec ios/project.yml
+          resolution=ios/Waypoint.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+          mkdir -p "$resolution"
+          cp ios/Package.resolved "$resolution/Package.resolved"
+          status=0
+          first=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices.values())) for d in runtime if d["name"].startswith("iPhone")))')
+          xcodebuild build-for-testing -project ios/Waypoint.xcodeproj -scheme Waypoint -destination "platform=iOS Simulator,id=$first" \
+            -onlyUsePackageVersionsFromResolvedFile -derivedDataPath ios/build/DerivedData CODE_SIGNING_ALLOWED=NO > ios/build-tests.log 2>&1 || status=$?
+          grep -E "error:|\*\* " ios/build-tests.log | cut -c1-500 | sort -u | head -n 40
+          exit "$status"
+      - name: Run the checks
+        run: |
+          cd "$RUNNER_TEMP/pr"
+          rm -rf /tmp/waypoint-probe; mkdir -p /tmp/waypoint-probe/shots
+          first=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices.values())) for d in runtime if d["name"].startswith("iPhone")))')
+          runtime=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; print([r["identifier"] for r in json.load(sys.stdin)["runtimes"] if r["platform"]=="iOS" and r["isAvailable"]][-1])')
+          small=$(xcrun simctl create "Small iPhone" "iPhone SE (3rd generation)" "$runtime" || true)
+          xcrun simctl list devices available | grep -E "$first|Small"
+          run() {
+            xcrun simctl bootstatus "$1" -b > /dev/null
+            device=$1; shift
+            xcodebuild test-without-building -project ios/Waypoint.xcodeproj -scheme Waypoint -destination "platform=iOS Simulator,id=$device" \
+              -derivedDataPath ios/build/DerivedData -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 1800 -maximum-test-execution-time-allowance 1800 "$@" > ios/probe.log 2>&1 || true
+            grep -E "Test Case .*(passed|failed)|error:" ios/probe.log | cut -c1-400 || true
+            tail -n 4 ios/probe.log | cut -c1-300
+          }
+          run "$first" -only-testing:WaypointUITests/ProbeTests
+          xcrun simctl shutdown "$first"
+          if [ -n "$small" ]; then echo "########## small phone" >> /tmp/waypoint-probe/results.txt; run "$small" -only-testing:WaypointUITests/ProbeTests/test1GesturesInPortrait -only-testing:WaypointUITests/ProbeTests/test3LargerText; fi
+      - name: Print the results
+        if: always()
+        run: cat /tmp/waypoint-probe/results.txt
+      - name: Print the pictures
+        if: always()
+        run: |
+          cd /tmp/waypoint-probe/shots
+          for picture in *.png; do
+            sips -s format jpeg -s formatOptions 50 --resampleHeightWidthMax 1000 "$picture" --out picture.jpg > /dev/null
+            echo "PICTURE ${picture%.png}"
+            base64 -b 2000 -i picture.jpg
+            echo "PICTURE-END"
+          done
+
   simulator:
     name: Test in the iPhone simulator
+    if: ${{ !inputs.probe }}
     runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 90
     steps:
