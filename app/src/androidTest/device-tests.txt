@@ -58,6 +58,7 @@ com.waypoint.app.CarReadmeCaptureTest takes pictures in Google's car simulator
 com.waypoint.app.DriveAlternativesTest needs GPS and a live route service
 com.waypoint.app.GlobalScenariosTest asks live services about 50 places
 com.waypoint.app.GuidanceVoiceDeviceTest needs a speech engine, which the emulator lacks
+com.waypoint.app.MapPointerDriftTest measures drawing speed that only a real phone reaches
 com.waypoint.app.ModernTlsTest asks live route services; run it on Android 8 or 9 as well
 com.waypoint.app.NavAllWorldsTest needs GPS and a live route service, and takes pictures to look at
 com.waypoint.app.NavDriveTest needs GPS and a live route service

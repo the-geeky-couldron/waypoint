@@ -26,12 +26,6 @@ class MapFollowingTest {
             SystemClock.sleep(1000)
             val moved=Coordinate(51.5081,-.126)
             inst.runOnMainSync { model.value=model.value.copy(fix=moved,speed=8f) } // A stopped phone ignores one odd reading.
-            SystemClock.sleep(180)
-            inst.runOnMainSync {
-                val target=map.cameraPosition.target!!
-                val positions=map.style!!.getSourceAs<GeoJsonSource>("position")!!.querySourceFeatures(null)
-                assertTrue("Pointer and camera drifted during motion",positions.any { val p=it.geometry() as? Point;p!=null && distance(Coordinate(target.latitude,target.longitude),Coordinate(p.latitude(),p.longitude()))<8 })
-            }
             waitFor("The idle map and its pointer follow GPS") {
                 var there=false
                 inst.runOnMainSync {
