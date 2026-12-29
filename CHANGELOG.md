@@ -5,6 +5,8 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 ## Unreleased
 
 - Fixed the recorded Los Santos voice saying the wrong direction when a road name contains one, such as "left" for "Turn right onto Left Bank Road".
+- Importing a damaged or deliberately harmful 3D cursor can no longer close the app. Such files are refused with a message.
+- Fixed damaged place data being able to stop a search for nearby places.
 - Updated the AndroidX Car App Library (`1.9.0-alpha04`), KSP (`2.3.16`), `@maplibre/maplibre-gl-style-spec` (`27.6.0`), the `org.json` test library (`20261213`), and the Gradle setup and Pages upload actions.
 
 ### iPhone
@@ -12,6 +14,7 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 - Fixed the turn arrow following a word in the road name. "Continue onto Wright Street" showed a right turn.
 - Fixed the map jumping when you touch it while navigating. The place under your finger now stays there as you move or zoom the map.
 - Fixed Start navigation and the speed gauge running off a small screen with very large text, and the turn arrow, route choices and trip time being cut off when the phone is sideways.
+- Fixed a small but overloaded 3D cursor file being able to freeze the import or use up the phone's memory.
 
 ## 3.0.1
 

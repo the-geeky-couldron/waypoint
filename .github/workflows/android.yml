@@ -92,6 +92,8 @@ jobs:
           persist-credentials: false
       - name: Test branch-specific blocking gates and route summary
         run: python3 -m unittest discover -s scripts -p 'test_ci_summary.py' -v
+      - name: Check that every device test runs somewhere
+        run: python3 -m unittest discover -s scripts -p 'test_device_tests.py' -v
 
   release_page:
     name: 01D / Atlas room · Release page
@@ -124,6 +126,7 @@ jobs:
       - name: Validate all MapLibre styles
         run: |
           npm ci --prefix tools/style-validation
+          npm audit --prefix tools/style-validation --audit-level=moderate
           node scripts/validate_styles.cjs
 
   assets:
@@ -322,6 +325,10 @@ jobs:
     # Ubuntu 26 runners intermittently lose the emulator's package service.
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [contracts, screens]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -346,7 +353,11 @@ jobs:
         run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Enable emulator acceleration
         run: sudo chmod 666 /dev/kvm
-      - name: Exercise cursor, orientation, offline places, car and security contracts
+      - name: Choose this emulator's tests
+        env:
+          GROUP: ${{ matrix.group }}
+        run: echo "DEVICE_TESTS=$(python3 scripts/device_tests.py list "$GROUP")" >> "$GITHUB_ENV"
+      - name: Run the device tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           LIBGL_ALWAYS_SOFTWARE: 'true'
@@ -359,7 +370,7 @@ jobs:
           emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: |
             adb logcat -v time > "$RUNNER_TEMP/device.log" 2>&1 &
-            ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.waypoint.app.SecurityConfigurationTest,com.waypoint.app.QuestRepositoryTest,com.waypoint.app.CarSessionTest,com.waypoint.app.CarMenusTest,com.waypoint.app.CarNavigationSyncTest,com.waypoint.app.CarCompatibilityTest#simulatedCarConnectionShowsNavigationMapTemplate,com.waypoint.app.CarCompatibilityTest#previewGuidanceImportAndGpsRecoveryHaveUsableCarTemplates,com.waypoint.app.CarCompatibilityTest#carRoutePickerShowsAlternativesAndReturnsToTheMapAfterSelection,com.waypoint.app.CarCompatibilityTest#staleCarRouteChoiceCannotReplaceANewerDestination,com.waypoint.app.CarCompatibilityTest#everyWorldKeepsTheCarDestinationAndGuidanceControls,com.waypoint.app.CursorModelRenderingTest,com.waypoint.app.CustomCursorsDeviceTest,com.waypoint.app.MapOrientationTest,com.waypoint.app.places.OfflinePlacesStoreTest,com.waypoint.app.SearchAliasStorageTest,com.waypoint.app.MainScreenBehaviourTest
+            ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class="$DEVICE_TESTS"
       - name: Name the failed device tests
         if: failure()
         run: python3 scripts/print_device_test_failures.py app/build/outputs/androidTest-results/connected
@@ -373,7 +384,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: device-reports
+          name: device-reports-${{ matrix.group }}
           path: |
             app/build/outputs/androidTest-results/connected/
             app/build/reports/androidTests/connected/

@@ -1,0 +1,67 @@
+[contracts]
+com.waypoint.app.SecurityConfigurationTest
+com.waypoint.app.QuestRepositoryTest
+com.waypoint.app.CarSessionTest
+com.waypoint.app.CarMenusTest
+com.waypoint.app.CarNavigationSyncTest
+com.waypoint.app.CarCompatibilityTest
+com.waypoint.app.CursorModelRenderingTest
+com.waypoint.app.CustomCursorsDeviceTest
+com.waypoint.app.MapOrientationTest
+com.waypoint.app.places.OfflinePlacesStoreTest
+com.waypoint.app.SearchAliasStorageTest
+com.waypoint.app.MainScreenBehaviourTest
+
+[by hand]
+com.waypoint.app.AdaptiveMapRenderingTest to be sorted
+com.waypoint.app.AlternateRoutesTest to be sorted
+com.waypoint.app.AndroidAutoSettingsUiTest to be sorted
+com.waypoint.app.AndroidTwoFeaturesTest to be sorted
+com.waypoint.app.AppMotionTest to be sorted
+com.waypoint.app.AtlasSmokeTest to be sorted
+com.waypoint.app.BicycleRouteDeviceTest to be sorted
+com.waypoint.app.CarCameraComparisonTest to be sorted
+com.waypoint.app.CarHostJourneyTest to be sorted
+com.waypoint.app.CarMapRenderingTest to be sorted
+com.waypoint.app.CarMotionContinuityTest to be sorted
+com.waypoint.app.CarPermissionRecoveryTest to be sorted
+com.waypoint.app.CarReadmeCaptureTest to be sorted
+com.waypoint.app.DriveAlternativesTest to be sorted
+com.waypoint.app.GlobalScenariosTest to be sorted
+com.waypoint.app.GuidanceVoiceDeviceTest to be sorted
+com.waypoint.app.HorseOnboardingTest to be sorted
+com.waypoint.app.HudPreferencesStorageTest to be sorted
+com.waypoint.app.LanguageSettingsTest to be sorted
+com.waypoint.app.LauncherIconTest to be sorted
+com.waypoint.app.LibraryScrollTest to be sorted
+com.waypoint.app.LocateZoomTest to be sorted
+com.waypoint.app.MapFollowingTest to be sorted
+com.waypoint.app.MapLocateWorldsTest to be sorted
+com.waypoint.app.MapTiltWorldsTest to be sorted
+com.waypoint.app.ModernTlsTest to be sorted
+com.waypoint.app.NavAllWorldsTest to be sorted
+com.waypoint.app.NavDriveTest to be sorted
+com.waypoint.app.NavRecentreTest to be sorted
+com.waypoint.app.NavigationJourneyTest to be sorted
+com.waypoint.app.NavigationUiTest to be sorted
+com.waypoint.app.OnboardingIssuesTest to be sorted
+com.waypoint.app.PoiScaleTest to be sorted
+com.waypoint.app.QuestAdaptiveTest to be sorted
+com.waypoint.app.QuestBackgroundTest to be sorted
+com.waypoint.app.QuestImagesTest to be sorted
+com.waypoint.app.QuestPermissionFallbackTest to be sorted
+com.waypoint.app.QuestProcessRecoveryTest to be sorted
+com.waypoint.app.QuestUiFlowTest to be sorted
+com.waypoint.app.ReadmeScreenshotsTest to be sorted
+com.waypoint.app.SearchCoverageTest to be sorted
+com.waypoint.app.SimulatedWorldDriveTest to be sorted
+com.waypoint.app.TiltRecentreTest to be sorted
+com.waypoint.app.UpdateAlertsTest to be sorted
+com.waypoint.app.UpdateDownloadTest to be sorted
+com.waypoint.app.UpdateUiTest to be sorted
+com.waypoint.app.VehicleMarkerTest to be sorted
+com.waypoint.app.WelcomeUiTest to be sorted
+com.waypoint.app.WorldPreviewGenerationTest to be sorted
+com.waypoint.app.WorldsScrollPositionTest to be sorted
+com.waypoint.app.ZoomPanGlitchTest to be sorted
+com.waypoint.app.CarHostSignatureTest needs a phone with Android Auto installed
