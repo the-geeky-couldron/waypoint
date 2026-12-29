@@ -13,8 +13,6 @@ final class MapGestureTests: XCTestCase {
         window.rootViewController = UIHostingController(rootView: WorldMap(model: model).ignoresSafeArea())
         window.isHidden = false
         defer { model.navigating = false; window.isHidden = true }
-        model.navigating = true
-        model.followLocation = true
         func find(_ view: UIView) -> MLNMapView? {
             if let map = view as? MLNMapView { return map }
             for child in view.subviews { if let map = find(child) { return map } }
@@ -23,11 +21,24 @@ final class MapGestureTests: XCTestCase {
         var shown: MLNMapView?
         for _ in 0..<100 where shown == nil {
             try await Task.sleep(for: .milliseconds(100))
-            shown = find(window).flatMap { $0.contentInset.top > 0 ? $0 : nil }
+            shown = find(window).flatMap { $0.bounds.height > 0 ? $0 : nil }
         }
-        let map = try XCTUnwrap(shown, "guidance moves the traveller below the middle")
+        let map = try XCTUnwrap(shown)
+        model.navigating = true
+        for _ in 0..<50 where map.contentInset.top == 0 { try await Task.sleep(for: .milliseconds(100)) }
+        XCTAssertTrue(model.followLocation)
+        XCTAssertGreaterThan(map.contentInset.top, 0, "guidance moves the traveller below the middle")
         let finger = CGPoint(x: map.bounds.midX, y: map.bounds.height * 0.6)
-        let place = map.convert(finger, toCoordinateFrom: map)
+        // The map may still be moving to the current position, so wait until it has been still for a second.
+        var place = map.convert(finger, toCoordinateFrom: map)
+        var still = 0
+        for _ in 0..<150 where still < 10 {
+            try await Task.sleep(for: .milliseconds(100))
+            let now = map.convert(place, toPointTo: map)
+            still = hypot(now.x - finger.x, now.y - finger.y) < 0.5 ? still + 1 : 0
+            place = map.convert(finger, toCoordinateFrom: map)
+        }
+        XCTAssertEqual(still, 10, "the map comes to rest")
         model.mapGestureStarted()
         XCTAssertFalse(model.followLocation)
         try await Task.sleep(for: .seconds(1))

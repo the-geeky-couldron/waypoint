@@ -16,7 +16,7 @@ struct ContentView: View {
     @State private var showImportConfirmation = false
     @State private var introPresented = false
     /// The largest text for the controls over the map. Any larger, and Start navigation leaves a small screen.
-    /// Directions, notices and place details keep growing.
+    /// Place details keep growing, and so do directions and notices when the phone is upright.
     private static let controlText = ...DynamicTypeSize.xxxLarge
 
     var body: some View {
@@ -32,16 +32,17 @@ struct ContentView: View {
                     if size.size.width > size.size.height && size.size.height < 500 {
                         HStack(alignment: .top, spacing: 12) {
                             VStack(spacing: 8) {
-                                // On a small phone, long directions scroll so that the controls stay on the screen.
+                                // There is little height here. Larger text would push the turn arrow out of sight,
+                                // and on a small phone long directions scroll so that the controls stay on the screen.
                                 ViewThatFits(in: .vertical) {
                                     directions.fixedSize(horizontal: false, vertical: true)
                                     ScrollView { directions }.scrollBounceBehavior(.basedOnSize)
-                                }.frame(maxHeight: .infinity, alignment: .top)
+                                }.dynamicTypeSize(Self.controlText).frame(maxHeight: .infinity, alignment: .top)
                                 routeControls
                             }
                             VStack(spacing: 10) {
                                 if !model.navigating, let destination = model.destination { ScrollView { destinationDetails(destination) } }
-                                destinationActions
+                                destinationActions.fixedSize(horizontal: false, vertical: true)
                             }.frame(width: min(340, size.size.width * 0.43))
                         }.padding(12)
                     } else {
@@ -246,7 +247,7 @@ struct ContentView: View {
                     }.frame(maxWidth: .infinity, alignment: .leading)
                     Button { panel = .steps } label: { VStack(spacing: 4) { Image(systemName: "list.bullet"); Text("Steps").font(.caption) }.frame(minWidth: 44, minHeight: 44) }.accessibilityLabel("Route steps")
                     if model.navigating { Button { model.toggleMute() } label: { Image(systemName: model.voiceEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill").frame(width: 44, height: 44) }.accessibilityLabel(model.voiceEnabled ? "Mute guidance" : "Unmute guidance") }
-                }
+                }.lineLimit(1).minimumScaleFactor(0.5)
             }
             if !model.navigating {
                 if model.routing { HStack { ProgressView(); Text(tr(model.mode.findingRoute)) }.frame(maxWidth: .infinity).padding(8) }

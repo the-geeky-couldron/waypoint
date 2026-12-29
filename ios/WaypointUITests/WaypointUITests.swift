@@ -73,6 +73,15 @@ final class WaypointUITests: XCTestCase {
         XCTAssertTrue(app.buttons["End navigation"].waitForExistence(timeout: 15))
         for name in ["End navigation", "Mute guidance", "Settings", "Locate"] { XCTAssertTrue(app.buttons[name].isHittable, name) }
         keepScreenshot(app, "Largest text, guidance")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let sideways = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in app.frame.width > app.frame.height }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [sideways], timeout: 10), .completed)
+        Thread.sleep(forTimeInterval: 1)
+        for name in ["End navigation", "Mute guidance", "Settings", "Locate"] { XCTAssertTrue(app.buttons[name].isHittable, "\(name), sideways") }
+        let directions = app.buttons.matching(NSPredicate(format: "label ENDSWITH 'Show route steps'")).firstMatch
+        XCTAssertLessThan(directions.frame.maxY, app.buttons["Locate"].frame.minY, "the whole direction shows without scrolling")
+        keepScreenshot(app, "Largest text, guidance sideways")
     }
     func testQuestsExplicitCompletionUndoAndSavedRenameSurviveRelaunch() {
         let app = XCUIApplication()
