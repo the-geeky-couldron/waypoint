@@ -29,8 +29,11 @@ class OnboardingIssuesTest {
         val device = UiDevice.getInstance(inst)
         val prefs = context.getSharedPreferences("waypoint", 0)
         val original = prefs.all
-        val controller = (context.applicationContext as WaypointApplication).navigation
+        val app = context.applicationContext as WaypointApplication
+        val controller = app.navigation
         val world = controller.state.value.world
+        // Otherwise a freshly installed app covers the first map with these messages.
+        app.markWhatsNewSeen(); app.updateAlerts.markExplained()
         val config = Configurator.getInstance()
         val idle = config.waitForIdleTimeout
         config.waitForIdleTimeout = 350

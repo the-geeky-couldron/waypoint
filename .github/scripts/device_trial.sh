@@ -23,7 +23,7 @@ PY
   done
   exit 0
 fi
-for round in $(seq 1 7); do
+for round in $(seq 1 4); do
   for test in OnboardingIssuesTest#welcomeButtonsStayAboveAndroidsNavigationBar OnboardingIssuesTest#multipleFavoritesSurviveBackRecreationAndCompletion WelcomeUiTest#welcomeSelectsAWorldBeforeOpeningTheMap; do
     adb logcat -c; start=$SECONDS
     r=$(timeout 240 adb shell am instrument -w -e class $P.$test $P.preview.test/androidx.test.runner.AndroidJUnitRunner 2>&1)

@@ -288,7 +288,11 @@ private fun IntroStoryPage(
 ) {
     val holidayPage = LocalHolidayTheme.current.palette.page
     BoxWithConstraints(Modifier.fillMaxSize().background(introBackground())) {
-        val heroHeight = maxHeight * .75f
+        // The title may cover only the faded end of the picture, also on small phones and with large text.
+        val textHeight = with(LocalDensity.current) { 210.sp.toDp() }
+        val space = maxHeight - navigationBarHeight()
+        val heroHeight = minOf(space * .75f, space - 119.dp - textHeight + 120.dp).coerceAtLeast(120.dp)
+        val heroShare = (heroHeight / maxHeight).coerceAtMost(.95f)
         val titleScale = when {
             maxWidth < 350.dp -> .82f
             maxWidth < 390.dp -> .92f
@@ -299,8 +303,8 @@ private fun IntroStoryPage(
             2 -> PhoneHero(Modifier.fillMaxWidth().height(heroHeight))
         }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
-            0f to Color.Transparent, .50f to Color.Transparent,
-            .70f to holidayPage.copy(alpha = .55f), .76f to holidayPage,
+            0f to Color.Transparent, heroShare * .67f to Color.Transparent,
+            heroShare * .93f to holidayPage.copy(alpha = .55f), heroShare * 1.01f to holidayPage,
             1f to holidayPage,
         )))
         Column(
