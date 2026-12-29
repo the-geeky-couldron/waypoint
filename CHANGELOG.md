@@ -10,6 +10,8 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 ### iPhone
 
 - Fixed the turn arrow following a word in the road name. "Continue onto Wright Street" showed a right turn.
+- Fixed the map jumping when you touch it while navigating. The place under your finger now stays there as you move or zoom the map.
+- Fixed Start navigation and the speed gauge running off a small screen with very large text.
 
 ## 3.0.1
 
