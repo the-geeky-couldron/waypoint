@@ -2,7 +2,7 @@
 
 For the full notes and community acknowledgements, see the [Waypoint release page](docs/releases/current.html) or [Markdown release notes](docs/releases/current.md). Published releases are available on [GitHub Releases](https://github.com/the-geeky-couldron/waypoint/releases).
 
-## Unreleased
+## 3.0.2
 
 - Fixed the recorded Los Santos voice saying the wrong direction when a road name contains one, such as "left" for "Turn right onto Left Bank Road".
 - Importing a damaged or deliberately harmful 3D cursor can no longer close the app. Such files are refused with a message.

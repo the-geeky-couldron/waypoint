@@ -1,8 +1,8 @@
 # iOS port status
 
-This comparison uses version **3.0.1** of both apps. The iPhone app has the phone features of the Android app, apart from the differences listed below. What the code does and what has been checked on a real iPhone are listed separately.
+This comparison uses version **3.0.2** of both apps. The iPhone app has the phone features of the Android app, apart from the differences listed below. What the code does and what has been checked on a real iPhone are listed separately.
 
-The [README screenshots](../README.md#ios-port-work-in-progress) and the reported LiveContainer navigation result are from the earlier 0.2.0 preview. They do not verify 3.0.1.
+The [README screenshots](../README.md#ios-port-work-in-progress) and the reported LiveContainer navigation result are from the earlier 0.2.0 preview. They do not verify 3.0.2.
 
 Portrait navigation leaves the map between the controls open to gestures. Only overflowing panels scroll. Destination details sit above the route actions, and speed appears once in the gauge.
 
