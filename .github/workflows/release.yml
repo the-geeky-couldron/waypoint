@@ -165,7 +165,12 @@ jobs:
       - name: Verify signed APK build provenance
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh attestation verify release/Waypoint.apk --repo "$GITHUB_REPOSITORY"
+          RELEASE_SHA: ${{ needs.prepare.outputs.release_sha }}
+        # The proof has to name the Android workflow, main and this exact commit, not just this repository.
+        run: |
+          gh attestation verify release/Waypoint.apk --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/android.yml" \
+            --source-ref refs/heads/main --source-digest "$RELEASE_SHA" --deny-self-hosted-runners
       - name: Create an annotated version tag if needed
         env:
           GH_TOKEN: ${{ github.token }}

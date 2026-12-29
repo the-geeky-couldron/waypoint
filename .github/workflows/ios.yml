@@ -89,9 +89,7 @@ jobs:
       - name: Check iOS catalogue contract
         run: python3 -m unittest discover -s scripts -p 'test_ios_*.py'
       - name: Install project generator
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: '1'
-        run: brew install xcodegen
+        run: bash .github/scripts/install_xcodegen.sh
       - name: Build and package device IPA
         run: bash scripts/build_ios.sh
       - name: Verify packaged world and font coverage
@@ -128,9 +126,7 @@ jobs:
           sudo xcode-select -s "$xcode_app/Contents/Developer"
           xcodebuild -version
       - name: Install project generator
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: '1'
-        run: brew install xcodegen
+        run: bash .github/scripts/install_xcodegen.sh
       - name: Generate the project
         run: |
           python3 scripts/prepare_ios.py
@@ -235,7 +231,12 @@ jobs:
       - name: Verify package build provenance
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh attestation verify release/Waypoint-iOS-unsigned.ipa --repo "$GITHUB_REPOSITORY"
+          RELEASE_SHA: ${{ github.sha }}
+        # The proof has to name this workflow, main and this exact commit, not just this repository.
+        run: |
+          gh attestation verify release/Waypoint-iOS-unsigned.ipa --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ios.yml" \
+            --source-ref refs/heads/main --source-digest "$RELEASE_SHA" --deny-self-hosted-runners
       - name: Create an annotated version tag if needed
         env:
           GH_TOKEN: ${{ github.token }}
