@@ -67,6 +67,28 @@ final class MapServiceTests: XCTestCase {
         XCTAssertEqual((banners[0]["primary"] as? [String: Any])?["text"] as? String, "Turn left onto Example Road")
     }
 
+    func testRampPromptsAndClipsOnApproach() throws {
+        let clips: Set<String> = ["dist_m_180", "dist_ft_600", "dist_now", "man_straight", "man_exit_right", "man_exit_left"]
+        for (type, side, action) in [("off ramp", "right", "Take the exit"), ("on ramp", "left", "Take the ramp")] {
+            let cue = "\(action) \(side) onto Example Road"
+            for imperial in [false, true] {
+                let prepared = try RoutePreparation.prepare(response(type: type, modifier: side), imperial: imperial)
+                let route = try XCTUnwrap(JSONSerialization.jsonObject(with: prepared) as? [String: Any])
+                let steps = try XCTUnwrap((route["legs"] as? [[String: Any]])?.first?["steps"] as? [[String: Any]])
+                let banners = try XCTUnwrap(steps[0]["bannerInstructions"] as? [[String: Any]])
+                XCTAssertEqual((banners.first?["primary"] as? [String: Any])?["text"] as? String, cue)
+                let voices = try XCTUnwrap(steps[0]["voiceInstructions"] as? [[String: Any]])
+                let announcements = voices.compactMap { $0["announcement"] as? String }
+                let distance = imperial ? "600 feet" : "180 metres"
+                XCTAssertEqual(announcements, ["In \(distance), \(cue)", cue])
+                for text in announcements {
+                    XCTAssertEqual(ClipPlan.plan(text, available: clips, imperial: imperial)?.last, "man_exit_\(side)")
+                }
+            }
+        }
+        XCTAssertEqual(RoutePreparation.instruction(for: ["maneuver": ["type": "off ramp"]]), "Take the exit")
+    }
+
     func testExistingVoiceInstructionsArePreserved() throws {
         let prepared = try RoutePreparation.prepare(response(existingVoice: true))
         let route = try XCTUnwrap(JSONSerialization.jsonObject(with: prepared) as? [String: Any])
@@ -150,12 +172,13 @@ final class MapServiceTests: XCTestCase {
         }
     }
 
-    private func response(geometry: String = "??_ibE_ibE", distance: Double = 500, existingVoice: Bool = false) throws -> Data {
+    private func response(geometry: String = "??_ibE_ibE", distance: Double = 500, existingVoice: Bool = false,
+                          type: String = "turn", modifier: String = "left") throws -> Data {
         var first: [String: Any] = ["distance": 400.0, "duration": 40.0, "geometry": geometry,
                                      "maneuver": ["type": "depart", "location": [0.0, 0.0]]]
         if existingVoice { first["voiceInstructions"] = [["announcement": "Provider instruction", "distanceAlongGeometry": 30.0]] }
         let second: [String: Any] = ["distance": 100.0, "duration": 10.0, "geometry": geometry, "name": "Example Road",
-                                      "maneuver": ["type": "turn", "modifier": "left", "location": [0.1, 0.1]]]
+                                      "maneuver": ["type": type, "modifier": modifier, "location": [0.1, 0.1]]]
         return try JSONSerialization.data(withJSONObject: ["code": "Ok", "routes": [[
             "distance": distance, "duration": 50.0, "geometry": geometry, "legs": [["steps": [first, second]]]
         ]]])

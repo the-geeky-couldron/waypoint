@@ -106,6 +106,9 @@ public enum RoutePreparation {
             }
             return "Enter the roundabout\(onto)"
         case "merge": return "Merge \(modifier)\(onto)"
+        case "on ramp", "off ramp":
+            let action = type == "on ramp" ? "Take the ramp" : "Take the exit"
+            return action + (modifier.isEmpty ? "" : " \(modifier)") + onto
         case "fork": return "Keep \(modifier)\(onto)"
         case "turn", "end of road": return "Turn \(modifier)\(onto)"
         default: return "Continue\(modifier.isEmpty ? "" : " \(modifier)")\(onto)"

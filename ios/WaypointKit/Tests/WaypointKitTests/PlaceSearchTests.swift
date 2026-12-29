@@ -39,6 +39,39 @@ final class PlaceSearchTests: XCTestCase {
         let cached = try await search.search("Riverton Railway Station", near: near, local: [local])
         XCTAssertTrue(cached.places.contains(local))
     }
+    func testDestinationsNeverReachSearchProviders() async throws {
+        let calls = Calls()
+        let provider: PlaceSearch.Provider = { _, _ in await calls.add(); return [] }
+        let search = PlaceSearch(primary: provider, fallback: provider, aliases: SearchAliases(["example": "geo:51.5,-0.12"]))
+        for query in ["  geo:51.5,-0.12", "\t51.5,-0.12", "50,bad", "51.5,invalid", "50, -0.12 (Example)", "50, -0.12 (Ex", "50, 200", "91,0", "google.navigation:q=Example", "https://maps.app.goo.gl/example", "example"] {
+            for expanded in [false, true] {
+                do {
+                    _ = try await search.search(query, near: near, expanded: expanded)
+                    XCTFail("Expected a destination, not a place search")
+                } catch ServiceError.invalidQuery { }
+            }
+        }
+        let count = await calls.count
+        XCTAssertEqual(count, 0)
+    }
+
+    func testNumberedStreetAddressesReachSearchDirectlyAndThroughAliases() async throws {
+        for address in ["12, Baker Street", "75001, Paris", "5, Hauptstrasse, Berlin", "10, 5th Avenue"] {
+            XCTAssertFalse(NavigationSharing.isDestinationInput(address))
+            XCTAssertEqual(NavigationSharing.parseText(address), .search(address))
+            for query in [address, "library"] {
+                let calls = Calls()
+                let search = PlaceSearch(primary: { value, _ in
+                    if value == address { await calls.add() }
+                    return []
+                }, aliases: SearchAliases(["library": address]))
+                _ = try await search.search(query, near: near)
+                let count = await calls.count
+                XCTAssertGreaterThan(count, 0)
+            }
+        }
+    }
+
     func testStrongPrimaryAvoidsFallbackUnlessExpanded() async throws {
         let station = place(), calls = Calls()
         let search = PlaceSearch(primary: { _, _ in [station] }, fallback: { _, _ in await calls.add(); return [] })

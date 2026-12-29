@@ -19,6 +19,13 @@ struct ContentView: View {
     /// Place details keep growing, and so do directions and notices when the phone is upright.
     private static let controlText = ...DynamicTypeSize.xxxLarge
 
+    private func fittingPanel<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        ViewThatFits(in: .vertical) {
+            content().fixedSize(horizontal: false, vertical: true)
+            ScrollView { content() }.scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
     var body: some View {
         ZStack {
             WorldMap(model: model).ignoresSafeArea()
@@ -47,17 +54,18 @@ struct ContentView: View {
                         }.padding(12)
                     } else {
                         VStack(spacing: 10) {
-                            ScrollView {
+                            fittingPanel {
                                 VStack(spacing: 10) {
                                     routeHeader
                                     if model.navigating { guidance }
                                     notices
-                                    Spacer(minLength: 24)
-                                    routeControls
-                                    if !model.navigating, let destination = model.destination {
-                                        destinationDetails(destination).onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { model.cardTop = $0 }
-                                    }
-                                }.frame(minHeight: max(0, size.size.height - 220), alignment: .top)
+                                }
+                            }
+                            Spacer(minLength: 24).allowsHitTesting(false)
+                            routeControls
+                            if !model.navigating, let destination = model.destination {
+                                fittingPanel { destinationDetails(destination) }
+                                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { model.cardTop = $0 }
                             }
                             destinationActions.fixedSize(horizontal: false, vertical: true)
                         }.padding(16)
@@ -161,7 +169,11 @@ struct ContentView: View {
                 if let limit = model.speedLimit { SpeedLimitSign(limit: SpeedLimit.display(limit, imperial: model.imperial), over: model.overSpeedLimit) }
             }
             Spacer()
-            HStack { control("Map tilt", "view.3d") { model.tilted.toggle() }; control("Locate", "location.viewfinder", model.locate) }
+            HStack {
+                control("Map tilt", "view.3d") { model.tilted.toggle() }
+                control("Locate", "location.viewfinder", model.locate)
+                    .accessibilityAddTraits(model.followLocation ? .isSelected : [])
+            }
         }
     }
     @ViewBuilder private var notices: some View {
@@ -243,7 +255,7 @@ struct ContentView: View {
                     if model.navigating { Button { model.stop() } label: { Label("End trip", systemImage: "xmark").labelStyle(.iconOnly).frame(width: 44, height: 50) }.accessibilityLabel("End navigation") }
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(alignment: .firstTextBaseline) { Text("\(max(1, Int(ceil(model.duration / 60)))) min").font(model.world.font(29)).foregroundStyle(model.world.theme.accent); Text(model.distanceText(model.distance)).font(.subheadline) }
-                        HStack(spacing: 4) { Text(Date().addingTimeInterval(model.duration), style: .time); Text("arrival"); if model.navigating { Text("· \(model.speedText) \(model.imperial ? "mph" : "km/h")") } }.font(.caption).foregroundStyle(model.world.theme.muted)
+                        HStack(spacing: 4) { Text(Date().addingTimeInterval(model.duration), style: .time); Text("arrival") }.font(.caption).foregroundStyle(model.world.theme.muted)
                     }.frame(maxWidth: .infinity, alignment: .leading)
                     Button { panel = .steps } label: { VStack(spacing: 4) { Image(systemName: "list.bullet"); Text("Steps").font(.caption) }.frame(minWidth: 44, minHeight: 44) }.accessibilityLabel("Route steps")
                     if model.navigating { Button { model.toggleMute() } label: { Image(systemName: model.voiceEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill").frame(width: 44, height: 44) }.accessibilityLabel(model.voiceEnabled ? "Mute guidance" : "Unmute guidance") }

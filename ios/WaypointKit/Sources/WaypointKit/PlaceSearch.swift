@@ -124,7 +124,10 @@ public actor PlaceSearch {
         guard near?.isValid != false else { throw ServiceError.invalidCoordinate }
         try Task.checkCancellation()
         guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return PlaceSearchResult(places: [], note: nil) }
+        // The quest picker calls search directly, without the map's destination preview.
+        guard !NavigationSharing.isDestinationInput(query) else { throw ServiceError.invalidQuery }
         let effective = aliases.resolve(query)
+        guard effective == query || !NavigationSharing.isDestinationInput(effective) else { throw ServiceError.invalidQuery }
         let variants = PlaceMatcher.variants(effective)
         let aliasNote = effective != query ? Self.searchingFor(effective) : nil
         let area = near.map { "\(($0.latitude * 100).rounded()):\(($0.longitude * 100).rounded())" } ?? "global"
