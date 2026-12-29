@@ -30,7 +30,11 @@ class UpdateUiTest {
         val settings = device.wait(Until.findObject(By.desc("Settings")), 5000)
             ?: device.wait(Until.findObject(By.text("Settings")),5000)
         assertNotNull(settings); settings!!.click()
-        assertTrue(device.wait(Until.hasObject(By.text("App updates")), 5000))
+        repeat(12) {
+            if (!device.wait(Until.hasObject(By.text("App updates")), 1000))
+                retryWhenRedrawn { device.findObject(By.scrollable(true))?.scroll(Direction.DOWN, .6f) }
+        }
+        assertTrue(device.hasObject(By.text("App updates")))
         assertTrue(device.hasObject(By.text("Waypoint ${BuildConfig.VERSION_NAME}")))
         val output = File(context.getExternalFilesDir(null), "readme").apply { mkdirs() }
         device.takeScreenshot(File(output,"updates-settings.png"))

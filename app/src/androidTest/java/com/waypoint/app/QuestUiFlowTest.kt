@@ -104,7 +104,7 @@ class QuestUiFlowTest {
                 device.dumpWindowHierarchy(File(folder, "paused-timer.xml"))
                 assertNotNull(find("Resume", 4000))
                 assertEquals("PAUSED", repo.dao.focus()!!.status)
-                scenario.recreate()
+                scenario.recreateAndWait(device)
                 click("Resume", true)
                 assertNotNull(find("Pause", 4000))
                 assertEquals("RUNNING", repo.dao.focus()!!.status)

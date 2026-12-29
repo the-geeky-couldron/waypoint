@@ -42,7 +42,7 @@ class MapFollowingTest {
             SystemClock.sleep(1000)
             assertNotNull(map)
             val moved=Coordinate(51.5081,-.126)
-            inst.runOnMainSync { model.value=model.value.copy(fix=moved) }
+            inst.runOnMainSync { model.value=model.value.copy(fix=moved,speed=8f) } // A stopped phone ignores one odd reading.
             SystemClock.sleep(180)
             inst.runOnMainSync {
                 val target=map!!.cameraPosition.target!!

@@ -89,7 +89,10 @@ class UpdateAlertsTest {
             assertEquals("Waypoint $version is available",notification.extras.getString("android.title"))
             assertEquals(context.packageName,notification.contentIntent.creatorPackage)
             if(Build.VERSION.SDK_INT>=31)assertTrue(notification.contentIntent.isImmutable)
-            notification.contentIntent.send()
+            // Android lets a tap on the notification open the app, but not a request sent from the background.
+            assertTrue(device.openNotification())
+            val alert=device.wait(Until.findObject(By.text("Waypoint $version is available")),7000)
+            assertNotNull("The alert is in the notification shade",alert);alert!!.click()
             assertTrue(device.wait(Until.hasObject(By.text("App updates")),7000))
             assertTrue(device.takeScreenshot(File(output,"update-details.png")))
             assertFalse("Opening the alert never downloads an APK",app.updater.state.value is UpdateStatus.Downloading)

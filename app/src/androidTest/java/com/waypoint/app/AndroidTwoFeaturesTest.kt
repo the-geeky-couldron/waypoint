@@ -68,7 +68,7 @@ class AndroidTwoFeaturesTest {
                     assertEquals(Coordinate(35.6813,139.7672),navigation.state.value.selected!!.point)
                     navigation.clearDestination()
                 }
-                scenario.recreate()
+                scenario.recreateAndWait(device)
                 assertTrue(device.wait(Until.hasObject(By.text("Work")),5000))
                 val prefs=context.getSharedPreferences("waypoint",0)
                 val saved=JSONArray(prefs.getString("saved","[]"))
@@ -85,7 +85,7 @@ class AndroidTwoFeaturesTest {
                 scrollTo("More")
                 SystemClock.sleep(250)
                 device.takeScreenshot(File(folder,"bicycle-route-actions.png"))
-                scenario.recreate()
+                scenario.recreateAndWait(device)
                 // The same scrolled details position may restore below the modes.
                 assertTrue(device.wait(Until.hasObject(By.desc("Close route preview")),5000))
                 assertEquals(TravelMode.BICYCLE,navigation.state.value.mode)

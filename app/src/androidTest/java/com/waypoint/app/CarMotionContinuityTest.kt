@@ -21,7 +21,7 @@ class CarMotionContinuityTest {
         val baseline=InstrumentationRegistry.getArguments().getString("motionBaseline")=="true"
         val result=JSONArray()
         val renderFps=java.util.Collections.synchronizedList(mutableListOf<Double>())
-        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+        withAnimations(androidx.test.uiautomator.UiDevice.getInstance(inst)) { ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             lateinit var view:WaypointCarLiveMap
             val mapField=WaypointCarLiveMap::class.java.getDeclaredField("map").apply { isAccessible=true }
             val styleField=WaypointCarLiveMap::class.java.getDeclaredField("loadedStyleFile").apply { isAccessible=true }
@@ -75,7 +75,7 @@ class CarMotionContinuityTest {
                     }
                 }
             } finally { scenario.onActivity { view.destroy() } }
-        }
+        } }
         File(inst.targetContext.getExternalFilesDir(null),"car-motion-${if(baseline)"before" else "after"}.json").writeText(result.toString(2))
         File(inst.targetContext.getExternalFilesDir(null),"car-render-fps-${if(baseline)"before" else "after"}.json")
             .writeText(JSONArray(renderFps.toList()).toString(2))

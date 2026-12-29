@@ -52,7 +52,7 @@ class QuestAdaptiveTest {
                 assertTrue(device.wait(Until.hasObject(By.text("Your quest")), 7000))
                 capture("small-phone-quest-large-text")
                 click("Edit"); capture("small-phone-editor-large-text")
-                click("Back to quests"); click("Back to quests")
+                click("Back to quests"); assertTrue(device.wait(Until.hasObject(By.text("Your quest")), 7000)); SystemClock.sleep(500); click("Back to quests")
                 capture("small-phone-list-large-text")
             }
             device.executeShellCommand("wm size 1600x2560")
@@ -62,7 +62,7 @@ class QuestAdaptiveTest {
                 assertTrue(device.wait(Until.hasObject(By.text("Your quest")), 7000))
                 capture("tablet-layout-quest")
                 click("Edit"); capture("tablet-layout-editor")
-                click("Back to quests"); click("Back to quests")
+                click("Back to quests"); assertTrue(device.wait(Until.hasObject(By.text("Your quest")), 7000)); SystemClock.sleep(500); click("Back to quests")
                 capture("tablet-layout-list")
                 device.executeShellCommand("settings put system user_rotation 1")
                 SystemClock.sleep(1200); capture("tablet-layout-landscape")

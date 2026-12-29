@@ -131,13 +131,13 @@ class LanguageSettingsTest {
                     assertTrue(device.wait(Until.hasObject(By.text("Votre parcours")), 10000))
                     repeat(5) {
                         if (!device.hasObject(By.text("Un peu de progrès, chaque jour")))
-                            device.findObject(By.scrollable(true))?.fling(Direction.UP)
+                            retryWhenRedrawn { device.findObject(By.scrollable(true))?.fling(Direction.UP) }
                     }
                 }
                 fun find(text: String) {
                     repeat(10) {
                         if (device.hasObject(By.text(text))) return
-                        device.findObject(By.scrollable(true))?.scroll(Direction.DOWN, .7f)
+                        retryWhenRedrawn { device.findObject(By.scrollable(true))?.scroll(Direction.DOWN, .7f) }
                     }
                     assertTrue("Missing French journey text: $text", device.hasObject(By.text(text)))
                 }

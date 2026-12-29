@@ -40,6 +40,7 @@ class OnboardingIssuesTest {
                 .putInt("welcomeShownVersion", 0).remove("favoriteWorlds").commit()
             inst.runOnMainSync { controller.clearDestination() }
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                closeFullScreenHint(device)
                 repeat(3) { continuePage() }
                 assertTrue(device.wait(Until.hasObject(By.text(context.getString(R.string.favorite_games_question))), 5000))
                 device.findObject(By.text("Red Dead Redemption 2")).click()
@@ -53,7 +54,7 @@ class OnboardingIssuesTest {
                 assertTrue(device.wait(Until.hasObject(By.text("your phone")), 5000))
                 continuePage()
                 assertTrue(device.wait(Until.hasObject(By.text("2 selected")), 3000))
-                scenario.recreate()
+                scenario.recreateAndWait(device)
                 assertTrue(device.wait(Until.hasObject(By.text("2 selected")), 5000))
                 assertEquals(2, selectedAccessibleGames())
                 device.takeScreenshot(File(output, "favorites-multiple.png"))

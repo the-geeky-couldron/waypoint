@@ -60,6 +60,7 @@ class MapLocateWorldsTest {
             }
             assertTrue("MapLibre did not initialize",waitUntil(10000){map!=null})
             for(world in World.entries) {
+                val street=maxOf(LOCATE_ZOOM,world.mapArt().zoom)
                 scenario.onActivity {
                     controller.changeWorld(world)
                     stateFlow.value=stateFlow.value.copy(fix=start)
@@ -79,11 +80,11 @@ class MapLocateWorldsTest {
                 var camera:CameraPosition?=null
                 waitUntil(6000) {
                     scenario.onActivity { camera=map?.cameraPosition }
-                    camera!=null && kotlin.math.abs(camera!!.zoom-LOCATE_ZOOM)<.1 &&
+                    camera!=null && kotlin.math.abs(camera!!.zoom-street)<.1 &&
                         distance(Coordinate(camera!!.target!!.latitude,camera!!.target!!.longitude),latest)<100.0
                 }
                 assertNotNull("${world.name} camera is missing",camera)
-                assertTrue("${world.name} stayed zoomed out: ${camera!!.zoom}",kotlin.math.abs(camera!!.zoom-LOCATE_ZOOM)<.1)
+                assertTrue("${world.name} stayed zoomed out: ${camera!!.zoom}",kotlin.math.abs(camera!!.zoom-street)<.1)
                 val center=camera!!.target
                 assertTrue("${world.name} did not center on the synthetic fix: $center",center!=null &&
                     distance(Coordinate(center.latitude,center.longitude),latest)<100.0)

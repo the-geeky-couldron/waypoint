@@ -68,7 +68,7 @@ class WorldsScrollPositionTest {
                 SystemClock.sleep(350)
                 verify(top)
                 trace("after-apply")
-                scenario.recreate()
+                scenario.recreateAndWait(device)
                 SystemClock.sleep(700) // Wait for restored window insets and the destination transition.
                 trace("after-recreate")
                 verify(top)

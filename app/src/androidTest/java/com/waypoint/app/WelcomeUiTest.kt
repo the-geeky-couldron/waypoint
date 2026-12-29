@@ -34,7 +34,7 @@ class WelcomeUiTest {
                 .putInt("welcomeShownVersion",0).putString("favoriteWorlds",World.NIGHT_CITY.name).commit()
             inst.runOnMainSync{(context.applicationContext as WaypointApplication).navigation.clearDestination()}
             context.startActivity(context.packageManager.getLaunchIntentForPackage(context.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK))
-            assertTrue(device.wait(Until.hasObject(By.desc("Continue")),10000));SystemClock.sleep(700)
+            assertTrue(device.wait(Until.hasObject(By.desc("Continue")),10000));closeFullScreenHint(device);SystemClock.sleep(700)
             device.takeScreenshot(File(output,"welcome.png"))
             device.executeShellCommand("settings put system font_scale 1.3");SystemClock.sleep(1000)
             device.takeScreenshot(File(output,"welcome-large-text.png"))

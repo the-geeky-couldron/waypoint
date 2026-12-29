@@ -101,7 +101,7 @@ class LocateZoomTest {
                 flow.value = flow.value.copy(
                     selected = Place("test", "Test destination", "Synthetic route", destination),
                     route = route,
-                    gpsReady = true,
+                    gpsReady = false, // The preview offers Locate only while GPS is not ready.
                     cameraRequest = flow.value.cameraRequest + 1,
                 )
             }
@@ -116,6 +116,7 @@ class LocateZoomTest {
             }
             collect(instrumentation.uiAutomation.rootInActiveWindow)
             assertNotNull("Locate button in route preview (visible=${visible.distinct()})", routeLocate)
+            scenario.onActivity { flow.value = flow.value.copy(gpsReady = true) }
             Thread.sleep(900)
             scenario.onActivity {
                 map!!.moveCamera(CameraUpdateFactory.newCameraPosition(

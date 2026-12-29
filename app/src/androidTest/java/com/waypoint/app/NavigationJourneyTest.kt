@@ -67,6 +67,8 @@ class NavigationJourneyTest {
     }
     private fun fixture(block:(NavigationController,FakeRepository)->Unit) {
         val app=inst.targetContext.applicationContext as Application
+        for(permission in listOf(android.Manifest.permission.ACCESS_COARSE_LOCATION,android.Manifest.permission.ACCESS_FINE_LOCATION))
+            inst.uiAutomation.grantRuntimePermission(app.packageName,permission)
         val prefs=app.getSharedPreferences("journey-test",0);prefs.edit().clear().putBoolean("voice",false).commit()
         val repository=FakeRepository { from -> road(listOf(from,Coordinate(from.lat,-.1080),c)) }
         lateinit var controller:NavigationController
