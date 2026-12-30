@@ -22,7 +22,13 @@ Known limits:
 - Android still accepts compressed 3D models (Draco and meshopt), which are unpacked by the 3D library itself. The iPhone app refuses them.
 - The iPhone app keeps saved places and quests in the app's own storage. Unlike on Android, they are part of a device backup.
 - Gradle packages are fixed by version and fetched over HTTPS, but not by hash.
-- `dev` has no branch protection. On `main`, the only required check is that the merge comes from `dev`, so the Android and iPhone checks can be bypassed by a merge that does not wait for them. The release job still refuses to publish without a successful build.
+- The iPhone checks are not required before a merge into `main`, because they do not run for every pull request. The release job still refuses to publish without a successful build.
+
+Repository settings since 30 December 2026:
+
+- **`main`:** a merge needs a pull request from `dev` and must pass the Android checks (`06 / Route ledger · Blocking summary`).
+- **`dev`:** changes go in only through a pull request. On both branches, force pushes and deletion are blocked, and the rules also apply to the owner.
+- **Code scanning:** GitHub's CodeQL checks the workflows, Python, JavaScript and TypeScript code, and the Swift package `ios/WaypointKit`. It does not cover the iPhone app's own screens, because their project is generated during the build. It does not cover the Android app either: CodeQL does not support Kotlin 2.5.0 yet. Android lint and the tests still run on every change.
 
 ## Source review and follow-up (6 November 2026)
 
