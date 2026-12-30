@@ -1,0 +1,31 @@
+<resources>
+    <string name="journey_title">Twoja podróż</string>
+    <string name="journey_heading">Mały postęp każdego dnia</string>
+    <string name="journey_intro">Twoje zadania i nagrody pozostają w tym telefonie. Wszystkie światy i funkcje nawigacji są dostępne od początku.</string>
+    <string name="journey_show_progress">Pokazuj poziomy i nagrody</string>
+    <string name="journey_sounds">Dźwięki ukończenia w aplikacji</string>
+    <string name="journey_level_xp">Poziom %1$d · %2$d XP</string>
+    <string name="journey_badges">Twoje odznaki</string>
+    <string name="journey_first_badge">Ukończ pierwszą misję, aby zdobyć odznakę Pierwszy krok.</string>
+    <string name="journey_frame">Ramka awatara</string>
+    <string name="journey_frame_unlocks">Nowe ramki na poziomach 2, 5 i 10.</string>
+    <string name="journey_story">Twoja historia</string>
+    <string name="journey_chapter_locked">Misje potrzebne do otwarcia: %1$d. Ukończone do tej pory: %2$d.</string>
+    <string name="journey_rewards_help">Każda misja daje 20 XP. Ukończenie jej minutnika skupienia trwającego co najmniej 10 minut dodaje raz 10 XP. Nie musisz utrzymywać serii i nie tracisz punktów za własne tempo.</string>
+    <string name="journey_local_title">W tym telefonie</string>
+    <string name="journey_local_help">Aktualizacje aplikacji zachowują Twoje misje. Odinstalowanie Waypoint je usuwa. Nie ma konta ani kopii w chmurze.</string>
+    <string name="journey_badge_first">Pierwszy krok</string>
+    <string name="journey_badge_rhythm">We własnym rytmie</string>
+    <string name="journey_badge_adventurer">Wytrawny podróżnik</string>
+    <string name="journey_badge_focus">Dobrze spędzony czas</string>
+    <string name="journey_frame_simple">Prosta</string>
+    <string name="journey_frame_scout">Zwiadowca</string>
+    <string name="journey_frame_explorer">Odkrywca</string>
+    <string name="journey_frame_wayfinder">Przewodnik</string>
+    <string name="journey_chapter_begin_title">Miejsce na początek</string>
+    <string name="journey_chapter_begin_text">Pięć małych obietnic, dotrzymanych. Mapa się nie zmieniła, ale zmieniło się Twoje miejsce na niej. Każda podróż zaczyna się od czegoś zwyczajnego, co postanawiasz zrobić.</string>
+    <string name="journey_chapter_way_title">Własną drogą</string>
+    <string name="journey_chapter_way_text">Znajome ścieżki opowiadają teraz inną historię: o ukończonych sprawach, o znalezionym czasie, o wybranych ludziach i miejscach. Rysujesz własną trasę.</string>
+    <string name="journey_chapter_road_title">Droga przed Tobą</string>
+    <string name="journey_chapter_road_text">Pięćdziesiąt misji za Tobą i żadnego ostatecznego celu do gonienia. Zatrzymaj się na chwilę i spójrz wstecz. Następny rozdział może być mały jak spokojne popołudnie albo szeroki jak nowy horyzont.</string>
+</resources>

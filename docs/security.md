@@ -22,7 +22,13 @@ Known limits:
 - Android still accepts compressed 3D models (Draco and meshopt), which are unpacked by the 3D library itself. The iPhone app refuses them.
 - The iPhone app keeps saved places and quests in the app's own storage. Unlike on Android, they are part of a device backup.
 - Gradle packages are fixed by version and fetched over HTTPS, but not by hash.
-- `dev` has no branch protection. On `main`, the only required check is that the merge comes from `dev`, so the Android and iPhone checks can be bypassed by a merge that does not wait for them. The release job still refuses to publish without a successful build.
+- The iPhone checks are not required before a merge into `main`, because they do not run for every pull request. The release job still refuses to publish without a successful build.
+
+Repository settings since 30 December 2026:
+
+- **`main`:** a merge needs a pull request from `dev` and must pass the Android checks (`06 / Route ledger · Blocking summary`).
+- **`dev`:** changes go in only through a pull request. On both branches, force pushes and deletion are blocked, and the rules also apply to the owner.
+- **Code scanning:** GitHub's CodeQL checks the workflows, Python, JavaScript and TypeScript code, and the Swift package `ios/WaypointKit`. It does not cover the iPhone app's own screens, because their project is generated during the build. It does not cover the Android app either: CodeQL does not support Kotlin 2.5.0 yet. Android lint and the tests still run on every change.
 
 ## Source review and follow-up (6 November 2026)
 
@@ -32,7 +38,7 @@ The follow-up on `dev` now rejects shared-text intents during active guidance be
 
 The Pages workflow deploys only pushed `dev` commits, checks repository hygiene, and pins its Actions. GitHub Pages is enabled for workflow deployment, and its environment is restricted to `dev`. Pull requests targeting `main` or `dev`, and pushes to either, run the full Android checks, including the unit and emulator tests; signing runs only after a push to `main`. The release workflow checks for a successful exact-commit `main` build before checking out repository source. Its hosted `release` environment requires owner review before publishing. Main-branch review and tag creation/replacement policy remain separate hosted controls.
 
-The optional motion-tooling lockfile overrides the affected `minimatch` 10.x branch with 11.0.5. A clean npm install, ESLint/TypeScript check and moderate-threshold npm audit passed with zero advisories; CI now blocks on moderate or higher advisories for this toolchain.
+The optional motion-tooling lockfile pins `minimatch` to 11.0.25, which fixes [GHSA-p9q2-3w37-w9wr](https://github.com/advisories/GHSA-p9q2-3w37-w9wr). A clean npm install, ESLint/TypeScript check and moderate-threshold npm audit passed with zero advisories; CI now blocks on moderate or higher advisories for this toolchain.
 
 Dependabot security updates are enabled in the hosted repository. The new [Dependabot configuration](../.github/dependabot.yml) covers Gradle, both npm toolchains and GitHub Actions, with weekly version-update proposals. GitHub reads that file from the default branch, so this `dev` change must reach `main` before its schedule and security-PR customization take effect. Dependabot proposes fixes for review; it does not automatically merge them.
 

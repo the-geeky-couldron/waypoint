@@ -1,0 +1,55 @@
+<resources>
+    <string name="about_made_in">Stworzone w Indiach · Otwarte na świat</string>
+    <string name="about_open_source">Otwarty kod źródłowy. Wszystkie światy w zestawie. Bez reklam i subskrypcji.</string>
+    <string name="about_services">Trasy samochodowe wyznacza OSRM na danych OpenStreetMap, a motocyklowe, rowerowe i piesze Valhalla. Ferrostar odpowiada za nawigację, zmianę trasy i pozostały czas. Miejsca w pobliżu pochodzą z archiwum Vela z danymi Overture, AllThePlaces i OpenStreetMap. Opcjonalne zdjęcia z Wikimedia Commons są wyłączone, dopóki ich nie włączysz, i mają podane źródło oraz licencję. Opcjonalne podpowiedzi, szczegóły miejsc i zdjęcia z Google korzystają po włączeniu z nieudokumentowanych usług bez klucza; podczas pisania Google otrzymuje szukany tekst i przybliżony obszar, a po otwarciu szczegółów nazwę i współrzędne wybranego miejsca. Nie jest używany klucz ani płatny dostęp do Places API. Zapisane miejsca pozostają w tym telefonie.</string>
+    <string name="about_satellite">Zdjęcia satelitarne na mapach Elden Ring, Zelda i Hogwarts: Esri, Maxar, Earthstar Geographics, and the GIS User Community. Te mapy pobierają z Esri zdjęcia obszaru widocznego na ekranie.</string>
+    <string name="map_data_credits">Dane mapy i autorzy</string>
+    <string name="map_close">Zamknij</string>
+    <string name="map_osm">© autorzy OpenStreetMap</string>
+    <string name="map_tiles">Kafelki mapy · OpenFreeMap</string>
+    <string name="map_terrain">Teren · Mapzen i dostawcy danych</string>
+    <string name="about_unaffiliated">Oryginalne style map inspirowane grami. Bez powiązań z ich wydawcami.</string>
+    <string name="map_information">Informacje o mapie</string>
+    <string name="map_info">O mapie</string>
+    <string name="map_information_world">Informacje o mapie · %1$s</string>
+    <string name="map_key">Legenda mapy</string>
+    <string name="place_food">Jedzenie</string>
+    <string name="place_cafe">Kawiarnia</string>
+    <string name="place_drinks">Bary i puby</string>
+    <string name="place_stay">Nocleg</string>
+    <string name="place_fuel">Paliwo</string>
+    <string name="place_parking">Parking</string>
+    <string name="place_shop">Sklep</string>
+    <string name="place_explore">Odkrywaj</string>
+    <string name="place_health">Zdrowie</string>
+    <string name="place_park">Park</string>
+    <string name="place_atm">Bankomat</string>
+    <string name="place_generic">Miejsce</string>
+    <string name="place_selected_map">%1$s · Wybrano na mapie</string>
+    <string name="search_google_suggestion">Podpowiedź miejsca z Map Google</string>
+    <string name="search_fill_place">Wstaw „%1$s” w pole wyszukiwania</string>
+    <string name="search_use_place">Użyj „%1$s” jako szukanego tekstu</string>
+    <string name="map_north_up">Północ u góry</string>
+    <string name="map_heading_up">Kierunek u góry</string>
+    <string name="map_follow_heading">podążać za kierunkiem telefonu i jazdy</string>
+    <string name="map_keep_north">utrzymać północ u góry</string>
+    <string name="map_heading_description">Kierunek: %1$d°. %2$s. Dotknij, aby %3$s.</string>
+    <string name="map_heading_unavailable">Mapa: %1$s. Kierunek niedostępny. Dotknij, aby %2$s.</string>
+    <string name="map_change_world">Zmień świat, %1$s</string>
+    <string name="map_close_preview">Zamknij podgląd trasy</string>
+    <string name="map_compass_calibrating">Kalibracja kompasu</string>
+    <string name="map_find_fuel">Znajdź paliwo</string>
+    <string name="map_find_food">Znajdź jedzenie</string>
+    <string name="map_back">Wstecz</string>
+    <string name="map_mute">Wycisz</string>
+    <string name="map_sound_on">Dźwięk włączony</string>
+    <string name="map_mode_car">Samochód</string>
+    <string name="map_mode_motorcycle">Motocykl</string>
+    <string name="map_mode_bicycle">Rower</string>
+    <string name="map_mode_walk">Pieszo</string>
+    <string name="map_fix_mode">GPS ±%1$d m · %2$s</string>
+    <string-array name="map_compass_points">
+        <item>N</item><item>NE</item><item>E</item><item>SE</item>
+        <item>S</item><item>SW</item><item>W</item><item>NW</item>
+    </string-array>
+</resources>

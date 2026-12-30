@@ -2,6 +2,17 @@
 
 For the full notes and community acknowledgements, see the [Waypoint release page](docs/releases/current.html) or [Markdown release notes](docs/releases/current.md). Published releases are available on [GitHub Releases](https://github.com/the-geeky-couldron/waypoint/releases).
 
+## 3.0.3
+
+- Added Polish to **Settings → Language** ([#164](https://github.com/the-geeky-couldron/waypoint/issues/164)). It covers the same texts as the other translations, including Android Auto. Spoken directions stay in English.
+- Fixed headings on the welcome pages being cut off on narrow phones in German, French, Italian and Portuguese. They now use smaller letters when needed.
+- Updated MapLibre Android (`13.8.1`) and `@maplibre/maplibre-gl-style-spec` (`27.7.0`).
+- Updated `minimatch` (`11.0.25`), which fixes a security alert in the tool that checks the motion source. The apps don't contain it.
+
+### iPhone
+
+- Added Polish. The app follows the phone's language, or the one you choose for Waypoint in iOS Settings.
+
 ## 3.0.2
 
 - Fixed the recorded Los Santos voice saying the wrong direction when a road name contains one, such as "left" for "Turn right onto Left Bank Road".

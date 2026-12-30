@@ -19,8 +19,8 @@ settings:
     TARGETED_DEVICE_FAMILY: '1,2'
     PRODUCT_BUNDLE_IDENTIFIER: org.waypoint.ios
     # The same as version.properties; scripts/check_version.py compares them.
-    MARKETING_VERSION: 3.0.2
-    CURRENT_PROJECT_VERSION: 3000002
+    MARKETING_VERSION: 3.0.3
+    CURRENT_PROJECT_VERSION: 3000003
     CODE_SIGNING_ALLOWED: NO
     ENABLE_USER_SCRIPT_SANDBOXING: YES
 targets:
@@ -91,7 +91,7 @@ targets:
             CFBundleURLSchemes: [geo, google.navigation]
         NSLocationWhenInUseUsageDescription: Waypoint uses your location to show your position, preview routes and guide you to a destination.
         UIBackgroundModes: [location, audio]
-        CFBundleLocalizations: [en, en-GB, fr, it, es, de, pt, hi, zh-Hans]
+        CFBundleLocalizations: [en, en-GB, fr, it, es, de, pt, hi, pl, zh-Hans]
         UIPrefersShowingLanguageSettings: true
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false

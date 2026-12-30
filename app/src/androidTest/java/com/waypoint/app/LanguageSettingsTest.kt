@@ -108,7 +108,7 @@ class LanguageSettingsTest {
     @Test fun everyOfferedLanguageLoadsItsOwnTexts() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val maps = mapOf("en" to "Map", "fr" to "Carte", "it" to "Mappa", "es" to "Mapa", "de" to "Karte",
-            "pt" to "Mapa", "hi" to "मैप", "zh-CN" to "地图")
+            "pt" to "Mapa", "hi" to "मैप", "pl" to "Mapa", "zh-CN" to "地图")
         for ((tag, map) in maps) {
             val configuration = android.content.res.Configuration(context.resources.configuration)
             configuration.setLocale(java.util.Locale.forLanguageTag(tag))
@@ -116,6 +116,16 @@ class LanguageSettingsTest {
             assertEquals(tag, localized.getString(R.string.language_tag))
             assertEquals(tag, map, localized.getString(R.string.nav_map))
         }
+    }
+
+    /** Polish counts 2 to 4, 5 to 21 and 22 to 24 differently, which no other offered language does. */
+    @Test fun polishCountsFollowItsOwnRules() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val configuration = android.content.res.Configuration(context.resources.configuration)
+        configuration.setLocale(java.util.Locale.forLanguageTag("pl"))
+        val polish = context.createConfigurationContext(configuration).resources
+        for ((count, text) in mapOf(1 to "1 przystanek", 2 to "2 przystanki", 5 to "5 przystanków", 12 to "12 przystanków", 22 to "22 przystanki"))
+            assertEquals(text, polish.getQuantityString(R.plurals.transit_stops, count, count))
     }
 
     @Test fun journeyPageDisplaysFrenchIncludingUnlockedRewards() {

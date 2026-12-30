@@ -21,7 +21,7 @@ struct ReleaseNotesView: View {
                     Text("Make it yours").font(.headline)
                     Text("Use a 3D vehicle or your own picture or model as the position cursor. Choose the size and side of the map controls. The map key explains the icons of each world.")
                     Text("Languages").font(.headline)
-                    Text("Waypoint follows your phone’s language in English, French, Italian, Spanish, German, Portuguese, Hindi and Chinese. Spoken directions stay in English.")
+                    Text("Waypoint follows your phone’s language in English, French, Italian, Spanish, German, Portuguese, Hindi, Polish and Chinese. Spoken directions stay in English.")
                     Text("Still being tested").font(.headline)
                     Text("Speech, rerouting, arrival and locked-screen use still need checks on real iPhones. CarPlay is not included.")
                 }

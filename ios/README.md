@@ -2,7 +2,7 @@
 
 A native SwiftUI app for iPhone and iPad on iOS 17 or later, started by a community contributor in [pull request #13](https://github.com/the-geeky-couldron/waypoint/pull/13). It has the same version number as the Android app and shares its MapLibre styles, map fonts, patterns and online providers, with Ferrostar 0.59.0 for guidance.
 
-It has the phone features of Waypoint for Android, including offline maps, transit, nearby places, imported cursors, Quests and eight languages. Read the [feature comparison](PARITY.md) for the few differences. The [validation record](VALIDATION.md) lists completed checks and tests that still need to run.
+It has the phone features of Waypoint for Android, including offline maps, transit, nearby places, imported cursors, Quests and nine languages. Read the [feature comparison](PARITY.md) for the few differences. The [validation record](VALIDATION.md) lists completed checks and tests that still need to run.
 
 This is an experimental preview. Navigation was reported working through LiveContainer on 0.2.0, and [device screenshots](../docs/images/ios/README.md) show the Night City and Los Santos phone UI. Speech, background guidance and GPS edge cases still need checks on a real iPhone. CarPlay, Android's APK installer and satellite counts are outside this port. The GitHub README's promotional artwork shows Android; its iOS section contains the device screenshots.
 

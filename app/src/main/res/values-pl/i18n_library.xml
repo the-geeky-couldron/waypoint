@@ -1,0 +1,43 @@
+<resources>
+    <string name="world_preview_title">Podgląd świata</string>
+    <string name="world_back">Wróć do światów</string>
+    <string name="world_use">Użyj tego świata</string>
+    <string name="world_preview_place">Podgląd: %1$s</string>
+    <string name="world_keep_progress">Twoje miejsca, misje i postępy zostają z Tobą.</string>
+    <string name="world_find_title">Znajdź swój następny świat</string>
+    <!-- Whole numbers never use "other" in Polish. The iPhone app shows it for every number except 1, so it has to suit them all. -->
+    <plurals name="world_count_description">
+        <item quantity="one">%1$d świat. Dostępny dla każdego. Obejrzyj go, a potem wybierz.</item>
+        <item quantity="few">%1$d światy. Wszystkie w zestawie. Obejrzyj świat, a potem go wybierz.</item>
+        <item quantity="many">%1$d światów. Wszystkie w zestawie. Obejrzyj świat, a potem go wybierz.</item>
+        <item quantity="other">Światy: %1$d. Wszystkie w zestawie. Obejrzyj świat, a potem go wybierz.</item>
+    </plurals>
+    <string name="world_find_hint">Znajdź świat lub grę</string>
+    <string name="world_filter_all">Wszystkie</string>
+    <string name="world_filter_favourites">Ulubione</string>
+    <string name="world_filter_new">Nowe</string>
+    <string name="world_favourites_empty_title">Miej ulubione pod ręką</string>
+    <string name="world_empty_title">Nie znaleziono światów</string>
+    <string name="world_favourites_empty">Dotknij serca przy dowolnym świecie, aby znaleźć go tutaj.</string>
+    <string name="world_empty">Wpisz inną nazwę albo przejrzyj wszystkie światy.</string>
+    <string name="world_browse_all">Przeglądaj wszystkie światy</string>
+    <string name="world_preview_accessibility">Podgląd motywu %1$s</string>
+    <string name="world_current">Obecny świat</string>
+    <string name="world_preview_action">Podgląd świata</string>
+    <string name="world_remove_favourite">Usuń %1$s z ulubionych</string>
+    <string name="world_add_favourite">Dodaj %1$s do ulubionych</string>
+    <string name="saved_intro">Twoje ulubione cele, nazwane po Twojemu.</string>
+    <string name="saved_empty_title">Brak zapisanych miejsc</string>
+    <string name="saved_empty">Wyszukaj cel podróży i dotknij zakładki, aby zachować go tutaj.</string>
+    <string name="saved_find">Znajdź miejsce</string>
+    <string name="saved_options">Opcje: %1$s</string>
+    <string name="saved_rename">Zmień nazwę</string>
+    <string name="saved_remove">Usuń z zapisanych</string>
+    <string name="saved_name_title">Nazwij to miejsce</string>
+    <string name="saved_name">Nazwa miejsca</string>
+    <string name="saved_name_example">Na przykład Praca</string>
+    <string name="saved_name_error">Wpisz nazwę tego miejsca.</string>
+    <string name="saved_name_help">Zmienia się tylko nazwa. Lokalizacja pozostaje ta sama.</string>
+    <string name="saved_save_name">Zapisz nazwę</string>
+    <string name="action_cancel">Anuluj</string>
+</resources>

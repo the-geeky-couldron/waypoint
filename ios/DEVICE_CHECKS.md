@@ -1,8 +1,8 @@
-# iPhone checks for the 3.0.2 preview
+# iPhone checks for the 3.0.3 preview
 
 Record the IPA version/build, source revision, iPhone model, iOS version and installation method. The earlier LiveContainer navigation report covers 0.2.0. Leave each result pending until it has been checked on the new build.
 
-Reported test device: iPhone 18 Pro, iOS 27.0.1, LiveContainer. The host version remains to be recorded. These environment details do not mark any 3.0.2 check as passed.
+Reported test device: iPhone 18 Pro, iOS 27.0.1, LiveContainer. The host version remains to be recorded. These environment details do not mark any 3.0.3 check as passed.
 
 Keep personal locations and routes private. A short outcome and any non-location error text are enough for the public record.
 
@@ -20,7 +20,7 @@ Keep personal locations and routes private. A short outcome and any non-location
 | Other routes and transit | A longer car trip shows other routes to tap. Bus and transit lists real departures in a city. | Pending |
 | Cursors | Import one picture and one GLB model. Both face the direction of travel, flat and tilted. | Pending |
 | Map key and scale | The key opens in several worlds and matches the map. The scale bar changes with zoom and units. | Pending |
-| Languages | Change Waypoint's language in iOS Settings. Texts fit, especially in German and Hindi. | Pending |
+| Languages | Change Waypoint's language in iOS Settings. Texts fit, especially in German, Hindi and Polish. | Pending |
 | Undo | Remove a saved place, then tap Undo. It returns to the same position in the list. | Pending |
 | Compact screen, landscape and large text | Long destination content scrolls; Preview route or Start navigation remains reachable. | Pending |
 | VoiceOver | World cards announce the world and game name, including the selected state. Primary controls have useful labels. | Pending |
