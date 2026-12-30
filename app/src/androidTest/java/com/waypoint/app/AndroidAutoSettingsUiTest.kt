@@ -29,7 +29,16 @@ class AndroidAutoSettingsUiTest {
         fun showSettings(name: String, landscape: Boolean = false) {
             SystemClock.sleep(1200)
             if(android.os.Build.VERSION.SDK_INT>=33)inst.uiAutomation.clearCache()
-            assertEquals("Actual layout orientation for $name",landscape,device.displayWidth>device.displayHeight)
+            fun trial(text: String) = android.util.Log.w("WaypointTrial", text)
+            fun state() = "seen=${device.displayWidth}x${device.displayHeight} info=${device.displayRotation} ${device.executeShellCommand("wm size").trim().replace('\n',' ')} accel=${device.executeShellCommand("settings get system accelerometer_rotation").trim()} user=${device.executeShellCommand("settings get system user_rotation").trim()} top=${device.currentPackageName}"
+            trial("$name ${state()}")
+            if(landscape!=(device.displayWidth>device.displayHeight)) {
+                device.executeShellCommand("dumpsys window displays").lineSequence().filter { Regex("(?i)rotation|cur=|orientation").containsMatchIn(it) }.take(40).forEach { trial(it.trim()) }
+                val from=SystemClock.uptimeMillis()
+                repeat(12) { trial("after ${SystemClock.uptimeMillis()-from} ms ${state()}"); SystemClock.sleep(400) }
+                trial("TrialEnd")
+                fail("Actual layout orientation for $name")
+            }
             ActivityScenario.launch<MainActivity>(Intent(context,MainActivity::class.java)).use {
                 val settings = device.wait(Until.findObject(By.desc("Settings")),5000)
                     ?: device.wait(Until.findObject(By.text("Settings")),2000)
