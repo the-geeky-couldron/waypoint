@@ -1,7 +1,10 @@
 package com.waypoint.app
 
 import android.content.Intent
+import android.graphics.Rect
 import android.os.SystemClock
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -12,6 +15,7 @@ import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.util.regex.Pattern
 
 /** Public-place fixtures only. Run against the separate Preview installation on an unlocked phone. */
 @RunWith(AndroidJUnit4::class)
@@ -167,6 +171,91 @@ class QuestUiFlowTest {
             phase("Device settings and fixtures restored")
         }
     }
+
+    /** The card stays for eight seconds after a quest. A tap meant for the page must not land on it. */
+    @Test fun rewardCardLeavesThePageControlsInReach() = rewardCardCheck(sideways = false)
+
+    @Test fun rewardCardLeavesThePageControlsInReachSideways() = rewardCardCheck(sideways = true)
+
+    private fun rewardCardCheck(sideways: Boolean): Unit = runBlocking {
+        val inst = InstrumentationRegistry.getInstrumentation(); val device = UiDevice.getInstance(inst)
+        val app = inst.targetContext.applicationContext as WaypointApplication
+        val repo = app.quests.repository; val navigation = app.navigation
+        val world = navigation.state.value.world; val favorites = navigation.favoriteWorlds()
+        val profile = repo.dao.profile() ?: QuestProfile()
+        val quest = repo.save(QuestRecord(title = "Water the plants"))
+        fun besideTheCard(name: String, control: BySelector): UiObject2 {
+            val found = device.wait(Until.findObject(control), 1500)
+            val card = listOf(By.desc("Dismiss reward"), By.text("View quests")).mapNotNull { device.findObject(it)?.visibleBounds }
+            val top = card.minOfOrNull { it.top }.takeIf { card.size == 2 }; val bottom = card.maxOfOrNull { it.bottom }
+            assertTrue("The reward card left before $name was checked", top != null && bottom != null)
+            assertNotNull("The reward card covers $name", found)
+            val bounds = found!!.visibleBounds
+            assertTrue("The reward card at $top to $bottom covers $name at $bounds", bounds.bottom <= top!! || bounds.top >= bottom!!)
+            return found
+        }
+        try {
+            app.markWhatsNewSeen(); app.updateAlerts.markExplained()
+            inst.runOnMainSync { navigation.completeOnboarding(listOf(World.DIVISION)); navigation.clearDestination(); navigation.changeWorld(World.DIVISION) }
+            repo.updateProfile { it.copy(sound = false, showProgress = true) }
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                if (sideways) {
+                    // The home screen may refuse to turn, so turn only once the app is open, and never go on upright.
+                    val turned = (1..3).any {
+                        device.setOrientationLandscape(); device.waitForIdle()
+                        val end = SystemClock.uptimeMillis() + 4000
+                        while (device.displayWidth <= device.displayHeight && SystemClock.uptimeMillis() < end) SystemClock.sleep(100)
+                        device.displayWidth > device.displayHeight
+                    }
+                    assertTrue("The screen did not turn", turned)
+                }
+                val tab = device.wait(Until.findObject(By.text("Quests")), 8000); assertNotNull(tab); tab!!.click()
+                assertTrue(device.wait(Until.hasObject(By.desc("Your rewards and quest settings")), 6000))
+                repo.complete(quest.id)
+                assertTrue(device.wait(Until.hasObject(By.desc("Dismiss reward")), 6000))
+                besideTheCard("Return to map", By.desc("Return to map"))
+                besideTheCard("the Active tab", By.text("Active"))
+                besideTheCard("the Completed tab", By.text("Completed"))
+                besideTheCard("Add a quest", By.desc("Add a quest"))
+                besideTheCard("the rewards button", By.desc("Your rewards and quest settings")).click()
+                besideTheCard("Back to quests", By.desc("Back to quests")).click()
+                assertTrue(device.wait(Until.hasObject(By.desc("Your rewards and quest settings")), 4000))
+                device.findObject(By.desc("Dismiss reward"))?.click()
+
+                // Without the tab bar below it, a page's own bottom button must keep clear of Android's bar.
+                // On a phone that is turned, the bar with buttons stands at the side and the one for gestures at the bottom.
+                fun clearOfAndroidsBar(button: BySelector): UiObject2 {
+                    var found = device.wait(Until.findObject(button), 6000); assertNotNull("$button is missing", found)
+                    while (!found.isClickable && found.parent != null) found = found.parent // From the label to its button.
+                    val free = Rect()
+                    scenario.onActivity { activity ->
+                        val root = activity.window.decorView
+                        val bar = ViewCompat.getRootWindowInsets(root)!!.getInsets(WindowInsetsCompat.Type.navigationBars())
+                        free.set(bar.left, 0, root.width - bar.right, root.height - bar.bottom)
+                    }
+                    assertTrue("$button at ${found.visibleBounds} reaches under Android's navigation bar, beyond $free", free.contains(found.visibleBounds))
+                    return found
+                }
+                clearOfAndroidsBar(By.desc("Add a quest")).click()
+                clearOfAndroidsBar(By.text("Add quest"))
+                device.findObject(By.desc("Back to quests")).click()
+                device.wait(Until.findObject(By.text("Worlds")), 6000).click()
+                val preview = By.desc(Pattern.compile("Preview .* theme"))
+                assertTrue(device.wait(Until.hasObject(By.text("Find your next world")), 6000))
+                for (i in 1..5) {
+                    if (device.wait(Until.hasObject(preview), 1000)) break
+                    device.swipe(device.displayWidth * 2 / 3, device.displayHeight * 2 / 3, device.displayWidth * 2 / 3, device.displayHeight / 3, 24)
+                }
+                assertTrue("No world to preview", device.hasObject(preview)); device.findObject(preview).click()
+                clearOfAndroidsBar(By.text("Use this world"))
+            }
+        } finally {
+            if (sideways) { device.setOrientationNatural(); device.unfreezeRotation() }
+            repo.dao.revokeReward(quest.id); repo.delete(quest.id); repo.dao.saveProfile(profile)
+            inst.runOnMainSync { navigation.setFavoriteWorlds(favorites); navigation.changeWorld(world) }
+        }
+    }
+
     @Test fun sharedPlaceRequiresReviewBeforeNavigation() {
         val inst = InstrumentationRegistry.getInstrumentation(); val context = inst.targetContext
         val app = context.applicationContext as WaypointApplication; val device = UiDevice.getInstance(inst)

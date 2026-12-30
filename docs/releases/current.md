@@ -17,6 +17,8 @@ Directions no longer mistake a street name for a turn, and the iPhone map stays 
 - **No more empty screen:** The app could stay blank after Android rebuilt its screen, as it does when you turn the phone or change the text size.
 - **Saved places:** Names and addresses are readable in worlds with a light panel, such as Machine Atlas.
 - **Welcome pages:** "Continue without location" could send you to your Home screen instead of the map. Android's navigation bar now stays visible there, with every button above it.
+- **Quests:** The card that appears when you finish a quest no longer covers Back and the rewards button.
+- **Phones held sideways and tablets:** "Add a quest", Save and "Use this world" no longer reach under Android's navigation bar.
 
 ## iPhone preview
 

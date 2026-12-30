@@ -108,7 +108,7 @@ internal fun QuestEditor(world: World, initial: QuestRecord?, seedPlace: Place?,
         navigationIcon = { IconButton(onClick = ::close, enabled = !busy) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.quest_back)) } }) },
         bottomBar = {
             Surface {
-                Box(Modifier.fillMaxWidth().imePadding().padding(16.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(16.dp), contentAlignment = Alignment.Center) {
                     Button(onClick = {
                         val duration = minutes.toIntOrNull()
                         if (validQuestTitle(title) == null) error = titleError

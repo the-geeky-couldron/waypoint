@@ -14,12 +14,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -58,23 +61,37 @@ import kotlinx.coroutines.delay
         played = batch
         onDispose { player?.release() }
     }
+    val portrait = @Composable {
+        QuestPortrait(quest ?: QuestRecord(title = "Your journey"), Modifier.size(44.dp), snapshot.profile.frame.takeIf { it in snapshot.progress.frames } ?: "Simple")
+    }
+    val summary = @Composable { title: TextStyle, details: TextStyle, lines: Int ->
+        Text(pluralStringResource(R.plurals.quest_celebration_count, rewards.size, rewards.size), style = title, maxLines = lines, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(R.string.quest_celebration_xp, rewards.sumOf { it.xp }, snapshot.progress.level), style = details, color = MaterialTheme.colorScheme.primary, maxLines = lines, overflow = TextOverflow.Ellipsis)
+    }
+    val actions = @Composable {
+        if (rewards.size == 1 && quest != null) TextButton(onClick = { controller.reopen(quest.id); dismiss() }) { Text(stringResource(R.string.quest_undo), maxLines = 1) }
+        TextButton(onClick = { dismiss(); onOpen() }) { Text(stringResource(R.string.quest_celebration_view), maxLines = 1) }
+    }
+    val close = @Composable { IconButton(onClick = ::dismiss) { Icon(Icons.Default.Close, stringResource(R.string.quest_celebration_dismiss)) } }
+    // A phone on its side has room for one row between a page's tabs and its bottom button.
+    val oneRow = LocalConfiguration.current.screenHeightDp < 500
     QuestTheme(world) {
-        Surface(modifier.widthIn(max = 560.dp).fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        Surface(modifier.widthIn(max = if (oneRow) 720.dp else 560.dp).fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
             shape = hudShape(world), border = hudBorder(world), tonalElevation = 6.dp, shadowElevation = 4.dp) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (oneRow) Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                portrait()
+                Column(Modifier.weight(1f)) { summary(MaterialTheme.typography.titleSmall, MaterialTheme.typography.bodySmall, 1) }
+                actions()
+                close()
+            }
+            else Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    QuestPortrait(quest ?: QuestRecord(title = "Your journey"), Modifier.size(44.dp), snapshot.profile.frame.takeIf { it in snapshot.progress.frames } ?: "Simple")
-                    Column(Modifier.weight(1f)) {
-                        Text(pluralStringResource(R.plurals.quest_celebration_count, rewards.size, rewards.size), style = MaterialTheme.typography.titleLarge)
-                        Text(stringResource(R.string.quest_celebration_xp, rewards.sumOf { it.xp }, snapshot.progress.level), color = MaterialTheme.colorScheme.primary)
-                    }
-                    IconButton(onClick = ::dismiss) { Icon(Icons.Default.Close, stringResource(R.string.quest_celebration_dismiss)) }
+                    portrait()
+                    Column(Modifier.weight(1f)) { summary(MaterialTheme.typography.titleLarge, LocalTextStyle.current, Int.MAX_VALUE) }
+                    close()
                 }
                 Text(quest?.title ?: stringResource(R.string.quest_celebration_ready), maxLines = 2)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (rewards.size == 1 && quest != null) TextButton(onClick = { controller.reopen(quest.id); dismiss() }) { Text(stringResource(R.string.quest_undo)) }
-                    TextButton(onClick = { dismiss(); onOpen() }) { Text(stringResource(R.string.quest_celebration_view)) }
-                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { actions() }
             }
         }
     }

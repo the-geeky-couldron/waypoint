@@ -56,7 +56,7 @@ import kotlinx.coroutines.delay
         QuestTheme(preview, adaptSystemBars = true) {
             Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.world_preview_title)) }, navigationIcon = { IconButton(onClick = { previewName = null }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.world_back)) } },
                 actions = { FavoriteWorldButton(preview, preview.name in favorites) { favorite(preview) } }) },
-                bottomBar = { Surface { Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                bottomBar = { Surface { Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp), contentAlignment = Alignment.Center) {
                     Button(onClick = { previewName = null; onSelect(preview) }, modifier = Modifier.widthIn(max = 680.dp).fillMaxWidth().heightIn(min = 52.dp), shape = hudShape(preview)) { Text(stringResource(R.string.world_use)) }
                 } } }) { padding ->
                 Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
