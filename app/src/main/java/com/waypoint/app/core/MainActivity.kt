@@ -652,6 +652,14 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                             },
                             onSelect=::choose,onBack={search=false},onMode=controller::changeMode,onSubmit=controller::submitSearch,
                             googleSuggestionsEnabled=googleWebLookupsEnabled,onFallbackSearch=controller::search)
+                        // The reward card stays for several seconds. On a page it stands at the bottom, above the Quests page's
+                        // Add button, so it covers neither the title bar nor the tabs. The map keeps its tools there.
+                        Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(12.dp)
+                            .padding(bottom=if(tab==3)76.dp else 0.dp),contentAlignment=if(tab==0)Alignment.TopCenter else Alignment.BottomCenter) {
+                            QuestCelebration(state.world,application.quests,
+                                allowed=!welcomeVisible && !state.navigating && !state.carConnected && state.selected==null && !search && !settings && !showWhatsNew && state.pendingSharedDestination==null,
+                                onOpen={tab=3})
+                        }
                     }
                 }
             }
@@ -665,13 +673,6 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                 Box(Modifier.align(Alignment.TopStart).fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(surface))
             }
         }
-        }
-        // The reward card stays for several seconds, so it leaves Back and the other buttons of a page's title bar free.
-        val rewardCardTop=if(tab==0)12.dp else TopAppBarDefaults.TopAppBarExpandedHeight
-        Box(Modifier.fillMaxSize().statusBarsPadding().padding(start=12.dp,top=rewardCardTop,end=12.dp,bottom=12.dp), contentAlignment=Alignment.TopCenter) {
-            QuestCelebration(state.world,application.quests,
-                allowed=!welcomeVisible && !state.navigating && !state.carConnected && state.selected==null && !search && !settings && !showWhatsNew && state.pendingSharedDestination==null,
-                onOpen={tab=3})
         }
         if(settings) ModalBottomSheet(onDismissRequest={feedbackOpen=false;settings=false;offlineMapsPage=false},containerColor=shellBg) {
             // The sheet has its own window, so Back must be handled inside it to leave a sub-page first.

@@ -167,19 +167,23 @@ class QuestUiFlowTest {
             phase("Device settings and fixtures restored")
         }
     }
-    /** The card stays for eight seconds after a quest. A tap on the title bar meant for the page must not land on it. */
-    @Test fun rewardCardLeavesTheTitleBarInReach(): Unit = runBlocking {
+    /** The card stays for eight seconds after a quest. A tap meant for the page must not land on it. */
+    @Test fun rewardCardLeavesThePageControlsInReach(): Unit = runBlocking {
         val inst = InstrumentationRegistry.getInstrumentation(); val device = UiDevice.getInstance(inst)
         val app = inst.targetContext.applicationContext as WaypointApplication
         val repo = app.quests.repository; val navigation = app.navigation
         val world = navigation.state.value.world; val favorites = navigation.favoriteWorlds()
         val profile = repo.dao.profile() ?: QuestProfile()
         val quest = repo.save(QuestRecord(title = "Water the plants"))
-        fun whileTheCardShows(label: String): UiObject2 {
-            val button = device.wait(Until.findObject(By.desc(label)), 1500)
-            assertTrue("The reward card left before $label was checked", device.hasObject(By.desc("Dismiss reward")))
-            assertNotNull("The reward card covers $label", button)
-            return button!!
+        fun besideTheCard(name: String, control: BySelector): UiObject2 {
+            val found = device.wait(Until.findObject(control), 1500)
+            val top = device.findObject(By.desc("Dismiss reward"))?.visibleBounds?.top
+            val bottom = device.findObject(By.text("View quests"))?.visibleBounds?.bottom
+            assertTrue("The reward card left before $name was checked", top != null && bottom != null)
+            assertNotNull("The reward card covers $name", found)
+            val bounds = found!!.visibleBounds
+            assertTrue("The reward card at $top to $bottom covers $name at $bounds", bounds.bottom <= top!! || bounds.top >= bottom!!)
+            return found
         }
         try {
             app.markWhatsNewSeen(); app.updateAlerts.markExplained()
@@ -190,9 +194,12 @@ class QuestUiFlowTest {
                 assertTrue(device.wait(Until.hasObject(By.desc("Your rewards and quest settings")), 6000))
                 repo.complete(quest.id)
                 assertTrue(device.wait(Until.hasObject(By.desc("Dismiss reward")), 6000))
-                whileTheCardShows("Return to map")
-                whileTheCardShows("Your rewards and quest settings").click()
-                whileTheCardShows("Back to quests").click()
+                besideTheCard("Return to map", By.desc("Return to map"))
+                besideTheCard("the Active tab", By.text("Active"))
+                besideTheCard("the Completed tab", By.text("Completed"))
+                besideTheCard("Add a quest", By.desc("Add a quest"))
+                besideTheCard("the rewards button", By.desc("Your rewards and quest settings")).click()
+                besideTheCard("Back to quests", By.desc("Back to quests")).click()
                 assertTrue(device.wait(Until.hasObject(By.desc("Your rewards and quest settings")), 4000))
             }
         } finally {

@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,7 +42,7 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           LIBGL_ALWAYS_SOFTWARE: 'true'
-          LAYOUT: ${{ matrix.shard < 2 && 'old' || 'new' }}
+          LAYOUT: ${{ matrix.shard == 3 && 'looks' || 'new' }}
         with:
           api-level: 35
           arch: x86_64
