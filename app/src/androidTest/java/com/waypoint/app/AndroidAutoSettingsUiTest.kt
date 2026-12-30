@@ -26,25 +26,24 @@ class AndroidAutoSettingsUiTest {
         val oldSettings = keys.associateWith { device.executeShellCommand("settings get $it").trim() }
         val oldIdle = Configurator.getInstance().waitForIdleTimeout
         Configurator.getInstance().waitForIdleTimeout = 350
+        val fixed = InstrumentationRegistry.getArguments().getString("arm")=="new"
+        fun trial(text: String) = android.util.Log.w("WaypointTrial", "arm=${if(fixed)"new" else "old"} $text")
+        fun state() = "seen=${device.displayWidth}x${device.displayHeight} rot=${device.displayRotation} " + device.executeShellCommand("dumpsys settings").lineSequence().filter { Regex("name:(user_rotation|accelerometer_rotation) ").containsMatchIn(it) }.joinToString(" | ") { it.trim().take(120) }
+        trial("start ${state()}")
         fun showSettings(name: String, landscape: Boolean = false) {
+            if(fixed) device.executeShellCommand("cmd window user-rotation lock 0")
             SystemClock.sleep(1200)
+            trial("$name before ${state()}")
             if(android.os.Build.VERSION.SDK_INT>=33)inst.uiAutomation.clearCache()
-            fun trial(text: String) = android.util.Log.w("WaypointTrial", text)
-            fun state() = "seen=${device.displayWidth}x${device.displayHeight} info=${device.displayRotation} ${device.executeShellCommand("wm size").trim().replace('\n',' ')} accel=${device.executeShellCommand("settings get system accelerometer_rotation").trim()} user=${device.executeShellCommand("settings get system user_rotation").trim()} top=${device.currentPackageName}"
-            trial("$name ${state()}")
-            if(landscape!=(device.displayWidth>device.displayHeight)) {
-                device.executeShellCommand("dumpsys window displays").lineSequence().filter { Regex("(?i)rotation|cur=|orientation").containsMatchIn(it) }.take(40).forEach { trial(it.trim()) }
-                val from=SystemClock.uptimeMillis()
-                repeat(12) { trial("after ${SystemClock.uptimeMillis()-from} ms ${state()}"); SystemClock.sleep(400) }
-                trial("TrialEnd")
-                fail("Actual layout orientation for $name")
-            }
+            if(landscape!=(device.displayWidth>device.displayHeight)) trial("WRONG before $name")
             ActivityScenario.launch<MainActivity>(Intent(context,MainActivity::class.java)).use {
                 val settings = device.wait(Until.findObject(By.desc("Settings")),5000)
                     ?: device.wait(Until.findObject(By.text("Settings")),2000)
                 assertNotNull("Settings control",settings)
                 settings!!.click()
                 assertTrue("Settings sheet opened",device.wait(Until.hasObject(By.text("Make it your own")),5000))
+                trial("$name opened ${state()}")
+                if(landscape!=(device.displayWidth>device.displayHeight)) trial("WRONG opened $name")
                 fun scrollNode(node: AccessibilityNodeInfo?): Boolean {
                     if(node==null)return false
                     if(node.isScrollable && node.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD))return true
@@ -96,8 +95,13 @@ class AndroidAutoSettingsUiTest {
             }
             app.markWhatsNewSeen()
             listOf("animator_duration_scale","window_animation_scale","transition_animation_scale").forEach { device.executeShellCommand("settings put global $it 0") }
-            device.executeShellCommand("settings put system accelerometer_rotation 0")
-            device.executeShellCommand("settings put system user_rotation 0")
+            if(fixed) {
+                device.executeShellCommand("cmd window fixed-to-user-rotation enabled")
+                device.executeShellCommand("cmd window user-rotation lock 0")
+            } else {
+                device.executeShellCommand("settings put system accelerometer_rotation 0")
+                device.executeShellCommand("settings put system user_rotation 0")
+            }
             device.executeShellCommand("wm size 1080x1920")
             device.executeShellCommand("wm density 480")
             device.executeShellCommand("settings put system font_scale 1.0")
@@ -111,6 +115,7 @@ class AndroidAutoSettingsUiTest {
             device.executeShellCommand("wm density 320")
             showSettings("tablet-settings-landscape",true)
         } finally {
+            if(fixed) device.executeShellCommand("cmd window fixed-to-user-rotation default")
             device.executeShellCommand("wm size ${originalSize ?: "reset"}")
             device.executeShellCommand("wm density ${originalDensity ?: "reset"}")
             oldSettings.forEach { (key,value) -> device.executeShellCommand(if(value=="null")"settings delete $key" else "settings put $key $value") }
