@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Temporary: compare the old and the corrected Android Auto settings test, and log who changes the rotation.
+# Temporary: repeat the final settings test after the test that turns the phone.
 set -u
 P=com.waypoint.app; out="$RUNNER_TEMP/trial"; mkdir -p "$out"
 adb install -r -t -g app/build/outputs/apk/preview/app-preview.apk > /dev/null
@@ -7,12 +7,9 @@ adb install -r -t app/build/outputs/apk/androidTest/preview/app-preview-androidT
 adb shell wm size 720x1520; adb shell wm density 280; sleep 4
 adb shell cmd window logging enable-text WM_DEBUG_ORIENTATION 2>&1 | head -2
 adb logcat -G 16M
-for n in 1 2 3; do for arm in old new; do
-  adb logcat -c; t=$SECONDS
-  timeout 420 adb shell am instrument -w -e arm $arm -e class "$P.QuestUiFlowTest#rewardCardLeavesThePageControlsInReachSideways,$P.AndroidAutoSettingsUiTest" $P.preview.test/androidx.test.runner.AndroidJUnitRunner > "$out/$n-$arm.txt" 2>&1
-  wrong=$(adb logcat -d -s WaypointTrial:W | grep -c "WRONG")
-  echo "TRIAL run $n arm=$arm $((SECONDS-t))s wrong=$wrong $(grep -m2 -E "^OK|AssertionError|Exception|^Error" "$out/$n-$arm.txt" | tr '\n' ' ' | cut -c1-300)"
-  adb logcat -d -v time | grep -aiE "WaypointTrial|freezeDisplayRotation|thawDisplayRotation|freezeRotation|thawRotation|setUserRotation|caller=|(Unf|F)reezing rotation|Setting orientation" | cut -c1-520 | sed 's/^/TRIAL LOG /' | head -n 90
-done; done
-adb shell cmd window help | grep -iE "rotation" | sed 's/^/TRIAL HELP /'
+for n in 1 2 3 4; do
+  t=$SECONDS
+  timeout 420 adb shell am instrument -w -e class "$P.QuestUiFlowTest#rewardCardLeavesThePageControlsInReachSideways,$P.AndroidAutoSettingsUiTest" $P.preview.test/androidx.test.runner.AndroidJUnitRunner > "$out/$n.txt" 2>&1
+  echo "TRIAL run $n $((SECONDS-t))s $(grep -m2 -E "^OK|AssertionError|Exception|^Error" "$out/$n.txt" | tr '\n' ' ' | cut -c1-300) after: $(adb shell cmd window user-rotation | tr -d '\r') $(adb shell cmd window fixed-to-user-rotation | tr -d '\r')"
+done
 exit 0
