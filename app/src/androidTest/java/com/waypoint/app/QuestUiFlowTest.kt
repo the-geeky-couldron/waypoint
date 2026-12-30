@@ -215,12 +215,14 @@ class QuestUiFlowTest {
                 // Without the tab bar below it, a page's own bottom button must keep clear of Android's bar.
                 // That bar stands at the side of a phone that is turned and at the bottom of a tablet.
                 fun clearOfAndroidsBar(button: BySelector): UiObject2 {
-                    val found = device.wait(Until.findObject(button), 6000); assertNotNull("$button is missing", found)
+                    var found = device.wait(Until.findObject(button), 6000); assertNotNull("$button is missing", found)
+                    while (!found!!.isClickable && found.parent != null) found = found.parent // From the label to its button.
                     val free = Rect()
                     scenario.onActivity { activity ->
                         val root = activity.window.decorView
                         val bar = ViewCompat.getRootWindowInsets(root)!!.getInsets(WindowInsetsCompat.Type.navigationBars())
                         free.set(bar.left, 0, root.width - bar.right, root.height - bar.bottom)
+                        android.util.Log.w("WaypointTrial", "sideways=$sideways rotation=${device.displayRotation} display=${device.displayWidth}x${device.displayHeight} root=${root.width}x${root.height} bar=$bar free=$free button=${found.visibleBounds} $button")
                     }
                     assertTrue("$button at ${found!!.visibleBounds} reaches under Android's navigation bar, beyond $free", free.contains(found.visibleBounds))
                     return found
