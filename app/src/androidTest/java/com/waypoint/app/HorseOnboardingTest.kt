@@ -29,7 +29,7 @@ class HorseOnboardingTest {
         val inst = InstrumentationRegistry.getInstrumentation()
         val device = UiDevice.getInstance(inst)
         val output = File(inst.targetContext.getExternalFilesDir(null), "horse-loop").apply { mkdirs() }
-        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+        withAnimations(device) { ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 (activity.application as WaypointApplication).navigation.setVisible(false)
                 activity.setContent {
@@ -80,7 +80,7 @@ class HorseOnboardingTest {
             assertTrue("The horse page should lead directly to the favourite-games question", device.wait(Until.hasObject(By.text(inst.targetContext.getString(R.string.favorite_games_question))), 5000))
             device.pressBack()
             assertTrue("Back should return to the horse page", device.wait(Until.hasObject(By.text("your phone")), 5000))
-        }
+        } }
     }
 
     private fun findHero(view: View): View? {

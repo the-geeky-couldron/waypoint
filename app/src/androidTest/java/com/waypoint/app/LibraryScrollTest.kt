@@ -18,6 +18,7 @@ class LibraryScrollTest {
         config.waitForIdleTimeout=350
         val out=File(context.getExternalFilesDir(null),"atlas-review").apply{mkdirs()}
         try {
+            skipFirstRunScreens()
             SystemClock.sleep(1200) // Let a preceding font/rotation test finish its configuration change.
             context.startActivity(context.packageManager.getLaunchIntentForPackage(context.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK))
             assertTrue(device.wait(Until.hasObject(By.pkg(context.packageName)),10000))

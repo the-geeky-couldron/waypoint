@@ -20,6 +20,8 @@ internal const val CUSTOM_CURSOR_PREFIX = "custom/"
 internal const val MAX_CUSTOM_CURSORS = 12
 private const val MAX_CURSOR_PICTURE_SIDE = 256
 private const val MAX_CURSOR_VERTICES = 3_000_000L
+private const val MAX_CURSOR_PARTS = 20_000
+private const val MAX_CURSOR_NODE_DEPTH = 512
 private const val MAX_CURSOR_TEXTURE_SIDE = 4096
 private const val MAX_CURSOR_TEXTURE_PIXELS = 32L * 1024 * 1024
 
@@ -43,10 +45,8 @@ internal fun isGlb(bytes: ByteArray): Boolean =
  * are refused first. [imageSize] returns the width and height of an embedded texture, or null if unreadable.
  */
 internal fun validateImportedGlb(bytes: ByteArray, imageSize: (offset: Int, length: Int) -> Pair<Int,Int>?) {
-    validateCursorGlb(bytes)
-    val jsonSize=ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).getInt(12)
-    val json=JSONObject(String(bytes,20,jsonSize,Charsets.UTF_8))
-    val binaryStart=20+jsonSize+8
+    val json=validateCursorGlb(bytes)
+    val binaryStart=20+ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).getInt(12)+8
     val binarySize=(bytes.size-binaryStart).toLong()
     val views=json.optJSONArray("bufferViews")
     fun view(index: Int): JSONObject {
@@ -82,15 +82,107 @@ internal fun validateImportedGlb(bytes: ByteArray, imageSize: (offset: Int, leng
     }
     require(vertices<=MAX_CURSOR_VERTICES) { "The model is too detailed." }
     var pixels=0L
+    var pictureBytes=0L
     json.optJSONArray("images")?.let { images ->
         for(index in 0 until images.length()) {
             val source=view(images.getJSONObject(index).getInt("bufferView"))
+            // Many small entries could otherwise all name the same large piece of the file.
+            pictureBytes+=source.getLong("byteLength")
+            require(pictureBytes<=MAX_CURSOR_MODEL_BYTES) { "The textures are too large." }
             val size=imageSize(binaryStart+source.optInt("byteOffset",0),source.getInt("byteLength"))
             require(size!=null && size.first in 1..MAX_CURSOR_TEXTURE_SIDE && size.second in 1..MAX_CURSOR_TEXTURE_SIDE) { "Unsupported texture." }
             pixels+=size.first.toLong()*size.second
         }
     }
     require(pixels<=MAX_CURSOR_TEXTURE_PIXELS) { "The textures are too large." }
+    validateGlbMeshes(json,bytes,binaryStart)
+    validateGlbNodes(json)
+}
+
+/**
+ * The renderer follows corner numbers and copies one value per vertex or joint without looking at the length of
+ * the list it reads from, so every list has to be as long as the renderer expects.
+ */
+private fun validateGlbMeshes(json: JSONObject, bytes: ByteArray, binaryStart: Int) {
+    val accessors=json.optJSONArray("accessors")
+    fun accessor(index: Int): JSONObject {
+        require(accessors!=null && index in 0 until accessors.length()) { "Missing geometry." }
+        return accessors.getJSONObject(index)
+    }
+    val highest=HashMap<Int,Long>()
+    /** The largest corner number in a list. Parts can share a list, so each one is read once. */
+    fun highestCorner(index: Int): Long = highest.getOrPut(index) {
+        val entry=accessor(index)
+        val width=when(entry.getInt("componentType")) { 5121 -> 1;5123 -> 2;5125 -> 4
+            else -> throw IllegalArgumentException("Unknown corner format.") }
+        require(entry.getString("type")=="SCALAR") { "Unknown corner format." }
+        if(!entry.has("bufferView"))return@getOrPut 0L
+        val view=json.getJSONArray("bufferViews").getJSONObject(entry.getInt("bufferView"))
+        val stride=view.optInt("byteStride",0).let { if(it==0)width else it }
+        val start=binaryStart+view.optInt("byteOffset",0)+entry.optInt("byteOffset",0)
+        val data=ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+        var largest=0L
+        for(item in 0 until entry.getInt("count")) {
+            val at=start+item*stride
+            val corner=when(width) { 1 -> data.get(at).toLong() and 0xff;2 -> data.getShort(at).toLong() and 0xffff
+                else -> data.getInt(at).toLong() and 0xffffffffL }
+            if(corner>largest)largest=corner
+        }
+        largest
+    }
+    fun checkLengths(attributes: JSONObject, vertices: Long) {
+        for(name in attributes.keys())require(accessor(attributes.getInt(name)).getLong("count")==vertices) { "The geometry is inconsistent." }
+    }
+    var parts=0
+    val meshes=json.getJSONArray("meshes")
+    for(mesh in 0 until meshes.length()) {
+        val primitives=meshes.getJSONObject(mesh).optJSONArray("primitives") ?: continue
+        parts+=primitives.length()
+        require(parts<=MAX_CURSOR_PARTS) { "The model is too detailed." }
+        for(index in 0 until primitives.length()) {
+            val primitive=primitives.getJSONObject(index)
+            val attributes=primitive.optJSONObject("attributes") ?: continue
+            if(!attributes.has("POSITION"))continue
+            val vertices=accessor(attributes.getInt("POSITION")).getLong("count")
+            checkLengths(attributes,vertices)
+            if(primitive.has("indices"))require(highestCorner(primitive.getInt("indices"))<vertices) { "The geometry is inconsistent." }
+            val targets=primitive.optJSONArray("targets") ?: continue
+            for(target in 0 until targets.length())checkLengths(targets.getJSONObject(target),vertices)
+        }
+    }
+    val skins=json.optJSONArray("skins") ?: return
+    for(index in 0 until skins.length()) {
+        val skin=skins.getJSONObject(index)
+        if(!skin.has("inverseBindMatrices"))continue
+        val matrices=accessor(skin.getInt("inverseBindMatrices"))
+        require(matrices.getString("type")=="MAT4" && matrices.getInt("componentType")==5126 &&
+            matrices.getLong("count")>=skin.getJSONArray("joints").length()) { "The model's joints are inconsistent." }
+    }
+}
+
+/** The renderer walks the scene by calling itself, so a loop or a very deep scene would crash it. */
+private fun validateGlbNodes(json: JSONObject) {
+    val nodes=json.optJSONArray("nodes") ?: return
+    val count=nodes.length()
+    require(count<=MAX_CURSOR_PARTS) { "The model is too detailed." }
+    val children=List(count) { index ->
+        nodes.getJSONObject(index).optJSONArray("children")?.let { list -> IntArray(list.length()) { list.getInt(it) } } ?: IntArray(0)
+    }
+    val hasParent=BooleanArray(count)
+    for(list in children)for(child in list) {
+        require(child in 0 until count && !hasParent[child]) { "The model's parts form no tree." }
+        hasParent[child]=true
+    }
+    var level=(0 until count).filterNot { hasParent[it] }
+    var visited=0
+    var depth=0
+    while(level.isNotEmpty()) {
+        require(++depth<=MAX_CURSOR_NODE_DEPTH) { "The model is nested too deeply." }
+        visited+=level.size
+        level=level.flatMap { children[it].asList() }
+    }
+    // Every node has one parent at most, so a node that was not reached belongs to a loop.
+    require(visited==count) { "The model's parts form a loop." }
 }
 
 /**
@@ -104,6 +196,13 @@ internal fun importedCursorAxes(quarterTurns: Int): FloatArray {
         axes.forEachIndexed { column,axis -> axis.copyInto(matrix,column*4) }
         matrix[15]=1f
     }
+}
+
+/** The width and height of a picture inside a model, or null when it cannot be read. */
+internal fun cursorTextureSize(bytes: ByteArray, offset: Int, length: Int): Pair<Int,Int>? {
+    val bounds=BitmapFactory.Options().apply { inJustDecodeBounds=true }
+    BitmapFactory.decodeByteArray(bytes,offset,length,bounds)
+    return if(bounds.outWidth>0 && bounds.outHeight>0)bounds.outWidth to bounds.outHeight else null
 }
 
 /** Cursors people import. Only our own checked copy is kept, in private storage that is never backed up. */
@@ -146,11 +245,7 @@ internal object CustomCursors {
         if(bytes.size>MAX_CURSOR_MODEL_BYTES)throw CursorImportException(R.string.cursor_error_size)
         val model=isGlb(bytes)
         val content=if(model) {
-            try { validateImportedGlb(bytes) { offset,length ->
-                val bounds=BitmapFactory.Options().apply { inJustDecodeBounds=true }
-                BitmapFactory.decodeByteArray(bytes,offset,length,bounds)
-                if(bounds.outWidth>0 && bounds.outHeight>0)bounds.outWidth to bounds.outHeight else null
-            } }
+            try { validateImportedGlb(bytes) { offset,length -> cursorTextureSize(bytes,offset,length) } }
             catch(problem: IllegalArgumentException) { throw CursorImportException(R.string.cursor_error_model) }
             catch(problem: org.json.JSONException) { throw CursorImportException(R.string.cursor_error_model) }
             bytes

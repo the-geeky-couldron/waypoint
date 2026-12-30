@@ -77,12 +77,13 @@ class TiltRecentreTest {
                 assertEquals(elsewhere.latitude, camera.target!!.latitude, 0.0005)
             }
             scenario.onActivity { controller.recenter() }
-            Thread.sleep(1500)
-            scenario.onActivity {
-                val camera = map!!.cameraPosition
-                assertEquals(user.lat, camera.target!!.latitude, 0.0005)
-                assertEquals(user.lon, camera.target!!.longitude, 0.0005)
-                assertTrue("recentre restores street zoom: ${camera.zoom}", camera.zoom >= 18.0)
+            waitFor("Recentre returns to the street") {
+                var there = false
+                scenario.onActivity {
+                    val camera = map!!.cameraPosition
+                    there = kotlin.math.abs(camera.zoom - LOCATE_ZOOM) < 0.1 && distance(user, Coordinate(camera.target!!.latitude, camera.target!!.longitude)) < 50
+                }
+                there
             }
         }
     }

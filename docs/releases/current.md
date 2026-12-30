@@ -1,25 +1,34 @@
-# Waypoint 3.0.1
+# Waypoint 3.0.2
 
-The map is easier to read while you navigate. It picks the right zoom for your speed, keeps your route in sight, and has repaired icons in 35 worlds.
+Directions no longer mistake a street name for a turn, and the iPhone map stays under your finger.
 
-## Navigation view
+## Directions
 
-- **The right zoom for your speed:** The map stays close on city streets, pulls back on fast roads and moves in again before a turn. It always faces the way you're travelling, with a gentler tilt.
-- **Your route stays in sight:** The route now shows through 3D buildings, so a tower no longer hides the next turn.
-- **Readable street names:** Names stand upright when the map is tilted, and stay on top of your route instead of disappearing under it.
-- **Less clutter:** Shops, sights and other places you're unlikely to need are hidden while you navigate. They stay visible when you walk, and come back when the trip ends.
+- **Los Santos voice:** Trevor no longer says the wrong way when a street name contains one, such as "left" for "Turn right onto Left Bank Road".
 
-Android Auto has the same zoom, route and street names. Its map never showed shops and sights.
+## Safer files and searches
 
-## Map artwork
+- **Your own 3D cursors:** Waypoint checks a model more closely before it draws it. A damaged or harmful file is refused with a message and can't close the app.
+- **Nearby places:** One damaged entry in the place data no longer stops a search.
+- **Checked builds:** GitHub publishes a download only if it was built from Waypoint's own release code. More tests now run for every change.
 
-- **Repaired icons:** 148 map icons across 35 worlds had missing, cut-off or mismatched frames, or scraps of a neighbouring icon. All are repaired.
-- **Nudle Maps:** The ferry, car repair and office icons are back in the right places.
-- **Even frames at night:** Every icon in a world now has the same frame colour after dark.
-- **Sharper markers:** Place, destination, quest and position markers are drawn sharply and have the same size on every phone.
+## Android screens
+
+- **No more empty screen:** The app could stay blank after Android rebuilt its screen, as it does when you turn the phone or change the text size.
+- **Saved places:** Names and addresses are readable in worlds with a light panel, such as Machine Atlas.
+- **Welcome pages:** "Continue without location" could send you to your Home screen instead of the map. Android's navigation bar now stays visible there, with every button above it.
 
 ## iPhone preview
 
-- The iPhone app has the same navigation view and repaired artwork. It has its own [download and notes](https://github.com/the-geeky-couldron/waypoint/releases/tag/ios-v3.0.1).
+- The turn arrow follows the direction, not the street name. Ramps and exits have their own cues when the route service sends none.
+- You can move, zoom and tilt the map while navigating in portrait, and the place under your finger stays there.
+- Buttons, route choices and the speed gauge fit small screens and very large text.
+- Pasted coordinates and links wait for you to confirm them, and addresses such as "10, 5th Avenue" can be found again.
+
+It has its own [download and notes](https://github.com/the-geeky-couldron/waypoint/releases/tag/ios-v3.0.2).
+
+## Credits for this release
+
+- **sanskarjaiswal2001** — contributed the portrait map gestures, search fixes, and ramp and exit directions for iPhone in [PR #154](https://github.com/the-geeky-couldron/waypoint/pull/154).
 
 Compatible updates preserve saved places, quests and settings.

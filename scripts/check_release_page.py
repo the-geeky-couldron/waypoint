@@ -114,6 +114,7 @@ def validate_release_site(docs_root: Path, version: str | None = None) -> list[s
             "2.9.0": ("Routing works again on Android 8 and 9", "Import your own cursor", "Credits for this release"),
             "3.0.0": ("Waypoint comes to iPhone", "Two faulty clips are gone", "Credits for this release"),
             "3.0.1": ("See the next turn sooner", "Repaired map icons", "The same view on iPhone"),
+            "3.0.2": ("The street name is not the turn", "The map stays under your finger", "Credits for this release"),
         }
         required_sections = required_by_version.get(version, (f"Waypoint {version}",))
         for required in required_sections:

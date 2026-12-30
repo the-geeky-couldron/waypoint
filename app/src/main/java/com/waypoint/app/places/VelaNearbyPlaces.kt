@@ -205,7 +205,7 @@ private object VelaPlacesManifest {
 }
 
 /** Nearby search and point-feature decoding for Vela's `places` vector-tile layer. */
-private object VelaPlacesArchiveSearch {
+internal object VelaPlacesArchiveSearch {
     private const val MIN_RINGS = 2
     private const val MAX_DISTANCE_METERS = 6_000.0
     private const val MAX_LAYER_FEATURES = 4_096
@@ -400,11 +400,13 @@ private object VelaPlacesArchiveSearch {
                 }
                 1 -> {
                     val at = reader.position(); reader.skip(8)
+                    if (at > bytes.size - 8) return null
                     return java.lang.Double.longBitsToDouble(PmtilesReader.le64(bytes, at)).toString()
                 }
                 2 -> return reader.string(reader.next().toInt())
                 5 -> {
                     val at = reader.position(); reader.skip(4)
+                    if (at > bytes.size - 4) return null
                     val bits = (bytes[at].toInt() and 0xff) or ((bytes[at + 1].toInt() and 0xff) shl 8) or
                         ((bytes[at + 2].toInt() and 0xff) shl 16) or ((bytes[at + 3].toInt() and 0xff) shl 24)
                     return java.lang.Float.intBitsToFloat(bits).toString()

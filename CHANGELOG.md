@@ -2,9 +2,14 @@
 
 For the full notes and community acknowledgements, see the [Waypoint release page](docs/releases/current.html) or [Markdown release notes](docs/releases/current.md). Published releases are available on [GitHub Releases](https://github.com/the-geeky-couldron/waypoint/releases).
 
-## Unreleased
+## 3.0.2
 
 - Fixed the recorded Los Santos voice saying the wrong direction when a road name contains one, such as "left" for "Turn right onto Left Bank Road".
+- Importing a damaged or deliberately harmful 3D cursor can no longer close the app. Such files are refused with a message.
+- Fixed damaged place data being able to stop a search for nearby places.
+- Fixed the app sometimes staying empty after Android rebuilt its screen, as it does when you turn the phone or change the text size.
+- Fixed saved places being too dark to read in worlds with a light panel, such as Machine Atlas.
+- Fixed the welcome pages sometimes sending you to your Home screen when you tapped "Continue without location". Android's navigation bar now stays visible there, every button stands above it, and the globe no longer covers the buttons on small phones.
 - Updated the AndroidX Car App Library (`1.9.0-alpha04`), KSP (`2.3.16`), `@maplibre/maplibre-gl-style-spec` (`27.6.0`), the `org.json` test library (`20261213`), and the Gradle setup and Pages upload actions.
 
 ### iPhone
@@ -13,6 +18,7 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 - Fixed the turn arrow following a word in the road name. "Continue onto Wright Street" showed a right turn.
 - Fixed the map jumping when you touch it while navigating. The place under your finger now stays there as you move or zoom the map.
 - Fixed Start navigation and the speed gauge running off a small screen with very large text, and the turn arrow, route choices and trip time being cut off when the phone is sideways.
+- Fixed a small but overloaded 3D cursor file being able to freeze the import or use up the phone's memory.
 
 ## 3.0.1
 

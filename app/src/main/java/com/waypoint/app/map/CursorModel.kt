@@ -50,6 +50,7 @@ import java.util.Locale
 
 internal const val CURSOR_MODEL_ASSET_DIRECTORY = "cursor-models"
 internal const val MAX_CURSOR_MODEL_BYTES = 10 * 1024 * 1024
+private const val MAX_CURSOR_MODEL_VALUES = 500_000
 internal const val CURSOR_MODEL_IMAGE = "cursor-model"
 internal const val CURSOR_MODEL_SETTINGS_PREVIEW_AZIMUTH = 205f
 
@@ -68,7 +69,8 @@ internal fun cursorModelDisplayName(model: String): String = when (model) {
     else -> model.substringBeforeLast('.').let { if(isCustomCursor(model))it.substringAfter('~') else it }
 }
 
-internal fun validateCursorGlb(bytes: ByteArray) {
+/** Checks the container and returns its description of the model. */
+internal fun validateCursorGlb(bytes: ByteArray): JSONObject {
     require(bytes.size in 20..MAX_CURSOR_MODEL_BYTES) { "The GLB model must be at most 10 MB." }
     val buffer=ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
     require(buffer.int==0x46546c67 && buffer.int==2 && buffer.int==bytes.size) { "Invalid GLB 2.0 file." }
@@ -76,7 +78,10 @@ internal fun validateCursorGlb(bytes: ByteArray) {
     require(buffer.int==0x4e4f534a && size>0 && size<=buffer.remaining() && size%4==0) { "Invalid GLB JSON chunk." }
     val jsonBytes=ByteArray(size)
     buffer.get(jsonBytes)
-    val json=JSONObject(String(jsonBytes,Charsets.UTF_8))
+    // Some exporters fill the end with zeros where the format asks for spaces.
+    val text=String(jsonBytes,Charsets.UTF_8).trimEnd('\u0000',' ')
+    JsonSafety.checkDepth(text,maxValues=MAX_CURSOR_MODEL_VALUES)
+    val json=JSONObject(text)
     require(json.getJSONObject("asset").getString("version")=="2.0") { "Only glTF 2.0 is supported." }
     for(key in listOf("buffers","images")) {
         val entries=json.optJSONArray(key) ?: continue
@@ -88,6 +93,7 @@ internal fun validateCursorGlb(bytes: ByteArray) {
     require(buffer.remaining()>=8) { "Missing GLB geometry." }
     val binarySize=buffer.int
     require(buffer.int==0x004e4942 && binarySize>0 && binarySize==buffer.remaining() && binarySize%4==0) { "Invalid GLB binary chunk." }
+    return json
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -227,7 +233,8 @@ internal fun CursorModelView(model: String, modifier: Modifier, autoRotate: Bool
                     }
                     output.toByteArray()
                 }
-                validateCursorGlb(bytes)
+                // Imported copies are checked again, because an older version may have accepted them with fewer checks.
+                if(isCustomCursor(model))validateImportedGlb(bytes) { offset,length -> cursorTextureSize(bytes,offset,length) } else validateCursorGlb(bytes)
                 ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).apply { put(bytes);flip() }
             }
         } catch(problem: IOException) { error("Cannot read this 3D model.") }

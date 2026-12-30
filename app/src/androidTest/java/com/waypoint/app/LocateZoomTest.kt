@@ -2,8 +2,6 @@ package com.waypoint.app
 
 import android.view.View
 import android.view.ViewGroup
-import android.Manifest
-import android.content.pm.PackageManager
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
@@ -39,24 +37,20 @@ class LocateZoomTest {
         app.markWhatsNewSeen()
         val controller = app.navigation
         app.updateAlerts.markExplained()
-        val originalFine = context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        val originalCoarse = context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        if (originalFine) instrumentation.uiAutomation.revokeRuntimePermission(context.packageName, Manifest.permission.ACCESS_FINE_LOCATION)
-        if (originalCoarse) instrumentation.uiAutomation.revokeRuntimePermission(context.packageName, Manifest.permission.ACCESS_COARSE_LOCATION)
+        requireLocationOff()
         // Public city-center fixture; never commit coordinates from a tester's device.
         val actualFix = Coordinate(22.5726, 88.3639)
         lateinit var flow: MutableStateFlow<NavState>
-        try {
-            instrumentation.runOnMainSync {
-                controller.completeOnboarding(listOf(World.SKYRIM))
-                controller.markMapOpened()
-                val stateField = controller.javaClass.getDeclaredField("_state").apply { isAccessible = true }
-                @Suppress("UNCHECKED_CAST")
-                flow = stateField.get(controller) as MutableStateFlow<NavState>
-                flow.value = flow.value.copy(world = World.SKYRIM, fix = actualFix, gpsReady = true, accuracy = 4f)
-            }
+        instrumentation.runOnMainSync {
+            controller.completeOnboarding(listOf(World.SKYRIM))
+            controller.markMapOpened()
+            val stateField = controller.javaClass.getDeclaredField("_state").apply { isAccessible = true }
+            @Suppress("UNCHECKED_CAST")
+            flow = stateField.get(controller) as MutableStateFlow<NavState>
+            flow.value = flow.value.copy(world = World.SKYRIM, fix = actualFix, gpsReady = true, accuracy = 4f)
+        }
 
-            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val device = UiDevice.getInstance(instrumentation)
             val locate = device.wait(Until.findObject(By.desc("Use my location")), 10000)
             val visibleState=listOf("Continue","What's new","Worlds","Settings","Locate")
@@ -83,12 +77,13 @@ class LocateZoomTest {
             }
 
             scenario.onActivity { controller.recenter() }
-            Thread.sleep(1300)
-            scenario.onActivity {
-                val camera = map!!.cameraPosition
-                assertTrue("Locate should restore street-level zoom: ${camera.zoom}", camera.zoom >= 18.0)
-                assertEquals(actualFix.lat, camera.target!!.latitude, 0.0005)
-                assertEquals(actualFix.lon, camera.target!!.longitude, 0.0005)
+            waitFor("Locate returns to the street") {
+                var there = false
+                scenario.onActivity {
+                    val camera = map!!.cameraPosition
+                    there = kotlin.math.abs(camera.zoom - LOCATE_ZOOM) < 0.1 && distance(actualFix, Coordinate(camera.target!!.latitude, camera.target!!.longitude)) < 50
+                }
+                there
             }
 
             val destination = Coordinate(22.58, 88.37)
@@ -100,7 +95,7 @@ class LocateZoomTest {
                 flow.value = flow.value.copy(
                     selected = Place("test", "Test destination", "Synthetic route", destination),
                     route = route,
-                    gpsReady = true,
+                    gpsReady = false, // The preview offers Locate only while GPS is not ready.
                     cameraRequest = flow.value.cameraRequest + 1,
                 )
             }
@@ -115,6 +110,7 @@ class LocateZoomTest {
             }
             collect(instrumentation.uiAutomation.rootInActiveWindow)
             assertNotNull("Locate button in route preview (visible=${visible.distinct()})", routeLocate)
+            scenario.onActivity { flow.value = flow.value.copy(gpsReady = true) }
             Thread.sleep(900)
             scenario.onActivity {
                 map!!.moveCamera(CameraUpdateFactory.newCameraPosition(
@@ -122,17 +118,14 @@ class LocateZoomTest {
                 ))
             }
             scenario.onActivity { controller.recenter() }
-            Thread.sleep(1300)
-            scenario.onActivity {
-                val camera = map!!.cameraPosition
-                assertTrue("Route preview Locate should restore street-level zoom: ${camera.zoom}", camera.zoom >= 18.0)
-                assertEquals(actualFix.lat, camera.target!!.latitude, 0.0005)
-                assertEquals(actualFix.lon, camera.target!!.longitude, 0.0005)
+            waitFor("Locate returns to the street") {
+                var there = false
+                scenario.onActivity {
+                    val camera = map!!.cameraPosition
+                    there = kotlin.math.abs(camera.zoom - LOCATE_ZOOM) < 0.1 && distance(actualFix, Coordinate(camera.target!!.latitude, camera.target!!.longitude)) < 50
+                }
+                there
             }
-            }
-        } finally {
-            if (originalCoarse) instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.ACCESS_COARSE_LOCATION)
-            if (originalFine) instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.ACCESS_FINE_LOCATION)
         }
     }
 }

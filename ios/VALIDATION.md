@@ -1,6 +1,6 @@
 # iOS validation
 
-This record covers the iOS preview **3.0.1**. Android's results in [the existing validation record](../docs/validation.md) apply to Android. Nothing here was checked on a real iPhone unless it says so.
+This record covers the iOS preview **3.0.2**. Android's results in [the existing validation record](../docs/validation.md) apply to Android. Nothing here was checked on a real iPhone unless it says so.
 
 Pending on iPhone: preview a route with large text and check the details and route choices remain reachable. Start guidance, pan, pinch and tilt in both orientations. The banner should stay put and follow should resume eight seconds after release.
 
@@ -10,17 +10,17 @@ GitHub's macOS runners check every change to the iPhone app. The [iOS workflow](
 
 | Check | What it covers |
 | --- | --- |
-| 150 core tests | Routing, guidance rules, transit, nearby and offline places, cursors, voices, quests, imports and saved data |
+| 166 core tests | Routing, guidance rules, transit, nearby and offline places, cursors, voices, quests, imports and saved data, and damaged or harmful links, answers and files |
 | 31 staging tests | Android's worlds, maps, fonts, recordings and translations arrive complete and match the originals |
-| 23 native tests | Fonts, artwork, recordings, map styles, 3D models, voice effects, alerts and photos, inside the app on iOS |
-| 18 screen tests | The flows listed below, in an iPhone simulator |
+| 24 native tests | Fonts, artwork, recordings, map styles, 3D models, voice effects, alerts and photos, inside the app on iOS |
+| 20 screen tests | The flows listed below, in an iPhone simulator |
 | Device build | A release build for arm64 iPhones, packaged without a signature and inspected (114 MiB) |
 
 The core and staging tests also run on Linux. All 78 staged map styles pass the official MapLibre style validator, which is run by hand as shown below.
 
 ### Search and guidance regressions since 3.0.1
 
-Five additional core tests cover pasted destinations, provider calls, numbered street addresses and aliases, generated ramp prompts in both unit systems and road names that contain a direction. The 150 tests above describe the released preview.
+Core tests cover pasted destinations, provider calls, numbered street addresses and aliases, generated ramp prompts in both unit systems and road names that contain a direction.
 
 For a native check, paste a `geo:` URI with a leading space and verify that search waits for confirmation. On a synthetic route with no provider prompts, take a right exit onto Left Bank Road. Check the banner and listen for a right exit, not a left turn or a straight-ahead cue.
 
@@ -46,9 +46,9 @@ The Intel runner has no graphics chip and is much slower. In December 2026, a fu
 
 ## Device report
 
-No device result exists for 3.0.1. On 5 November 2026, the device tester reported navigation working on an iPhone installed through LiveContainer with the earlier 0.2.0 preview. The supplied screenshots show the themed phone UI and rendered maps for Night City and Los Santos, with selected destinations and route preview controls. They are included in the [README](../README.md#ios-port-work-in-progress), with [capture and editing notes](../docs/images/ios/README.md).
+No device result exists for 3.0.2. On 5 November 2026, the device tester reported navigation working on an iPhone installed through LiveContainer with the earlier 0.2.0 preview. The supplied screenshots show the themed phone UI and rendered maps for Night City and Los Santos, with selected destinations and route preview controls. They are included in the [README](../README.md#ios-port-work-in-progress), with [capture and editing notes](../docs/images/ios/README.md).
 
-The reported device is an iPhone 18 Pro on iOS 27.0.1, using LiveContainer. Its host version was not supplied. This is a user report without a recorded route or test checklist. The screenshots show destination selection rather than active guidance. They do not establish spoken output, rerouting, arrival, background use or full Android parity. No current-location capture was supplied. The 3.0.1 device checks remain pending.
+The reported device is an iPhone 18 Pro on iOS 27.0.1, using LiveContainer. Its host version was not supplied. This is a user report without a recorded route or test checklist. The screenshots show destination selection rather than active guidance. They do not establish spoken output, rerouting, arrival, background use or full Android parity. No current-location capture was supplied. The 3.0.2 device checks remain pending.
 
 ## Still to check on an iPhone
 

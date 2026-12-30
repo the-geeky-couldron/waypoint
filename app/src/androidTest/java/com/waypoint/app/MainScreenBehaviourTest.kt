@@ -3,9 +3,6 @@ package com.waypoint.app
 import android.content.Context
 import android.os.Build
 import android.os.SystemClock
-import android.view.View
-import android.view.ViewGroup
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
@@ -24,8 +21,6 @@ import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
 import org.maplibre.android.geometry.LatLng
-import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.maps.MapView
 
 class MainScreenBehaviourTest {
     private val inst = InstrumentationRegistry.getInstrumentation()
@@ -78,6 +73,18 @@ class MainScreenBehaviourTest {
         }
         val seen = device.findObjects(By.pkg(context.packageName)).mapNotNull { runCatching { it.text }.getOrNull() }
         throw AssertionError("$text is missing. List: ${runCatching { list.visibleBounds }.getOrNull()}. On screen: $seen")
+    }
+
+    /** A new screen once waited for the system bars without end and stayed empty, for example after the text size changed. */
+    @Test fun theRecreatedScreenIsNotEmpty() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            val settings = By.desc(context.getString(R.string.nav_settings)).pkg(context.packageName)
+            find(settings, "Settings button")
+            repeat(3) {
+                scenario.recreateAndWait(device)
+                find(settings, "Settings button after the screen was recreated")
+            }
+        }
     }
 
     @Test fun backAsksBeforeEndingATrip() {
@@ -136,29 +143,11 @@ class MainScreenBehaviourTest {
         val place = NearbyPlace("late-place", "Demonstration", center, "cafe", "food", "", null, null, null, "Test", 1.0)
         val places = mutableStateOf<List<NearbyPlace>>(emptyList())
         var opened: NearbyPlace? = null
-        var map: MapLibreMap? = null
-        var view: MapView? = null
-        var replaced: MapView? = null
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            scenario.onActivity { activity ->
-                app.navigation.setVisible(false)
-                // The main screen's own map stays attached for a moment and never loads once it is replaced.
-                replaced = findMap(activity.window.decorView)
-                activity.setContent {
-                    WorldMap(NavState(), {}, {}, Modifier.fillMaxSize(), cameraCenterOverride = center, cameraZoomOverride = 17.0,
-                        cameraTiltOverride = 0.0, nearbyPlaces = places.value, onNearbyPlaceClick = { opened = it })
-                }
+            val (view, map) = scenario.showMap {
+                WorldMap(NavState(), {}, {}, Modifier.fillMaxSize(), cameraCenterOverride = center, cameraZoomOverride = 17.0,
+                    cameraTiltOverride = 0.0, nearbyPlaces = places.value, onNearbyPlaceClick = { opened = it })
             }
-            assertTrue("Map was not composed", waitUntil(10_000) {
-                scenario.onActivity { view = findMap(it.window.decorView)?.takeIf { found -> found !== replaced } }
-                view != null
-            })
-            scenario.onActivity { view!!.getMapAsync { map = it } }
-            assertTrue("Map did not load", waitUntil(20_000) {
-                var ready = false
-                scenario.onActivity { ready = map?.style != null }
-                ready
-            })
             // The pin is drawn from local data, so this does not wait for online map tiles.
             scenario.onActivity { places.value = listOf(place) }
             var x = 0
@@ -166,9 +155,9 @@ class MainScreenBehaviourTest {
             assertTrue("The pin was not drawn", waitUntil(30_000) {
                 var drawn = false
                 scenario.onActivity {
-                    val point = map!!.projection.toScreenLocation(LatLng(center.lat, center.lon))
-                    drawn = map!!.queryRenderedFeatures(point, "nearby-place-marker").isNotEmpty()
-                    val origin = IntArray(2).also(view!!::getLocationOnScreen)
+                    val point = map.projection.toScreenLocation(LatLng(center.lat, center.lon))
+                    drawn = map.queryRenderedFeatures(point, "nearby-place-marker").isNotEmpty()
+                    val origin = IntArray(2).also(view::getLocationOnScreen)
                     x = origin[0] + point.x.toInt()
                     y = origin[1] + point.y.toInt()
                 }
@@ -186,11 +175,5 @@ class MainScreenBehaviourTest {
             SystemClock.sleep(100)
         }
         return condition()
-    }
-
-    private fun findMap(view: View): MapView? {
-        if (view is MapView) return view
-        if (view is ViewGroup) for (index in 0 until view.childCount) findMap(view.getChildAt(index))?.let { return it }
-        return null
     }
 }

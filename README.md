@@ -31,14 +31,13 @@
 
 ---
 
-## What's new in 3.0.1
+## What's new in 3.0.2
 
-- **The right zoom for your speed:** close on city streets, wider on fast roads, and closer again before a turn.
-- **Your route stays in sight:** it shows through 3D buildings, and street names stand upright on top of it.
-- **Less clutter:** while you ride or drive, only the stops you may need stay on the map.
-- **Repaired map artwork:** 148 icons fixed across 35 worlds, with sharper markers.
+- **Directions follow the turn, not the street name:** Los Santos no longer says "left" for "Turn right onto Left Bank Road".
+- **Safer 3D cursors:** a damaged or harmful model is refused with a message and can't close the app.
+- **iPhone preview:** move the map while you navigate, clearer ramp and exit cues, and controls that fit small screens and large text.
 
-Also on [the iPhone preview](ios/README.md). [Full release notes →](docs/releases/current.html)
+[Full release notes →](docs/releases/current.html)
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/images/promo/navigation-1-mobile.jpg" />
@@ -92,6 +91,7 @@ Waypoint began with 27 game-inspired map worlds and has grown to 38, alongside n
 | [2.9.0](https://github.com/the-geeky-couldron/waypoint/releases/tag/v2.9.0) | Routing fix for Android 8 and 9, imported cursors, quest pins and six more languages |
 | [3.0.0](https://github.com/the-geeky-couldron/waypoint/releases/tag/v3.0.0) | First iPhone preview, Los Santos voice fixes and updated engines |
 | [3.0.1](https://github.com/the-geeky-couldron/waypoint/releases/tag/v3.0.1) | Clearer navigation view and repaired map icons in 35 worlds |
+| [3.0.2](https://github.com/the-geeky-couldron/waypoint/releases/tag/v3.0.2) | Directions that ignore street names, safer 3D cursors and iPhone map fixes |
 
 **[Follow every release and see APK download growth →](docs/milestones.html)** Counts on the journey page are GitHub download events, not unique people or active installs.
 
@@ -263,7 +263,7 @@ These device screenshots are from the earlier 0.2.0 preview and show selected de
 
 Installed versions check for a newer stable GitHub release on foreground entry, at most once every 30 minutes; you can check manually in Settings at any time. If an update is available, an in-app prompt appears when the idle map is visible. Review the release notes, choose **Download update**, and confirm installation in Android.
 
-The APK is checked against its checksum, package, version and installed signing identity. Waypoint shows What’s New once after a compatible update and keeps saved places and settings. If you installed Waypoint via **KingInstaller** for Android Auto launcher visibility, install updates through KingInstaller too so Android preserves the install record. This source tree is **Waypoint 3.0.1**; see the [release notes](docs/releases/current.html) and [changelog](CHANGELOG.md).
+The APK is checked against its checksum, package, version and installed signing identity. Waypoint shows What’s New once after a compatible update and keeps saved places and settings. If you installed Waypoint via **KingInstaller** for Android Auto launcher visibility, install updates through KingInstaller too so Android preserves the install record. This source tree is **Waypoint 3.0.2**; see the [release notes](docs/releases/current.html) and [changelog](CHANGELOG.md).
 
 ## Build from source
 

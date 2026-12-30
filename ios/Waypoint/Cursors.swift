@@ -152,7 +152,9 @@ enum CursorArtist {
         scene.background.contents = UIColor.clear
         scene.lightingEnvironment.contents = sky
         root.simdTransform = simd_float4x4(place.columns[0], place.columns[1], place.columns[2], place.columns[3])
-        for part in model.parts { root.addChildNode(SCNNode(geometry: geometry(part))) }
+        // Each picture is decoded once, however many parts share it.
+        let pictures = model.pictures.compactMapValues(UIImage.init(data:))
+        for part in model.parts { root.addChildNode(SCNNode(geometry: geometry(part, pictures))) }
         camera.camera = SCNCamera()
         camera.camera?.usesOrthographicProjection = true
         camera.camera?.orthographicScale = view / 2
@@ -181,7 +183,7 @@ enum CursorArtist {
         guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 0.55, 1]) else { return }
         context.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: 32), options: [])
     }
-    private static func geometry(_ part: CursorModel.Part) -> SCNGeometry {
+    private static func geometry(_ part: CursorModel.Part, _ pictures: [Int: UIImage]) -> SCNGeometry {
         var sources = [SCNGeometrySource(vertices: part.positions.map { SCNVector3($0) }), SCNGeometrySource(normals: part.normals.map { SCNVector3($0) })]
         if let points = part.texture { sources.append(SCNGeometrySource(textureCoordinates: points.map { CGPoint(x: CGFloat($0.x), y: CGFloat($0.y)) })) }
         if let colors = part.colors {
@@ -190,13 +192,13 @@ enum CursorArtist {
                                              componentsPerVector: 4, bytesPerComponent: 4, dataOffset: 0, dataStride: stride))
         }
         let geometry = SCNGeometry(sources: sources, elements: [SCNGeometryElement(indices: part.triangles, primitiveType: .triangles)])
-        geometry.materials = [surface(part.material)]
+        geometry.materials = [surface(part.material, pictures)]
         return geometry
     }
-    private static func surface(_ paint: CursorModel.Material) -> SCNMaterial {
+    private static func surface(_ paint: CursorModel.Material, _ pictures: [Int: UIImage]) -> SCNMaterial {
         let material = SCNMaterial(), color = linear(SIMD3(paint.color.x, paint.color.y, paint.color.z))
         material.lightingModel = .physicallyBased
-        if let texture = paint.texture.flatMap(UIImage.init(data:)) {
+        if let texture = paint.texture.flatMap({ pictures[$0] }) {
             material.diffuse.contents = texture
             material.diffuse.wrapS = .repeat
             material.diffuse.wrapT = .repeat

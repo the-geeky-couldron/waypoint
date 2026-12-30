@@ -25,6 +25,8 @@ class QuestBackgroundTest {
         val device = UiDevice.getInstance(inst)
         val manager = context.getSystemService(NotificationManager::class.java)
         val power = context.getSystemService(android.os.PowerManager::class.java)
+        allowPreviewNotifications()
+        device.executeShellCommand("appops set ${context.packageName} SCHEDULE_EXACT_ALARM allow")
         assertTrue("Grant notification permission to the Preview test app", alerts.canNotify())
         assertTrue("Allow exact alarms for this short device check", alerts.canAlertOnTime())
         val powerMode = device.executeShellCommand("settings get global low_power").trim()

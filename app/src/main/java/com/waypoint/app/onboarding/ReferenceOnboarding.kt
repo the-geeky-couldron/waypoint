@@ -4,6 +4,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 
 import android.app.Activity
+import android.os.Build
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import android.graphics.SurfaceTexture
 import android.media.MediaPlayer
 import android.net.Uri
@@ -40,6 +43,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -92,6 +96,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -109,7 +114,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import kotlin.math.abs
 
 private val introFont = FontFamily(Font(R.font.nunito))
@@ -195,10 +199,22 @@ fun ReferenceOnboarding(
     onOpenAppSettings: () -> Unit,
 ) {
     val activity = LocalContext.current as? Activity
+    // The pages are dark in every phone theme, so Android's own bars get light icons and no backdrop. The bar at the
+    // bottom stays visible: a hidden bar can still take taps, and "Continue without location" then pressed Home.
     DisposableEffect(activity) {
-        val controller = activity?.let { WindowCompat.getInsetsController(it.window, it.window.decorView) }
-        controller?.hide(WindowInsetsCompat.Type.navigationBars())
-        onDispose { controller?.show(WindowInsetsCompat.Type.navigationBars()) }
+        val window = activity?.window ?: return@DisposableEffect onDispose {}
+        val bars = WindowCompat.getInsetsController(window, window.decorView)
+        val lightStatus = bars.isAppearanceLightStatusBars
+        val lightNavigation = bars.isAppearanceLightNavigationBars
+        val backdrop = Build.VERSION.SDK_INT >= 29 && window.isNavigationBarContrastEnforced
+        bars.isAppearanceLightStatusBars = false
+        bars.isAppearanceLightNavigationBars = false
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
+        onDispose {
+            bars.isAppearanceLightStatusBars = lightStatus
+            bars.isAppearanceLightNavigationBars = lightNavigation
+            if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = backdrop
+        }
     }
 
     var step by rememberSaveable { mutableIntStateOf(0) }
@@ -272,7 +288,11 @@ private fun IntroStoryPage(
 ) {
     val holidayPage = LocalHolidayTheme.current.palette.page
     BoxWithConstraints(Modifier.fillMaxSize().background(introBackground())) {
-        val heroHeight = maxHeight * .75f
+        // The title may cover only the faded end of the picture, also on small phones and with large text.
+        val textHeight = with(LocalDensity.current) { 210.sp.toDp() }
+        val space = maxHeight - navigationBarHeight()
+        val heroHeight = minOf(space * .75f, space - 119.dp - textHeight + 120.dp).coerceAtLeast(120.dp)
+        val heroShare = (heroHeight / maxHeight).coerceAtMost(.95f)
         val titleScale = when {
             maxWidth < 350.dp -> .82f
             maxWidth < 390.dp -> .92f
@@ -283,12 +303,12 @@ private fun IntroStoryPage(
             2 -> PhoneHero(Modifier.fillMaxWidth().height(heroHeight))
         }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
-            0f to Color.Transparent, .50f to Color.Transparent,
-            .70f to holidayPage.copy(alpha = .55f), .76f to holidayPage,
+            0f to Color.Transparent, heroShare * .67f to Color.Transparent,
+            heroShare * .93f to holidayPage.copy(alpha = .55f), heroShare * 1.01f to holidayPage,
             1f to holidayPage,
         )))
         Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding()
                 .padding(horizontal = 20.dp).padding(bottom = 119.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -364,7 +384,7 @@ private fun BoxScope.OnboardingAction(
     val shape = CircleShape
     val gradient = Brush.verticalGradient(listOf(WaypointColors.accentHover, WaypointColors.accent))
     Box(
-        Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+        Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding()
             .padding(horizontal = 24.dp).padding(bottom = bottomPadding)
             .height(55.dp).shadow(8.dp, shape)
             .background(if (enabled) gradient else Brush.verticalGradient(listOf(Color(0xFF3B4537), Color(0xFF2D362B))), shape)
@@ -557,7 +577,7 @@ private fun PhoneHero(modifier: Modifier) {
 @Composable
 private fun ReferralPage(selected: String, onSelect: (String) -> Unit, onContinue: () -> Unit) {
     Box(Modifier.fillMaxSize().background(introBackground()).statusBarsPadding()) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 24.dp).padding(top = 22.dp, bottom = 115.dp),
+        Column(Modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = 24.dp).padding(top = 22.dp, bottom = 115.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(R.string.onboarding_referral), color = introWhite, fontFamily = introFont,
                 fontWeight = FontWeight.ExtraBold, fontSize = 33.sp, lineHeight = 41.sp,
@@ -596,7 +616,7 @@ private fun ReferralPage(selected: String, onSelect: (String) -> Unit, onContinu
 private fun FavoriteGamesPage(selected: Set<String>, onToggle: (World) -> Unit, onContinue: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().background(introBackground()).statusBarsPadding()) {
         val headingSize = if (maxWidth < 360.dp) 31.sp else 34.sp
-        Column(Modifier.fillMaxSize().padding(horizontal = 24.dp).padding(top = 22.dp, bottom = 105.dp),
+        Column(Modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = 24.dp).padding(top = 22.dp, bottom = 105.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(R.string.favorite_games_question), color = introWhite, fontFamily = introFont,
                 fontWeight = FontWeight.ExtraBold, fontSize = headingSize,
@@ -650,6 +670,12 @@ private fun carouselName(world: World): String = when (world) {
     else -> world.title
 }
 
+/** Below this size, as on a phone held sideways, a page leaves its globe out. */
+private val SMALLEST_GLOBE = 96.dp
+
+@Composable
+private fun navigationBarHeight(): Dp = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
 @Composable
 private fun OnboardingMapCarousel(
     world: World,
@@ -661,9 +687,10 @@ private fun OnboardingMapCarousel(
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF020903))) {
         // The reference presents a close view of a sphere. Keep the surface
         // inside a viewport above the controls so its native layer cannot
-        // cover the arrows or Continue button.
-        val globeViewportHeight = (maxHeight * .56f).coerceAtMost(450.dp)
-        Box(Modifier.align(Alignment.TopCenter).offset(y = 170.dp)
+        // cover the arrows or Continue button. The controls need 190 dp above Android's bar.
+        val globeTop = 170.dp
+        val globeViewportHeight = minOf(maxHeight * .56f, 450.dp, maxHeight - globeTop - 190.dp - navigationBarHeight())
+        if (globeViewportHeight >= SMALLEST_GLOBE) Box(Modifier.align(Alignment.TopCenter).offset(y = globeTop)
             .fillMaxWidth().height(globeViewportHeight).clipToBounds()) {
             OnboardingGlobe(world, Modifier.fillMaxSize(), closeUp = true)
             Box(Modifier.fillMaxSize().pointerInput(world) {
@@ -686,7 +713,7 @@ private fun OnboardingMapCarousel(
             Text(stringResource(R.string.onboarding_start), color = Color.White, fontFamily = introFont,
                 fontWeight = FontWeight.ExtraBold, fontSize = 39.sp)
         }
-        Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 23.dp, vertical = 133.dp),
+        Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = 23.dp, vertical = 133.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             CarouselArrow(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.onboarding_previous)) { onMove(-1) }
             val gameIcon = waypointWorldCardArtworkFor(world)
@@ -704,7 +731,7 @@ private fun OnboardingMapCarousel(
         }
         val positionDescription = stringResource(R.string.onboarding_world_position, index + 1, worldCount)
         Text("${index + 1} / $worldCount",
-            Modifier.align(Alignment.BottomCenter).padding(bottom = 106.dp)
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 106.dp)
                 .semantics { contentDescription = positionDescription },
             color = Color.White.copy(alpha = .8f), fontFamily = introFont,
             fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -731,15 +758,18 @@ private fun OnboardingLocationPage(
     onContinue: () -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF020903))) {
-        val diameter = maxWidth.coerceAtMost(500.dp)
-        Box(Modifier.align(Alignment.TopCenter).offset(y = 60.dp).size(diameter).clip(CircleShape)) {
+        // The globe's own layer covers whatever it overlaps, so it ends above the text, which grows with the phone's text size.
+        val globeTop = 60.dp
+        val textHeight = with(LocalDensity.current) { 200.sp.toDp() }
+        val diameter = minOf(maxWidth, 500.dp, maxHeight - globeTop - textHeight - 120.dp - navigationBarHeight())
+        if (diameter >= SMALLEST_GLOBE) Box(Modifier.align(Alignment.TopCenter).offset(y = globeTop).size(diameter).clip(CircleShape)) {
             OnboardingGlobe(world, Modifier.fillMaxSize(), startAtMs = 12000)
         }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
             0f to Color(0xB8000902), .52f to Color.Transparent,
             .73f to Color(0xB9000702), 1f to Color(0xFF020903),
         )))
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding()
             .padding(horizontal = 20.dp).padding(bottom = 120.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             IntroHeading(stringResource(R.string.onboarding_allow_for), 33)
@@ -760,7 +790,7 @@ private fun OnboardingLocationPage(
             if (hasPermission) onContinue else onAllow, bottomPadding = if (hasPermission) 30.dp else 61.dp)
         if (!hasPermission) {
             Text(stringResource(R.string.onboarding_without_location), Modifier.align(Alignment.BottomCenter)
-                .padding(bottom = 14.dp).clickable(role = Role.Button, onClick = onContinue)
+                .navigationBarsPadding().padding(bottom = 14.dp).clickable(role = Role.Button, onClick = onContinue)
                 .padding(7.dp), color = introWhite, fontFamily = introFont, fontSize = 13.sp)
         }
     }

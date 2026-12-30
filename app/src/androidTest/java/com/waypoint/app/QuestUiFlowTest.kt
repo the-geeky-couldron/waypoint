@@ -59,7 +59,7 @@ class QuestUiFlowTest {
             assertTrue(device.takeScreenshot(File(folder, "$name.png")))
         }
         try {
-            app.markWhatsNewSeen()
+            app.markWhatsNewSeen();app.updateAlerts.markExplained()
             inst.runOnMainSync {
                 navigation.completeOnboarding(listOf(World.DIVISION)); navigation.clearDestination(); navigation.changeWorld(World.DIVISION)
                 if (navigation.state.value.saved.none { it.id == saved.id }) navigation.toggleSaved(saved)
@@ -104,7 +104,7 @@ class QuestUiFlowTest {
                 device.dumpWindowHierarchy(File(folder, "paused-timer.xml"))
                 assertNotNull(find("Resume", 4000))
                 assertEquals("PAUSED", repo.dao.focus()!!.status)
-                scenario.recreate()
+                scenario.recreateAndWait(device)
                 click("Resume", true)
                 assertNotNull(find("Pause", 4000))
                 assertEquals("RUNNING", repo.dao.focus()!!.status)
