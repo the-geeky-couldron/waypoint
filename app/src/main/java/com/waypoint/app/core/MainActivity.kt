@@ -666,7 +666,9 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
             }
         }
         }
-        Box(Modifier.fillMaxSize().statusBarsPadding().padding(12.dp), contentAlignment=Alignment.TopCenter) {
+        // The reward card stays for several seconds, so it leaves Back and the other buttons of a page's title bar free.
+        val rewardCardTop=if(tab==0)12.dp else TopAppBarDefaults.TopAppBarExpandedHeight
+        Box(Modifier.fillMaxSize().statusBarsPadding().padding(start=12.dp,top=rewardCardTop,end=12.dp,bottom=12.dp), contentAlignment=Alignment.TopCenter) {
             QuestCelebration(state.world,application.quests,
                 allowed=!welcomeVisible && !state.navigating && !state.carConnected && state.selected==null && !search && !settings && !showWhatsNew && state.pendingSharedDestination==null,
                 onOpen={tab=3})

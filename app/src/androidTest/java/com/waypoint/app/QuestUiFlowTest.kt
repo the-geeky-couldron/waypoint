@@ -167,6 +167,40 @@ class QuestUiFlowTest {
             phase("Device settings and fixtures restored")
         }
     }
+    /** The card stays for eight seconds after a quest. A tap on the title bar meant for the page must not land on it. */
+    @Test fun rewardCardLeavesTheTitleBarInReach(): Unit = runBlocking {
+        val inst = InstrumentationRegistry.getInstrumentation(); val device = UiDevice.getInstance(inst)
+        val app = inst.targetContext.applicationContext as WaypointApplication
+        val repo = app.quests.repository; val navigation = app.navigation
+        val world = navigation.state.value.world; val favorites = navigation.favoriteWorlds()
+        val profile = repo.dao.profile() ?: QuestProfile()
+        val quest = repo.save(QuestRecord(title = "Water the plants"))
+        fun whileTheCardShows(label: String): UiObject2 {
+            val button = device.wait(Until.findObject(By.desc(label)), 1500)
+            assertTrue("The reward card left before $label was checked", device.hasObject(By.desc("Dismiss reward")))
+            assertNotNull("The reward card covers $label", button)
+            return button!!
+        }
+        try {
+            app.markWhatsNewSeen(); app.updateAlerts.markExplained()
+            inst.runOnMainSync { navigation.completeOnboarding(listOf(World.DIVISION)); navigation.clearDestination(); navigation.changeWorld(World.DIVISION) }
+            repo.updateProfile { it.copy(sound = false, showProgress = true) }
+            ActivityScenario.launch(MainActivity::class.java).use {
+                val tab = device.wait(Until.findObject(By.text("Quests")), 8000); assertNotNull(tab); tab!!.click()
+                assertTrue(device.wait(Until.hasObject(By.desc("Your rewards and quest settings")), 6000))
+                repo.complete(quest.id)
+                assertTrue(device.wait(Until.hasObject(By.desc("Dismiss reward")), 6000))
+                whileTheCardShows("Return to map")
+                whileTheCardShows("Your rewards and quest settings").click()
+                whileTheCardShows("Back to quests").click()
+                assertTrue(device.wait(Until.hasObject(By.desc("Your rewards and quest settings")), 4000))
+            }
+        } finally {
+            repo.dao.revokeReward(quest.id); repo.delete(quest.id); repo.dao.saveProfile(profile)
+            inst.runOnMainSync { navigation.setFavoriteWorlds(favorites); navigation.changeWorld(world) }
+        }
+    }
+
     @Test fun sharedPlaceRequiresReviewBeforeNavigation() {
         val inst = InstrumentationRegistry.getInstrumentation(); val context = inst.targetContext
         val app = context.applicationContext as WaypointApplication; val device = UiDevice.getInstance(inst)
