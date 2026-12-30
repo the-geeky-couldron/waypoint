@@ -587,6 +587,7 @@ final class WaypointUITests: XCTestCase {
         // The words to look for: Skip introduction, Settings, Spoken directions.
         for (language, words) in [("de", ["Einführung überspringen", "Einstellungen", "Gesprochene Anweisungen"]),
                                   ("hi", ["परिचय छोड़ें", "सेटिंग", "बोले गए निर्देश"]),
+                                  ("pl", ["Pomiń wprowadzenie", "Ustawienia", "Wskazówki głosowe"]),
                                   ("zh-Hans", ["跳过介绍", "设置", "语音指引"])] {
             let app = XCUIApplication()
             app.launchArguments = ["-waypoint-ui-testing", "-AppleLanguages", "(\(language))"]

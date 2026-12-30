@@ -2,6 +2,11 @@
 
 For the full notes and community acknowledgements, see the [Waypoint release page](docs/releases/current.html) or [Markdown release notes](docs/releases/current.md). Published releases are available on [GitHub Releases](https://github.com/the-geeky-couldron/waypoint/releases).
 
+## Unreleased
+
+- Added Polish to **Settings → Language** on Android and to the iPhone app ([#164](https://github.com/the-geeky-couldron/waypoint/issues/164)). It covers the same texts as the other translations. Spoken directions stay in English.
+- Fixed headings on the Android welcome pages being cut off on narrow phones in German, French, Italian and Portuguese. They now use smaller letters when needed.
+
 ## 3.0.2
 
 - Fixed the recorded Los Santos voice saying the wrong direction when a road name contains one, such as "left" for "Turn right onto Left Bank Road".

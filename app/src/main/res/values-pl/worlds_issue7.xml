@@ -1,0 +1,11 @@
+<resources>
+    <string name="world_division_description">Pomarańczowe znaczniki trasy, pochylony atlas miasta i zwarty panel taktyczny.</string>
+    <string name="world_sea_chart_description">Papierowa mapa morska z drogami rysowanymi tuszem, różą wiatrów i czerwoną trasą.</string>
+    <string name="world_dos_atlas_description">Bursztynowe litery, ramki terminala i czytelna mapa ulic. Bez poleceń do nauki.</string>
+    <string name="world_aincrad_description">Jasne panele misji, ciepłe barwy atlasu i spokojny interfejs na Twój następny rozdział.</string>
+    <string name="world_counter_strike_description">Bliski, płaski widok radaru z wyraźnymi obrysami budynków i czytelnymi znacznikami kierunku.</string>
+    <string name="world_defcon_description">Spokojna mapa wektorowa z niebieskimi konturami i precyzyjną, czytelną nawigacją.</string>
+    <string name="world_field_ops_description">Mapa odprawy polowej ze stonowanym terenem, paskiem kompasu i praktycznymi przyciskami.</string>
+    <string name="world_retro_quest_description">Kolorowy 16-bitowy atlas przygód z pikselowymi literami i prawdziwymi ulicami.</string>
+    <string name="world_home_console_description">Jasne panele, zaokrąglone przyciski i przyjazna mapa w stylu konsoli.</string>
+</resources>

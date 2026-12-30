@@ -1,0 +1,20 @@
+<resources>
+    <string name="community_discord">Dołącz do Waypoint na Discordzie</string>
+    <string name="community_discord_summary">Kanał dla każdego świata, informacje o wydaniach i zgłoszenia błędów</string>
+    <string name="community_support">Wesprzyj Waypoint na Ko-fi</string>
+    <string name="community_support_summary">Dobrowolny napiwek · otwiera Ko-fi w przeglądarce</string>
+    <string name="feedback_title">Wyślij opinię</string>
+    <string name="feedback_summary">Otwórz zgłoszenie na GitHubie własnymi słowami</string>
+    <string name="feedback_back">Wróć do ustawień</string>
+    <string name="feedback_intro">Napisz, co się stało albo co chcesz zobaczyć w aplikacji. Zgłoszenie otworzy się na GitHubie, gdzie możesz je sprawdzić i wysłać.</string>
+    <string name="feedback_bug">Zgłoszenie błędu</string>
+    <string name="feedback_feature">Propozycja funkcji</string>
+    <string name="feedback_other">Inne</string>
+    <string name="feedback_issue_title">Tytuł zgłoszenia</string>
+    <string name="feedback_details">Twoje doświadczenie lub pomysł</string>
+    <string name="feedback_privacy">Dodawane są tylko Twoje słowa, wybrany świat i wersja aplikacji. Lokalizacja i trasy nie są dołączane.</string>
+    <string name="feedback_too_long">Zgłoszenie jest za długie na link do GitHuba. Skróć je i spróbuj ponownie.</string>
+    <string name="feedback_browser_error">Żadna aplikacja nie może otworzyć GitHuba. Zainstaluj przeglądarkę i spróbuj ponownie.</string>
+    <string name="feedback_review">Sprawdź zgłoszenie na GitHubie</string>
+    <string name="feedback_browse">Przeglądaj istniejące zgłoszenia</string>
+</resources>

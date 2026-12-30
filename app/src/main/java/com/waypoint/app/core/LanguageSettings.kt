@@ -28,6 +28,7 @@ internal fun LanguageSettings() {
         "de" to stringResource(R.string.language_german),
         "pt" to stringResource(R.string.language_portuguese),
         "hi" to stringResource(R.string.language_hindi),
+        "pl" to stringResource(R.string.language_polish),
         "zh-CN" to stringResource(R.string.language_chinese),
     )
     // Each translation names itself, so an unsupported device language shows the text actually in use.
