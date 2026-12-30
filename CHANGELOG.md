@@ -10,6 +10,7 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 - Fixed the app sometimes staying empty after Android rebuilt its screen, as it does when you turn the phone or change the text size.
 - Fixed saved places being too dark to read in worlds with a light panel, such as Machine Atlas.
 - Fixed the welcome pages sometimes sending you to your Home screen when you tapped "Continue without location". Android's navigation bar now stays visible there, every button stands above it, and the globe no longer covers the buttons on small phones.
+- Fixed the reward card covering Back and the rewards button for eight seconds after you finish a quest. A tap meant for the page could close the card instead.
 - Updated the AndroidX Car App Library (`1.9.0-alpha04`), KSP (`2.3.16`), `@maplibre/maplibre-gl-style-spec` (`27.6.0`), the `org.json` test library (`20261213`), and the Gradle setup and Pages upload actions.
 
 ### iPhone
