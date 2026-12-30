@@ -22,20 +22,27 @@ class AndroidAutoSettingsUiTest {
         val originalWorld = app.navigation.state.value.world
         val originalSize = device.executeShellCommand("wm size").lineSequence().find { it.startsWith("Override size:") }?.substringAfter(": ")
         val originalDensity = device.executeShellCommand("wm density").lineSequence().find { it.startsWith("Override density:") }?.substringAfter(": ")
-        val keys = listOf("system font_scale","system accelerometer_rotation","system user_rotation","global animator_duration_scale","global window_animation_scale","global transition_animation_scale")
+        val keys = listOf("system font_scale","global animator_duration_scale","global window_animation_scale","global transition_animation_scale")
         val oldSettings = keys.associateWith { device.executeShellCommand("settings get $it").trim() }
+        // Android's window manager can overwrite a rotation written to its settings, so ask the window manager itself.
+        // The home screen always stands upright, and returning to it can turn the screen as well unless the rotation is fixed.
+        val oldRotation = device.executeShellCommand("cmd window user-rotation").trim()
+        assertTrue("Android's rotation is \"$oldRotation\"",Regex("free|lock [0-3]").matches(oldRotation))
         val oldIdle = Configurator.getInstance().waitForIdleTimeout
         Configurator.getInstance().waitForIdleTimeout = 350
+        fun assertOrientation(name: String, landscape: Boolean) =
+            assertEquals("Actual layout orientation for $name",landscape,device.displayWidth>device.displayHeight)
         fun showSettings(name: String, landscape: Boolean = false) {
             SystemClock.sleep(1200)
             if(android.os.Build.VERSION.SDK_INT>=33)inst.uiAutomation.clearCache()
-            assertEquals("Actual layout orientation for $name",landscape,device.displayWidth>device.displayHeight)
+            assertOrientation(name,landscape)
             ActivityScenario.launch<MainActivity>(Intent(context,MainActivity::class.java)).use {
                 val settings = device.wait(Until.findObject(By.desc("Settings")),5000)
                     ?: device.wait(Until.findObject(By.text("Settings")),2000)
                 assertNotNull("Settings control",settings)
                 settings!!.click()
                 assertTrue("Settings sheet opened",device.wait(Until.hasObject(By.text("Make it your own")),5000))
+                assertOrientation("$name with the app open",landscape)
                 fun scrollNode(node: AccessibilityNodeInfo?): Boolean {
                     if(node==null)return false
                     if(node.isScrollable && node.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD))return true
@@ -87,8 +94,8 @@ class AndroidAutoSettingsUiTest {
             }
             app.markWhatsNewSeen()
             listOf("animator_duration_scale","window_animation_scale","transition_animation_scale").forEach { device.executeShellCommand("settings put global $it 0") }
-            device.executeShellCommand("settings put system accelerometer_rotation 0")
-            device.executeShellCommand("settings put system user_rotation 0")
+            device.executeShellCommand("cmd window fixed-to-user-rotation enabled")
+            device.executeShellCommand("cmd window user-rotation lock 0")
             device.executeShellCommand("wm size 1080x1920")
             device.executeShellCommand("wm density 480")
             device.executeShellCommand("settings put system font_scale 1.0")
@@ -105,6 +112,8 @@ class AndroidAutoSettingsUiTest {
             device.executeShellCommand("wm size ${originalSize ?: "reset"}")
             device.executeShellCommand("wm density ${originalDensity ?: "reset"}")
             oldSettings.forEach { (key,value) -> device.executeShellCommand(if(value=="null")"settings delete $key" else "settings put $key $value") }
+            device.executeShellCommand("cmd window fixed-to-user-rotation default")
+            device.executeShellCommand("cmd window user-rotation $oldRotation")
             inst.runOnMainSync { app.navigation.changeWorld(originalWorld) }
             Configurator.getInstance().waitForIdleTimeout = oldIdle
         }
