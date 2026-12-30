@@ -29,10 +29,12 @@ public enum ClipPlan {
     /// The clips that say this direction, or nil when the normal voice should.
     public static func plan(_ text: String, available: Set<String>, triggerMetres: Double? = nil, imperial: Bool = false, catchphrase: Bool = false) -> [String]? {
         let text = text.lowercased()
-        guard let move = manoeuvre(text) else { return nil }
+        // A street name such as “Left Bank Road” must not reverse a right exit.
+        let cue = text.range(of: " onto ").map { String(text[..<$0.lowerBound]) } ?? text
+        guard let move = manoeuvre(cue) else { return nil }
         var clips: [String]
         if move.hasPrefix("evt_") { clips = [move] } else {
-            let far = spokenDistance(text) ?? triggerMetres.map { distance(fromTrigger: $0, imperial: imperial) } ?? "dist_now"
+            let far = spokenDistance(cue) ?? triggerMetres.map { distance(fromTrigger: $0, imperial: imperial) } ?? "dist_now"
             // A recording of the whole sentence keeps its natural tone; rarer distances join two clips.
             let whole = "comb_\(far.dropFirst(5))__\(move.dropFirst(4))"
             clips = available.contains(whole) ? [whole] : [far, move]

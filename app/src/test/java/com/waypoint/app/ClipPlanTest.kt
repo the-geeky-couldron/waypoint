@@ -21,6 +21,15 @@ class ClipPlanTest {
 
     @Test fun distanceAndTurnDropStreetName() =
         assertEquals(listOf("dist_m_200", "man_left"), plan("In 200 meters, turn left onto Baker Street"))
+    @Test fun roadNamesAreNotDirections() {
+        assertEquals(listOf("dist_m_180", "man_right"), plan("In 180 meters, Turn right onto Left Bank Road"))
+        assertEquals(listOf("dist_now", "man_exit_right"), plan("Take the exit right onto Left Bank Road"))
+        assertEquals(listOf("dist_now", "man_straight"), plan("Continue straight onto Turnright Lane"))
+        assertEquals(listOf("dist_now", "man_left"), plan("Turn left onto Arrivals Road"))
+        assertEquals(listOf("dist_now", "man_right"), plan("Turn right onto Roundabout Way"))
+        // The distance still counts when it follows the road name.
+        assertEquals(listOf("dist_km_2", "man_straight"), plan("Continue straight onto Left Bank Road for 2 kilometers"))
+    }
     @Test fun sayTheRealNumberNotARoundedOne() {
         assertEquals(listOf("dist_m_180", "man_right"), plan("In 180 meters, Turn right"))
         assertEquals(listOf("dist_m_350", "man_left"), plan("In 350 meters, turn left"))

@@ -62,11 +62,13 @@ class NavigationJourneyTest {
     private fun fix(controller:NavigationController,point:Coordinate,ageMs:Long=0,accuracy:Float=4f) {
         inst.runOnMainSync {
             val location=Location("gps").apply { latitude=point.lat;longitude=point.lon;this.accuracy=accuracy;speed=8f;bearing=90f;elapsedRealtimeNanos=SystemClock.elapsedRealtimeNanos()-ageMs*1_000_000;time=System.currentTimeMillis()-ageMs }
-            controller.javaClass.getDeclaredMethod("receiveLocation",Location::class.java).apply{isAccessible=true}.invoke(controller,location)
+            controller.injectTestLocation(location)
         }
     }
     private fun fixture(block:(NavigationController,FakeRepository)->Unit) {
         val app=inst.targetContext.applicationContext as Application
+        for(permission in listOf(android.Manifest.permission.ACCESS_COARSE_LOCATION,android.Manifest.permission.ACCESS_FINE_LOCATION))
+            inst.uiAutomation.grantRuntimePermission(app.packageName,permission)
         val prefs=app.getSharedPreferences("journey-test",0);prefs.edit().clear().putBoolean("voice",false).commit()
         val repository=FakeRepository { from -> road(listOf(from,Coordinate(from.lat,-.1080),c)) }
         lateinit var controller:NavigationController

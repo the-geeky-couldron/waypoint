@@ -29,8 +29,12 @@ class QuestAdaptiveTest {
         Configurator.getInstance().waitForIdleTimeout = 350
         val quest = repo.save(QuestRecord(title = "Pick up groceries", notes = "Vegetables, bread and a little treat.", hasFocus = true, focusMinutes = 25))
         fun click(label: String) {
-            val node = device.wait(Until.findObject(By.desc(label)), 2000) ?: device.wait(Until.findObject(By.text(label)), 2000)
-            assertNotNull(label, node); node!!.click()
+            repeat(4) {
+                val node = device.wait(Until.findObject(By.desc(label)), 1500) ?: device.wait(Until.findObject(By.text(label)), 1500)
+                // The list can redraw between finding the button and pressing it.
+                if (node != null) try { node.click(); return } catch (_: androidx.test.uiautomator.StaleObjectException) { SystemClock.sleep(150) }
+            }
+            fail("Missing control: $label")
         }
         fun capture(name: String) { SystemClock.sleep(1000); assertEquals(context.packageName, device.currentPackageName); assertTrue(device.takeScreenshot(File(folder, "$name.png"))) }
         fun intent() = Intent(context, MainActivity::class.java).setAction("OPEN_QUEST").setData(android.net.Uri.parse("waypoint://quest/${quest.id}"))
@@ -48,7 +52,7 @@ class QuestAdaptiveTest {
                 assertTrue(device.wait(Until.hasObject(By.text("Your quest")), 7000))
                 capture("small-phone-quest-large-text")
                 click("Edit"); capture("small-phone-editor-large-text")
-                click("Back to quests"); click("Back to quests")
+                click("Back to quests"); assertTrue(device.wait(Until.hasObject(By.text("Your quest")), 7000)); SystemClock.sleep(500); click("Back to quests")
                 capture("small-phone-list-large-text")
             }
             device.executeShellCommand("wm size 1600x2560")
@@ -58,7 +62,7 @@ class QuestAdaptiveTest {
                 assertTrue(device.wait(Until.hasObject(By.text("Your quest")), 7000))
                 capture("tablet-layout-quest")
                 click("Edit"); capture("tablet-layout-editor")
-                click("Back to quests"); click("Back to quests")
+                click("Back to quests"); assertTrue(device.wait(Until.hasObject(By.text("Your quest")), 7000)); SystemClock.sleep(500); click("Back to quests")
                 capture("tablet-layout-list")
                 device.executeShellCommand("settings put system user_rotation 1")
                 SystemClock.sleep(1200); capture("tablet-layout-landscape")

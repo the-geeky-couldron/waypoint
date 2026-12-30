@@ -10,6 +10,11 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      # These packages must share one version. Dependabot treats alpha updates as neither
+      # minor nor patch, so this group sets no update-types. The first matching group wins.
+      android-auto:
+        applies-to: version-updates
+        patterns: ["androidx.car.app:*"]
       gradle-compatible:
         applies-to: version-updates
         patterns: ["*"]

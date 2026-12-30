@@ -18,9 +18,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
-import org.junit.Assert.assertThrows
 import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.Before
@@ -37,18 +37,13 @@ class CarCompatibilityTest {
         instrumentation.uiAutomation.grantRuntimePermission(context.packageName, android.Manifest.permission.ACCESS_FINE_LOCATION)
     }
 
-    @Test fun signedAndroidAutoHostIsAllowedButOtherCallersAreRejected() {
+    @Test fun otherAppsAreNotAcceptedAsCarHosts() {
         val validator = waypointHostValidator(context)
-        val host = context.packageManager.getApplicationInfo("com.google.android.projection.gearhead", 0)
         val other = context.packageManager.getApplicationInfo(instrumentation.context.packageName, 0)
-        assertTrue("Installed Android Auto host should pass package/signature validation",
-            validator.isValidHost(HostInfo(host.packageName, host.uid)))
-        assertFalse("Untrusted app must not be a car host",
-            validator.isValidHost(HostInfo(other.packageName, other.uid)))
-        assertThrows("Claiming Android Auto's package with a different UID must fail",
-            IllegalStateException::class.java) {
-            validator.isValidHost(HostInfo(host.packageName, other.uid))
-        }
+        assertFalse("Untrusted app must not be a car host", validator.isValidHost(HostInfo(other.packageName, other.uid)))
+        // Without Android Auto on the phone the name is unknown; with it, the wrong caller is refused with an error.
+        for (name in listOf("com.google.android.projection.gearhead", "com.google.android.projection.gearhead.debug"))
+            assertFalse("$name must not be enough to be a car host", runCatching { validator.isValidHost(HostInfo(name, other.uid)) }.getOrDefault(false))
     }
 
     @Test fun simulatedCarConnectionShowsNavigationMapTemplate() {
@@ -64,9 +59,9 @@ class CarCompatibilityTest {
             search = WaypointCarSearchScreen(carContext).onGetTemplate() as SearchTemplate
             screenController.moveToState(Lifecycle.State.DESTROYED)
         }
-        assertEquals((context.applicationContext as WaypointApplication).navigation.state.value.world.title,
-            (template.navigationInfo as MessageInfo).title?.toString())
-        assertEquals(listOf("Search", "Destinations", "Settings"),
+        assertNull("Without a destination no card covers the map", template.navigationInfo)
+        assertEquals(4, template.mapActionStrip!!.actions.size)
+        assertEquals(listOf("Search", "Places", "Settings"),
             template.actionStrip!!.actions.map { it.title?.toString() })
         assertEquals("Search places", search.searchHint)
         assertFalse("Keep the keyboard closed until the driver opens search",search.isShowKeyboardByDefault)

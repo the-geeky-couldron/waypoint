@@ -15,6 +15,16 @@ struct ContentView: View {
     @State private var replayIntroPending = false
     @State private var showImportConfirmation = false
     @State private var introPresented = false
+    /// The largest text for the controls over the map. Any larger, and Start navigation leaves a small screen.
+    /// Place details keep growing, and so do directions and notices when the phone is upright.
+    private static let controlText = ...DynamicTypeSize.xxxLarge
+
+    private func fittingPanel<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        ViewThatFits(in: .vertical) {
+            content().fixedSize(horizontal: false, vertical: true)
+            ScrollView { content() }.scrollBounceBehavior(.basedOnSize)
+        }
+    }
 
     var body: some View {
         ZStack {
@@ -28,25 +38,34 @@ struct ContentView: View {
                 GeometryReader { size in
                     if size.size.width > size.size.height && size.size.height < 500 {
                         HStack(alignment: .top, spacing: 12) {
-                            VStack(spacing: 8) { routeHeader; if model.navigating { guidance }; notices; Spacer(minLength: 0); routeControls }
+                            VStack(spacing: 8) {
+                                // There is little height here. Larger text would push the turn arrow out of sight,
+                                // and on a small phone long directions scroll so that the controls stay on the screen.
+                                ViewThatFits(in: .vertical) {
+                                    directions.fixedSize(horizontal: false, vertical: true)
+                                    ScrollView { directions }.scrollBounceBehavior(.basedOnSize)
+                                }.dynamicTypeSize(Self.controlText).frame(maxHeight: .infinity, alignment: .top)
+                                routeControls
+                            }
                             VStack(spacing: 10) {
                                 if !model.navigating, let destination = model.destination { ScrollView { destinationDetails(destination) } }
-                                destinationActions
+                                destinationActions.fixedSize(horizontal: false, vertical: true)
                             }.frame(width: min(340, size.size.width * 0.43))
                         }.padding(12)
                     } else {
                         VStack(spacing: 10) {
-                            ScrollView {
+                            fittingPanel {
                                 VStack(spacing: 10) {
                                     routeHeader
                                     if model.navigating { guidance }
                                     notices
-                                    Spacer(minLength: 24)
-                                    routeControls
-                                    if !model.navigating, let destination = model.destination {
-                                        destinationDetails(destination).onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { model.cardTop = $0 }
-                                    }
-                                }.frame(minHeight: max(0, size.size.height - 220), alignment: .top)
+                                }
+                            }
+                            Spacer(minLength: 24).allowsHitTesting(false)
+                            routeControls
+                            if !model.navigating, let destination = model.destination {
+                                fittingPanel { destinationDetails(destination) }
+                                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { model.cardTop = $0 }
                             }
                             destinationActions.fixedSize(horizontal: false, vertical: true)
                         }.padding(16)
@@ -137,17 +156,24 @@ struct ContentView: View {
         }
         return value + "\n" + tr("Waypoint will look up this place or preview a route after you continue.")
     }
+    private var directions: some View {
+        VStack(spacing: 8) { routeHeader; if model.navigating { guidance }; notices }
+    }
     private var routeControls: some View {
         HStack(alignment: .bottom) {
             if model.navigating {
                 VStack(spacing: 0) {
                     Text(model.speedText).font(model.world.font(30)).foregroundStyle(model.overSpeedLimit ? Color(hex: "FF2D1F") : model.world.theme.foreground)
                     Text(model.imperial ? "mph" : "km/h").font(.caption)
-                }.padding(12).atlasPanel(model.world)
+                }.padding(12).atlasPanel(model.world).dynamicTypeSize(Self.controlText)
                 if let limit = model.speedLimit { SpeedLimitSign(limit: SpeedLimit.display(limit, imperial: model.imperial), over: model.overSpeedLimit) }
             }
             Spacer()
-            HStack { control("Map tilt", "view.3d") { model.tilted.toggle() }; control("Locate", "location.viewfinder", model.locate) }
+            HStack {
+                control("Map tilt", "view.3d") { model.tilted.toggle() }
+                control("Locate", "location.viewfinder", model.locate)
+                    .accessibilityAddTraits(model.followLocation ? .isSelected : [])
+            }
         }
     }
     @ViewBuilder private var notices: some View {
@@ -177,7 +203,7 @@ struct ContentView: View {
             }.buttonStyle(.plain).accessibilityLabel("Worlds")
             Spacer(minLength: 0)
             control("Settings", "slider.horizontal.3") { panel = .settings }
-        }.atlasPanel(model.world)
+        }.atlasPanel(model.world).dynamicTypeSize(Self.controlText)
     }
     private var guidance: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -229,11 +255,11 @@ struct ContentView: View {
                     if model.navigating { Button { model.stop() } label: { Label("End trip", systemImage: "xmark").labelStyle(.iconOnly).frame(width: 44, height: 50) }.accessibilityLabel("End navigation") }
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(alignment: .firstTextBaseline) { Text("\(max(1, Int(ceil(model.duration / 60)))) min").font(model.world.font(29)).foregroundStyle(model.world.theme.accent); Text(model.distanceText(model.distance)).font(.subheadline) }
-                        HStack(spacing: 4) { Text(Date().addingTimeInterval(model.duration), style: .time); Text("arrival"); if model.navigating { Text("· \(model.speedText) \(model.imperial ? "mph" : "km/h")") } }.font(.caption).foregroundStyle(model.world.theme.muted)
+                        HStack(spacing: 4) { Text(Date().addingTimeInterval(model.duration), style: .time); Text("arrival") }.font(.caption).foregroundStyle(model.world.theme.muted)
                     }.frame(maxWidth: .infinity, alignment: .leading)
                     Button { panel = .steps } label: { VStack(spacing: 4) { Image(systemName: "list.bullet"); Text("Steps").font(.caption) }.frame(minWidth: 44, minHeight: 44) }.accessibilityLabel("Route steps")
                     if model.navigating { Button { model.toggleMute() } label: { Image(systemName: model.voiceEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill").frame(width: 44, height: 44) }.accessibilityLabel(model.voiceEnabled ? "Mute guidance" : "Unmute guidance") }
-                }
+                }.lineLimit(1).minimumScaleFactor(0.5)
             }
             if !model.navigating {
                 if model.routing { HStack { ProgressView(); Text(tr(model.mode.findingRoute)) }.frame(maxWidth: .infinity).padding(8) }
@@ -242,7 +268,7 @@ struct ContentView: View {
                         .font(model.world.font(21)).frame(maxWidth: .infinity, minHeight: 50).foregroundStyle(Color(hex: model.world.theme.panelHex)).background(model.world.theme.accent).clipShape(AtlasShape(cut: model.world.id == "night_city" ? 10 : 0))
                 }
             }
-        }.padding(14).atlasPanel(model.world)
+        }.padding(14).atlasPanel(model.world).dynamicTypeSize(Self.controlText)
     }
     private var attribution: some View {
         HStack(spacing: 10) {
@@ -257,18 +283,8 @@ struct ContentView: View {
     }
     private func control(_ title: String, _ icon: String, _ perform: @escaping () -> Void) -> some View {
         let side: CGFloat = model.controlSize == .compact ? 48 : model.controlSize == .large ? 66 : 56
-        return Button(action: perform) { VStack(spacing: 4) { Image(systemName: icon).font(.system(size: side * 0.36)); Text(tr(title)).font(SharedArt.font("roboto_condensed", 12)) }.frame(minWidth: side, minHeight: side) }.buttonStyle(.plain).atlasPanel(model.world).accessibilityLabel(tr(title))
+        return Button(action: perform) { VStack(spacing: 4) { Image(systemName: icon).font(.system(size: side * 0.36)); Text(tr(title)).font(SharedArt.font("roboto_condensed", 12)) }.frame(minWidth: side, minHeight: side) }.buttonStyle(.plain).atlasPanel(model.world).dynamicTypeSize(Self.controlText).accessibilityLabel(tr(title))
     }
-}
-
-func maneuverSymbol(_ instruction: String) -> String {
-    let text = instruction.lowercased()
-    if text.contains("arriv") { return "flag.checkered" }
-    if text.contains("roundabout") || text.contains("rotary") { return "arrow.triangle.2.circlepath" }
-    if text.contains("uturn") || text.contains("u-turn") { return "arrow.uturn.down" }
-    if text.contains("left") { return "arrow.turn.up.left" }
-    if text.contains("right") { return "arrow.turn.up.right" }
-    return "arrow.up"
 }
 
 /// The posted limit as a round road sign. Its ring brightens while the driver is over it.

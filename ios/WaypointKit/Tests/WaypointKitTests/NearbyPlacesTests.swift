@@ -3,7 +3,7 @@ import XCTest
 @testable import WaypointKit
 
 /// A small made-up archive, written by the PMTiles rules with a nested, compressed directory and six invented places near London.
-private let archiveData = Data(base64Encoded:
+let placeArchiveExample = Data(base64Encoded:
         "UE1UaWxlcwN/AAAAAAAAABkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJgAAAAAAAAAJwAAAAAAAAC/AAAAAAAAALkCAAAAAAAAAwAAAAAAAAADAAAAAAAAAAMAAAAAAAAAAQICAQ4OAAAAAAAAAAAAAA" +
         "AAAAAAAAAAAAAAAAAAAB+LCAAAAAAAAv9jZGBQZwQAXlyAVgUAAAAfiwgAAAAAAAL/Yz769Z2tHAcjI+NCxh7mHkZGBgYAGmK/rxMAAAAfiwgAAAAAAAL/k+KpYOJiLcpPTCnWaFCQamAEctkKchKT" +
         "U4uFRIW4GBgYGZmYmJlZWCQYlVg531n2WUkxZaZIseQl5qZKsaYX5ZcWSLEm5yQWF0ux5RdlpmfmKTFzMaYqiXAJ+ZYWH16ZqpDyqGGma0VqbkFOqhInF3tyaU5JaVGqEgcXW25pcWpprhIXF0d+WW" +
@@ -20,7 +20,7 @@ private let archiveURL = "https://github.com/PimpinPumpkin/Vela/releases/downloa
 private actor Host {
     private(set) var ranges = [ClosedRange<Int>](), catalogues = 0
     var catalogue = #"{"regions":[{"bbox":[-60,-170,70,170],"url":"\#(archiveURL)?wrong"},{"bbox":[40,-10,60,10],"url":"\#(archiveURL)"}]}"#
-    var data = archiveData
+    var data = placeArchiveExample
     func cut() { data = data.prefix(200) }
     func answer(_ request: URLRequest, _ limit: Int) throws -> Data {
         XCTAssertEqual(request.url?.host, "github.com")
@@ -78,8 +78,8 @@ final class NearbyPlacesTests: XCTestCase {
         do { _ = try await service(host).nearby(london, category: .all); XCTFail("expected an error") } catch { XCTAssertEqual(error as? PlaceArchiveError, .unreadable) }
         do { _ = try await service(Host()).nearby(Coordinate(latitude: -40, longitude: 175), category: .all); XCTFail("expected an error") } catch { XCTAssertEqual(error as? PlaceArchiveError, .noRegion) }
         // Every byte changed in turn may lose places but must never crash or hang.
-        for index in stride(from: 0, to: archiveData.count, by: 7) {
-            var damaged = [UInt8](archiveData)
+        for index in stride(from: 0, to: placeArchiveExample.count, by: 7) {
+            var damaged = [UInt8](placeArchiveExample)
             damaged[index] ^= 0x55
             let bytes = damaged
             let archive = PlaceArchive { offset, length in
@@ -92,7 +92,7 @@ final class NearbyPlacesTests: XCTestCase {
     }
 
     func testReadingStopsAtTheBudget() async {
-        let archive = PlaceArchive(budget: 127) { offset, length in Array([UInt8](archiveData)[Int(offset)..<Int(offset) + length]) }
+        let archive = PlaceArchive(budget: 127) { offset, length in Array([UInt8](placeArchiveExample)[Int(offset)..<Int(offset) + length]) }
         do { _ = try await archive.tiles([TileAddress(london, zoom: 14)], zoom: 14); XCTFail("expected an error") } catch { XCTAssertEqual(error as? PlaceArchiveError, .tooMuchData) }
     }
 

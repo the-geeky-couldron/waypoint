@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 
 /** Browsing never changes the current map; preview and direct-use actions remain separate. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -55,7 +56,7 @@ import androidx.compose.ui.unit.dp
         QuestTheme(preview, adaptSystemBars = true) {
             Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.world_preview_title)) }, navigationIcon = { IconButton(onClick = { previewName = null }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.world_back)) } },
                 actions = { FavoriteWorldButton(preview, preview.name in favorites) { favorite(preview) } }) },
-                bottomBar = { Surface { Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                bottomBar = { Surface { Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp), contentAlignment = Alignment.Center) {
                     Button(onClick = { previewName = null; onSelect(preview) }, modifier = Modifier.widthIn(max = 680.dp).fillMaxWidth().heightIn(min = 52.dp), shape = hudShape(preview)) { Text(stringResource(R.string.world_use)) }
                 } } }) { padding ->
                 Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
@@ -154,16 +155,24 @@ import androidx.compose.ui.unit.dp
     }
 }
 
+private const val INSETS_WAIT_MILLIS = 400L
+
 /** Match the system-bar viewport before measuring restored lazy content. */
 @Composable internal fun Modifier.withReadyWindowInsets(): Modifier {
     val view = LocalView.current
     val systemBars = WindowInsets.systemBars
+    // Nothing reports that the two sources have come to agree, and with animations off they may never do so.
+    // The page is held back only for a moment and never becomes empty again.
+    var show by remember(view) { mutableStateOf(false) }
+    LaunchedEffect(view) { delay(INSETS_WAIT_MILLIS); show = true }
     // A restored lazy list must not measure against the transient edge-to-edge
     // viewport before Android dispatches system bars: that clamps a bottom anchor
-    // irreversibly. Read both inset sources during layout, without a timed delay.
+    // irreversibly. Read both inset sources during layout, Compose's own first: only its changes lay the page out again.
     return this.layout { measurable, constraints ->
+        val top = systemBars.getTop(this)
+        val bottom = systemBars.getBottom(this)
         val actual = ViewCompat.getRootWindowInsets(view)?.getInsets(WindowInsetsCompat.Type.systemBars())
-        if (actual == null || systemBars.getTop(this) != actual.top || systemBars.getBottom(this) != actual.bottom) {
+        if (!show && (actual == null || top != actual.top || bottom != actual.bottom)) {
             layout(constraints.maxWidth, constraints.maxHeight) {}
         } else {
             val child = measurable.measure(constraints)

@@ -2,6 +2,26 @@
 
 For the full notes and community acknowledgements, see the [Waypoint release page](docs/releases/current.html) or [Markdown release notes](docs/releases/current.md). Published releases are available on [GitHub Releases](https://github.com/the-geeky-couldron/waypoint/releases).
 
+## 3.0.2
+
+- Fixed the recorded Los Santos voice saying the wrong direction when a road name contains one, such as "left" for "Turn right onto Left Bank Road".
+- Importing a damaged or deliberately harmful 3D cursor can no longer close the app. Such files are refused with a message.
+- Fixed damaged place data being able to stop a search for nearby places.
+- Fixed the app sometimes staying empty after Android rebuilt its screen, as it does when you turn the phone or change the text size.
+- Fixed saved places being too dark to read in worlds with a light panel, such as Machine Atlas.
+- Fixed the welcome pages sometimes sending you to your Home screen when you tapped "Continue without location". Android's navigation bar now stays visible there, every button stands above it, and the globe no longer covers the buttons on small phones.
+- Fixed the reward card covering Back and the rewards button for eight seconds after you finish a quest. A tap meant for the page could close the card instead.
+- Fixed "Add a quest", Save in the quest editor and "Use this world" reaching under Android's navigation bar on tablets and on phones held sideways. The last entries of the saved places and search lists now stop above it too.
+- Updated the AndroidX Car App Library (`1.9.0-alpha04`), KSP (`2.3.16`), `@maplibre/maplibre-gl-style-spec` (`27.6.0`), the `org.json` test library (`20261213`), and the Gradle setup and Pages upload actions.
+
+### iPhone
+
+- Restored map gestures during portrait navigation, kept pasted coordinates and links out of automatic place search, and fixed searches for addresses such as "10, 5th Avenue". Ramp and exit directions now work when the router omits instructions.
+- Fixed the turn arrow following a word in the road name. "Continue onto Wright Street" showed a right turn.
+- Fixed the map jumping when you touch it while navigating. The place under your finger now stays there as you move or zoom the map.
+- Fixed Start navigation and the speed gauge running off a small screen with very large text, and the turn arrow, route choices and trip time being cut off when the phone is sideways.
+- Fixed a small but overloaded 3D cursor file being able to freeze the import or use up the phone's memory.
+
 ## 3.0.1
 
 - The map now behaves more like Google Maps while you navigate. It zooms out as you drive faster, moves closer before a turn, always points the way you are travelling and uses a gentler tilt. Walking and cycling stay closer in. The phone and Android Auto use the same settings.

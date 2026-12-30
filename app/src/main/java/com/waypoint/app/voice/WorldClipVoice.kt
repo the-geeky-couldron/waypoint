@@ -57,7 +57,8 @@ internal object ClipPlan {
              triggerMeters: Double? = null, imperial: Boolean = false, allowCatch: Boolean = false): List<String>? {
         val t = text.lowercase()
         val clips = mutableListOf<String>()
-        val man = maneuver(t) ?: return null
+        // The road name follows "onto". Left Bank Road must not turn a right turn into a left one.
+        val man = maneuver(t.substringBefore(" onto ")) ?: return null
         val isEvent = man.startsWith("evt_")
         if (!isEvent) {
             val dist = distanceClip(t) ?: (triggerMeters?.let { distanceFromTrigger(it, imperial) } ?: "dist_now")

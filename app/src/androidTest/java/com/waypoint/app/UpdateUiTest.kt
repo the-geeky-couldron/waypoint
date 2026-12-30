@@ -23,24 +23,29 @@ class UpdateUiTest {
         prefs.edit().putBoolean("onboardingCompleted",true).putBoolean("mapOpened",true)
             .putInt("welcomeShownVersion",BuildConfig.VERSION_CODE).commit()
         try {
+        skipFirstRunScreens()
         device.wakeUp()
         context.startActivity(context.packageManager.getLaunchIntentForPackage(context.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         assertTrue(device.wait(Until.hasObject(By.pkg(context.packageName)),10000))
         val settings = device.wait(Until.findObject(By.desc("Settings")), 5000)
             ?: device.wait(Until.findObject(By.text("Settings")),5000)
         assertNotNull(settings); settings!!.click()
-        assertTrue(device.wait(Until.hasObject(By.text("App updates")), 5000))
-        assertTrue(device.hasObject(By.text("Waypoint ${BuildConfig.VERSION_NAME}")))
+        scrollTo(device, context.getString(R.string.update_title))
+        assertTrue(device.hasObject(By.text(context.getString(R.string.update_installed, BuildConfig.VERSION_NAME))))
         val output = File(context.getExternalFilesDir(null), "readme").apply { mkdirs() }
         device.takeScreenshot(File(output,"updates-settings.png"))
-        val check = device.findObject(By.text("Check for updates"))
-            ?: device.findObject(By.text("Try again"))
-        assertNotNull(check); check.click()
-        val deadline = SystemClock.elapsedRealtime() + 45000
-        while (SystemClock.elapsedRealtime() < deadline && !device.hasObject(By.text("You're up to date.")) && !device.hasObject(By.text("Try again")) && !device.hasObject(By.text("Download update"))) SystemClock.sleep(200)
-        assertTrue(device.hasObject(By.text("You're up to date.")) || device.hasObject(By.text("Try again")) || device.hasObject(By.text("Download update")))
+        // Opening the app already asks GitHub once, so the button may offer a second check. Offline, the check ends with an error.
+        val checks = listOf(R.string.update_check, R.string.update_check_again).map(context::getString)
+        val ends = checks.drop(1) + listOf(R.string.update_current, R.string.update_download).map(context::getString)
+        fun shown(labels: List<String>) = labels.firstNotNullOfOrNull { device.findObject(By.text(it)) }
+        waitFor("Settings offers an update check") { shown(checks) != null }
+        retryWhenRedrawn { shown(checks)?.click() }
+        waitFor("The update check ends", 45_000) { shown(ends) != null }
         SystemClock.sleep(500);device.takeScreenshot(File(output,"updates-live-check.png"))
-        device.pressBack()
+        // Back first returns the full-height sheet to half height, then closes it.
+        val title = By.text(context.getString(R.string.settings_title))
+        repeat(2) { if (device.hasObject(title)) { device.pressBack(); device.wait(Until.gone(title), 2000) } }
+        assertFalse("Back closes the settings", device.hasObject(title))
         assertTrue(device.wait(Until.hasObject(By.text("Worlds")), 4000))
         } finally {
             prefs.edit().putBoolean("onboardingCompleted",oldOnboarding)

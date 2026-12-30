@@ -151,7 +151,7 @@ fun QuestsScreen(world: World, controller: QuestController, navigation: Navigati
                         QuestPortrait(QuestRecord(title = "Your profile"), Modifier.size(32.dp), snapshot.profile.frame.takeIf { it in snapshot.progress.frames } ?: "Simple")
                     } }) },
                 bottomBar = { Surface {
-                    Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
                         Button(onClick = { template = "Everyday task"; creating = true }, shape = hudShape(world),
                             modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().heightIn(min = 52.dp).semantics { contentDescription = addQuestLabel }) {
                             Icon(Icons.Default.Add, null); Spacer(Modifier.width(8.dp)); Text(addQuestLabel)

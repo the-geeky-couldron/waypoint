@@ -1,18 +1,44 @@
 # Security review and hardening
 
-## Current source review and follow-up (6 November 2026)
+## Source review of both apps (29 December 2026)
+
+This review covered the iPhone app for the first time, went over Android's readers of outside data again, and checked the build and release workflows. "Outside data" means links, files people import, and every answer from the internet. No sign of misuse was found. It led to these changes:
+
+| Boundary | Concern | Change |
+| --- | --- | --- |
+| Imported 3D cursor → Android's 3D library | Corner numbers past the end of the model, lists shorter than the library expects, scenes that loop and very deeply nested text were passed on or parsed unchecked. Any of them could close the app, and the first two could make native code read outside the model. | All are refused before the library sees the file. Cursors imported earlier are checked again when they are drawn. |
+| Imported 3D cursor → iPhone memory and time | A small file could repeat one large piece thousands of times, which could freeze the import or use up memory. | The work is counted before it is done, and a picture shared by many parts is kept and decoded once. |
+| Downloaded place data → Android place search | A cut-off number in a place tile raised an error the reader did not expect. | The value is left out. |
+| Readers of outside data → both apps | Only chosen bad examples were tested. | Both apps now test each reader with thousands of damaged links, answers and files. The damage is the same in every run, so a failure can be repeated. |
+| Built apps → GitHub release | The build proof was checked for this repository only. | It must also name the right workflow, `main` and the exact commit, and come from GitHub's own machines. |
+| Build tools → iPhone package | The project generator was installed in whatever version Homebrew offered. | One fixed XcodeGen release with a checked SHA-256. |
+| Python and npm tools → workflows | Pillow was fixed by version only, and one npm tool was not checked for known problems. | Pillow is fixed by hash, and both npm tools are checked. |
+| Discord ticket → GitHub issue | Ticket text could add table rows or a hidden marker that belongs to another ticket. | Both are made harmless. |
+| Device tests → CI | A device test class that nobody added to the workflow never ran, and nothing said so. | Every class is listed in [`device-tests.txt`](../app/src/androidTest/device-tests.txt), in a group CI runs or with the reason it is run by hand. CI fails if one is missing. |
+
+Known limits:
+
+- This was a reading of the source with tests on made-up data, not an attack on a running phone. Native map, 3D and navigation libraries were not reviewed.
+- Android still accepts compressed 3D models (Draco and meshopt), which are unpacked by the 3D library itself. The iPhone app refuses them.
+- The iPhone app keeps saved places and quests in the app's own storage. Unlike on Android, they are part of a device backup.
+- Gradle packages are fixed by version and fetched over HTTPS, but not by hash.
+- `dev` has no branch protection. On `main`, the only required check is that the merge comes from `dev`, so the Android and iPhone checks can be bypassed by a merge that does not wait for them. The release job still refuses to publish without a successful build.
+
+## Source review and follow-up (6 November 2026)
 
 The latest standard audit reviewed the restructured Android app, public site, build scripts and release workflows. Its independent checks found **zero confirmed vulnerabilities and nine source-grounded leads needing validation** across 174 coverage units. The local audit archive contains the full source traces and safe validation plans. No Android exploit fixture ran because the required isolated offline sandbox was unavailable; ordinary build and device tests are separate functional evidence.
 
 The follow-up on `dev` now rejects shared-text intents during active guidance before decoding their extras and catches malformed parcel failures on the idle path. Text-to-speech WAV input is bounded before parsing or effects allocation, with a sample-rate and frame limit. The automatic foreground update check has a 30-minute cadence, and quest notifications re-read current records while serializing posting with cancellation.
 
-The Pages workflow deploys only pushed `dev` commits, checks repository hygiene, and pins its Actions. GitHub Pages is enabled for workflow deployment, and its environment is restricted to `dev`. Pull requests targeting `main` run source and dependency checks; Android builds, unit tests, emulator tests and signing run only after a push to `main`. Pushing `dev` does not build an APK. The release workflow checks for a successful exact-commit `main` build before checking out repository source. Its hosted `release` environment now accepts only `v*` tags and requires owner review before publishing. Main-branch review and tag creation/replacement policy remain separate hosted controls.
+The Pages workflow deploys only pushed `dev` commits, checks repository hygiene, and pins its Actions. GitHub Pages is enabled for workflow deployment, and its environment is restricted to `dev`. Pull requests targeting `main` or `dev`, and pushes to either, run the full Android checks, including the unit and emulator tests; signing runs only after a push to `main`. The release workflow checks for a successful exact-commit `main` build before checking out repository source. Its hosted `release` environment requires owner review before publishing. Main-branch review and tag creation/replacement policy remain separate hosted controls.
 
 The optional motion-tooling lockfile overrides the affected `minimatch` 10.x branch with 11.0.5. A clean npm install, ESLint/TypeScript check and moderate-threshold npm audit passed with zero advisories; CI now blocks on moderate or higher advisories for this toolchain.
 
 Dependabot security updates are enabled in the hosted repository. The new [Dependabot configuration](../.github/dependabot.yml) covers Gradle, both npm toolchains and GitHub Actions, with weekly version-update proposals. GitHub reads that file from the default branch, so this `dev` change must reach `main` before its schedule and security-PR customization take effect. Dependabot proposes fixes for review; it does not automatically merge them.
 
-AndroidX Car App Library 1.9.0-alpha03 adds per-transaction caller UID checks to the manager and lifecycle Binder paths reviewed in the audit. This is an alpha dependency, so Android Auto compatibility needs connected-device and head-unit checks before a production release. Two dependency-owned paths remain open for validation: malformed session-info extras are decoded in the library's final `onBind`/`onUnbind`, and a failed handshake on a separate Binder can still clear shared host metadata. The app cannot override those final methods without replacing the library. These are unresolved source hypotheses, not confirmed exploits.
+One alert has no fix yet: [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) affects the `ImageMath` module in every Pillow version up to 13.0.0, the newest release. Only the optional artwork scripts use Pillow, none of them uses `ImageMath`, and Pillow is not part of either app. Update `tools/imagegen/requirements.txt` when a fixed version is published.
+
+AndroidX Car App Library 1.9.0-alpha03 added per-transaction caller UID checks to the manager and lifecycle Binder paths reviewed in the audit. A bytecode comparison found no change to those paths in 1.9.0-alpha04, which the app now uses. This is an alpha dependency, so Android Auto compatibility needs connected-device and head-unit checks before a production release. Two dependency-owned paths remain open for validation: malformed session-info extras are decoded in the library's final `onBind`/`onUnbind`, and a failed handshake on a separate Binder can still clear shared host metadata. The app cannot override those final methods without replacing the library. These are unresolved source hypotheses, not confirmed exploits.
 
 The sections below record earlier audits and the codebase at their dates; their counts and dependency versions are historical.
 
@@ -119,4 +145,4 @@ No single audit makes software “bulletproof.” Report new concerns through th
 
 Gradle's [release checksums](https://gradle.org/release-checksums/) and [wrapper verification guidance](https://docs.gradle.org/current/userguide/gradle_wrapper.html#sec:verification) support the distribution pin. Gradle 8.14.6 addresses the upstream [repository failover](https://github.com/gradle/gradle/security/advisories/GHSA-j5m7-59rp-24f5), [client/daemon](https://github.com/gradle/gradle/security/advisories/GHSA-xwqc-3h47-hg64) and [worker/daemon](https://github.com/gradle/gradle/security/advisories/GHSA-mvvg-497x-hmj8) advisories; this is dependency maintenance, not proof those issues were exploited here.
 
-The [AndroidX Car release notes](https://developer.android.com/jetpack/androidx/releases/car-app) document upstream security fixes. The current source uses 1.9.0-alpha03 with the projected component enabled. Android's [deep-link security guidance](https://developer.android.com/privacy-and-security/risks/unsafe-use-of-deeplinks) describes the external-input boundary.
+The [AndroidX Car release notes](https://developer.android.com/jetpack/androidx/releases/car-app) document upstream security fixes. The current source uses 1.9.0-alpha04 with the projected component enabled. Android's [deep-link security guidance](https://developer.android.com/privacy-and-security/risks/unsafe-use-of-deeplinks) describes the external-input boundary.

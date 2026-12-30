@@ -44,6 +44,8 @@ jobs:
               value = os.environ.get(name, "").strip()
               # Break @mentions so a ticket cannot ping people or teams.
               value = value.replace("@", "@​")
+              # Break hidden comments too: they could carry another ticket's marker or text nobody sees.
+              value = value.replace("<!--", "<!​--")
               return value[:limit]
 
           ticket_id = os.environ.get("T_ID", "").strip()
@@ -74,6 +76,8 @@ jobs:
           labels = ["discord-ticket", "bug" if category == "bug" else "enhancement"]
 
           def row(label, value):
+              # One line without cell borders, so an answer cannot add rows of its own.
+              value = re.sub(r"\s+", " ", value).replace("|", "\\|")
               return f"| {label} | {value or '-'} |\n"
 
           body = "## What was reported\n\n"

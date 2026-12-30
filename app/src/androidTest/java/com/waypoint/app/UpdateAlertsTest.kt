@@ -14,10 +14,14 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import org.junit.Assert.*
+import org.junit.FixMethodOrder
 import org.junit.Test
+import org.junit.runners.MethodSorters
 import java.io.File
 import java.util.concurrent.TimeUnit
 
+// The first test needs a copy that was never allowed to notify; the second one then allows it.
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class UpdateAlertsTest {
     @Test fun declinedNotificationsLeaveDefaultChecksAndTheAppUsable() {
         val inst=InstrumentationRegistry.getInstrumentation()
@@ -60,6 +64,7 @@ class UpdateAlertsTest {
             assertEquals(TimeUnit.HOURS.toMillis(12),job.intervalMillis)
             val service=context.packageManager.getServiceInfo(ComponentName(context,UpdateCheckJob::class.java),0)
             assertEquals("android.permission.BIND_JOB_SERVICE",service.permission)
+            allowPreviewNotifications()
             assertTrue("Only isolated Preview with notifications already allowed",alerts.allowed())
             prefs.edit().putBoolean("permissionsExplained",false).putInt("lastNotifiedVersion",0).commit()
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
@@ -80,12 +85,18 @@ class UpdateAlertsTest {
                 assertTrue("A simulated newer release posts one alert",alerts.notifyIfNew(release))
                 assertFalse("The same version never reposts",alerts.notifyIfNew(release))
             }
+            // Android posts the alert a moment after it is handed over.
+            waitFor("The alert is posted",10_000) { manager.activeNotifications.any{it.id==UpdateAlerts.NOTIFICATION_ID} }
             val notification=manager.activeNotifications.single{it.id==UpdateAlerts.NOTIFICATION_ID}.notification
             assertEquals("Waypoint $version is available",notification.extras.getString("android.title"))
             assertEquals(context.packageName,notification.contentIntent.creatorPackage)
             if(Build.VERSION.SDK_INT>=31)assertTrue(notification.contentIntent.isImmutable)
-            notification.contentIntent.send()
-            assertTrue(device.wait(Until.hasObject(By.text("App updates")),7000))
+            // Android lets a tap on the notification open the app, but not a request sent from the background.
+            assertTrue(device.openNotification())
+            val alert=device.wait(Until.findObject(By.text("Waypoint $version is available")),7000)
+            assertNotNull("The alert is in the notification shade",alert);alert!!.click()
+            assertTrue(device.wait(Until.hasObject(By.text(context.getString(R.string.settings_title))),7000))
+            scrollTo(device,"App updates")
             assertTrue(device.takeScreenshot(File(output,"update-details.png")))
             assertFalse("Opening the alert never downloads an APK",app.updater.state.value is UpdateStatus.Downloading)
         } finally {

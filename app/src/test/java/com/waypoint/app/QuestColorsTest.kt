@@ -27,4 +27,21 @@ class QuestColorsTest {
             }
         }
     }
+
+    /** The saved places keep a dark page in every world, while the search page takes the world's own colour. */
+    @Test fun placeNamesRemainReadableInEveryWorld() {
+        val pages = listOf(Ink) + listOf(HolidayPhase.CHRISTMAS, HolidayPhase.NEW_YEAR).map { holidayPaletteFor(it).page }
+        World.entries.forEach { world ->
+            listOf(false,true).forEach { night ->
+                val palette = hudPalette(world,night)
+                (pages + palette.panel.copy(alpha = 1f)).forEach { surface ->
+                    val (name,detail) = placeRowInk(palette,surface)
+                    assertTrue("${world.name} night=$night name on $surface",questContrast(name,surface)>=4.5f)
+                    assertTrue("${world.name} night=$night address on $surface",questContrast(detail,surface)>=4.5f)
+                }
+            }
+        }
+        val paper = hudPalette(World.NIER,false)
+        assertEquals("Colours that already read well stay as they are",paper.foreground,placeRowInk(paper,paper.panel.copy(alpha = 1f)).first)
+    }
 }

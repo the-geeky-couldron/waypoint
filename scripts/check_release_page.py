@@ -92,12 +92,29 @@ def validate_document(path: Path, docs_root: Path) -> list[str]:
     return errors
 
 
+def validate_journey_page(path: Path, version: str) -> list[str]:
+    """The journey page names the latest release twice, in its opening and in its timeline. Both must agree."""
+    source = path.read_text(encoding="utf-8")
+    errors = [f"{path.name} names {shown} as the latest release, not v{version}"
+              for shown in re.findall(r"<(?:strong|span) data-current-release(?:-inline)?>([^<]*)<", source) if shown != f"v{version}"]
+    opening = re.search(r'<time data-current-date datetime="([^"]*)">([^<]*)</time>', source)
+    entry = re.search(rf'data-release-tag="v{re.escape(version)}" data-published="([^"]*)">.*?<time datetime="([^"]*)">([^<]*)</time>', source, re.DOTALL)
+    if not opening or not entry:
+        errors.append(f"{path.name} needs the date of v{version} in its opening and in its timeline")
+    elif len({opening[1], entry[1], entry[2]}) > 1 or opening[2] != entry[3]:
+        errors.append(f"{path.name} dates v{version} {opening[2]} in its opening and {entry[3]} in its timeline")
+    return errors
+
+
 def validate_release_site(docs_root: Path, version: str | None = None) -> list[str]:
     if version is None:
         version_file = docs_root.parent / "version.properties"
         values = dict(line.split("=", 1) for line in version_file.read_text(encoding="utf-8").splitlines() if "=" in line)
         version = values["VERSION_NAME"]
     errors = []
+    journey = docs_root / "milestones.html"
+    if journey.is_file():
+        errors.extend(validate_journey_page(journey, version))
     versioned = docs_root / "releases" / f"{version}.html"
     current = docs_root / "releases" / "current.html"
     for page in (versioned, current):
@@ -114,6 +131,7 @@ def validate_release_site(docs_root: Path, version: str | None = None) -> list[s
             "2.9.0": ("Routing works again on Android 8 and 9", "Import your own cursor", "Credits for this release"),
             "3.0.0": ("Waypoint comes to iPhone", "Two faulty clips are gone", "Credits for this release"),
             "3.0.1": ("See the next turn sooner", "Repaired map icons", "The same view on iPhone"),
+            "3.0.2": ("The street name is not the turn", "The map stays under your finger", "Credits for this release"),
         }
         required_sections = required_by_version.get(version, (f"Waypoint {version}",))
         for required in required_sections:

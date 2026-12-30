@@ -26,6 +26,7 @@ class MapTiltWorldsTest {
             .putBoolean("onboardingCompleted",true).putBoolean("mapOpened",true)
             .putInt("welcomeShownVersion",BuildConfig.VERSION_CODE).putBoolean("tilted",false)
             .putString("world",World.LOS_SANTOS.name).commit()
+        skipFirstRunScreens()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             var map:MapLibreMap?=null
             var controller:NavigationController?=null

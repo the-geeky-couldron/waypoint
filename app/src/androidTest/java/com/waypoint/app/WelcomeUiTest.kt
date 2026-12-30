@@ -59,12 +59,12 @@ class WelcomeUiTest {
                     device.wait(Until.hasObject(By.text("What are your\nfavourite games?")),2500))
             val redDead=device.wait(Until.findObject(By.text("Red Dead Redemption 2")),5000)
             assertNotNull("First favorite option is available",redDead);redDead!!.click();continuePage()
-            assertTrue(device.wait(Until.hasObject(By.text("Select Map to")),5000))
+            assertTrue(device.wait(Until.hasObject(By.text("Select a map to")),5000))
             assertTrue("Favorite selection opens its matching map",device.wait(Until.hasObject(By.text("Saint Denis II")),5000))
-            val nextMap=device.wait(Until.findObject(By.desc("Next map")),5000)
+            val nextMap=device.wait(Until.findObject(By.desc("Next world")),5000)
             assertNotNull("Onboarding map carousel has a next control",nextMap);nextMap!!.click()
             assertTrue("Next map changes the preview",device.wait(Until.hasObject(By.text("Los Santos")),5000))
-            val previousMap=device.wait(Until.findObject(By.desc("Previous map")),5000)
+            val previousMap=device.wait(Until.findObject(By.desc("Previous world")),5000)
             assertNotNull("Onboarding map carousel has a previous control",previousMap);previousMap!!.click()
             assertTrue(device.wait(Until.hasObject(By.text("Saint Denis II")),5000))
             device.takeScreenshot(File(output,"old-west-picker.png"))
@@ -72,7 +72,8 @@ class WelcomeUiTest {
             val finish=device.wait(Until.findObject(By.text("Open map")),1000)
                 ?: device.wait(Until.findObject(By.text("Continue without location")),4000)
             assertNotNull(finish);finish!!.click()
-            assertTrue(device.wait(Until.hasObject(By.text("Worlds")),5000))
+            // The first map opens here, which keeps a slow emulator busy for several seconds.
+            waitFor("The map opens after the welcome pages",30_000) { device.hasObject(By.text("Worlds")) }
             assertEquals(World.OLD_WEST,(context.applicationContext as WaypointApplication).navigation.state.value.world)
         } catch(error:Throwable) {
             device.takeScreenshot(File(output,"welcome-failure.png"));device.dumpWindowHierarchy(File(output,"welcome-failure.xml"));throw error
