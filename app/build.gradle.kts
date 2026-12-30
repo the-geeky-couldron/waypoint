@@ -84,7 +84,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     // The default 13.x artifact uses Vulkan; OpenGL ES keeps older devices supported.
-    implementation("org.maplibre.gl:android-sdk-opengl:13.8.0")
+    implementation("org.maplibre.gl:android-sdk-opengl:13.8.1")
     implementation("com.google.android.filament:filament-android:1.82.0")
     implementation("com.google.android.filament:gltfio-android:1.82.0")
     implementation("com.google.android.filament:filament-utils-android:1.82.0")
