@@ -21,8 +21,8 @@
     <string name="sensors_accelerometer">Akcelerometr + kompas</string>
     <string name="location_none">Brak połączenia</string>
     <string name="location_fused">Lokalizacja łączona · GNSS / Wi-Fi / sieć komórkowa</string>
-    <string name="location_gnss">Android GNSS + zapasowo sieć</string>
-    <string name="city_preview">Kolkata · podgląd mapy</string>
+    <string name="location_gnss">Android GNSS + sieć jako rezerwa</string>
+    <string name="city_preview">Kalkuta · podgląd mapy</string>
     <string name="city_current">Bieżąca okolica</string>
     <string name="message_test_drive">Jazda testowa Android Auto symuluje tę trasę.</string>
     <string name="message_end_first">Zakończ bieżącą nawigację, zanim otworzysz udostępniony cel.</string>

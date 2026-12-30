@@ -31,7 +31,7 @@
     <string name="update_notifications_off">Powiadomienia są wyłączone. Zezwól w Androidzie na powiadomienia „Aktualizacje aplikacji”, aby otrzymywać alerty o nowych wydaniach.</string>
     <string name="update_notification_settings">Ustawienia powiadomień</string>
     <string name="update_battery_info">Ograniczenia baterii mogą opóźniać alerty. Nieograniczone działanie w tle może zużywać więcej baterii i jest opcjonalne.</string>
-    <string name="update_battery_settings">Sprawdź dostęp do baterii</string>
+    <string name="update_battery_settings">Sprawdź ustawienia baterii</string>
     <string name="update_permission_battery_title">Alerty o aktualizacjach na czas</string>
     <string name="update_permission_title">Dowiaduj się o nowych wersjach Waypoint</string>
     <string name="update_permission_battery_description">Gdy aplikacja jest zamknięta, Waypoint sprawdza nowe wydania około dwa razy dziennie. Ograniczony dostęp do baterii może opóźnić sprawdzanie.</string>

@@ -43,11 +43,11 @@
     <string name="car_sideload_guide_expanded">Rozwinięte</string>
     <string name="car_sideload_guide_collapsed">Zwinięte</string>
     <string name="car_sideload_guide_intro">Na zwykłym Androidzie bez instalacji z Google Play aplikacja KingInstaller z Shizuku może zapisać informację o instalacji ze Sklepu Play, której oczekuje Android Auto (na większości urządzeń bez roota):</string>
-    <string name="car_sideload_step_1">Najpierw odinstaluj Waypoint zainstalowany zwykłym sposobem spoza sklepu, aby Android utworzył nowy wpis instalacji.</string>
+    <string name="car_sideload_step_1">Najpierw odinstaluj Waypoint, jeśli był zainstalowany w zwykły sposób spoza sklepu, aby Android utworzył nowy wpis instalacji.</string>
     <string name="car_sideload_step_2">Zainstaluj i uruchom Shizuku przez Opcje programisty → Debugowanie bezprzewodowe (na Androidzie 10–13 tryb Classic może działać bez Shizuku).</string>
     <string name="car_sideload_step_3">W KingInstaller przełącz na tryb Shizuku (wymagany na Pixelach i Androidzie 14–17), nadaj uprawnienie Shizuku i zainstaluj Waypoint.apk.</string>
     <string name="car_sideload_step_4">Wymuś zatrzymanie Android Auto, otwórz ustawienia Android Auto → Dostosuj menu z aplikacjami i włącz Waypoint.</string>
-    <string name="car_sideload_guide_note">To nieoficjalne obejście innej firmy: kolejne aktualizacje też instaluj przez KingInstaller, bo aktualizacja z poziomu Waypoint resetuje wpis instalacji. Zgodność zależy od telefonu i aktualizacji Android Auto.</string>
+    <string name="car_sideload_guide_note">To nieoficjalne obejście z użyciem aplikacji innej firmy: kolejne aktualizacje też instaluj przez KingInstaller, bo aktualizacja z poziomu Waypoint resetuje wpis instalacji. Zgodność zależy od telefonu i aktualizacji Android Auto.</string>
     <string name="car_sideload_guide_link">Otwórz pełny poradnik dla urządzeń</string>
     <string name="car_open_settings">Ustawienia Android Auto</string>
     <string name="car_location_settings">Zarządzaj uprawnieniem lokalizacji</string>

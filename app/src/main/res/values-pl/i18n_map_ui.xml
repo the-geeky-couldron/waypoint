@@ -1,6 +1,6 @@
 <resources>
     <string name="about_made_in">Stworzone w Indiach · Otwarte na świat</string>
-    <string name="about_open_source">Otwarte oprogramowanie. Wszystkie światy w zestawie. Bez reklam i subskrypcji.</string>
+    <string name="about_open_source">Otwarty kod źródłowy. Wszystkie światy w zestawie. Bez reklam i subskrypcji.</string>
     <string name="about_services">Trasy samochodowe wyznacza OSRM na danych OpenStreetMap, a motocyklowe, rowerowe i piesze Valhalla. Ferrostar odpowiada za nawigację, zmianę trasy i pozostały czas. Miejsca w pobliżu pochodzą z archiwum Vela z danymi Overture, AllThePlaces i OpenStreetMap. Opcjonalne zdjęcia z Wikimedia Commons są wyłączone, dopóki ich nie włączysz, i mają podane źródło oraz licencję. Opcjonalne podpowiedzi, szczegóły miejsc i zdjęcia z Google korzystają po włączeniu z nieudokumentowanych usług bez klucza; podczas pisania Google otrzymuje szukany tekst i przybliżony obszar, a po otwarciu szczegółów nazwę i współrzędne wybranego miejsca. Nie jest używany klucz ani płatny dostęp do Places API. Zapisane miejsca pozostają w tym telefonie.</string>
     <string name="about_satellite">Zdjęcia satelitarne na mapach Elden Ring, Zelda i Hogwarts: Esri, Maxar, Earthstar Geographics, and the GIS User Community. Te mapy pobierają z Esri zdjęcia obszaru widocznego na ekranie.</string>
     <string name="map_data_credits">Dane mapy i autorzy</string>

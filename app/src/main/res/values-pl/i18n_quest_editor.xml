@@ -68,7 +68,7 @@
     <string name="quest_focus_finished">Dobrze spędzony czas</string>
     <string name="quest_focus_finished_help">Minutnik dobiegł końca. Ukończ misję, kiedy zechcesz.</string>
     <string name="quest_focus_alert">Powiadom mnie, gdy czas minie</string>
-    <string name="quest_focus_start">Zacznij skupienie</string>
+    <string name="quest_focus_start">Rozpocznij skupienie</string>
     <string name="quest_focus_pause">Pauza</string>
     <string name="quest_focus_resume">Wznów</string>
     <string name="quest_focus_early">Zakończ wcześniej</string>
