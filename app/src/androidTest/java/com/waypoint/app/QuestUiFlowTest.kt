@@ -197,8 +197,17 @@ class QuestUiFlowTest {
             app.markWhatsNewSeen(); app.updateAlerts.markExplained()
             inst.runOnMainSync { navigation.completeOnboarding(listOf(World.DIVISION)); navigation.clearDestination(); navigation.changeWorld(World.DIVISION) }
             repo.updateProfile { it.copy(sound = false, showProgress = true) }
-            if (sideways) device.setOrientationLeft()
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                if (sideways) {
+                    // The home screen may refuse to turn, so turn only once the app is open, and never go on upright.
+                    val turned = (1..3).any {
+                        device.setOrientationLandscape(); device.waitForIdle()
+                        val end = SystemClock.uptimeMillis() + 4000
+                        while (device.displayWidth <= device.displayHeight && SystemClock.uptimeMillis() < end) SystemClock.sleep(100)
+                        device.displayWidth > device.displayHeight
+                    }
+                    assertTrue("The screen did not turn", turned)
+                }
                 val tab = device.wait(Until.findObject(By.text("Quests")), 8000); assertNotNull(tab); tab!!.click()
                 assertTrue(device.wait(Until.hasObject(By.desc("Your rewards and quest settings")), 6000))
                 repo.complete(quest.id)
@@ -216,7 +225,7 @@ class QuestUiFlowTest {
                 // That bar stands at the side of a phone that is turned and at the bottom of a tablet.
                 fun clearOfAndroidsBar(button: BySelector): UiObject2 {
                     var found = device.wait(Until.findObject(button), 6000); assertNotNull("$button is missing", found)
-                    while (!found!!.isClickable && found.parent != null) found = found.parent // From the label to its button.
+                    while (!found.isClickable && found.parent != null) found = found.parent // From the label to its button.
                     val free = Rect()
                     scenario.onActivity { activity ->
                         val root = activity.window.decorView
@@ -224,7 +233,7 @@ class QuestUiFlowTest {
                         free.set(bar.left, 0, root.width - bar.right, root.height - bar.bottom)
                         android.util.Log.w("WaypointTrial", "sideways=$sideways rotation=${device.displayRotation} display=${device.displayWidth}x${device.displayHeight} root=${root.width}x${root.height} bar=$bar free=$free button=${found.visibleBounds} $button")
                     }
-                    assertTrue("$button at ${found!!.visibleBounds} reaches under Android's navigation bar, beyond $free", free.contains(found.visibleBounds))
+                    assertTrue("$button at ${found.visibleBounds} reaches under Android's navigation bar, beyond $free", free.contains(found.visibleBounds))
                     return found
                 }
                 clearOfAndroidsBar(By.desc("Add a quest")).click()
