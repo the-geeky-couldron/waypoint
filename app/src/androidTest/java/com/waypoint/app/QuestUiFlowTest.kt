@@ -1,6 +1,7 @@
 package com.waypoint.app
 
 import android.content.Intent
+import android.graphics.Rect
 import android.os.SystemClock
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -212,22 +213,30 @@ class QuestUiFlowTest {
                 device.findObject(By.desc("Dismiss reward"))?.click()
 
                 // Without the tab bar below it, a page's own bottom button must keep clear of Android's bar.
-                fun aboveAndroidsBar(button: BySelector): UiObject2 {
-                    var barTop = 0
+                // That bar stands at the side of a phone that is turned and at the bottom of a tablet.
+                fun clearOfAndroidsBar(button: BySelector): UiObject2 {
+                    val found = device.wait(Until.findObject(button), 6000); assertNotNull("$button is missing", found)
+                    val free = Rect()
                     scenario.onActivity { activity ->
                         val root = activity.window.decorView
-                        barTop = root.height - ViewCompat.getRootWindowInsets(root)!!.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+                        val bar = ViewCompat.getRootWindowInsets(root)!!.getInsets(WindowInsetsCompat.Type.navigationBars())
+                        free.set(bar.left, 0, root.width - bar.right, root.height - bar.bottom)
                     }
-                    val found = device.wait(Until.findObject(button), 6000); assertNotNull("$button is missing", found)
-                    assertTrue("$button reaches under Android's navigation bar", found!!.visibleBounds.bottom <= barTop)
+                    assertTrue("$button at ${found!!.visibleBounds} reaches under Android's navigation bar, beyond $free", free.contains(found.visibleBounds))
                     return found
                 }
-                aboveAndroidsBar(By.desc("Add a quest")).click()
-                aboveAndroidsBar(By.text("Add quest"))
+                clearOfAndroidsBar(By.desc("Add a quest")).click()
+                clearOfAndroidsBar(By.text("Add quest"))
                 device.findObject(By.desc("Back to quests")).click()
                 device.wait(Until.findObject(By.text("Worlds")), 6000).click()
-                device.wait(Until.findObject(By.desc(Pattern.compile("Preview .* theme"))), 6000).click()
-                aboveAndroidsBar(By.text("Use this world"))
+                val preview = By.desc(Pattern.compile("Preview .* theme"))
+                assertTrue(device.wait(Until.hasObject(By.text("Find your next world")), 6000))
+                for (i in 1..5) {
+                    if (device.wait(Until.hasObject(preview), 1000)) break
+                    device.swipe(device.displayWidth * 2 / 3, device.displayHeight * 2 / 3, device.displayWidth * 2 / 3, device.displayHeight / 3, 24)
+                }
+                assertTrue("No world to preview", device.hasObject(preview)); device.findObject(preview).click()
+                clearOfAndroidsBar(By.text("Use this world"))
             }
         } finally {
             if (sideways) { device.setOrientationNatural(); device.unfreezeRotation() }
