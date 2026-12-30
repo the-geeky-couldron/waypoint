@@ -31,11 +31,10 @@
 
 ---
 
-## What's new in 3.0.2
+## What's new in 3.0.3
 
-- **Directions follow the turn, not the street name:** Los Santos no longer says "left" for "Turn right onto Left Bank Road".
-- **Safer 3D cursors:** a damaged or harmful model is refused with a message and can't close the app.
-- **iPhone preview:** move the map while you navigate, clearer ramp and exit cues, and controls that fit small screens and large text.
+- **Waypoint in Polish:** choose Polski under **Settings → Language**. It covers the menus, messages and Android Auto. The iPhone preview has it too.
+- **Headings that fit:** long titles on the welcome pages are no longer cut off on narrow phones.
 
 [Full release notes →](docs/releases/current.html)
 
@@ -92,6 +91,7 @@ Waypoint began with 27 game-inspired map worlds and has grown to 38, alongside n
 | [3.0.0](https://github.com/the-geeky-couldron/waypoint/releases/tag/v3.0.0) | First iPhone preview, Los Santos voice fixes and updated engines |
 | [3.0.1](https://github.com/the-geeky-couldron/waypoint/releases/tag/v3.0.1) | Clearer navigation view and repaired map icons in 35 worlds |
 | [3.0.2](https://github.com/the-geeky-couldron/waypoint/releases/tag/v3.0.2) | Directions that ignore street names, safer 3D cursors and iPhone map fixes |
+| [3.0.3](https://github.com/the-geeky-couldron/waypoint/releases/tag/v3.0.3) | Polish in both apps and welcome headings that fit narrow phones |
 
 **[Follow every release and see APK download growth →](docs/milestones.html)** Counts on the journey page are GitHub download events, not unique people or active installs.
 
@@ -236,7 +236,7 @@ Android Auto keeps Google Maps available in the launcher. Open Waypoint there to
 
 ## iOS port (work in progress)
 
-A native iPhone and iPad app for iOS 17 or later is in [`ios/`](ios/README.md). It shares its version number with the Android app and has its phone features: all 38 worlds with day and night maps, spoken guidance for four travel modes, transit, nearby places, offline maps, imported cursors, Quests and eight languages.
+A native iPhone and iPad app for iOS 17 or later is in [`ios/`](ios/README.md). It shares its version number with the Android app and has its phone features: all 38 worlds with day and night maps, spoken guidance for four travel modes, transit, nearby places, offline maps, imported cursors, Quests and nine languages.
 
 Previews are published on [GitHub Releases](https://github.com/the-geeky-couldron/waypoint/releases) under tags that start with `ios-v`. They are unsigned, so installing one needs SideStore, AltStore Classic or LiveContainer. CarPlay is not included. The [feature comparison](ios/PARITY.md) lists the other differences, and the [validation record](ios/VALIDATION.md) separates simulator results from checks that need a real iPhone. The promotional screenshots above show Android.
 
@@ -263,7 +263,7 @@ These device screenshots are from the earlier 0.2.0 preview and show selected de
 
 Installed versions check for a newer stable GitHub release on foreground entry, at most once every 30 minutes; you can check manually in Settings at any time. If an update is available, an in-app prompt appears when the idle map is visible. Review the release notes, choose **Download update**, and confirm installation in Android.
 
-The APK is checked against its checksum, package, version and installed signing identity. Waypoint shows What’s New once after a compatible update and keeps saved places and settings. If you installed Waypoint via **KingInstaller** for Android Auto launcher visibility, install updates through KingInstaller too so Android preserves the install record. This source tree is **Waypoint 3.0.2**; see the [release notes](docs/releases/current.html) and [changelog](CHANGELOG.md).
+The APK is checked against its checksum, package, version and installed signing identity. Waypoint shows What’s New once after a compatible update and keeps saved places and settings. If you installed Waypoint via **KingInstaller** for Android Auto launcher visibility, install updates through KingInstaller too so Android preserves the install record. This source tree is **Waypoint 3.0.3**; see the [release notes](docs/releases/current.html) and [changelog](CHANGELOG.md).
 
 ## Build from source
 
