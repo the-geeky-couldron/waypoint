@@ -41,7 +41,7 @@
     <string name="message_start_failed">Android nie mógł rozpocząć nawigacji. Pozostaw aplikację otwartą i spróbuj ponownie.</string>
     <string name="message_guidance_failed">Nie udało się rozpocząć nawigacji. Spróbuj ponownie z tą trasą.</string>
     <string name="message_stopped">Nawigacja zatrzymana.</string>
-    <string name="message_shared_tap">Dotknij Szukaj miejsc, aby otworzyć tę udostępnioną lokalizację.</string>
+    <string name="message_shared_tap">Dotknij „Szukaj miejsc”, aby otworzyć tę udostępnioną lokalizację.</string>
     <string name="message_search_failed">Wyszukiwanie niedostępne. Spróbuj ponownie.</string>
     <string name="message_route_failed">Nie udało się wczytać trasy. Sprawdź połączenie.</string>
     <string name="service_clock">Nie udało się bezpiecznie połączyć z usługą map. Sprawdź, czy data i godzina w telefonie są prawidłowe.</string>
@@ -89,8 +89,8 @@
     <string name="alert_quest_snooze">Odłóż o 10 min</string>
     <string name="alert_quest_reminder">Małe przypomnienie o Twojej misji.</string>
     <string name="alert_focus_finished">Czas skupienia minął. Ukończyć tę misję?</string>
-    <string name="quest_error_notes">Notatki mogą mieć mniej niż 4000 znaków.</string>
-    <string name="quest_error_name">Imię postaci może mieć mniej niż 60 znaków.</string>
+    <string name="quest_error_notes">Notatki muszą mieć mniej niż 4000 znaków.</string>
+    <string name="quest_error_name">Imię postaci musi mieć mniej niż 60 znaków.</string>
     <string name="quest_error_place">Wybierz prawidłowe miejsce dla tej misji.</string>
     <string name="quest_error_photo">Wybierz zdjęcie ponownie.</string>
     <string name="quest_error_gone">Ta misja nie jest już dostępna.</string>

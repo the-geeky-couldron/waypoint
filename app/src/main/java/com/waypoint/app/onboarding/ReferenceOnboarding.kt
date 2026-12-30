@@ -54,6 +54,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -369,8 +370,10 @@ private fun ExtractedOnboardingHero(page: Int, modifier: Modifier, heroHeight: D
 
 @Composable
 private fun IntroHeading(text: String, size: Int) {
+    // A long translation gets smaller letters on a narrow phone instead of losing its last word.
     Text(text, color = introWhite, fontFamily = introFont, fontWeight = FontWeight.ExtraBold,
-        fontSize = size.sp, lineHeight = (size + 4).sp, textAlign = TextAlign.Center,
+        autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = size.sp, stepSize = 1.sp),
+        lineHeight = (size + 4).sp, textAlign = TextAlign.Center,
         maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 

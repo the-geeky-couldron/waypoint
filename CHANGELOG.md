@@ -5,6 +5,7 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 ## Unreleased
 
 - Added Polish to **Settings → Language** on Android and to the iPhone app ([#164](https://github.com/the-geeky-couldron/waypoint/issues/164)). It covers the same texts as the other translations. Spoken directions stay in English.
+- Fixed headings on the Android welcome pages being cut off on narrow phones in German, French, Italian and Portuguese. They now use smaller letters when needed.
 
 ## 3.0.2
 

@@ -24,12 +24,12 @@
     <string name="onboarding_real_streets">Prawdziwe ulice</string>
     <string name="onboarding_new_worlds">nowe światy</string>
     <string name="onboarding_map_icons">Ikony mapy z Twojej</string>
-    <string name="onboarding_navigate_with">Nawiguj ze</string>
-    <string name="onboarding_your_phone">swoim telefonem</string>
+    <string name="onboarding_navigate_with">Nawiguj z</string>
+    <string name="onboarding_your_phone">telefonem</string>
     <string name="onboarding_guidance_help">Jedź prawdziwymi trasami na mapie inspirowanej grami, z czytelnymi wskazówkami głosowymi.</string>
     <string name="onboarding_referral">Skąd wiesz\no Waypoint?</string>
     <string name="onboarding_friend">Od znajomych</string>
-    <string name="onboarding_allow_for">Zezwól na lokalizację dla</string>
+    <string name="onboarding_allow_for">Lokalizacja dla</string>
     <string name="onboarding_location_brief">Waypoint używa Twojej lokalizacji, aby pokazać, gdzie jesteś, i prowadzić Cię prawdziwymi trasami.</string>
     <string name="onboarding_worlds_story">Światy, które kochasz,\nprosto na drodze.</string>
     <string name="onboarding_style_story">Znajdź styl,\nktóry do Ciebie pasuje.</string>

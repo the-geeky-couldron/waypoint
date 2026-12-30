@@ -28,7 +28,7 @@
     <string name="update_alerts_info">Waypoint sprawdza aktualizacje, gdy jest połączenie i bateria nie jest słaba. Android może opóźnić sprawdzanie. O pobraniu i instalacji zawsze decydujesz Ty.</string>
     <string name="update_alerts_foreground">Waypoint nadal sprawdza aktualizacje, gdy otwierasz aplikację.</string>
     <string name="update_notifications_allowed">Powiadomienia są dozwolone.</string>
-    <string name="update_notifications_off">Powiadomienia są wyłączone. Zezwól w Androidzie na Aktualizacje aplikacji, aby otrzymywać alerty o nowych wydaniach.</string>
+    <string name="update_notifications_off">Powiadomienia są wyłączone. Zezwól w Androidzie na powiadomienia „Aktualizacje aplikacji”, aby otrzymywać alerty o nowych wydaniach.</string>
     <string name="update_notification_settings">Ustawienia powiadomień</string>
     <string name="update_battery_info">Ograniczenia baterii mogą opóźniać alerty. Nieograniczone działanie w tle może zużywać więcej baterii i jest opcjonalne.</string>
     <string name="update_battery_settings">Sprawdź dostęp do baterii</string>

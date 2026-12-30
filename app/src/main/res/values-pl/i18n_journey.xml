@@ -11,7 +11,7 @@
     <string name="journey_frame_unlocks">Nowe ramki na poziomach 2, 5 i 10.</string>
     <string name="journey_story">Twoja historia</string>
     <string name="journey_chapter_locked">Misje potrzebne do otwarcia: %1$d. Ukończone do tej pory: %2$d.</string>
-    <string name="journey_rewards_help">Każda misja daje 20 XP. Ukończenie jej minutnika skupienia trwającego co najmniej 10 minut dodaje raz 10 XP. Nie musisz utrzymywać serii ani nie tracisz punktów za własne tempo.</string>
+    <string name="journey_rewards_help">Każda misja daje 20 XP. Ukończenie jej minutnika skupienia trwającego co najmniej 10 minut dodaje raz 10 XP. Nie musisz utrzymywać serii i nie tracisz punktów za własne tempo.</string>
     <string name="journey_local_title">W tym telefonie</string>
     <string name="journey_local_help">Aktualizacje aplikacji zachowują Twoje misje. Odinstalowanie Waypoint je usuwa. Nie ma konta ani kopii w chmurze.</string>
     <string name="journey_badge_first">Pierwszy krok</string>

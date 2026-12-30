@@ -50,7 +50,7 @@
     <string name="cursor_replace">Zmień kursor pozycji</string>
     <string name="cursor_none">Ta wersja nie zawiera modeli 3D.</string>
     <string name="cursor_preview">%1$s, podgląd 3D</string>
-    <string name="cursor_selected">Wybrany</string>
+    <string name="cursor_selected">Wybrano</string>
     <string name="cursor_use">Użyj tego modelu</string>
     <string name="cursor_import">Zaimportuj własny kursor</string>
     <string name="cursor_importing">Importowanie…</string>
