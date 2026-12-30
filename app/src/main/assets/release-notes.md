@@ -1,36 +1,26 @@
-# Waypoint 3.0.2
+# Waypoint 3.0.3
 
-Directions no longer mistake a street name for a turn, and the iPhone map stays under your finger.
+Waypoint is now available in Polish, and long headings fit on narrow phones.
 
-## Directions
+## Languages
 
-- **Los Santos voice:** Trevor no longer says the wrong way when a street name contains one, such as "left" for "Turn right onto Left Bank Road".
+- **Polish:** Choose Polski under **Settings → Language**. Menus, settings, messages and Android Auto are translated. Spoken directions stay in English, as in every other language.
+- **Tell us what sounds wrong:** No native speaker has checked the translation yet. If a text reads oddly, tell us in [issue #164](https://github.com/the-geeky-couldron/waypoint/issues/164).
 
-## Safer files and searches
+## Welcome pages
 
-- **Your own 3D cursors:** Waypoint checks a model more closely before it draws it. A damaged or harmful file is refused with a message and can't close the app.
-- **Nearby places:** One damaged entry in the place data no longer stops a search.
-- **Checked builds:** GitHub publishes a download only if it was built from Waypoint's own release code. More tests now run for every change.
+- **Narrow phones:** Long headings are no longer cut off in German, French, Italian and Portuguese.
 
-## Android screens
+## Map engine
 
-- **No more empty screen:** The app could stay blank after Android rebuilt its screen, as it does when you turn the phone or change the text size.
-- **Saved places:** Names and addresses are readable in worlds with a light panel, such as Machine Atlas.
-- **Welcome pages:** "Continue without location" could send you to your Home screen instead of the map. Android's navigation bar now stays visible there, with every button above it.
-- **Quests:** The card that appears when you finish a quest no longer covers Back and the rewards button.
-- **Phones held sideways and tablets:** "Add a quest", Save and "Use this world" no longer reach under Android's navigation bar.
+- Updated MapLibre, which draws the map, to version 13.8.1.
 
 ## iPhone preview
 
-- The turn arrow follows the direction, not the street name. Ramps and exits have their own cues when the route service sends none.
-- You can move, zoom and tilt the map while navigating in portrait, and the place under your finger stays there.
-- Buttons, route choices and the speed gauge fit small screens and very large text.
-- Pasted coordinates and links wait for you to confirm them, and addresses such as "10, 5th Avenue" can be found again.
-
-It has its own [download and notes](https://github.com/the-geeky-couldron/waypoint/releases/tag/ios-v3.0.2).
+- The iPhone app is available in Polish too. It has its own [download and notes](https://github.com/the-geeky-couldron/waypoint/releases/tag/ios-v3.0.3).
 
 ## Credits for this release
 
-- **sanskarjaiswal2001** — contributed the portrait map gestures, search fixes, and ramp and exit directions for iPhone in [PR #154](https://github.com/the-geeky-couldron/waypoint/pull/154).
+- **sharptv1874-ui** — asked for Polish in [issue #164](https://github.com/the-geeky-couldron/waypoint/issues/164).
 
 Compatible updates preserve saved places, quests and settings.
