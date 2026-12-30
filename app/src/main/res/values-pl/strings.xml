@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_title">Język</string>
+    <string name="language_english">English</string>
+    <string name="language_french">Français</string>
+    <string name="language_italian">Italiano</string>
+    <string name="language_spanish">Español</string>
+    <string name="language_german">Deutsch</string>
+    <string name="language_portuguese">Português (Brasil)</string>
+    <string name="language_hindi">हिन्दी</string>
+    <string name="language_chinese">简体中文</string>
+    <string name="language_polish">Polski</string>
+    <string name="language_tag">pl</string>
+    <string name="favorite_game">ulubionej gry</string>
+    <string name="intro_find_game">Znajdź swoją ulubioną grę i szybko nadaj jej styl swojej prawdziwej mapie!</string>
+    <string name="intro_real_streets">Niech prawdziwe ulice wyglądają jak mapy z Twoich ulubionych gier.</string>
+    <string name="favorite_games_question">Jakie są Twoje\nulubione gry?</string>
+    <string name="choose_multiple_games">Wybierz tyle, ile chcesz</string>
+    <string name="welcome_worlds_description">Prawdziwe miejsca spotykają mapy, kolory i klimat gier, w które grasz.</string>
+    <string name="favorites_hint">Wybierz tyle, ile chcesz. Ulubione będzie łatwiej znaleźć.</string>
+    <string name="recenter">WYŚRODKUJ</string>
+    <string name="heading_recenter">Kierunek: %1$d°; dotknij, aby wyśrodkować</string>
+    <string name="heading_unavailable_recenter">Kierunek niedostępny; dotknij, aby wyśrodkować</string>
+    <string name="metric_units">Kilometry i metry</string>
+    <string name="map_data_licenses">Dane mapy i licencje</string>
+    <string name="license_sources">Źródła i informacje o licencjach</string>
+    <string name="map_credits">Styl i schemat: OpenMapTiles. Pełne informacje o autorach i linki do licencji są w ustawieniach Waypoint na telefonie.</string>
+    <string name="world_los_santos_description">Monochromatyczne ulice, fioletowe trasy i radar z trzema paskami.</string>
+    <string name="world_old_west_description">Drogi na pergaminie, szkarłatne trasy i okrągłe wskaźniki.</string>
+    <string name="world_night_city_description">Turkusowe ulice, czerwone budynki i kanciaste panele nawigacji.</string>
+    <string name="world_pixel_description">Pikselowe litery, przyciski jak z ekwipunku i ulice zbudowane z bloków.</string>
+    <string name="world_green_terminal_description">Mapa w kolorze fosforu, litery z terminala i zakładki w stylu Pip-Boya.</string>
+    <string name="world_san_andreas_description">Wyblakły od słońca atlas ulic inspirowany klasykami.</string>
+    <string name="world_heat_description">Szczegółowy atlas wyścigowy z błękitną wodą i jaskrawą trasą.</string>
+    <string name="world_rivia_description">Atlas z Wiedźmina 3: drogi rysowane tuszem, pergaminowy teren i czerwona trasa.</string>
+    <string name="world_vice_coast_description">Różowe litery Vice City, jasne drogi i nadmorska zieleń.</string>
+    <string name="world_liberty_description">Grafitowy atlas z GTA IV, szare ulice i bursztynowa trasa.</string>
+    <string name="world_ctos_description">Dzienny atlas ulic z Watch Dogs 2 i jaskrawe znaczniki miejsc.</string>
+    <string name="world_hyrule_description">Niebieska tabliczka z Breath of the Wild, złote akcenty i rzeźba terenu.</string>
+    <string name="world_skyrim_description">Chłodna rzeźba terenu, srebrne symbole i oszczędny interfejs The Elder Scrolls.</string>
+    <string name="world_lands_between_description">Stary atlas z Elden Ring, złote znaczniki i rzeźba terenu w barwach ziemi.</string>
+    <string name="world_horizon_description">Żywy atlas drogowy z Forzy, różowe przyciski i rzeźba terenu.</string>
+    <string name="world_assassin_description">Pustynna kartografia, złota trasa i oszczędne panele atlasu.</string>
+    <string name="world_far_cry_description">Zielona rzeźba terenu, jasne drogi i czytelny interfejs odkrywcy.</string>
+    <string name="world_ghost_description">Teren malowany tuszem, ląd biały jak papier i szkarłatna trasa.</string>
+    <string name="world_bridges_description">Zimny teren, turkusowe znaczniki danych i niebieskoszary interfejs trasy.</string>
+    <string name="world_horizon_wilds_description">Ciemny leśny teren, rzeźba terenu i delikatne przyciski w kolorze kości słoniowej.</string>
+    <string name="world_spider_description">Morskie bloki miasta w 3D, niebieskie linie ulic i czerwone akcenty.</string>
+    <string name="world_hogwarts_description">Stonowana zielona rzeźba terenu, złocone ramki i atlas w kolorze nocnego nieba.</string>
+    <string name="world_starfield_description">Ciemnoniebieska kartografia, jasne znaczniki miejsc i precyzyjne odczyty.</string>
+    <string name="world_kingdom_description">Ciepłe barwy średniowiecznego atlasu, leśny teren i złote trasy.</string>
+    <string name="world_saints_description">Ciemne bloki miasta, fioletowe zaznaczenia i jaskrawe trasy GPS.</string>
+    <string name="world_just_cause_description">Granatowy teren, turkusowe wybrzeża i przejrzyste przyciski mapy taktycznej.</string>
+    <string name="world_mafia_description">Barwy atlasu ulic z lat 30., złote drogi i spokojne kremowe litery.</string>
+    <!-- Whole numbers never use "other" in Polish. The iPhone app shows it for every number except 1, so it has to suit them all. -->
+    <plurals name="games_selected">
+        <item quantity="one">Wybrano: %d</item>
+        <item quantity="few">Wybrano: %d</item>
+        <item quantity="many">Wybrano: %d</item>
+        <item quantity="other">Wybrano: %d</item>
+    </plurals>
+    <string name="game_selected">Wybrano</string>
+    <string name="game_not_selected">Nie wybrano</string>
+</resources>

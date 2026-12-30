@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ElementTree
 
 
 LANGUAGES = {"en-GB": "values-en-rGB", "fr": "values-fr", "it": "values-it", "es": "values-es", "de": "values-de",
-             "pt": "values-pt", "hi": "values-hi", "zh-Hans": "values-zh-rCN"}
+             "pt": "values-pt", "hi": "values-hi", "pl": "values-pl", "zh-Hans": "values-zh-rCN"}
 # Where Android translates one English text in several ways, the wording that suits the phone screens.
 PREFERRED = {"map_mode_walk", "onboarding_continue", "place_explore", "update_check_again", "search_places",
              "settings_group_voice", "settings_voice", "settings_side_left", "settings_side_right"}

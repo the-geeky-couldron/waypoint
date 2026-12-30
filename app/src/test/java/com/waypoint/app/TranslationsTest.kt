@@ -45,12 +45,13 @@ class TranslationsTest {
         val english = texts("values")
         assertTrue(english.size > 700)
         val languages = resources.list()!!.filter { it.matches(Regex("values-[a-z]{2}(-r[A-Z]{2})?")) }
-        assertTrue(languages.containsAll(listOf("values-fr", "values-it")))
+        assertTrue(languages.containsAll(listOf("values-fr", "values-it", "values-pl")))
         for (language in languages) {
             val translated = texts(language)
             assertEquals("$language is missing texts", emptySet<String>(), english.keys - translated.keys)
             for ((name, text) in translated) {
-                val source = english[name] ?: continue
+                // English has no form of its own for a few or many, so those are held to its plural.
+                val source = english[name.replace(Regex(":(zero|two|few|many)$"), ":other")] ?: continue
                 val expected = placeholder.findAll(source).map { it.value }.sorted().toList()
                 val actual = placeholder.findAll(text).map { it.value }.sorted().toList()
                 // A singular may spell out or drop its number, but can only use what the plural is given.
@@ -61,5 +62,13 @@ class TranslationsTest {
                 assertFalse("$language/$name needs an escaped apostrophe", Regex("(?<!\\\\)'").containsMatchIn(text))
             }
         }
+    }
+
+    /** Polish needs a form for 2 to 4 and one for 5 and more. Without them Android falls back to "other". */
+    @Test fun polishHasEveryFormItCountsWith() {
+        val polish = texts("values-pl").keys
+        val counted = texts("values").keys.filter { it.endsWith(":other") }.map { it.removeSuffix("other") }
+        assertTrue(counted.isNotEmpty())
+        assertEquals(emptyList<String>(), counted.flatMap { name -> listOf("one", "few", "many", "other").map { name + it } } - polish)
     }
 }

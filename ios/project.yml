@@ -91,7 +91,7 @@ targets:
             CFBundleURLSchemes: [geo, google.navigation]
         NSLocationWhenInUseUsageDescription: Waypoint uses your location to show your position, preview routes and guide you to a destination.
         UIBackgroundModes: [location, audio]
-        CFBundleLocalizations: [en, en-GB, fr, it, es, de, pt, hi, zh-Hans]
+        CFBundleLocalizations: [en, en-GB, fr, it, es, de, pt, hi, pl, zh-Hans]
         UIPrefersShowingLanguageSettings: true
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false

@@ -1,0 +1,34 @@
+<resources>
+    <string name="transit_title">Autobus i komunikacja</string>
+    <string name="transit_to">Do: %1$s</string>
+    <string name="transit_waiting">Oczekiwanie na lokalizację. Włącz GPS, aby zaplanować podróż autobusem lub pociągiem.</string>
+    <string name="transit_unavailable">Transport publiczny jest teraz niedostępny. Spróbuj ponownie.</string>
+    <string name="transit_loading">Szukanie najbliższych autobusów, tramwajów i pociągów…</string>
+    <string name="transit_retry">Spróbuj ponownie</string>
+    <string name="transit_empty">Nie znaleziono transportu publicznego dla tej podróży. Rozkłady pochodzą z otwartych danych i zależą od miasta, więc w niektórych miejscach jeszcze ich nie ma.</string>
+    <string name="transit_walk_only">To na tyle blisko, że można dojść pieszo. Około %1$d min.</string>
+    <string name="transit_attribution">Rozkłady: Transitous, oparte na otwartych danych. Godziny na żywo pojawiają się tam, gdzie podaje je przewoźnik. Planowanie podróży wysyła Twoją pozycję i ten cel do api.transitous.org.</string>
+    <string name="transit_trip_description">Odjazd %1$s, przyjazd %2$s, czas %3$d min</string>
+    <string name="transit_minutes">%1$d min</string>
+    <string name="transit_walk_to">Idź %1$d min do: %2$s</string>
+    <string name="transit_walk_distance">Idź %1$d min (%2$d m) do: %3$s</string>
+    <string name="transit_take">Wsiądź: %1$s</string>
+    <string name="transit_take_toward">Wsiądź: %1$s, kierunek %2$s</string>
+    <string name="transit_from">Z przystanku %1$s o %2$s</string>
+    <string name="transit_from_live">Z przystanku %1$s o %2$s (na żywo)</string>
+    <string name="transit_get_off">Wysiądź na przystanku %1$s o %2$s</string>
+    <!-- Whole numbers never use "other" in Polish. The iPhone app shows it for every number except 1, so it has to suit them all. -->
+    <plurals name="transit_stops">
+        <item quantity="one">%1$d przystanek</item>
+        <item quantity="few">%1$d przystanki</item>
+        <item quantity="many">%1$d przystanków</item>
+        <item quantity="other">Przystanki: %1$d</item>
+    </plurals>
+    <string name="transit_bus">Autobus</string>
+    <string name="transit_tram">Tramwaj</string>
+    <string name="transit_metro">Metro</string>
+    <string name="transit_train">Pociąg</string>
+    <string name="transit_ferry">Prom</string>
+    <string name="transit_flight">Lot</string>
+    <string name="transit_other">Transport</string>
+</resources>

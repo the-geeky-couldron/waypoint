@@ -20,6 +20,7 @@ resources:
   - Generated/strings/de.lproj
   - Generated/strings/pt.lproj
   - Generated/strings/hi.lproj
+  - Generated/strings/pl.lproj
   - Generated/strings/zh-Hans.lproj
   - Generated/worlds.json
   - Generated/notices.txt

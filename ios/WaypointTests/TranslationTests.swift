@@ -3,7 +3,7 @@ import XCTest
 
 final class TranslationTests: XCTestCase {
     func testEveryLanguageIsInTheApp() throws {
-        for language in ["fr", "it", "es", "de", "pt", "hi", "zh-Hans"] {
+        for language in ["fr", "it", "es", "de", "pt", "hi", "pl", "zh-Hans"] {
             let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"), language)
             let bundle = try XCTUnwrap(Bundle(path: path), language)
             for text in ["Done", "Choose a world", "Waiting for sensors", "Location access is disabled."] {
