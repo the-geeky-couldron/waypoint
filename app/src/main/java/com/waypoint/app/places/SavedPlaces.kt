@@ -25,7 +25,7 @@ internal fun savedPlaceName(value: String): String? = value.trim().takeIf {
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
     var label by rememberSaveable { mutableStateOf("") }
     var error by rememberSaveable { mutableStateOf(false) }
-    LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding(), contentPadding = PaddingValues(vertical = 24.dp)) {
+    LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding(), contentPadding = PaddingValues(vertical = 24.dp)) {
         item {
             Text(stringResource(R.string.search_your_places), style = MaterialTheme.typography.displayMedium, modifier = Modifier.padding(horizontal = 24.dp))
             Text(stringResource(R.string.saved_intro),

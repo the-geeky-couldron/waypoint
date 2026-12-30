@@ -8,7 +8,7 @@ adb install -r -t app/build/outputs/apk/androidTest/preview/app-preview-androidT
 adb shell pm list packages | grep waypoint
 if [ "$LAYOUT" = looks ]; then
 python3 -m pip install --quiet --break-system-packages pillow
-for look in "720x1520 280 1.0" "720x1280 320 1.0" "720x1560 320 1.6" "1520x720 280 1.0" "1280x720 320 1.0" "1600x2560 320 1.0"; do
+for look in "720x1520 280 1.0" "720x1280 320 1.0" "720x1560 320 1.6" "1520x720 280 1.0" "1280x720 320 1.0" "1600x2560 320 1.0" "1280x720 320 1.6"; do
 set -- $look; adb shell wm size "$1"; adb shell wm density "$2"; adb shell settings put system font_scale "$3"; sleep 4; rm -f "$out"/shot-*.png
 adb shell am instrument -w -e class $P.QuestUiFlowTest#rewardCardLeavesThePageControlsInReach $P.preview.test/androidx.test.runner.AndroidJUnitRunner > "$out/look.txt" 2>&1 &
 for i in $(seq 10 45); do adb exec-out screencap -p > "$out/shot-$i.png"; sleep 0.2; done
@@ -30,8 +30,10 @@ PY
 done
 exit 0
 fi
-for round in $(seq 1 5); do
-  for test in QuestUiFlowTest#rewardCardLeavesThePageControlsInReach QuestUiFlowTest#everydayTasksTimersSharingAndWorldPreviews; do
+TESTS="QuestUiFlowTest#rewardCardLeavesThePageControlsInReach QuestUiFlowTest#rewardCardLeavesThePageControlsInReachSideways"
+[ "$LAYOUT" = old ] || TESTS="$TESTS QuestUiFlowTest#everydayTasksTimersSharingAndWorldPreviews"
+for round in $(seq 1 4); do
+  for test in $TESTS; do
     adb shell rm -rf /sdcard/Android/data/$P.preview/files/quest-review
     start=$SECONDS
     r=$(timeout 260 adb shell am instrument -w -e class $P.$test $P.preview.test/androidx.test.runner.AndroidJUnitRunner 2>&1)

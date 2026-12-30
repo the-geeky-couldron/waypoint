@@ -653,7 +653,7 @@ fun WaypointApp(controller: NavigationController,state: NavState,destinationLaun
                             onSelect=::choose,onBack={search=false},onMode=controller::changeMode,onSubmit=controller::submitSearch,
                             googleSuggestionsEnabled=googleWebLookupsEnabled,onFallbackSearch=controller::search)
                         // The reward card stays for several seconds. On a page it stands at the bottom, above the Quests page's
-                        // Add button, so it covers neither the title bar nor the tabs. The map keeps its tools there.
+                        // Add button, so it covers neither the title bar nor the tabs. On the map, that place is full of tools.
                         Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(12.dp)
                             .padding(bottom=if(tab==3)76.dp else 0.dp),contentAlignment=if(tab==0)Alignment.TopCenter else Alignment.BottomCenter) {
                             QuestCelebration(state.world,application.quests,
