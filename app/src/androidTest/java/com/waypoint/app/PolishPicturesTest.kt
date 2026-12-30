@@ -25,9 +25,10 @@ class PolishPicturesTest {
         val found = find(text); if (found == null) { android.util.Log.w("WaypointTrial", "missing: $text"); shot("missing"); return false }
         found.click(); return true
     }
+    private val language = InstrumentationRegistry.getArguments().getString("language") ?: "pl"
     private fun ActivityScenario<MainActivity>.polish() {
-        inst.runOnMainSync { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("pl")) }
-        waitFor("The app restarts in Polish", 20_000) { var now = ""; onActivity { if (!it.isChangingConfigurations) now = it.getString(R.string.language_tag) }; now == "pl" }
+        inst.runOnMainSync { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language)) }
+        waitFor("The app restarts in Polish", 20_000) { var now = ""; onActivity { if (!it.isChangingConfigurations) now = it.getString(R.string.language_tag) }; now == language }
         inst.waitForIdleSync()
     }
 
@@ -36,7 +37,7 @@ class PolishPicturesTest {
             scenario.polish(); shot("welcome")
             for (step in 1..7) {
                 device.findObject(By.text("Minecraft"))?.click()
-                if (!tap("Dalej")) break
+                if (!tap(inst.targetContext.createConfigurationContext(android.content.res.Configuration().apply { setLocale(java.util.Locale.forLanguageTag(language)) }).getString(R.string.onboarding_continue))) break
                 shot("welcome$step")
             }
         }
@@ -50,12 +51,7 @@ class PolishPicturesTest {
         app.quests.repository.save(QuestRecord(title = "Podlać kwiaty"))
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.polish(); find("Misje", 15); shot("map")
-            if (tap("Misje")) { shot("quests"); if (tap("Podlać kwiaty")) { shot("quest"); device.pressBack() }; if (tap("Dodaj misję")) { shot("editor"); tap("Dodaj szczegóły"); shot("editor2"); device.pressBack(); device.pressBack() } }
-            if (tap("Światy")) { shot("worlds"); device.findObject(By.desc(java.util.regex.Pattern.compile("Podgląd motywu .*")))?.click(); shot("world"); device.pressBack() }
-            if (tap("Zapisane")) shot("saved")
-            if (tap("Mapa")) shot("map2")
-            if (tap("Szukaj")) { shot("search"); device.pressBack(); device.pressBack() }
-            if (tap("W pobliżu")) { shot("nearby"); device.pressBack() }
+            if (tap("W pobliżu")) { shot("nearby"); device.pressBack(); find("Ustawienia") }
             if (tap("Ustawienia")) for (page in 1..9) {
                 shot("settings$page")
                 device.swipe(device.displayWidth / 2, device.displayHeight * 4 / 5, device.displayWidth / 2, device.displayHeight / 5, 40)
