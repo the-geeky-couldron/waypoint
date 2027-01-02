@@ -505,7 +505,7 @@ class NavigationController(private val app: Application, private val repository:
         val active=state.tripState
         if(active is TripState.Complete && _state.value.navigating) {
             navigationSessions.end()
-            _state.update { it.copy(navigating=false,arrived=true,offRoute=false,routing=false) }
+            _state.update { it.arrivedAtDestination() }
             guidance.stop()
             // Spoken after stop(): Ferrostar's stopNavigation() clears the voice queue, which cut the arrival line off.
             if(_state.value.voice) guidance.speak("You have arrived at your destination.")

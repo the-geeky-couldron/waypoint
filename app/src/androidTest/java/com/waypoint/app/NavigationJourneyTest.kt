@@ -130,6 +130,21 @@ class NavigationJourneyTest {
         awaitCondition { repository.calls==2 && controller.state.value.routeError==null }
         assertEquals(2,repository.calls);assertNull(controller.state.value.routeError);assertTrue(controller.state.value.navigating)
     }
+    /** Issue 171: a driver who passes the destination keeps the map, and no new route is asked for. */
+    @Test fun arrivalReturnsTheMapToADriverWhoDrivesOn()=fixture { controller,repository ->
+        val before=controller.state.value.cameraRequest
+        for((from,to) in listOf(a to b,b to c)) for(step in 1..30) {
+            fix(controller,Coordinate(from.lat+(to.lat-from.lat)*step/30,from.lon+(to.lon-from.lon)*step/30));SystemClock.sleep(60)
+        }
+        awaitCondition { controller.state.value.arrived }
+        val arrived=controller.state.value
+        assertFalse(arrived.navigating);assertEquals("demo",arrived.selected?.id)
+        assertEquals(before+1,arrived.cameraRequest);assertEquals(arrived.cameraRequest,arrived.focusUserCameraRequest)
+        repeat(5) { fix(controller,Coordinate(c.lat+.0005*(it+1),c.lon));SystemClock.sleep(60) }
+        val later=controller.state.value
+        assertTrue(later.arrived);assertEquals("Driving on must not ask for another camera move",arrived.cameraRequest,later.cameraRequest)
+        assertEquals(0,repository.calls)
+    }
     @Test fun failedPreviewRecomputeDoesNotDrawAStaleRoute()=fixture { controller,repository ->
         inst.runOnMainSync {
             controller.stopNavigation(clear=false)
