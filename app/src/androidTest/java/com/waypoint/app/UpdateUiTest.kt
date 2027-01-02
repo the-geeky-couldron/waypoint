@@ -43,7 +43,7 @@ class UpdateUiTest {
         val ends = checks.drop(1) + listOf(R.string.update_current, R.string.update_download).map(context::getString)
         fun shown(labels: List<String>): UiObject2? {
             // From Android 13 on, the test can otherwise keep looking at the card as it was before the check ended.
-            if (Build.VERSION.SDK_INT >= 33 && InstrumentationRegistry.getArguments().getString("cache")!="keep") inst.uiAutomation.clearCache()
+            if (Build.VERSION.SDK_INT >= 33) inst.uiAutomation.clearCache()
             return labels.firstNotNullOfOrNull { device.findObject(By.text(it)) }
         }
         // The check from opening the app may still be running, and it may take as long as the one below.
