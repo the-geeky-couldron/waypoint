@@ -7,6 +7,7 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 - Fixed the map swinging back and forth when you keep driving after you arrive ([#171](https://github.com/the-geeky-couldron/waypoint/issues/171)). It now stays with you and faces the way you drive. The route overview before a trip no longer swings while you are moving either.
 - Fixed the Android Auto map always facing north when no trip was running ([#170](https://github.com/the-geeky-couldron/waypoint/issues/170)). It now faces the way you drive, also after you arrive, and keeps that direction at a stop. Turn on **Settings → North-up map** on your phone to keep north at the top.
 - Dragging the Android Auto map now moves it the right way up and down, and also when the map is turned. A map you have dragged keeps its direction until you recentre it.
+- Updated `ws` (`8.23.4`), which fixes security alerts in the tool that checks the motion source. The apps don't contain it.
 
 ## 3.0.3
 

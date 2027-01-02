@@ -34,11 +34,15 @@ class UpdateUiTest {
         assertTrue(device.hasObject(By.text(context.getString(R.string.update_installed, BuildConfig.VERSION_NAME))))
         val output = File(context.getExternalFilesDir(null), "readme").apply { mkdirs() }
         device.takeScreenshot(File(output,"updates-settings.png"))
+        // The rows above the card change with the date: the holiday theme has one in December. So the title alone does not
+        // say that the button under it is on the screen, but the link below the card does.
+        scrollTo(device, context.getString(R.string.update_release_notes))
         // Opening the app already asks GitHub once, so the button may offer a second check. Offline, the check ends with an error.
         val checks = listOf(R.string.update_check, R.string.update_check_again).map(context::getString)
         val ends = checks.drop(1) + listOf(R.string.update_current, R.string.update_download).map(context::getString)
         fun shown(labels: List<String>) = labels.firstNotNullOfOrNull { device.findObject(By.text(it)) }
-        waitFor("Settings offers an update check") { shown(checks) != null }
+        // The check from opening the app may still be running, and it may take as long as the one below.
+        waitFor("Settings offers an update check", 45_000) { shown(checks) != null }
         retryWhenRedrawn { shown(checks)?.click() }
         waitFor("The update check ends", 45_000) { shown(ends) != null }
         SystemClock.sleep(500);device.takeScreenshot(File(output,"updates-live-check.png"))
