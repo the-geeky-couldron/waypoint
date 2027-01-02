@@ -93,7 +93,9 @@ internal class WaypointCarScreen(context: CarContext): Screen(context), SurfaceC
     private var visibleArea=Rect(0,0,800,480)
     private var stableArea: Rect?=null
     private var mapFirstVisibleAt=0L
-    private var mapCenter: LatLng?=null
+    private var pan: CarMapPan?=null
+    /** The way the car last drove. At a stop the compass shows how the phone lies, not where the car points. */
+    private var travelBearing: Float?=null
     private var zoomOffset=0.0
     private var mapContext: Triple<World,String?,Boolean>?=null
     private var signaled=false
@@ -123,7 +125,8 @@ internal class WaypointCarScreen(context: CarContext): Screen(context), SurfaceC
         scope.launch {
             controller.state.collect { s ->
                 val contextKey=Triple(s.world,s.selected?.id,s.navigating)
-                if(mapContext!=contextKey) { mapContext=contextKey;mapCenter=null;zoomOffset=0.0 }
+                if(mapContext!=contextKey) { mapContext=contextKey;pan=null;zoomOffset=0.0 }
+                if(s.headingReliable && s.headingSource.isTravelDirection)travelBearing=s.bearing
                 if(s.navigating && !signaled) { manager.navigationStarted();signaled=true }
                 if(!s.navigating && signaled) { manager.navigationEnded();signaled=false }
                 val key=templateKey(s)
@@ -209,13 +212,9 @@ internal class WaypointCarScreen(context: CarContext): Screen(context), SurfaceC
     override fun onScroll(distanceX: Float, distanceY: Float) {
         if(!distanceX.isFinite() || !distanceY.isFinite())return
         val camera=adjustedCamera(controller.state.value)
-        val center=mapCenter ?: camera.target ?: return
-        val scale=512.0 * 2.0.pow(camera.zoom)
-        val longitude=center.longitude + distanceX.coerceIn(-width*4f,width*4f) * 360.0 / scale
-        val mercator=ln(tan(PI/4 + Math.toRadians(center.latitude)/2)) +
-            distanceY.coerceIn(-height*4f,height*4f) * 2*PI/scale
-        mapCenter=LatLng(Math.toDegrees(atan(sinh(mercator))).coerceIn(-85.0,85.0),
-            ((longitude+540.0)%360.0)-180.0)
+        val center=camera.target ?: return
+        pan=CarMapPan(carPannedCenter(center,distanceX.coerceIn(-width*4f,width*4f),distanceY.coerceIn(-height*4f,height*4f),
+            camera.zoom,camera.bearing),camera.bearing)
         updateMap()
     }
     override fun onScale(focusX: Float, focusY: Float, scaleFactor: Float) {
@@ -224,7 +223,7 @@ internal class WaypointCarScreen(context: CarContext): Screen(context), SurfaceC
             updateMap()
         }
     }
-    private fun recenter() { mapCenter=null;zoomOffset=0.0;updateMap() }
+    private fun recenter() { pan=null;zoomOffset=0.0;updateMap() }
     private fun zoomBy(amount: Double) { zoomOffset=(zoomOffset+amount).coerceIn(-5.0,5.0);updateMap() }
     private fun mapActionStrip() = ActionStrip.Builder()
         .addAction(Action.PAN)
@@ -245,9 +244,11 @@ internal class WaypointCarScreen(context: CarContext): Screen(context), SurfaceC
         .setOnClickListener { if(screenActive())onClick() }.build()
     private fun adjustedCamera(s: NavState,viewport: Rect=mapViewport()): CameraPosition {
         val camera=carCamera(s,width,height,CarMapViewport(viewport.left,viewport.top,
-            viewport.right,viewport.bottom),surfaceDensity)
+            viewport.right,viewport.bottom),surfaceDensity,travelBearing)
         return CameraPosition.Builder(camera)
-            .target(mapCenter ?: camera.target)
+            .target(pan?.center ?: camera.target)
+            // A map the driver has dragged away keeps still, as on the phone.
+            .bearing(pan?.bearing?.takeUnless { s.keepMapNorthUp } ?: camera.bearing)
             .zoom((camera.zoom+zoomOffset).coerceIn(2.0,19.0))
             .build()
     }
@@ -415,7 +416,7 @@ internal class WaypointCarScreen(context: CarContext): Screen(context), SurfaceC
         val s=controller.state.value
         val viewport=mapViewport()
         liveMap?.update(s,adjustedCamera(s,viewport),viewport,
-            SystemClock.elapsedRealtime()-mapFirstVisibleAt<5000,mapCenter==null)
+            SystemClock.elapsedRealtime()-mapFirstVisibleAt<5000,pan==null,travelBearing)
     }
     private fun carManeuverType(m: Maneuver?): Int = when {
         m?.type=="arrive" -> CarManeuver.TYPE_DESTINATION
@@ -464,9 +465,28 @@ internal data class CarMapViewport(val left: Int,val top: Int,val right: Int,val
 /** Fixed Android Auto guidance pitch, matched to the forward perspective used by Google Maps. */
 internal const val CAR_NAVIGATION_TILT=DRIVE_TILT
 
-/** Frame the route and driver within the map area left by the car host's panels. */
+/** A map the driver dragged: where it looks, and the way it faced when the drag began. */
+private class CarMapPan(val center: LatLng,val bearing: Double)
+
+/**
+ * The centre of a map turned to [bearing] after a drag. Android Auto counts the distances like Google's own
+ * `scrollBy`: a positive one moves the view right or down on the screen, whichever way the map faces.
+ */
+internal fun carPannedCenter(center: LatLng,distanceX: Float,distanceY: Float,zoom: Double,bearing: Double): LatLng {
+    val turn=Math.toRadians(bearing)
+    val east=distanceX*cos(turn)-distanceY*sin(turn)
+    val north=-distanceX*sin(turn)-distanceY*cos(turn)
+    val scale=512.0 * 2.0.pow(zoom)
+    val mercator=ln(tan(PI/4 + Math.toRadians(center.latitude)/2)) + north * 2*PI/scale
+    return LatLng(Math.toDegrees(atan(sinh(mercator))).coerceIn(-85.0,85.0),wrappedLongitude(center.longitude + east * 360.0/scale))
+}
+
+/**
+ * Frame the route and driver within the map area left by the car host's panels. Without a trip, and after arrival,
+ * the map faces the [travelBearing] unless the North-up setting is on.
+ */
 internal fun carCamera(s: NavState, width: Int, height: Int,
-    viewport: CarMapViewport=CarMapViewport(0,0,width,height),density: Double=1.0): CameraPosition {
+    viewport: CarMapViewport=CarMapViewport(0,0,width,height),density: Double=1.0,travelBearing: Float?=null): CameraPosition {
     val world=s.world
     val builder=CameraPosition.Builder()
     val area=viewport.takeIf { it.left>=0 && it.top>=0 && it.right<=width && it.bottom<=height &&
@@ -476,7 +496,7 @@ internal fun carCamera(s: NavState, width: Int, height: Int,
     builder.padding(area.left.toDouble(),area.top.toDouble(),
         (width-area.right).toDouble(),(height-area.bottom).toDouble())
     val route=s.route
-    if(route!=null && !s.navigating && route.points.isNotEmpty()) {
+    if(route!=null && !s.navigating && !s.arrived && route.points.isNotEmpty()) {
         // Frame every route on offer, as the phone overview does, so no alternative is cut off.
         val points=(if(s.routeOptions.size>1)s.routeOptions.flatMap { it.points } else route.points)+route.points+listOfNotNull(s.fix,s.selected?.point)
         val south=points.minOf { it.lat }.coerceIn(-85.0,85.0)
@@ -493,7 +513,7 @@ internal fun carCamera(s: NavState, width: Int, height: Int,
         // MapLibre's camera zoom is based on a 512 px world tile. Using 256 here
         // doubled the preview scale and clipped both route endpoints on the car.
         val zoom=min(log2(availableWidth/(512*xSpan)),log2(availableHeight/(512*ySpan))).coerceIn(3.0,17.0)
-        return builder.target(LatLng((south+north)/2,wrappedLongitude((west+east)/2))).zoom(zoom).tilt(0.0).build()
+        return builder.target(LatLng((south+north)/2,wrappedLongitude((west+east)/2))).zoom(zoom).tilt(0.0).bearing(0.0).build()
     }
     // Keep the vehicle at a stable screen anchor even when the road bends.
     // Moving the camera target up the route as well as padding it made the
@@ -501,21 +521,21 @@ internal fun carCamera(s: NavState, width: Int, height: Int,
     val center=s.fix ?: (if(s.navigating)carLookAhead(s) else null) ?: PreviewCenter
     if(s.navigating)builder.padding(area.left+mapWidth*.18,area.top+mapHeight*.50,
         (width-area.right).toDouble(),(height-area.bottom).toDouble())
-    val travelBearing=if(s.navigating)carTravelBearing(s).toFloat() else 0f
+    val guidanceBearing=if(s.navigating)carTravelBearing(s).toFloat() else 0f
     // In-car guidance keeps its pitched road view at a stop too. A saved flat
     // browse preference should not turn the live guidance camera into a plan view.
     val wantedTilt=if(s.navigating)CAR_NAVIGATION_TILT
         else mapCameraTilt(world,s.tilted,false)
     val pose=if(s.navigating)navigationCameraPose(
         state=s,
-        currentBearing=travelBearing,
+        currentBearing=guidanceBearing,
         mapHeightPx=mapHeight,
         density=density,
         // The turn card sits over the upper part of the projected map.
         chromeBottomPx=if(s.carDirectionsSize==CarDirectionsSize.STANDARD)mapHeight*.30 else maxOf(mapHeight*.30,
             ((CAR_GUIDANCE_MARGIN+CAR_GUIDANCE_TALL_HEIGHT)*carGuidanceScale(s.carDirectionsSize,mapWidth,mapHeight)).toDouble()),
         wantedTilt=wantedTilt,
-        headingOverride=travelBearing,
+        headingOverride=guidanceBearing,
     ) else null
     // Android Auto can keep the map surface's original size while its stable/visible
     // rectangle narrows for a second app. Pull back with that pane so the road and
@@ -529,7 +549,7 @@ internal fun carCamera(s: NavState, width: Int, height: Int,
     return builder.target(LatLng(center.lat,center.lon))
         .zoom(navigationZoom ?: world.mapArt().zoom)
         .tilt(navigationTilt ?: pose?.tilt ?: mapCameraTilt(world,s.tilted,false))
-        .bearing(pose?.bearing ?: if(s.navigating)travelBearing.toDouble() else 0.0)
+        .bearing(pose?.bearing ?: travelBearing?.takeUnless { s.keepMapNorthUp }?.toDouble() ?: 0.0)
         .build()
 }
 
