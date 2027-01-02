@@ -136,7 +136,12 @@ class NavigationJourneyTest {
         for((from,to) in listOf(a to b,b to c)) for(step in 1..30) {
             fix(controller,Coordinate(from.lat+(to.lat-from.lat)*step/30,from.lon+(to.lon-from.lon)*step/30));SystemClock.sleep(60)
         }
-        awaitCondition { controller.state.value.arrived }
+        // Guidance ends with a reading at the destination, so the car keeps rolling for a few metres.
+        var beyond=0
+        awaitCondition(10000) {
+            if(!controller.state.value.arrived)fix(controller,Coordinate(c.lat+.00002*minOf(beyond++,6),c.lon))
+            controller.state.value.arrived
+        }
         val arrived=controller.state.value
         assertFalse(arrived.navigating);assertEquals("demo",arrived.selected?.id)
         assertEquals(before+1,arrived.cameraRequest);assertEquals(arrived.cameraRequest,arrived.focusUserCameraRequest)

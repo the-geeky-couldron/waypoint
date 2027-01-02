@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arm: [old, new]
+        arm: [journey, maps]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,7 +34,6 @@ jobs:
       # Compiling while the emulator runs starves Android's system process, which then crashes mid-test.
       - name: Build the app and device tests before starting the emulator
         run: |
-          if [ "${{ matrix.arm }}" = old ]; then bash .github/scripts/old_camera.sh; fi
           ./gradlew -PtestBuildType=preview :app:assemblePreview :app:assemblePreviewAndroidTest
       - name: Enable emulator acceleration
         run: sudo chmod 666 /dev/kvm
