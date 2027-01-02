@@ -76,6 +76,55 @@ class CarMapRenderingTest {
         }
     }
 
+    /** Issue 170: without a trip the car map stayed north up, whatever the setting. */
+    @Test fun mapWithoutATripTurnsWithTheCarUnlessNorthUpIsOn() {
+        val inst=InstrumentationRegistry.getInstrumentation()
+        check(inst.targetContext.packageName.endsWith(".preview"))
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            lateinit var view:WaypointCarLiveMap
+            scenario.onActivity { activity ->
+                view=WaypointCarLiveMap(activity,WaypointCarOverlay(activity))
+                activity.setContentView(view);view.start()
+            }
+            val mapField=WaypointCarLiveMap::class.java.getDeclaredField("map").apply { isAccessible=true }
+            fun show(state:NavState,travel:Float?,camera:Float,marker:Float) {
+                var seen=""
+                waitFor("The map faces $camera and the vehicle $marker",15_000) {
+                    var settled=false
+                    scenario.onActivity {
+                        val w=view.width.coerceAtLeast(1);val h=view.height.coerceAtLeast(1)
+                        view.update(state,carCamera(state,w,h,travelBearing=travel),Rect(0,0,w,h),false,true,travel)
+                        val map=mapField.get(view) as? MapLibreMap
+                        val rotation=map?.style?.getLayerAs<SymbolLayer>("car-position-marker")?.iconRotate?.value
+                        if(map!=null && rotation!=null) {
+                            val centre=map.cameraPosition.target!!
+                            seen="camera ${map.cameraPosition.bearing}, vehicle $rotation"
+                            settled=kotlin.math.abs(headingDelta(map.cameraPosition.bearing.toFloat(),camera))<1f &&
+                                kotlin.math.abs(headingDelta(rotation,marker))<1f &&
+                                distance(state.fix!!,Coordinate(centre.latitude,centre.longitude))<5
+                        }
+                    }
+                    settled
+                }
+                assertTrue(seen.isNotEmpty())
+            }
+            try {
+                val start=Coordinate(51.5081,-.1280)
+                val driving=NavState(world=World.STALKER,fix=start,gpsReady=true,headingReliable=true,
+                    headingSource=HeadingSource.COURSE,bearing=90f,speed=8f)
+                show(driving,90f,90f,90f)
+                show(driving.copy(fix=Coordinate(51.5081,-.1278),bearing=150f),150f,150f,150f)
+                // At a stop only the phone's compass is left. It must not turn the map or the vehicle.
+                show(driving.copy(headingSource=HeadingSource.COMPASS,bearing=300f,speed=0f),150f,150f,150f)
+                show(driving.copy(keepMapNorthUp=true),90f,0f,90f)
+                // After arrival the destination stays selected, but the map is the driver's again.
+                val end=Coordinate(51.5081,-.1270)
+                val trip=driving.copy(fix=end,selected=Place("t","Test","",end),route=RoadRoute(listOf(start,end),emptyList(),70.0,20.0),navigating=true)
+                show(trip.arrivedAtDestination().copy(fix=Coordinate(51.5081,-.1268)),90f,90f,90f)
+            } finally { scenario.onActivity { view.destroy() } }
+        }
+    }
+
     @Test fun stationaryVehicleSurvivesWorldAndTravelModeChanges() {
         val inst=InstrumentationRegistry.getInstrumentation()
         check(inst.targetContext.packageName.endsWith(".preview"))

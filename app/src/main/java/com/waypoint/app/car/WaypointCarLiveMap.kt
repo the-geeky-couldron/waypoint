@@ -73,6 +73,7 @@ internal class WaypointCarLiveMap(
     private var visibleArea=Rect()
     private var showCredit=false
     private var following=true
+    private var travelBearing: Float?=null
     private var lastCameraKey: List<Any?>?=null
     private var lastRoute: RoadRoute?=null
     private var lastRouteProgress=-1.0
@@ -147,12 +148,14 @@ internal class WaypointCarLiveMap(
         if(styleReady)requestFrame()
     }
 
-    fun update(newState: NavState,newCamera: CameraPosition,visible: Rect,credit: Boolean,follow: Boolean) {
+    fun update(newState: NavState,newCamera: CameraPosition,visible: Rect,credit: Boolean,follow: Boolean,
+        travel: Float?=null) {
         state=newState
         camera=newCamera
         visibleArea=Rect(visible)
         showCredit=credit
         following=follow
+        travelBearing=travel
         hud.postInvalidateOnAnimation()
         if(map==null)return
         val night=effectiveNightMapTheme(newState.world,isMapNight(newState.mapTheme))
@@ -312,13 +315,14 @@ internal class WaypointCarLiveMap(
 
     private fun syncMotion() {
         val m=map ?: return
-        val headingKnown=state.headingReliable || state.navigating && state.route!=null
+        val headingKnown=state.headingReliable || state.navigating && state.route!=null || travelBearing!=null
         m.style?.getLayerAs<SymbolLayer>("car-position-marker")?.setProperties(
             iconImage(playerMarkerImage(state.world,state.mode,headingKnown)))
         val now=SystemClock.elapsedRealtime()
-        val bearing=if(state.navigating)carTravelBearing(state).toFloat() else if(state.headingReliable)state.bearing else 0f
+        val bearing=if(state.navigating)carTravelBearing(state).toFloat()
+            else travelBearing ?: if(state.headingReliable)state.bearing else 0f
         motion.update(state.fix,bearing,now,state.navigating,ValueAnimator.areAnimatorsEnabled(),
-            cameraBearing=if(state.navigating)camera.bearing.toFloat() else bearing,
+            cameraBearing=camera.bearing.toFloat(),
             currentCameraBearing=m.cameraPosition.bearing.toFloat())
         val manualTarget=if(following)null else camera.target
         val key=listOf(state.world,System.identityHashCode(state.route),state.selected?.id,
@@ -354,13 +358,13 @@ internal class WaypointCarLiveMap(
         val progress=if(cameraDuration==0L)1.0 else ((now-cameraStart).toDouble()/cameraDuration).coerceIn(0.0,1.0)
         // Decelerate deliberate camera changes. GPS movement itself stays linear.
         val eased=1.0-(1.0-progress)*(1.0-progress)*(1.0-progress)
-        val followPosition=following && (state.selected==null || state.navigating) && pose.point!=null
+        val followPosition=following && (state.navigating || !state.mapShowsDestination) && pose.point!=null
         val target=if(followPosition)LatLng(pose.point!!.lat,pose.point.lon) else camera.target ?: return
         val start=cameraFrom.target ?: target
         val paddingFrom=cameraFrom.padding ?: doubleArrayOf(0.0,0.0,0.0,0.0)
         val paddingTo=camera.padding ?: doubleArrayOf(0.0,0.0,0.0,0.0)
         val padding=DoubleArray(4) { paddingFrom[it]+(paddingTo[it]-paddingFrom[it])*eased }
-        val bearing=if(followPosition && state.navigating)pose.cameraBearing.toDouble()
+        val bearing=if(followPosition)pose.cameraBearing.toDouble()
             else cameraFrom.bearing+headingDelta(cameraFrom.bearing.toFloat(),camera.bearing.toFloat())*eased
         m.moveCamera(CameraUpdateFactory.newCameraPosition(CameraPosition.Builder()
             .target(LatLng(start.latitude+(target.latitude-start.latitude)*eased,
