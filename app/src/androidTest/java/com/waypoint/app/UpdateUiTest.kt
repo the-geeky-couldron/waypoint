@@ -46,11 +46,12 @@ class UpdateUiTest {
         retryWhenRedrawn { shown(checks)?.click() }
         waitFor("The update check ends", 45_000) { shown(ends) != null }
         SystemClock.sleep(500);device.takeScreenshot(File(output,"updates-live-check.png"))
-        // Back first returns the full-height sheet to half height, then closes it.
-        val title = By.text(context.getString(R.string.settings_title))
-        repeat(2) { if (device.hasObject(title)) { device.pressBack(); device.wait(Until.gone(title), 2000) } }
-        assertFalse("Back closes the settings", device.hasObject(title))
-        assertTrue(device.wait(Until.hasObject(By.text("Worlds")), 4000))
+        // Back first returns the full-height sheet to half height, then closes it. The page is scrolled, so its heading is
+        // out of sight by now; the tabs, which the sheet covers, show that it is gone.
+        val tabs = By.text("Worlds")
+        repeat(2) { if (!device.hasObject(tabs)) { device.pressBack(); device.wait(Until.hasObject(tabs), 5000) } }
+        assertTrue("Back closes the settings", device.hasObject(tabs))
+        assertFalse("Nothing of the settings is left", device.hasObject(By.text(context.getString(R.string.settings_title))))
         } finally {
             prefs.edit().putBoolean("onboardingCompleted",oldOnboarding)
                 .putBoolean("mapOpened",oldMapOpened).putInt("welcomeShownVersion",oldWelcomeVersion).commit()
