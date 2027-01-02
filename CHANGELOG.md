@@ -5,6 +5,7 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 ## Unreleased
 
 - Fixed the map swinging back and forth when you keep driving after you arrive ([#171](https://github.com/the-geeky-couldron/waypoint/issues/171)). It now stays with you and faces the way you drive. The route overview before a trip no longer swings while you are moving either.
+- Updated `ws` (`8.23.4`), which fixes security alerts in the tool that checks the motion source. The apps don't contain it.
 
 ## 3.0.3
 
