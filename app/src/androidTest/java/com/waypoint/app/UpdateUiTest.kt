@@ -22,6 +22,8 @@ class UpdateUiTest {
         val oldWelcomeVersion=prefs.getInt("welcomeShownVersion",0)
         prefs.edit().putBoolean("onboardingCompleted",true).putBoolean("mapOpened",true)
             .putInt("welcomeShownVersion",BuildConfig.VERSION_CODE).commit()
+        val arguments=InstrumentationRegistry.getArguments()
+        arguments.getString("day")?.let { day -> holidayClockOverride={ java.time.Instant.parse(day) } }
         try {
         skipFirstRunScreens()
         device.wakeUp()
@@ -36,7 +38,9 @@ class UpdateUiTest {
         device.takeScreenshot(File(output,"updates-settings.png"))
         // The rows above the card change with the date: the holiday theme has one in December. So the title alone does not
         // say that the button under it is on the screen, but the link below the card does.
-        scrollTo(device, context.getString(R.string.update_release_notes))
+        fun where(text:Int)=device.findObject(By.text(context.getString(text)))?.visibleBounds
+        android.util.Log.i("WaypointTrial","title=${where(R.string.update_title)} button=${where(R.string.update_check) ?: where(R.string.update_check_again)} checking=${where(R.string.update_checking)} link=${where(R.string.update_release_notes)}")
+        if(arguments.getString("scroll")!="old")scrollTo(device, context.getString(R.string.update_release_notes))
         // Opening the app already asks GitHub once, so the button may offer a second check. Offline, the check ends with an error.
         val checks = listOf(R.string.update_check, R.string.update_check_again).map(context::getString)
         val ends = checks.drop(1) + listOf(R.string.update_current, R.string.update_download).map(context::getString)
