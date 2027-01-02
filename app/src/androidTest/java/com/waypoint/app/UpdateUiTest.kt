@@ -1,6 +1,7 @@
 package com.waypoint.app
 
 import android.content.Intent
+import android.os.Build
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -40,7 +41,11 @@ class UpdateUiTest {
         // Opening the app already asks GitHub once, so the button may offer a second check. Offline, the check ends with an error.
         val checks = listOf(R.string.update_check, R.string.update_check_again).map(context::getString)
         val ends = checks.drop(1) + listOf(R.string.update_current, R.string.update_download).map(context::getString)
-        fun shown(labels: List<String>) = labels.firstNotNullOfOrNull { device.findObject(By.text(it)) }
+        fun shown(labels: List<String>): UiObject2? {
+            // From Android 13 on, the test can otherwise keep looking at the card as it was before the check ended.
+            if (Build.VERSION.SDK_INT >= 33) inst.uiAutomation.clearCache()
+            return labels.firstNotNullOfOrNull { device.findObject(By.text(it)) }
+        }
         // The check from opening the app may still be running, and it may take as long as the one below.
         waitFor("Settings offers an update check", 45_000) { shown(checks) != null }
         retryWhenRedrawn { shown(checks)?.click() }
