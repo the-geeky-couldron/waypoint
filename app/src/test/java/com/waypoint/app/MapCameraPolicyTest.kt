@@ -83,6 +83,51 @@ class MapCameraPolicyTest {
         assertTrue(gate.accept(3, passive = false))
     }
 
+    @Test fun newReadingsNeverRepeatARequest() {
+        val gate = CameraRequestGate()
+        val next = Coordinate(51.5081, -0.1281)
+        for (focusUser in listOf(false, true)) {
+            assertTrue(gate.accept(if (focusUser) 2 else 1, passive = false, fix = fix))
+            assertFalse("driving on must not pull the map back", gate.acceptPosition(next, focusUser))
+            // New insets or a new style still repeat it, and count from the reading they used.
+            assertTrue(gate.accept(if (focusUser) 2 else 1, passive = false, fix = next))
+            assertFalse(gate.acceptPosition(fix, focusUser))
+        }
+    }
+
+    @Test fun aRequestFollowsItsOwnReadingToTheRoadButAnOverviewStays() {
+        val gate = CameraRequestGate()
+        assertTrue(gate.accept(1, passive = false, fix = fix))
+        assertTrue("the same reading, now matched to the road", gate.acceptPosition(fix, focusUser = true))
+        assertFalse(gate.acceptPosition(fix, focusUser = false))
+        gate.userMovedCamera()
+        assertFalse(gate.acceptPosition(fix, focusUser = true))
+    }
+
+    @Test fun aRequestWithoutAPositionIsCompletedByTheFirstOneOnly() {
+        val gate = CameraRequestGate()
+        assertTrue(gate.accept(1, passive = false, fix = null))
+        assertFalse(gate.acceptPosition(null, focusUser = false))
+        assertTrue(gate.acceptPosition(fix, focusUser = false))
+        assertFalse(gate.acceptPosition(Coordinate(51.5081, -0.1281), focusUser = false))
+    }
+
+    @Test fun arrivalEndsGuidanceAndReturnsTheMapToTheTraveller() {
+        val guiding = NavState(fix = fix, selected = Place("p", "Somewhere", "", fix), navigating = true, offRoute = true,
+            routing = true, cameraRequest = 7, focusUserCameraRequest = 3)
+        assertTrue(guiding.mapShowsDestination)
+        val arrived = guiding.arrivedAtDestination()
+        assertTrue(arrived.arrived)
+        assertFalse(arrived.navigating || arrived.offRoute || arrived.routing)
+        assertEquals(8, arrived.cameraRequest)
+        assertEquals(8, arrived.focusUserCameraRequest)
+        // The destination stays selected for its card, but no longer holds the map.
+        assertEquals(guiding.selected, arrived.selected)
+        assertFalse(arrived.mapShowsDestination)
+        assertTrue(MapFollowPolicy().shouldFollow(arrived.navigating, arrived.mapShowsDestination, 0))
+        assertFalse(NavState(fix = fix).mapShowsDestination)
+    }
+
     @Test fun passiveRequestMovesAnUntouchedMap() {
         val gate = CameraRequestGate()
         assertTrue(gate.accept(1, passive = true))

@@ -176,6 +176,7 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
     // camera leapt ahead once per fix and snapped back (the once-a-second up-and-down).
     val navZoomTilt=remember{doubleArrayOf(Double.NaN,Double.NaN,0.0)}
     val effectKeysSeen=remember{arrayOfNulls<Any>(1)}
+    val requestStyleSeen=remember{intArrayOf(0)}
     val styleEpoch=remember{intArrayOf(0)}
     val renderLifecycle=remember(mapView){MapRenderLifecycle(mapView)}
     var modelBitmap by remember(state.cursorModel,state.cursorTurn) { mutableStateOf<Bitmap?>(null) }
@@ -618,8 +619,8 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
             source.setFeature(pose.point?.let { Feature.fromGeometry(Point.fromLngLat(it.lon,it.lat)) })
             layer.setProperties(iconRotate(pose.bearing))
             val point=pose.point
-            val followsPosition=followPolicy.shouldFollow(currentState.navigating,currentState.selected!=null,now)
-            val followsHeadingOnly=!currentState.navigating && currentState.selected!=null &&
+            val followsPosition=followPolicy.shouldFollow(currentState.navigating,currentState.mapShowsDestination,now)
+            val followsHeadingOnly=!currentState.navigating && currentState.mapShowsDestination &&
                 !currentState.keepMapNorthUp && currentState.headingReliable && followPolicy.shouldFollowHeading(false,now)
             val cameraTarget=when {
                 point==null -> null
@@ -669,12 +670,13 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
         if(!active || styleReady==0)return@LaunchedEffect
         val m=map ?: return@LaunchedEffect
         val camera=CameraUpdateFactory.newCameraPosition(CameraPosition.Builder(m.cameraPosition).padding(drivePadding(m,state.navigating)).build())
-        if(state.navigating)m.easeCamera(camera,600) else m.moveCamera(camera)
+        // On arrival the camera request below brings its own padding, so the map glides back instead of jumping first.
+        if(state.navigating)m.easeCamera(camera,600) else if(!state.arrived)m.moveCamera(camera)
     }
     LaunchedEffect(active,styleReady,state.fix,displayPosition,routeBearing,state.bearing,state.headingReliable,state.headingSource,state.navigating,state.keepMapNorthUp,state.tilted,state.selected,state.progress,state.route,state.speed,state.routing,state.offRoute,scaleBarInsets,followTick) {
         if(!active || styleReady==0)return@LaunchedEffect
         val m=map ?: return@LaunchedEffect
-        val following=followPolicy.shouldFollow(state.navigating,state.selected!=null,SystemClock.elapsedRealtime())
+        val following=followPolicy.shouldFollow(state.navigating,state.mapShowsDestination,SystemClock.elapsedRealtime())
         // A panned-away map offers an explicit way back to the user.
         reportAway(m.awayFromUser(state,followPolicy))
         val cameraState=if(state.navigating && displayPosition!=null)state.copy(fix=displayPosition) else state
@@ -710,7 +712,7 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
         val m=map ?: return@LaunchedEffect
         if(!active || styleReady==0 || orientationRequestSeen[0]==state.orientationRequest)return@LaunchedEffect
         orientationRequestSeen[0]=state.orientationRequest
-        val following=followPolicy.shouldFollow(state.navigating,state.selected!=null,SystemClock.elapsedRealtime())
+        val following=followPolicy.shouldFollow(state.navigating,state.mapShowsDestination,SystemClock.elapsedRealtime())
         // Browsing the live position is still a following camera. The compass must rotate it
         // without changing its centre or zoom; only a moving navigation camera is left to the
         // position-frame interpolator to avoid two competing camera animations.
@@ -733,18 +735,22 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
     }
     LaunchedEffect(active,state.cameraRequest,styleReady,routeInsets,cameraZoomOverride,cameraTiltOverride,cameraCenterOverride,scaleBarInsets,displayPosition) {
         val m=map ?: return@LaunchedEffect
-        if(!active || styleReady==0) return@LaunchedEffect
-        // displayPosition is a key so a first fix can complete a "focus me" request, but while guiding it changes
-        // every second. Re-running this effect then started a 700 ms animateCamera toward each new fix and held the
-        // per-frame follow loop for 750 ms, so the camera leapt ahead and snapped back once a second. While
-        // navigating, a position-only change is the frame loop's job; real requests and layout changes still apply.
+        if(!active || styleReady==0) { requestStyleSeen[0]=0;return@LaunchedEffect }
+        // displayPosition is a key so a first fix can complete a "focus me" request, but on the move it changes
+        // every second. Re-running this effect then started a 700 ms animateCamera and held the per-frame follow
+        // loop for 750 ms, so the two took turns: the camera leapt ahead and snapped back while guiding, and swung
+        // between the whole trip and the direction of travel after arrival. A position-only change is the frame
+        // loop's job; real requests, layout changes, new styles and a return to this tab still apply.
         val effectKeys=listOf(state.cameraRequest,routeInsets,cameraZoomOverride,cameraTiltOverride,cameraCenterOverride,scaleBarInsets)
-        val positionOnly=effectKeysSeen[0]==effectKeys
-        effectKeysSeen[0]=effectKeys
-        if(positionOnly && state.navigating) return@LaunchedEffect
-        // A style reload or new insets replays this effect; only a fresh request may move a map the user has taken over.
-        if(!cameraGate.accept(state.cameraRequest,passive=state.cameraRequest==state.passiveCameraRequest))return@LaunchedEffect
+        val sameKeys=effectKeysSeen[0]==effectKeys
+        val positionOnly=sameKeys && requestStyleSeen[0]==styleReady
+        effectKeysSeen[0]=effectKeys;requestStyleSeen[0]=styleReady
+        if(sameKeys && state.navigating) return@LaunchedEffect
         val focusUser=displayPosition!=null && state.cameraRequest==state.focusUserCameraRequest
+        // A style reload or new insets replays this effect; only a fresh request may move a map the user has taken over.
+        val accepted=if(positionOnly)cameraGate.acceptPosition(state.fix,focusUser)
+            else cameraGate.accept(state.cameraRequest,passive=state.cameraRequest==state.passiveCameraRequest,fix=state.fix)
+        if(!accepted)return@LaunchedEffect
         focusCameraHoldUntil[0]=SystemClock.elapsedRealtime()+if(focusUser)1100L else 750L
         followPolicy.resume();cameraMemory.fix=null
         // A follow tick would launch a second camera animation at the old zoom.
@@ -765,9 +771,11 @@ internal fun WorldMap(state: NavState, onPin: (Place)->Unit, onMapError: (String
             val insets=routeInsets ?: return@LaunchedEffect
             val points=(if(state.navigating)state.route.points else state.routeOptions.flatMap{it.points}.ifEmpty{state.route.points}).map{it.latLng()}+listOfNotNull(state.fix?.latLng(),state.selected?.point?.latLng())
             val bounds=LatLngBounds.Builder().includes(points).build()
-            // An overview is north-up and flat. Inheriting a recreated map's preview tilt
-            // produces an invalid fit with the narrow landscape viewport.
-            m.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds,0.0,0.0,insets.left,insets.top,insets.right,insets.bottom),700)
+            // An overview is flat. Inheriting a recreated map's preview tilt produces an invalid fit with the narrow
+            // landscape viewport. It faces the way the follow camera keeps it, so a new route on the move does not
+            // swing the map north and back.
+            val bearing=mapCameraBearing(state,0f).toDouble()
+            m.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds,bearing,0.0,insets.left,insets.top,insets.right,insets.bottom),700)
         } else {
             val center=if(state.navigating) displayPosition else state.selected?.point ?: state.fix
             if(center!=null) {
@@ -849,7 +857,7 @@ private fun MapLibreMap.awayFromUser(state: NavState, follow: MapFollowPolicy): 
     val target=cameraPosition.target
     val fix=state.fix
     val gap=if(target!=null && fix!=null) distance(Coordinate(target.latitude,target.longitude),fix) else null
-    val paused=state.navigating && !follow.shouldFollow(true,state.selected!=null,SystemClock.elapsedRealtime())
+    val paused=state.navigating && !follow.shouldFollow(true,state.mapShowsDestination,SystemClock.elapsedRealtime())
     return cameraAwayFromUser(state.navigating,paused,gap,projection.getMetersPerPixelAtLatitude(target?.latitude ?: 0.0))
 }
 

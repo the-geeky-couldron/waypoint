@@ -10,6 +10,16 @@ import kotlin.math.abs
 /** A toggled tilt changes pitch only: no camera request, so no effect re-targets the user or destination. */
 internal fun NavState.withTiltToggled(): NavState = copy(tilted = !tilted)
 
+/** Ends guidance at the destination and brings the map back to the traveller, who may well be driving on. */
+internal fun NavState.arrivedAtDestination(): NavState {
+    val request = cameraRequest + 1
+    return copy(navigating = false, arrived = true, offRoute = false, routing = false,
+        cameraRequest = request, focusUserCameraRequest = request)
+}
+
+/** A destination keeps the map on the trip until it is reached. After that the map follows the traveller again. */
+internal val NavState.mapShowsDestination: Boolean get() = selected != null && !arrived
+
 /** Camera direction: course/phone heading by default, or true north when the compass is toggled. */
 internal fun mapCameraBearing(state: NavState, currentBearing: Float): Float = when {
     state.keepMapNorthUp -> 0f
@@ -60,19 +70,34 @@ internal fun locateAction(hasPermission: Boolean, hasFix: Boolean, gpsReady: Boo
  * Decides which [NavState.cameraRequest]s may move the camera. A request moves it once; a replay of the
  * same request (a style reload, new panel insets) is allowed only until the user takes the camera over,
  * and a passive request (first GPS fix) never overrides a pan the user has already made.
+ * A new position alone is no replay: see [acceptPosition].
  */
 internal class CameraRequestGate {
     private var applied = -1
     private var userMoved = false
+    private var reading: Coordinate? = null
 
     fun userMovedCamera() { userMoved = true }
 
-    fun accept(request: Int, passive: Boolean): Boolean {
+    fun accept(request: Int, passive: Boolean, fix: Coordinate? = null): Boolean {
         val fresh = request != applied
+        reading = fix
         if (!fresh) return !userMoved
         applied = request
         if (passive && userMoved) return false
         userMoved = false
         return true
+    }
+
+    /**
+     * Whether the applied request may move the camera again because only the position changed. A newer GPS reading may
+     * not: while moving, that pulled the map back to the request once a second and fought the follow camera. It may
+     * when the request had no position yet, or flew to the user before that same reading was matched to the road.
+     */
+    fun acceptPosition(fix: Coordinate?, focusUser: Boolean): Boolean {
+        if (userMoved || fix == null) return false
+        val waiting = reading == null
+        reading = reading ?: fix
+        return waiting || focusUser && fix == reading
     }
 }
